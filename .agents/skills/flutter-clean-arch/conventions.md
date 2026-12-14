@@ -1,0 +1,3 @@
+# Conventions
+
+Use snake_case.dart, PascalCase classes, camelCase members. Use entity/model/repository/controller/screen suffixes where meaningful. Use immutable models and typed errors. Prefer Riverpod dependency injection if approved; do not duplicate it with GetIt. Use GoRouter route constants and shared theme tokens. Use LayoutBuilder and standard Flutter logical dimensions; no mandatory scaling extensions. Use existing shared widgets before adding new ones. Localize strings through the approved ARB workflow and support Urdu RTL. Do not log legal descriptions, tokens, phone numbers, or GPS. Verify imports and packages exist before use.

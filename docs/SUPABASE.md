@@ -1,0 +1,99 @@
+# Supabase backend specification
+
+Confirmed platform: Supabase/PostgreSQL. The owner provided an existing hosted development project. Its Auth settings endpoint was reachable with the publishable key; a zero-row REST probe found no exposed `public.profiles` table. The project OpenAPI schema requires a secret API key, which was not requested or used. No schema, policies or migrations have been deployed. The migrations below are a review proposal, not an approved hosted change. Do not use real legal cases or user records in fixtures.
+
+## Setup and authentication
+Use separate local/staging and production projects where plan permits; verify current quotas, pause behavior, auth provider costs and SMS pricing on official Supabase docs before provisioning. Use Supabase Auth for Google, Facebook and phone OTP as approved; configure redirect URLs, Android deep links and provider credentials in dashboard. Phone OTP requires provider configuration and may incur costs; propose email OTP or another approved fallback if necessary. Do not simulate verification or silently replace auth methods. Use publishable key and project URL via build configuration; client keys are public identifiers, not authorization. Never ship secret/service-role keys, database passwords or OAuth secrets. Provision admins through trusted operator workflow, never signup metadata. Session restoration must recheck authoritative role/status; sign-out clears local private cache. Account deletion needs a trusted workflow and approved retention rules; do not promise deletion before implemented.
+
+## Relational schema (proposed)
+All primary IDs UUID except article/version identifiers where indicated. All times timestamptz UTC, created_at default now(), updated_at server-managed where mutable. Required unless marked nullable; FKs indexed; explicit delete behavior decided before migration. Monetary amounts bigint in paisa, nonnegative, PKR only; display as Rs. Do not store citizen GPS anywhere including logs, telemetry and database. Separate exposed public data from private data because RLS filters rows, not arbitrary sensitive columns.
+
+| Table | Fields and relationships | Constraints / access |
+|---|---|---|
+| public.profiles | user_id PK FK auth.users, display_name text nullable, city text nullable, locale text, updated_at | self read/update approved columns; role and phone stored separately |
+| public.consent_acceptances | user_id + consent_version composite PK, accepted_at server timestamp | owner read/insert; immutable acceptance receipt; exact approved consent version lifecycle remains a gate |
+| app_private.account_roles | user_id PK FK auth.users, role enum citizen/lawyer/admin, is_active bool | not API-exposed; no client table grants; defaults to citizen on Auth signup; admin provisioning is operator-only |
+| app_private.user_contacts | user_id PK FK auth.users, phone text nullable, emergency_phone text nullable | not API-exposed; owner-only read/write RPCs; accepted contact RPC never returns emergency phone |
+| public.lawyer_public_profiles | user_id PK FK auth.users, display_name, bio, city, experience_years, consultation_fee_paisa bigint, available, accepts_pro_bono, education, office_address/hours, case_highlights, office coordinates, office_pin_shared_at, is_listed | public only while listed; owner edits allowed columns; listing is admin-controlled; pin coordinates require explicit share RPC and timestamp |
+| app_private.lawyer_credentials | lawyer_user_id PK FK auth.users, submitted_license, bar_council, verified_license nullable, status pending/verified/rejected/suspended, rejection_reason, reviewed_by, reviewed_at | not API-exposed; applicant/admin RPC access; normalized active license uniqueness; no evidence path/storage pending approval |
+| practice_areas | id PK, name_en text, name_ur text | read approved catalog |
+| lawyer_practice_areas | lawyer_id FK lawyer_profiles, area_id FK practice_areas, composite PK | owner edits; public verified projection only |
+| lawyer_languages | lawyer_id FK lawyer_profiles, language_code text, composite PK | owner edits; approved language codes |
+| lawyer_courts | lawyer_id FK lawyer_profiles, court_name text, composite PK | owner edits |
+| public.consultation_requests | id PK, citizen_id/lawyer_id FK auth.users, purpose, description, share_phone, status sent/accepted/declined, decided_at, idempotency_key; unique `(citizen_id, idempotency_key)` | participants read; submission and one-time decisions through RPCs; request target must be active, verified, listed and available |
+| public.request_articles | request_id FK consultation_requests + article_no composite PK | participants read; inserted atomically by request RPC |
+| app_private.cases | id PK, lawyer_id, accepted_request_id, shared_citizen_id, title, court, case_type, stage, hearing_at, closed_at | lawyer-only data; optional relationship must match same lawyer's accepted request; composite identity FKs bind share/update rows to the assigned lawyer; no direct client table grants |
+| app_private.case_private | case_id PK FK cases, client_name, notes, reminder_minutes, fee_amount_paisa bigint, payment_status, paid_at | lawyer only through scoped RPC; free requires zero fee, paid requires positive fee and timestamp; no payment processing |
+| public.case_shares | case_id PK, lawyer_user_id, citizen_id, title, court, stage, hearing_at, shared_at | composite FK ties both participants to the private case; selected citizen and owning lawyer read; server-maintained projection; no notes or fees |
+| public.case_updates | id PK, case_id, lawyer_user_id, body, visible_to_client, posted_at | composite FK binds updates to the assigned lawyer; owning lawyer reads/writes through RPC; selected citizen sees explicitly visible rows only |
+| public.notifications | id PK, recipient_id, kind, related_id, created_at, read_at | recipient reads and marks read; trusted RPC inserts; payload contains no private narrative |
+| public.question_history | id PK, citizen_id, question, matched_article_nos, created_at | owner-only; owner can delete; retention/local sync policy remains a gate |
+| public.article_versions | `(article_no, version)` composite PK, title, official_text, summaries, keywords, source, reviewer, status and timestamps | anonymous/authenticated read only when published and reviewed; admin write controls deferred; no content rows seeded by these migrations |
+| public.helplines | id PK, names, phone, jurisdiction, source_url, verified_at, active | public read only active verified rows; content editing deferred until the governance phase |
+| public.reports | id PK, reporter_id/lawyer_id, reason, details, status open/dismissed/action_taken, resolution metadata | reporter reads own submissions; admin reads; writes/resolution beyond citizen submission deferred to governance phase; accused cannot see reporter details |
+| app_private.audit_events | id PK, actor_id FK auth.users, action, target_type, target_id, occurred_at, reason | not API-exposed; append-only trusted writes; admin read through RPC; no secrets or case contents |
+
+Public directory projection returns only approved verified and active lawyer fields (display name, city, practice areas, courts, languages, experience, fee, availability, office details/consented pin, reviewed public highlights). No personal phone or credentials evidence. Use secure projection with explicit grants and tests; avoid owner-bypass views. Counts/ratings never invented; omit rating filters until feature approved. Case count claims require defined source.
+
+## Authorization and operations
+Enable RLS on every exposed table and restrict grants to least privilege. Anonymous access only reviewed public content if approved. Default deny; policies for select/insert/update/delete with both USING and WITH CHECK as applicable; ownership checks use auth.uid() and trusted role state, not editable user metadata. Column grants or narrowly scoped RPCs prevent changing role, status, owner, recipient, reviewer, price ownership and audit fields. Revoke default PUBLIC execute on privileged functions; use invoker by default; if definer required, fixed search_path, explicit qualified objects and authorization, narrow grants, no dynamic SQL. Test with ordinary authenticated roles, not service role.
+
+### Draft RLS and grant matrix
+
+The two migrations under `supabase/migrations/` implement this proposed matrix. Every `public` table has RLS enabled; tables in `app_private` are not API-exposed and receive no direct client table grants. Public/private data is separated by table and RPC return shape, not by UI filtering.
+
+| Principal | Allowed data and operations | Explicitly denied |
+|---|---|---|
+| `anon` | Read listed lawyer public profiles and their public practice areas/languages/courts; read published-and-reviewed articles; read active verified helplines | Profiles, contacts, credentials, requests, cases, histories, reports, notifications, audit data, all writes and private RPCs |
+| Active Citizen | Read/update own permitted profile columns; record/read own consent receipts and private contacts through RPCs; read/create own requests through request RPC; read shared case projection and visible updates; manage own question history; submit/read own reports; accepted-contact RPC only after request acceptance and explicit phone-sharing consent | Role changes; other profiles/history/reports; lawyer credentials; private case notes, client names and fees; emergency contact disclosure; direct request decisions or status edits |
+| Pending/rejected Lawyer applicant | Read own application status and rejection reason; edit own non-sensitive draft profile and categories; submit or resubmit through RPC | Public listing, requests, verified lawyer privileges, case access, direct credential writes or approval |
+| Active verified Lawyer | Read/update own permitted public profile; view assigned requests; accept/decline once through RPC; reveal counterpart phone only after accepted request and consent; read/write own cases and private details through RPC; create client projection only for own accepted request; read/write own updates; read own fee aggregates later | Other lawyers' requests/cases/fees; client private contacts outside accepted consent; direct status/role/listing changes; shared-client private notes or fees |
+| Admin | Read lawyer verification queue and credential submissions through admin RPC; approve/reject pending applications with rejection reason; read reports and audit metadata | Signup-based/admin self-promotion; applicant self-approval; private citizen contacts, private case notes or fees; arbitrary client table writes. Suspension actions remain deferred until existing-case access is approved. |
+
+Table policies apply those boundaries at row level, while column-level grants remove `is_listed`, request status/timestamps, notification recipient, report resolution fields, and case-private columns from direct writes. All state transitions use authenticated RPCs with fixed `search_path`, owner checks, row locks where concurrent decisions matter, and narrow `EXECUTE` grants. No `user_metadata` value is used for authorization. Admin accounts are provisioned out-of-band after a real Auth user exists; no client RPC can create an admin.
+
+### Draft state transitions and unresolved gates
+
+- Consultation requests are created as `sent`; the assigned active verified lawyer can move each request exactly once to `accepted` or `declined`. A citizen/idempotency-key unique constraint makes retries safe and rejects a reused key with changed payload.
+- Cases begin `filed` and may advance only one step at a time through `hearing`, `evidence`, `arguments`, `judgment`, and `closed`. Closed cases cannot advance; the database does not store a progress percentage because PRD section 12 has not approved its formula.
+- New case records may be linked only to the same lawyer's accepted request. Private notes, client names, reminders, and paisa amounts are held in `app_private`; a separate projection carries only title, court, stage and hearing time to the selected client. No payments are processed.
+- Office coordinates are only lawyer-owned; the pin RPC requires an explicit share choice, validates coordinate bounds, records the consent timestamp, and clears the pin on withdrawal. Citizen GPS has no column in this schema.
+- Still gated: exact consent-version lifecycle; legal text and helpline source approval; license evidence/voice storage (omitted); lawyer suspension behavior for existing cases; report thresholds/resolution policy; case progress percent and earnings periods; retention/account deletion. The migration intentionally adds no fake legal content, helplines, reports, lawyer examples, counts, or ratings.
+
+### Manual Supabase configuration after migration approval
+
+1. Confirm the target project is the development project and review its backup/rollback plan. The supplied publishable key cannot inspect SQL schema; do not ask for or store a service-role/secret key in the client repository.
+2. Keep the API exposed schemas limited to `public` and the platform's existing `graphql_public`; never expose `app_private`. Review hosted default privileges so future tables/functions do not gain unintended client access, and grant each intended permission explicitly.
+3. In Auth settings, enable only owner-approved providers. Phone SMS and custom SMTP may incur cost; leave them disabled until cost/provider approval. Configure allowed Android redirect URLs only when the auth provider flow is implemented.
+4. Create the first admin with a trusted operator action after the migration is approved and an Auth user ID is confirmed. Do not use signup metadata or a client RPC. Example operator-only SQL for review (not run): `UPDATE app_private.account_roles SET role = 'admin', is_active = true WHERE user_id = '<confirmed-auth-user-uuid>' AND role = 'citizen';`
+5. Do not enable Storage buckets, Realtime publication, or production content until their privacy/legal gates are approved. Do not run `supabase db push` until the owner explicitly approves the reviewed migration files and target.
+
+| Operation | Authorization and invariants |
+|---|---|
+| register | trusted flow creates citizen/lawyer role, no admin option granting rights; consent version persisted |
+| submit/resubmit credentials | applicant only, pending status; no direct verified status changes |
+| review/suspend lawyer | admin only, atomic credential status + audit; reject requires reason; suspension blocks directory and new requests; define access to existing cases before release |
+| send request | authenticated citizen, verified available lawyer, valid purpose/description; idempotent; article IDs optional; no contact disclosure |
+| decide request | assigned active lawyer, sent -> accepted/declined exactly once; atomic notification; concurrent decisions rejected |
+| accepted contact | participant only, accepted request and explicit applicable consent; return only counterpart contact; no emergency contact or bulk listing |
+| save case / share | owning lawyer, optional selected accepted request belonging to same lawyer; transactional private + shared records; no other citizen access |
+| post update / advance stage | owning lawyer, validate stage transition, explicit visibility, shared update and notification atomic; closed sets closed_at |
+| mark paid | owning lawyer, valid status and amount, consistent paid_at; no payment processing |
+| submit report / resolve | citizen reporter, admin resolves with audit; proposed flag three distinct open reports, not auto-suspend; confirm threshold |
+| publish content | authorized admin records actual reviewer/date/source, versioned publish; no unreviewed production content |
+| analytics | lawyer aggregate only own fees/cases; admin counts only, no private narratives or fees; counts from authoritative records |
+
+Proposed stage progress (0/20/40/60/80/100 for six stages; confirm) is workflow progress, not legal outcome. Proposed monthly received = sum paid fees by paid_at in Asia/Karachi month; due = outstanding fees as of now (monthly grouping by case creation date, label explicitly); free cases zero; completed based on closed_at; average fee denominator excludes free cases unless approved otherwise. No floating point money. Define period semantics with owner before implementing.
+
+## Indexes, realtime, storage
+Indexes for request lawyer/status/date and citizen/date; case lawyer/stage/hearing; shared citizen; updates case/date; notifications recipient/read/date; history citizen/date; credentials status; directory city/availability/category; reports status/lawyer; content article/status. Verify query plans with representative data, paginate lists. Realtime only authorized shared case updates, request status and recipient notifications; scope subscriptions, reconnect/refetch, unsubscribe on signout. Do not broadcast private payloads. Voice notes and license evidence require explicit storage decision; if approved use separate private buckets, object paths scoped to owner/case, size/type checks, short-lived authorized signed URLs and deletion rules. No client legal document uploads; share sheet external. No public sensitive bucket.
+
+## Offline / privacy
+Reviewed content downloaded/versioned atomically; bundled approved fallback; never import draft JSON into production. Local history sync uses stable IDs and explicit pending/deleted state; protect per-user cache, prevent deleted rows resurrecting, purge on account change, define retention. Requests, case writes, reporting and payments require online confirmation. GPS sorting local; no coordinates in requests, analytics, errors, logs. Legal AI optional and only article text, not user narrative. No closed-app push in MVP.
+
+## Development and deployment
+1. Check official docs: https://supabase.com/docs/guides/getting-started/quickstarts/flutter and https://supabase.com/docs/guides/cli and https://supabase.com/pricing. A project-local Supabase CLI 3.6.0 dev dependency is installed. `supabase init` generated `supabase/config.jsonc`; current CLI versions use JSONC by default, while TOML remains supported. Do not create both config formats. A Docker-compatible runtime is required for `supabase start`; none is currently installed. An owner-provided hosted development project exists but has not received schema changes.
+2. Create timestamped migrations using `supabase migration new <name>` for schema, grants/RLS, RPCs, indexes and storage if approved; commit SQL and synthetic seed data. `supabase db reset` only against local disposable database; never reset hosted project.
+3. Test migrations from a clean local DB and `supabase test db` (pgTAP), including role-specific negative access tests. Test concurrent decisions, idempotency retries, a case update racing case closure, rollback, private columns, spoofed roles, suspended lawyer, wrong citizen, unreviewed content, and storage/realtime access if enabled. The current pgTAP file covers isolated synthetic identities and sequential transitions; concurrency and hosted RLS checks still require an isolated PostgreSQL runtime.
+4. After review, configure auth providers, allowed redirects, and email/SMS delivery only as approved. `supabase login`, `supabase link --project-ref <development-ref>`, `supabase db push --dry-run`, review, then `supabase db push` only with explicit authorization and the confirmed development target. Never put access tokens in repository.
+5. Verify schema, grants, policies, real sign-in and two separate test accounts on staging; confirm data isolation and complete end-to-end flow. Deployment to production requires explicit approval, migration rollback/backup plan and legal-content gate. Record exact commands/results in TASKS.md. No cloud resources or migrations deployed by this documentation package.
