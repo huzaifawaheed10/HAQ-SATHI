@@ -1,6 +1,6 @@
 # Supabase backend specification
 
-Confirmed platform: Supabase/PostgreSQL. Four migrations were deployed and tested in the isolated development project `sobgiohswfmnifhkynbu`; the owner accepted the database foundation. The protected original project remains separate from this development database. Do not use real legal cases or user records in fixtures.
+Confirmed platform: Supabase/PostgreSQL. Four migrations were deployed and tested in the isolated development project `sobgiohswfmnifhkynbu`; the owner accepted the database foundation. The protected original project remains untouched by the current integration work. The development client configuration uses its matching publishable key. Do not use real legal cases or user records in fixtures.
 
 ## Setup and authentication
 Use separate local/staging and production projects where plan permits; verify current quotas, pause behavior, auth provider costs and SMS pricing on official Supabase docs before provisioning. Use Supabase Auth for Google, Facebook and phone OTP as approved; configure redirect URLs, Android deep links and provider credentials in dashboard. Phone OTP requires provider configuration and may incur costs; propose email OTP or another approved fallback if necessary. Do not simulate verification or silently replace auth methods. Use publishable key and project URL via build configuration; client keys are public identifiers, not authorization. Never ship secret/service-role keys, database passwords or OAuth secrets. Provision admins through trusted operator workflow, never signup metadata. Session restoration must recheck authoritative role/status; sign-out clears local private cache. Account deletion needs a trusted workflow and approved retention rules; do not promise deletion before implemented.
@@ -168,9 +168,27 @@ Reviewed content downloaded/versioned atomically; bundled approved fallback; nev
 | Database connection, pgTAP and concurrency cases | Configure the development DB connection locally and run `psql`/`pg_prove`; keep database password, pgpass file and CA private | Do not request or receive credentials; review assertion summary, SQLSTATEs, counts and final synthetic states |
 | Local documentation/source checks | Share only non-secret results | Update docs, inspect SQL/tests, run whitespace/static inventory checks; do not deploy or modify hosted data |
 
-### Flutter development configuration (pending)
+### Flutter development configuration (Stage B)
 
-At this checkpoint, the ignored local Flutter configuration still targets the protected original project. Before future Flutter development verification, obtain the isolated development project URL and its matching publishable key locally and update the ignored configuration. Do not launch against the protected original project or include credentials in Git.
+The Git-ignored `supabase.local.json` now uses the isolated development
+project URL and its matching default publishable key. The original project's
+key is not used. `supabase.local.example.json` contains placeholders only.
+Startup validates the exact development URL and a SHA-256 fingerprint of
+the approved development publishable key before initializing Supabase, then
+provides the client through an overrideable Riverpod provider. Mismatch,
+missing values and initialization failures show localized safe messages.
+The key and its fingerprint are public client configuration, not authorization;
+RLS and server permissions remain mandatory. A rotated or replacement
+development publishable key requires updating both the ignored file and the
+reviewed source fingerprint; do not silently accept a different project/key.
+
+The existing `crypto` 3.0.8 package was promoted from transitive to direct
+dependency with offline resolution for the fingerprint check. The local pin
+matched the retrieved development key and a read-only GET of the development
+Auth settings endpoint returned HTTP 200. No users, database rows or providers
+were changed. With local configuration ready, use
+`flutter run --dart-define-from-file=supabase.local.json` only when a later
+approved task calls for launching.
 
 ### Native Windows runtime-test tools
 

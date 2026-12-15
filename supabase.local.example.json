@@ -1,0 +1,4 @@
+{
+  "SUPABASE_URL": "<development-project-url>",
+  "SUPABASE_PUBLISHABLE_KEY": "<development-publishable-key>"
+}

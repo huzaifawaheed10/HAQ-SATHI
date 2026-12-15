@@ -82,10 +82,12 @@ concurrency event journals. The read-only platform verification is in
 The tested database foundation is ready to support a separately authorized
 Flutter backend-integration phase against this isolated development project.
 Integration, real sign-in and real-device end-to-end behavior have not been
-validated. The ignored local Flutter configuration still targets the protected
-original project at this checkpoint. Before any Flutter backend testing, retarget
-it locally to the isolated development URL and matching publishable key without
-exposing or committing credentials.
+validated. After this foundation checkpoint, Flutter Integration Stage B
+retargeted the ignored local configuration to the isolated development URL and
+its matching publishable key. A development-only read-only settings request
+returned HTTP 200; this is not an Auth or mobile end-to-end test. See
+`FLUTTER_INTEGRATION_PLAN.md` for the current bootstrap state and key-pin
+rotation requirement.
 
 Production release still requires approved retention/deletion rules, reviewed
 Urdu consent localization, verified authentication provider availability and

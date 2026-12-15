@@ -100,6 +100,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'HaqSathi'**
   String get appTitle;
+
+  /// No description provided for @bootstrapMissingConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Development configuration is missing. Check the local configuration file and restart the app.'**
+  String get bootstrapMissingConfig;
+
+  /// No description provided for @bootstrapWrongProject.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is not configured for the approved development project. Check the local configuration and restart.'**
+  String get bootstrapWrongProject;
+
+  /// No description provided for @bootstrapWrongKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The development publishable key is invalid or is not the approved key. Check the local configuration and restart.'**
+  String get bootstrapWrongKey;
+
+  /// No description provided for @bootstrapInitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'HaqSathi could not start its development service. Check your connection and try restarting the app.'**
+  String get bootstrapInitFailed;
 }
 
 class _AppLocalizationsDelegate
