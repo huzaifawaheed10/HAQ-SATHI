@@ -61,6 +61,8 @@ app.*.map.json
 
 # Supabase temporary files
 /supabase/.temp/
+/supabase/diagnostics/*_output.txt
+/supabase/diagnostics/*_error.txt
 
 # Local Supabase configuration
 /supabase.local.json

@@ -52,8 +52,8 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 
 ### 6.1 Accounts and profiles
 
-- **FR-1:** Sign in with Google, Facebook or phone number (one-time code). A user may request Citizen or Lawyer registration. Admin sign-in is reserved for manually provisioned accounts; selecting a card never grants privileges. Phone OTP and social-provider availability must be confirmed before implementation.
-- **FR-2:** Show a one-time consent screen (Privacy & Safety: Legal Information Only, Bar-Verified Advocates, Zero-Storage GPS) that must be accepted.
+- **FR-1:** Sign in with Google, Facebook or phone number (one-time code). A user may request Citizen or Lawyer registration. Admin sign-in is reserved for manually provisioned accounts; selecting a card never grants privileges. Phone OTP is deferred until provider availability, country support and cost are confirmed; do not silently replace the required method.
+- **FR-2:** Show the current Privacy & Safety consent before restricted account features. Record its version and acceptance time; require renewed consent when the required version changes.
 - **FR-3:** Citizen profile: name, phone, city, emergency contact, sign-in method, simple activity summary.
 - **FR-4:** Lawyer profile: specialization, years of experience, languages, consultation fee, short bio, city, phone, license number (read-only, set by the admin), verification status.
 - **FR-5:** Settings: language (English or Urdu), light or dark mode, text size, delete my history, privacy note, log out.
@@ -77,18 +77,18 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 
 - **FR-15:** Citizens see verified, available lawyers found from the Discover home (search, top categories, nearby lawyers, top lawyers) and sorted by distance from their device location or chosen city, showing specialization, city, experience, languages, fee and a free-cases tag.
 - **FR-16:** A citizen sends a request with a purpose (Emergency, Legal issue or Just a consultation), a short description and any matched article numbers.
-- **FR-17:** A lawyer accepts or declines. The citizen sees the status in History.
-- **FR-18:** After acceptance, each side sees a tap-to-call button for the other's number. Numbers are not shown before acceptance.
+- **FR-17:** A lawyer accepts or declines. The citizen sees the status in History. If the lawyer is suspended, still-pending requests are cancelled and the citizen receives an in-app notification.
+- **FR-18:** After acceptance, each side can see a tap-to-call action only when that phone's owner explicitly chose to share it. Either owner can withdraw permission for future in-app access; the other person may already have seen or copied the number.
 - **FR-19:** A citizen can report a lawyer with a reason and optional details.
 
 ### 6.5 Lawyer case management
 
 - **FR-20:** A lawyer adds a case: title, client name, court, case type, date and time, reminder time, private notes, fee and payment status, and an optional voice note.
-- **FR-21:** The lawyer chooses exactly which accepted client, if any, receives the case. Only the title, date, court, progress and shared updates reach that client. Private notes and fees never do.
+- **FR-21:** The lawyer chooses exactly which accepted client, if any, receives the case. Linking a case does not share it. Only the title, date, court, progress and shared updates reach that client. Private notes, fees, reminders and internal client details never do. An owning lawyer with an active account can withdraw future sharing after a clear warning even while suspended or missing current consent; a deactivated account cannot. This privacy-only action does not grant private case access. The client retains history already shared.
 - **FR-22:** Hearing reminders: a local notification fires at the chosen time before the hearing. A banner shows upcoming cases when the app is open.
 - **FR-23:** Case tracking: stages Filed, Hearing, Evidence, Arguments, Judgment, Closed, with a percentage complete, a dated timeline of updates, and a per-update visible-to-client switch. Reaching Closed marks the case done.
-- **FR-24:** A shared case notifies the client in the app when it is added and when a shared update is posted. The client sees the stage, progress bar and shared updates.
-- **FR-25:** Earnings dashboard (lawyer only): money received, money still to receive, total, completed, pending and free cases, average fee, a bar chart by month, cases by type, cases by court, a done versus pending chart, and an All time or This month filter. The figures come from fees the lawyer enters. The app does not process payments.
+- **FR-24:** A shared case notifies the client in the app when it is added, when a shared update is posted, and when the lawyer withdraws future sharing. A client whose request is cancelled after lawyer suspension also receives an in-app notification. The client sees the stage, progress bar and shared updates already made available to them.
+- **FR-25:** Earnings dashboard (lawyer only): money received, money still to receive, total, completed, pending and free cases, average fee, a bar chart by month, cases by type, cases by court, a done versus pending chart, and an All time or This month filter. The figures come from fees the lawyer enters. Display PKR; calendar-month boundaries use Asia/Karachi and received amounts use `paid_at`. The app does not process payments. The aggregate RPC is deferred until the dashboard phase.
 
 ### 6.6 Lawyer availability
 
@@ -97,14 +97,14 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 ### 6.7 Admin
 
 - **FR-27:** See lawyers waiting for verification with license number, and approve or reject them.
-- **FR-28:** See verified lawyers and suspend them.
+- **FR-28:** See verified lawyers and suspend them. Reinstatement requires separate manual admin approval; suspended lawyers are removed from discovery and their pending requests are cancelled.
 - **FR-29:** See reports from citizens and suspend the lawyer or dismiss the report.
 
 ### 6.8 Discovery and consultation
 
 - **FR-30:** The Lawyers tab opens a Discover home with a search box, a filter button, top categories (Property, Criminal, Family, Labour, Rights, Tax), nearby lawyers and top lawyers, plus a note that people can talk to a lawyer without an emergency.
 - **FR-31:** A filter sheet narrows lawyers by work experience, distance, consultation fee, minimum rating, category and language, with switches for free cases only and available now.
-- **FR-32:** A lawyer portfolio page shows the lawyer's initials, specialization, distance, availability, years of experience, cases handled, consultation fee, about, practice areas, courts, languages, education, case highlights and the office with hours and a Get Directions button.
+- **FR-32:** A lawyer portfolio page shows the lawyer's initials, specialization, distance, availability, years of experience, consultation fee, about, practice areas, courts, languages, education, case highlights and the office with hours and a Get Directions button. Hide public case counts for the MVP.
 - **FR-33:** A lawyer sets an office address, office hours and an exact pin from the device location. Without a pin the city centre is used for distance.
 - **FR-34:** A citizen can share documents with an accepted lawyer through the phone's share sheet or WhatsApp. HaqSathi does not store the files.
 
@@ -121,7 +121,7 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 - **FR-37:** Admin Overview shows verified, pending and rejected lawyers, open reports, requests by status, questions asked, verified lawyers by city and the most searched articles (counts only).
 - **FR-38:** License review shows the lawyer's details and a checklist. Rejecting requires a reason that the lawyer sees, with a Resubmit for review button.
 - **FR-39:** Admin Content manages helplines (name and number) and lets the admin edit an article's simple English or Urdu summary and record the reviewer's name and date.
-- **FR-40:** An activity log records approvals, rejections, suspensions and content edits with times.
+- **FR-40:** An activity log records approvals, rejections, suspensions, reinstatements and content edits with times.
 
 ## 7. Non-functional requirements
 
@@ -171,11 +171,12 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 ## 12. Rebuild decisions and release gates
 - Confirmed by owner: fresh Flutter/Dart app, Supabase/PostgreSQL backend, existing final HTML is authoritative for visual design; no legacy code reuse.
 - Technical proposal: Riverpod, GoRouter, feature-first architecture, local reviewed JSON; confirm in Phase 0. See ARCHITECTURE.md and SUPABASE.md.
-- Preserve FR-1–40 and their original priorities. Resolve costs of phone OTP, social auth, optional AI and voice notes before implementing them; no paid service without approval. Do not silently drop a requirement.
+- Preserve FR-1–40 and their original priorities. Phone OTP remains deferred until provider availability, country support and cost are confirmed. Resolve social auth, optional AI and voice-note costs before implementing them; no paid service without approval. Do not silently drop a requirement.
 - HTML is a static mockup: its Firebase OTP label is obsolete; admin role card means authorized sign-in only. All example names, counts, fees, ratings, dates, distances, article summaries and verification labels are illustrative. Hide ratings until an approved real review feature exists. Do not treat a progress percentage as a predicted outcome.
 - Source conflict: the license-review mockup shows a PDF scan, while document storage is excluded. Proposed exception for private verification evidence only, subject to approval; otherwise manual review without upload. Client FIR/PDF sharing remains external only.
 - Source conflict: offline screen mentions request sync but lawyer search and requests need internet. Proposed: sync saved question history only; request mutations require connectivity and explicit retry. Approve before implementation.
 - Source conflict: profile license number is admin-controlled, but lawyer must submit a candidate number. Keep submitted credentials separate from verified public credentials.
-- Source conflict: phone sharing consent is explicit in screen 18; without consent no number is disclosed even after acceptance. Decide whether consent is required to submit or optional with no call action.
+- Owner-approved product decisions (2026-12-14): renew consent after each required-version change; cancel still-pending consultations and notify citizens when a lawyer is suspended; require manual admin approval for reinstatement; allow either phone owner to withdraw future access; allow an active lawyer to withdraw case sharing during suspension or outdated consent while preserving already shared client history, without private data access; retain the one-to-many accepted-consultation-to-case relationship; use PKR, Asia/Karachi calendar months and `paid_at` for future earnings; hide public case counts for the MVP; keep report moderation manual; defer phone OTP pending provider/cost confirmation; approve the English consent text for development testing only and require reviewed Urdu localization before production; defer irreversible account deletion until a retention schedule is approved.
+- The English consent text in `SUPABASE.md` is approved for development testing only. Production English/Urdu copy and reviewed Urdu localization remain release gates. A consent-version change must be recorded in a migration and requires renewed acceptance before restricted operations or public discovery.
 - Legal release gate: obtain official current constitutional text and source references for Articles 8–28, including applicable lettered articles, legal review of both languages and emergency guidance, official helpline verification. Existing JSON is draft only and must not be bundled as production legal content.
-- Resolve case stage percentage formula, fee period definitions, public case-count sourcing, report counting threshold semantics and retention/deletion policy before relevant phases. Proposed defaults in SUPABASE.md. No invented verification, legal or financial records.
+- Remaining release decisions: approve production English/Urdu consent copy and reviewed localization; define account retention periods, legal-hold exceptions and deletion scope; confirm phone/social provider setup and costs; approve official legal sources, reviewer and helplines. No invented verification, legal or financial records.
