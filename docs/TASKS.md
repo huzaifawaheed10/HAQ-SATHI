@@ -33,8 +33,21 @@ Phase 0 baseline approved by the owner on 2026-12-14. Phase 1 app bootstrap and 
   dependency. No application authentication or hosted writes were performed.
 - [x] Offline development pin check and read-only development Auth settings GET
   passed (HTTP 200); Flutter analyzer and 14 tests passed.
-- [ ] Owner review of Stage B before any Stage C work.
-- [ ] Stages C–H: session/role/consent, applicant workflows, discovery/requests,
+- [x] Owner accepted Stage B and approved Stage C1 OAuth foundation. Google and
+  Facebook use an SDK adapter and testable Riverpod session controller; email/
+  password is excluded and phone OTP deferred. Browser launch is not sign-in;
+  dismissing the wait does not cancel an external browser. No live OAuth,
+  Auth-user creation, provider changes or hosted writes were performed.
+- [x] C1 offline checks: `flutter gen-l10n` exit 0; `flutter analyze --no-pub`
+  exit 0 with no issues; `flutter test --no-pub
+  --dart-define-from-file=supabase.local.json` exit 0 with 32 tests passed,
+  including the 14 Stage B tests. Fakes cover provider launches, failures,
+  session changes, cancellation of the waiting UI, races and disposal. This
+  does not verify device callbacks or provider configuration.
+- [ ] Stage C2 route/role/consent gates and C3 screens require separate approval.
+  Provider setup, redirect/deep-link handling, costs and authorized synthetic
+  Android OAuth testing remain unverified prerequisites.
+- [ ] Stages D–H: applicant workflows, discovery/requests,
   private/shared cases, later approved features, and device/release validation.
   Resolve privacy-withdrawal discoverability and other listed backend contract
   gaps before the affected feature; do not silently change migrations.

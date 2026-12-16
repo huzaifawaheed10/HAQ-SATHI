@@ -115,4 +115,10 @@ The Kotlin incremental cache failure was caused by the project on `D:` and the d
 - Cleanup safeguards should verify exact generated notification and audit IDs and reviewed row contents, not only aggregate counts or recipients. Capture Auth child dependencies and preserve platform migration metadata. Lock the relevant tables before checking mutable state; a lock privilege inventory and read-only preview cannot establish that a destructive transaction will execute or commit. A client disconnect during commit requires read-only investigation rather than automatic retry.
 - On this Windows setup, direct `.ps1` execution is blocked by execution policy. A verified `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ...` invocation limits the override to that process and does not alter machine policy.
 
+- OAuth browser launch success is not a successful login; only a later SDK
+  session event establishes authentication. Dismissing a waiting state cannot
+  cancel an external browser, so later session events must still be handled.
+  Control asynchronous restoration explicitly in tests instead of assuming a
+  completed future will remain in its initializing state until the assertion.
+
 - The approved atomic synthetic cleanup completed with expected DELETE counts and a recorded COMMIT. Independently compare before/after platform migration-record fingerprints as well as application schema/privilege fingerprints; checking Auth user and application row counts alone does not establish platform metadata preservation. A successful destructive operation still needs separate read-only verification and retained evidence.

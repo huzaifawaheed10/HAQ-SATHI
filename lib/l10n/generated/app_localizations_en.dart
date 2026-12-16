@@ -27,4 +27,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bootstrapInitFailed =>
       'HaqSathi could not start its development service. Check your connection and try restarting the app.';
+
+  @override
+  String get authInvalidCredentials =>
+      'Unable to sign in. Check your details and try again.';
+
+  @override
+  String get authNetworkFailure =>
+      'Connection unavailable. Check your connection and try again.';
+
+  @override
+  String get authRateLimited => 'Too many attempts. Please wait and try again.';
+
+  @override
+  String get authSessionExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get authProviderUnavailable =>
+      'The sign-in provider could not be opened. Please try again.';
+
+  @override
+  String get authUnexpectedFailure => 'Unable to continue. Please try again.';
 }

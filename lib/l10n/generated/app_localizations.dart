@@ -124,6 +124,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'HaqSathi could not start its development service. Check your connection and try restarting the app.'**
   String get bootstrapInitFailed;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to sign in. Check your details and try again.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authNetworkFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection unavailable. Check your connection and try again.'**
+  String get authNetworkFailure;
+
+  /// No description provided for @authRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait and try again.'**
+  String get authRateLimited;
+
+  /// No description provided for @authSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get authSessionExpired;
+
+  /// No description provided for @authProviderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in provider could not be opened. Please try again.'**
+  String get authProviderUnavailable;
+
+  /// No description provided for @authUnexpectedFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to continue. Please try again.'**
+  String get authUnexpectedFailure;
 }
 
 class _AppLocalizationsDelegate

@@ -1,9 +1,31 @@
 # Flutter–Supabase integration plan
 
-Status: Stage A accepted; Stage B safe development bootstrap implemented and
-awaiting owner review. Database foundation is complete for development purposes
-on `haqsathi-app` (`sobgiohswfmnifhkynbu`). Stage C and any hosted writes,
-provider configuration or migrations require separate approval.
+Status: Stages A and B accepted. Stage C1 implements the offline-tested OAuth
+authentication foundation; C2 route guards and C3 screens require separate
+approval. Database foundation is complete for development purposes on
+`haqsathi-app` (`sobgiohswfmnifhkynbu`). Hosted provider changes and migrations
+require separate approval.
+
+## Stage C1 — authentication foundation
+
+Google and Facebook are the only implemented providers. Email/password is
+excluded, and phone OTP remains deferred. The domain repository exposes only
+session identity and safe failures; its Supabase adapter maps SDK events,
+restores sessions, launches OAuth and signs out locally. Riverpod observes
+events, handles expiry and refresh, suppresses duplicate submissions and stale
+responses, and disposes its subscription. Launching or dismissing the browser
+wait does not prove authentication or cancel the external browser. A subsequent
+SDK session event remains authoritative. The controller never grants a role or
+consent; C2 must obtain those from the existing server-authoritative contract.
+
+Tests use fake repositories and a mocked launcher; no hosted sign-in was run.
+`flutter gen-l10n` and `flutter analyze --no-pub` passed, and the full offline
+Flutter suite passed 32 tests, including the existing 14 bootstrap tests.
+Before a real Android OAuth test, separately review and configure the development
+provider credentials, callback/deep link, redirect allowlist and provider costs,
+and approve a synthetic account lifecycle. No redirects, provider settings or
+live authentication are claimed verified here. Keep the privacy-withdrawal and
+case-sharing contract gaps below as gates for their affected later stages.
 
 ## Stage A Flutter baseline (historical)
 
