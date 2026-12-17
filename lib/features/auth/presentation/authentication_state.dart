@@ -1,5 +1,6 @@
 import '../domain/authentication_failure.dart';
 import '../domain/authentication_repository.dart';
+import '../domain/oauth_attempt.dart';
 
 sealed class AuthenticationState {
   const AuthenticationState();
@@ -15,8 +16,9 @@ final class AuthenticationUnauthenticated extends AuthenticationState {
 
 /// This represents an SDK session, not an authorized role or current consent.
 final class AuthenticationAuthenticated extends AuthenticationState {
-  const AuthenticationAuthenticated(this.identity);
+  const AuthenticationAuthenticated(this.identity, {this.attempt});
   final AuthenticationIdentity identity;
+  final OAuthAttempt? attempt;
 }
 
 enum AuthenticationOperation { signIn, signOut }
@@ -30,6 +32,11 @@ final class AuthenticationInProgress extends AuthenticationState {
 final class AuthenticationAwaitingProvider extends AuthenticationState {
   const AuthenticationAwaitingProvider(this.provider);
   final AuthenticationProvider provider;
+}
+
+/// The browser may remain open even after the local choice was abandoned.
+final class AuthenticationProviderAbandoned extends AuthenticationState {
+  const AuthenticationProviderAbandoned();
 }
 
 final class AuthenticationRecoverableFailure extends AuthenticationState {

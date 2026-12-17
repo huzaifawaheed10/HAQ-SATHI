@@ -25,6 +25,7 @@ class BootstrapErrorApp extends StatelessWidget {
             BootstrapFailure.project => text.bootstrapWrongProject,
             BootstrapFailure.publishableKey => text.bootstrapWrongKey,
             BootstrapFailure.initialization => text.bootstrapInitFailed,
+            BootstrapFailure.unsupportedBuild => text.bootstrapUnsupportedBuild,
           };
           return Scaffold(
             body: SafeArea(

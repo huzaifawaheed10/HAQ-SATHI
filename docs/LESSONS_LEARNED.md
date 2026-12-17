@@ -122,3 +122,15 @@ The Kotlin incremental cache failure was caused by the project on `D:` and the d
   completed future will remain in its initializing state until the assertion.
 
 - The approved atomic synthetic cleanup completed with expected DELETE counts and a recorded COMMIT. Independently compare before/after platform migration-record fingerprints as well as application schema/privilege fingerprints; checking Auth user and application row counts alone does not establish platform metadata preservation. A successful destructive operation still needs separate read-only verification and retained evidence.
+
+# OAuth review follow-up — 17 December 2026
+
+- A callback's exact scheme and path alone do not imply a PKCE-only response.
+  Inspect the installed SDK parser and validate allowed response shapes before
+  forwarding a URI. Do not log callback URLs or token-bearing parameters.
+- Clearing a persisted OAuth choice is insufficient if a stateful widget still
+  displays the old selection. Exercise cancellation and expiry through the UI.
+- Local time-based expiry cannot physically delete data while a process is
+  stopped. Distinguish logical expiry, retained bytes and platform backup rules.
+- A development URL pin is not a release guard. Test the Android variant gate
+  and independently prevent non-debug initialization of development services.

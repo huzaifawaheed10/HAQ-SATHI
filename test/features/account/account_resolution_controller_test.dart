@@ -1,0 +1,217 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
+import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
+import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
+import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
+import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
+
+import '../../support/fake_oauth_attempt_store.dart';
+
+class FakeAuth implements AuthenticationRepository {
+  final events = StreamController<AuthenticationEvent>.broadcast(sync: true);
+  Completer<AuthenticationIdentity?>? restoration;
+  @override
+  Stream<AuthenticationEvent> get changes => events.stream;
+  @override
+  Future<AuthenticationIdentity?> restoreSession() =>
+      restoration?.future ?? Future.value(null);
+  @override
+  Future<void> signOut() async {}
+  @override
+  Future<void> startSignIn(AuthenticationProvider provider) async {}
+}
+
+class FakeAccounts implements AccountStatusRepository {
+  final calls = <Completer<AccountStatus>>[];
+  @override
+  Future<AccountStatus> getMyAccountStatus() {
+    final call = Completer<AccountStatus>();
+    calls.add(call);
+    return call.future;
+  }
+}
+
+const citizen = AccountStatus(
+  role: AccountRole.citizen,
+  isActive: true,
+  lawyerStatus: null,
+  requiredConsentVersion: 'privacy-safety-v1',
+  hasCurrentConsent: true,
+);
+
+void main() {
+  late FakeAuth auth;
+  late FakeAccounts accounts;
+  late ProviderContainer container;
+  late ProviderSubscription<AccountResolutionState> subscription;
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+  setUp(() {
+    auth = FakeAuth();
+    accounts = FakeAccounts();
+    container = ProviderContainer(
+      overrides: [
+        authenticationRepositoryProvider.overrideWithValue(auth),
+        oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+        accountStatusRepositoryProvider.overrideWithValue(accounts),
+      ],
+    );
+    subscription = container.listen(
+      accountResolutionProvider,
+      (_, _) {},
+      fireImmediately: true,
+    );
+  });
+
+  tearDown(() async {
+    subscription.close();
+    container.dispose();
+    await auth.events.close();
+  });
+
+  test('signed-out restoration avoids the status RPC', () async {
+    await settle();
+    expect(container.read(accountResolutionProvider), isA<AccountSignedOut>());
+    expect(accounts.calls, isEmpty);
+  });
+
+  test('restored session loads account status before becoming ready', () async {
+    final restoredAuth = FakeAuth()
+      ..restoration = Completer<AuthenticationIdentity?>();
+    final restoredAccounts = FakeAccounts();
+    final restoredContainer = ProviderContainer(
+      overrides: [
+        authenticationRepositoryProvider.overrideWithValue(restoredAuth),
+        oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+        accountStatusRepositoryProvider.overrideWithValue(restoredAccounts),
+      ],
+    );
+    final listener = restoredContainer.listen(
+      accountResolutionProvider,
+      (_, _) {},
+    );
+    expect(
+      restoredContainer.read(accountResolutionProvider),
+      isA<AccountLoading>(),
+    );
+    restoredAuth.restoration!.complete(
+      const AuthenticationIdentity('restored-user'),
+    );
+    await settle();
+    expect(restoredAccounts.calls, hasLength(1));
+    expect(
+      restoredContainer.read(accountResolutionProvider),
+      isA<AccountLoading>(),
+    );
+    restoredAccounts.calls.single.complete(citizen);
+    await settle();
+    expect(
+      (restoredContainer.read(
+        accountResolutionProvider,
+      ) as AccountReady).userId,
+      'restored-user',
+    );
+    listener.close();
+    restoredContainer.dispose();
+    await restoredAuth.events.close();
+  });
+
+  test('authenticated event resolves account status before ready', () async {
+    await settle();
+    auth.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('user-a')),
+    );
+    expect(container.read(accountResolutionProvider), isA<AccountLoading>());
+    await settle();
+    expect(accounts.calls, hasLength(1));
+    accounts.calls.single.complete(citizen);
+    await settle();
+    final ready = container.read(accountResolutionProvider) as AccountReady;
+    expect(ready.userId, 'user-a');
+    expect(ready.account.role, AccountRole.citizen);
+  });
+
+  test('failed status fetch is recoverable and retry resolves again', () async {
+    await settle();
+    auth.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('user-a')),
+    );
+    await settle();
+    accounts.calls.single.completeError(Exception('private backend detail'));
+    await settle();
+    expect(
+      container.read(accountResolutionProvider),
+      isA<AccountResolutionError>(),
+    );
+    container.read(accountResolutionProvider.notifier).retry();
+    expect(container.read(accountResolutionProvider), isA<AccountLoading>());
+    accounts.calls.last.complete(citizen);
+    await settle();
+    expect(container.read(accountResolutionProvider), isA<AccountReady>());
+  });
+
+  test('identity changes and sign-out discard stale results', () async {
+    await settle();
+    auth.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('user-a')),
+    );
+    await settle();
+    auth.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('user-b')),
+    );
+    await settle();
+    accounts.calls.first.complete(citizen);
+    await settle();
+    expect(container.read(accountResolutionProvider), isA<AccountLoading>());
+    accounts.calls.last.complete(citizen);
+    await settle();
+    expect(
+      (container.read(accountResolutionProvider) as AccountReady).userId,
+      'user-b',
+    );
+    auth.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('user-b')),
+    );
+    await settle();
+    auth.events.add(const AuthenticationEvent.signedOut());
+    accounts.calls.last.complete(citizen);
+    await settle();
+    expect(container.read(accountResolutionProvider), isA<AccountSignedOut>());
+  });
+
+  test('token refresh re-resolves server authority', () async {
+    await settle();
+    auth.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('user-a')),
+    );
+    await settle();
+    accounts.calls.single.complete(citizen);
+    await settle();
+    auth.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('user-a')),
+    );
+    expect(container.read(accountResolutionProvider), isA<AccountLoading>());
+    await settle();
+    accounts.calls.last.complete(
+      const AccountStatus(
+        role: AccountRole.citizen,
+        isActive: false,
+        lawyerStatus: null,
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: false,
+      ),
+    );
+    await settle();
+    expect(
+      (container.read(
+        accountResolutionProvider,
+      ) as AccountReady).account.isActive,
+      isFalse,
+    );
+    expect(accounts.calls, hasLength(2));
+  });
+}

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/supabase_authentication_repository.dart';
+import '../data/oauth_attempt_store.dart';
 import '../domain/authentication_failure.dart';
 import '../domain/authentication_repository.dart';
+import '../domain/oauth_attempt.dart';
 import 'authentication_state.dart';
 
 final authenticationControllerProvider =
@@ -12,31 +14,41 @@ final authenticationControllerProvider =
       AuthenticationController.new,
     );
 
+/// Injectable clock keeps expiry behavior testable without changing device time.
+final oauthClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 /// Manages SDK session state only; authorization remains server-authoritative.
 final class AuthenticationController extends Notifier<AuthenticationState> {
   int _revision = 0;
   AuthenticationOperation? _operation;
   Timer? _expiryTimer;
+  Timer? _attemptTimer;
+  OAuthAttempt? _attempt;
+  late Future<void> _attemptReady;
+  Future<void> _storageWrites = Future.value();
+  bool _canBindAttempt = false;
 
   @override
   AuthenticationState build() {
     final repository = ref.watch(authenticationRepositoryProvider);
     final revision = ++_revision;
+    _attemptReady = _loadAttempt();
     _operation = null;
     _expiryTimer?.cancel();
     final subscription = repository.changes.listen(
       _onEvent,
       onError: (Object error, StackTrace stackTrace) {
         if (!ref.mounted) return;
-        _revision++;
+        final revision = ++_revision;
         _operation = null;
         _expiryTimer?.cancel();
-        _setFailure(safeAuthenticationFailure(error));
+        unawaited(_handleStreamFailure(error, revision));
       },
     );
     ref.onDispose(() {
       _revision++;
       _expiryTimer?.cancel();
+      _attemptTimer?.cancel();
       unawaited(subscription.cancel());
     });
     unawaited(_restore(repository, revision));
@@ -44,18 +56,102 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
   }
 
   bool _current(int revision) => ref.mounted && _revision == revision;
+  DateTime _now() => ref.read(oauthClockProvider)().toUtc();
+
+  Future<void> _handleStreamFailure(Object error, int revision) async {
+    try {
+      await _attemptReady;
+      if (!_current(revision)) return;
+      if (_attempt != null && _attempt!.userId == null) {
+        await _saveAttempt(_attempt!.abandon());
+      }
+      if (_current(revision)) _setFailure(safeAuthenticationFailure(error));
+    } catch (_) {
+      if (_current(revision)) {
+        _setFailure(
+          const AuthenticationFailure(AuthenticationFailureKind.unexpected),
+        );
+      }
+    }
+  }
+
+  Future<void> _loadAttempt() async {
+    final store = ref.read(oauthAttemptStoreProvider);
+    _attempt = await store.read();
+    if (_attempt != null &&
+        !_attempt!.abandoned &&
+        !_attempt!.validAt(_now())) {
+      _attempt = _attempt!.userId == null ? _attempt!.abandon() : null;
+      if (_attempt == null) {
+        await store.clear();
+      } else {
+        await store.write(_attempt!);
+      }
+    }
+    _scheduleAttemptExpiry();
+  }
+
+  Future<void> _saveAttempt(OAuthAttempt? value) {
+    _attempt = value;
+    final store = ref.read(oauthAttemptStoreProvider);
+    final write = _storageWrites.then(
+      (_) => value == null ? store.clear() : store.write(value),
+    );
+    // Later writes must still run after an earlier storage error.
+    _storageWrites = write.catchError((Object _) {});
+    _scheduleAttemptExpiry();
+    return write;
+  }
+
+  void _scheduleAttemptExpiry() {
+    _attemptTimer?.cancel();
+    final attempt = _attempt;
+    if (attempt == null || attempt.abandoned || !ref.mounted) return;
+    final remaining = attempt.startedAt
+        .add(const Duration(minutes: 30))
+        .difference(_now());
+    _attemptTimer = Timer(remaining.isNegative ? Duration.zero : remaining, () {
+      if (!ref.mounted || !identical(_attempt, attempt)) return;
+      unawaited(_expireAttempt(attempt));
+    });
+  }
+
+  Future<void> _expireAttempt(OAuthAttempt attempt) async {
+    try {
+      if (!identical(_attempt, attempt)) return;
+      await _saveAttempt(attempt.userId == null ? attempt.abandon() : null);
+      if (!ref.mounted) return;
+      final current = state;
+      if (current is AuthenticationProviderAbandoned ||
+          current is AuthenticationAwaitingProvider) {
+        _setSignedOutState();
+      } else if (current is AuthenticationAuthenticated) {
+        state = AuthenticationAuthenticated(current.identity);
+      }
+    } catch (_) {
+      if (ref.mounted) {
+        _setFailure(
+          const AuthenticationFailure(AuthenticationFailureKind.unexpected),
+        );
+      }
+    }
+  }
 
   Future<void> _restore(
     AuthenticationRepository repository,
     int revision,
   ) async {
     try {
+      await _attemptReady;
       final identity = await repository.restoreSession();
       if (!_current(revision)) return;
       if (identity == null) {
-        state = const AuthenticationUnauthenticated();
+        if (_attempt?.userId != null) await _saveAttempt(null);
+        if (!_current(revision)) return;
+        _canBindAttempt = true;
+        _setSignedOutState();
       } else {
-        _setAuthenticated(identity);
+        await _acceptIdentity(identity, revision, restored: true);
       }
     } catch (error) {
       if (_current(revision)) _setFailure(safeAuthenticationFailure(error));
@@ -63,9 +159,14 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
   }
 
   void retryRestoration() {
-    if (_operation != null || state is AuthenticationAwaitingProvider) return;
+    if (_operation != null ||
+        state is AuthenticationAwaitingProvider ||
+        state is AuthenticationProviderAbandoned) {
+      return;
+    }
     _expiryTimer?.cancel();
     state = const AuthenticationInitializing();
+    _attemptReady = _loadAttempt();
     unawaited(
       _restore(ref.read(authenticationRepositoryProvider), ++_revision),
     );
@@ -79,32 +180,103 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
       return;
     }
     _revision++;
+    final revision = _revision;
     _operation = null;
     _expiryTimer?.cancel();
-    switch (event.kind) {
-      case AuthenticationEventKind.authenticated:
-        final identity = event.identity;
-        if (identity == null) {
+    state = const AuthenticationInitializing();
+    unawaited(_handleEvent(event, revision));
+  }
+
+  Future<void> _handleEvent(AuthenticationEvent event, int revision) async {
+    try {
+      await _attemptReady;
+      if (!_current(revision)) return;
+      switch (event.kind) {
+        case AuthenticationEventKind.authenticated:
+          final identity = event.identity;
+          if (identity == null) {
+            _setFailure(
+              const AuthenticationFailure(AuthenticationFailureKind.unexpected),
+            );
+          } else {
+            await _acceptIdentity(
+              identity,
+              revision,
+              restored: !event.isSignIn,
+            );
+          }
+        case AuthenticationEventKind.signedOut:
+          _canBindAttempt = true;
+          if (_attempt?.userId != null) await _saveAttempt(null);
+          if (_current(revision)) _setSignedOutState();
+        case AuthenticationEventKind.sessionExpired:
+          if (_attempt?.userId != null) await _saveAttempt(null);
+          if (!_current(revision)) return;
           _setFailure(
-            const AuthenticationFailure(AuthenticationFailureKind.unexpected),
+            const AuthenticationFailure(
+              AuthenticationFailureKind.sessionExpired,
+            ),
           );
-        } else {
-          _setAuthenticated(identity);
-        }
-      case AuthenticationEventKind.signedOut:
-        state = const AuthenticationUnauthenticated();
-      case AuthenticationEventKind.sessionExpired:
+      }
+    } catch (_) {
+      if (_current(revision)) {
         _setFailure(
-          const AuthenticationFailure(AuthenticationFailureKind.sessionExpired),
+          const AuthenticationFailure(AuthenticationFailureKind.unexpected),
         );
+      }
     }
+  }
+
+  void _setSignedOutState() {
+    final attempt = _attempt;
+    if (attempt == null || (attempt.abandoned && attempt.released)) {
+      state = const AuthenticationUnauthenticated();
+    } else if (attempt.abandoned) {
+      state = const AuthenticationProviderAbandoned();
+    } else if (!attempt.validAt(_now())) {
+      state = const AuthenticationProviderAbandoned();
+    } else {
+      state = AuthenticationAwaitingProvider(
+        AuthenticationProvider.values.byName(attempt.provider),
+      );
+    }
+  }
+
+  Future<void> _acceptIdentity(
+    AuthenticationIdentity identity,
+    int revision, {
+    bool restored = false,
+  }) async {
+    final attempt = _attempt;
+    if (attempt != null) {
+      if (!attempt.validAt(_now()) ||
+          attempt.abandoned ||
+          (attempt.intent == null &&
+              !(attempt.uncertain && attempt.userId != null))) {
+        await _saveAttempt(null);
+      } else if ((attempt.userId != null &&
+              attempt.userId != identity.userId) ||
+          (attempt.userId == null && (restored || !_canBindAttempt))) {
+        // A session without a confidently attributable return cannot inherit
+        // the previous choice, including on a cold start or account switch.
+        await _saveAttempt(attempt.requireNewChoice(identity.userId));
+      } else if (attempt.userId == null) {
+        await _saveAttempt(
+          attempt.uncertain
+              ? attempt.requireNewChoice(identity.userId)
+              : attempt.bind(identity.userId),
+        );
+      }
+      if (!_current(revision)) return;
+    }
+    _setAuthenticated(identity);
   }
 
   void _setAuthenticated(AuthenticationIdentity identity) {
     _expiryTimer?.cancel();
     final expiresAt = identity.expiresAt;
     if (expiresAt != null) {
-      final remaining = expiresAt.difference(DateTime.now().toUtc());
+      final remaining = expiresAt.difference(_now());
       if (remaining <= Duration.zero) {
         _setFailure(
           const AuthenticationFailure(AuthenticationFailureKind.sessionExpired),
@@ -121,18 +293,31 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
         );
       });
     }
-    state = AuthenticationAuthenticated(identity);
+    final attempt = _attempt;
+    state = AuthenticationAuthenticated(
+      identity,
+      attempt:
+          attempt != null &&
+              attempt.validAt(_now()) &&
+              attempt.userId == identity.userId
+          ? attempt
+          : null,
+    );
   }
 
   void _setFailure(AuthenticationFailure failure) {
     state = AuthenticationRecoverableFailure(failure.kind);
   }
 
-  Future<void> signIn(AuthenticationProvider provider) async {
+  Future<void> signIn(
+    AuthenticationProvider provider, {
+    RegistrationIntent? intent,
+  }) async {
     if (_operation != null ||
         state is AuthenticationInitializing ||
         state is AuthenticationAuthenticated ||
-        state is AuthenticationAwaitingProvider) {
+        state is AuthenticationAwaitingProvider ||
+        state is AuthenticationProviderAbandoned) {
       return;
     }
     _expiryTimer?.cancel();
@@ -140,20 +325,97 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
     final revision = ++_revision;
     state = const AuthenticationInProgress(AuthenticationOperation.signIn);
     try {
+      await _attemptReady;
+      if (!_current(revision)) return;
+      if (_attempt != null && !(_attempt!.abandoned && _attempt!.released)) {
+        _setSignedOutState();
+        return;
+      }
+      final attempt = OAuthAttempt(
+        startedAt: _now(),
+        provider: provider.name,
+        intent: intent,
+        uncertain: _attempt?.released ?? false,
+      );
+      await _saveAttempt(attempt);
+      if (!_current(revision)) return;
+      _canBindAttempt = true;
       await ref.read(authenticationRepositoryProvider).startSignIn(provider);
-      if (_current(revision)) state = AuthenticationAwaitingProvider(provider);
+      if (_current(revision)) {
+        if (_attempt?.abandoned == true) {
+          _setSignedOutState();
+        } else {
+          state = AuthenticationAwaitingProvider(provider);
+        }
+      }
     } catch (error) {
-      if (_current(revision)) _setFailure(safeAuthenticationFailure(error));
+      if (_current(revision)) {
+        // The browser might already have opened before a launcher exception.
+        if (_attempt != null) {
+          try {
+            await _saveAttempt(_attempt!.abandon());
+          } catch (_) {}
+        }
+        if (_current(revision)) _setFailure(safeAuthenticationFailure(error));
+      }
     } finally {
       if (_current(revision)) _operation = null;
     }
   }
 
   /// Clears the UI's waiting state; it cannot cancel an already-open browser.
-  void dismissProviderWait() {
+  Future<void> dismissProviderWait() async {
     if (state is! AuthenticationAwaitingProvider) return;
-    _revision++;
-    state = const AuthenticationUnauthenticated();
+    final revision = ++_revision;
+    state = const AuthenticationInProgress(AuthenticationOperation.signIn);
+    try {
+      final attempt = _attempt;
+      if (attempt != null) await _saveAttempt(attempt.abandon());
+      if (_current(revision)) _setSignedOutState();
+    } catch (_) {
+      if (_current(revision)) {
+        _setFailure(
+          const AuthenticationFailure(AuthenticationFailureKind.unexpected),
+        );
+      }
+    }
+  }
+
+  /// User attests the external browser was closed; its late result is still
+  /// treated as ambiguous and can never carry a previously chosen intent.
+  Future<void> acknowledgeBrowserClosed() async {
+    if (state is! AuthenticationProviderAbandoned || _attempt == null) return;
+    final revision = ++_revision;
+    state = const AuthenticationInProgress(AuthenticationOperation.signIn);
+    try {
+      await _saveAttempt(_attempt!.release());
+      if (_current(revision)) _setSignedOutState();
+    } catch (_) {
+      if (_current(revision)) {
+        _setFailure(
+          const AuthenticationFailure(AuthenticationFailureKind.unexpected),
+        );
+      }
+    }
+  }
+
+  /// Confirmation only consumes the hint; it never calls a role-changing RPC.
+  Future<void> clearRegistrationIntent() async {
+    final current = state;
+    if (current is! AuthenticationAuthenticated) return;
+    final revision = ++_revision;
+    try {
+      await _saveAttempt(null);
+      if (_current(revision)) {
+        state = AuthenticationAuthenticated(current.identity);
+      }
+    } catch (_) {
+      if (_current(revision)) {
+        _setFailure(
+          const AuthenticationFailure(AuthenticationFailureKind.unexpected),
+        );
+      }
+    }
   }
 
   Future<void> signOut() async {
@@ -163,8 +425,14 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
     final revision = ++_revision;
     state = const AuthenticationInProgress(AuthenticationOperation.signOut);
     try {
+      await _attemptReady;
+      if (_attempt != null) {
+        await _saveAttempt(
+          _attempt!.userId == null ? _attempt!.abandon() : null,
+        );
+      }
       await ref.read(authenticationRepositoryProvider).signOut();
-      if (_current(revision)) state = const AuthenticationUnauthenticated();
+      if (_current(revision)) _setSignedOutState();
     } catch (error) {
       if (_current(revision)) _setFailure(safeAuthenticationFailure(error));
     } finally {

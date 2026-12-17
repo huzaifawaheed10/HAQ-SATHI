@@ -31,10 +31,19 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // No release signing or identity has been approved.
         }
+    }
+}
+
+// Only the debug build has an approved application identity. The release
+// identity remains an explicit release decision.
+androidComponents {
+    beforeVariants(selector().all()) { variant ->
+        if (variant.buildType != "debug") variant.enable = false
+    }
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.applicationId.set("com.huzaifawaheed.haqsathi.dev")
     }
 }
 

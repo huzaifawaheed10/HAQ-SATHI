@@ -4,4 +4,18 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Development auth/session state must not enter cloud backups. -->
+    <application android:allowBackup="false">
+        <activity android:name=".MainActivity">
+            <!-- Supabase's app_links listener owns the callback, not GoRouter. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.huzaifawaheed.haqsathi.dev"
+                    android:host="auth" android:path="/callback" />
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>

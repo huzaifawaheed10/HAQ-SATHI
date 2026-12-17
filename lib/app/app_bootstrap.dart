@@ -1,6 +1,14 @@
+import 'package:flutter/foundation.dart';
+
 import '../core/config/supabase_config.dart';
 
-enum BootstrapFailure { missingConfig, project, publishableKey, initialization }
+enum BootstrapFailure {
+  missingConfig,
+  project,
+  publishableKey,
+  initialization,
+  unsupportedBuild,
+}
 
 /// Validates before initialization and does not propagate SDK error details.
 Future<BootstrapFailure?> initializeAppSupabase({
@@ -8,7 +16,9 @@ Future<BootstrapFailure?> initializeAppSupabase({
   required String publishableKey,
   required Future<void> Function(SupabaseConfig config) initialize,
   SupabaseConfigValidator validator = const SupabaseConfigValidator(),
+  bool developmentBuild = kDebugMode,
 }) async {
+  if (!developmentBuild) return BootstrapFailure.unsupportedBuild;
   final SupabaseConfig config;
   try {
     config = validator.validate(url: url, publishableKey: publishableKey);

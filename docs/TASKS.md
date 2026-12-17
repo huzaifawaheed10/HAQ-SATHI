@@ -16,6 +16,49 @@ Phase 0 baseline approved by the owner on 2026-12-14. Phase 1 app bootstrap and 
 
 ## Flutter–Supabase integration preparation (Stage A)
 
+- [~] Registration/OAuth review corrections: constrained debug callback
+  parsing; cleared stale visible choices; added explicit post-consent choice
+  recovery; disabled non-debug Android variants and non-debug development
+  initialization; disabled Android debug cloud backup; copied and hash-verified
+  the four real-device screenshots into the ignored evidence folder. The
+  owner has approved allowing Google or Facebook sign-in to create a Citizen
+  account for a person without one. Existing server roles remain authoritative.
+  No hosted changes, live OAuth, migrations, RLS or RPC changes were made;
+  signup settings and live behavior still require separately approved testing.
+- [~] The English and Urdu social-entry notice now explains that continuing
+  may create a Citizen account. The authentication controller, provider
+  configuration and server-authoritative role boundaries are unchanged. A
+  fake-backed widget regression checks the notice in both entry modes and
+  languages without launching a provider.
+- [x] Social-entry wording verification: `flutter gen-l10n` and
+  `flutter analyze --no-pub` passed; the full Flutter suite passed 83 tests.
+  No live OAuth, account creation or provider-setting change was performed.
+- [x] Correction checks: Flutter localization generation and analyzer passed;
+  the full fake-backed Flutter suite passed 82 tests. The debug Android build
+  succeeded and its merged manifest has the development package, scoped callback
+  and `allowBackup=false`. An attempted release APK build failed as intended
+  (exit 1, no release APK); runtime initialization also rejects non-debug mode.
+
+- [~] Owner-approved registration intent and Android debug callback follow-up:
+  local citizen/lawyer hints, explicit post-consent confirmation and safety
+  handling for browser cancellation, expiry, ambiguous returns and account
+  switches are implemented for review. Lawyer applications are not submitted.
+  Android debug uses the approved development ID and a matching debug-only
+  callback; release identity and verified HTTPS links remain undecided. No
+  provider settings, real sign-in, Auth users, hosted writes or migrations were
+  changed. See `FLUTTER_INTEGRATION_PLAN.md` for setup and limitations.
+  The 30-minute expiry is enforced while running and at next launch; if the
+  process is stopped, stale preference bytes can remain until the next launch.
+- [x] Local verification: `flutter gen-l10n` exit 0; `flutter analyze --no-pub`
+  exit 0 with no issues; the complete fake-backed Flutter suite passed 76 tests.
+  These tests do not verify live OAuth or Android callback delivery.
+- [x] Android debug APK built and installed as a separate development package on
+  the wireless Android 16 phone. The branded start, signed-out entry, role cards
+  and selected Lawyer state were visually inspected without opening a provider.
+  The first immediate PID check ran before process startup finished; a later
+  check confirmed the app process and resumed activity. Live callbacks and
+  authenticated states remain unverified.
+
 - [x] Owner accepted the completed database foundation for development.
 - [x] Reviewed the approved product flows, architecture, database contracts,
   four migration sources, Flutter shell, dependencies, local configuration and
@@ -44,9 +87,62 @@ Phase 0 baseline approved by the owner on 2026-12-14. Phase 1 app bootstrap and 
   including the 14 Stage B tests. Fakes cover provider launches, failures,
   session changes, cancellation of the waiting UI, races and disposal. This
   does not verify device callbacks or provider configuration.
-- [ ] Stage C2 route/role/consent gates and C3 screens require separate approval.
-  Provider setup, redirect/deep-link handling, costs and authorized synthetic
-  Android OAuth testing remain unverified prerequisites.
+- [x] Owner approved Stage C2: implemented server account-status resolution,
+  fail-closed response parsing, retry, auth/session and foreground rechecks,
+  and stable GoRouter refresh with role/active/consent policy. The only real
+  route remains the branded public `/`; unknown paths return there. The policy
+  is verified with a test-only protected route, not production role screens.
+  `flutter analyze --no-pub` passed with no issues and the complete offline
+  Flutter suite passed 48 tests. No live Auth/RPC call or hosted write occurred.
+- [x] Owner accepted Stage C2 and approved Stage C3. Implemented branded
+  Google/Facebook entry, provider waiting/cancellation guidance, retryable
+  account states, restricted account and sign-out states, and explicit
+  development-only consent through the existing RPC. Unknown versions fail
+  closed; decline records nothing; success triggers a fresh status read.
+- [x] C3 verification: `flutter gen-l10n` exit 0; `flutter analyze --no-pub`
+  exit 0 with no issues; `flutter test --no-pub
+  --dart-define-from-file=supabase.local.json` exit 0 with 56 tests passed.
+  The six consent paragraphs exactly match the development-approved text.
+  Widget tests include a narrow Urdu locale and fake OAuth/consent operations.
+- [x] Android device review: the real debug app built, installed and launched
+  on the wireless 23129RN51X (Android 16); Supabase initialization completed
+  using the development configuration. Captured its start and signed-out auth
+  screens. A separately installed, Git-ignored demo used only in-memory fakes
+  to capture waiting, loading, error, inactive, suspended and consent states,
+  including Urdu/dark mode and scrolling. The owner reviewed the demo; the
+  saved real debug APK was reinstalled successfully. The installed package
+  hash could not be read independently. No OAuth or consent write was initiated.
+  Device checks used 720×1650 pixels, density 320 and text scale 1.0; other
+  scales and actual authenticated backend behavior remain unverified. Debug
+  startup reported skipped frames; release performance was not measured.
+- [ ] Owner review of Stage C3. Role-registration intent and application
+  onboarding, role workspaces, provider setup, deep links, costs, reviewed Urdu
+  consent and authorized synthetic Android OAuth testing remain outstanding.
+  The reference lacks status/error screen frames; their visual treatment needs
+  design review. Privacy withdrawal and case-sharing contract gaps remain
+  later-stage gates. No hosted operation or live OAuth was performed.
+- [x] C2/C3 follow-up: preserved 12 Android screenshots in the Git-ignored
+  `local-evidence/device-review-2026-12/` folder, with real and simulated
+  captures separated and hash-verified. Active suspended lawyers with outdated
+  consent may now review and accept it; they remain restricted afterward.
+  Entry screens support a session-only English/Urdu switch. The approved
+  development consent wording is unchanged.
+- [x] Follow-up verification: `flutter analyze --no-pub` exited 0 with no
+  issues; the complete `flutter test --no-pub
+  --dart-define-from-file=supabase.local.json` suite exited 0 with 59 tests
+  passed. Tests cover suspended consent renewal and continued restriction,
+  inactive-account denial, and switching English/Urdu on entry and consent.
+- [x] The updated real debug app built, installed and launched on the wireless
+  Android phone. On its signed-out screen, English-to-Urdu-to-English switching
+  was verified without selecting an OAuth provider. Three additional real-app
+  screenshots were saved in the ignored evidence folder. The suspended-consent
+  flow was tested with fakes only; no live Auth user or consent write was used.
+- [x] Owner approved the registration-intent lifecycle and the Android
+  development identity and callback strategy. The local intent, role cards
+  and debug callback are implemented; the lawyer-application handoff remains
+  future work. The hosted redirect allowlist, provider setup and live OAuth
+  verification require separate approval. No provider or backend changes were
+  made.
 - [ ] Stages D–H: applicant workflows, discovery/requests,
   private/shared cases, later approved features, and device/release validation.
   Resolve privacy-withdrawal discoverability and other listed backend contract

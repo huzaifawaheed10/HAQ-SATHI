@@ -39,6 +39,19 @@ void main() {
     expect(called, isFalse);
   });
 
+  test('non-debug builds never initialize the development backend', () async {
+    var called = false;
+    final failure = await initializeAppSupabase(
+      url: developmentSupabaseUrl,
+      publishableKey: key,
+      validator: validator,
+      developmentBuild: false,
+      initialize: (_) async => called = true,
+    );
+    expect(failure, BootstrapFailure.unsupportedBuild);
+    expect(called, isFalse);
+  });
+
   test(
     'initialization errors are mapped without exposing SDK details',
     () async {

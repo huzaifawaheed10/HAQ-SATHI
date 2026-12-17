@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 import '../domain/authentication_failure.dart';
 import '../domain/authentication_repository.dart';
+import 'development_oauth_callback.dart';
 
 final authenticationRepositoryProvider = Provider<AuthenticationRepository>(
   (ref) => SupabaseAuthenticationRepository(ref.watch(supabaseClientProvider)),
@@ -84,7 +85,10 @@ final class SupabaseAuthenticationRepository
     final session = event.session;
     if (session == null) return const AuthenticationEvent.signedOut();
     if (session.isExpired) return const AuthenticationEvent.sessionExpired();
-    return AuthenticationEvent.authenticated(_identity(session));
+    return AuthenticationEvent.authenticated(
+      _identity(session),
+      isSignIn: event.event == AuthChangeEvent.signedIn,
+    );
   }
 
   AuthenticationIdentity _identity(Session session) => AuthenticationIdentity(
@@ -122,7 +126,12 @@ final class SupabaseAuthenticationRepository
       };
       final launched =
           await (launchOAuth?.call(sdkProvider) ??
-              _client.auth.signInWithOAuth(sdkProvider));
+              _client.auth.signInWithOAuth(
+                sdkProvider,
+                redirectTo: usesDevelopmentAndroidOAuthRedirect
+                    ? developmentAndroidOAuthRedirect
+                    : null,
+              ));
       if (!launched) {
         throw const AuthenticationFailure(
           AuthenticationFailureKind.providerUnavailable,

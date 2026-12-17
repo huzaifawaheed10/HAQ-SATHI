@@ -14,17 +14,24 @@ final class AuthenticationIdentity {
 enum AuthenticationEventKind { authenticated, signedOut, sessionExpired }
 
 final class AuthenticationEvent {
-  const AuthenticationEvent.authenticated(AuthenticationIdentity this.identity)
-    : kind = AuthenticationEventKind.authenticated;
+  const AuthenticationEvent.authenticated(
+    AuthenticationIdentity this.identity, {
+    this.isSignIn = true,
+  }) : kind = AuthenticationEventKind.authenticated;
   const AuthenticationEvent.signedOut()
     : kind = AuthenticationEventKind.signedOut,
-      identity = null;
+      identity = null,
+      isSignIn = false;
   const AuthenticationEvent.sessionExpired()
     : kind = AuthenticationEventKind.sessionExpired,
-      identity = null;
+      identity = null,
+      isSignIn = false;
 
   final AuthenticationEventKind kind;
   final AuthenticationIdentity? identity;
+
+  /// Refresh and other SDK events do not prove a new OAuth return.
+  final bool isSignIn;
 }
 
 /// No passwords, tokens, account roles or editable user metadata are exposed.
