@@ -12,6 +12,8 @@ import 'package:haqsathi/features/auth/data/supabase_authentication_repository.d
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
 import 'package:haqsathi/features/discovery/presentation/lawyer_portfolio_screen.dart';
+import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
+import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_oauth_attempt_store.dart';
@@ -81,7 +83,10 @@ void main() {
     directions = [];
   });
   tearDown(() => auth.events.close());
-  Future<void> start(WidgetTester tester) async {
+  Future<void> start(
+    WidgetTester tester, {
+    CitizenProfileRepository? profiles,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -90,6 +95,9 @@ void main() {
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           lawyerDirectoryRepositoryProvider.overrideWithValue(repo),
           lawyerPortfolioRepositoryProvider.overrideWithValue(repo),
+          citizenProfileRepositoryProvider.overrideWithValue(
+            profiles ?? FakeProfiles(),
+          ),
           officeDirectionsProvider.overrideWithValue((uri) async {
             directions.add(uri);
             return false;
@@ -455,6 +463,50 @@ void main() {
     expect(Theme.of(target).brightness, Brightness.dark);
     expect(find.text('وکلاء'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('directory search runs as you type and on the search key', (
+    tester,
+  ) async {
+    await start(tester);
+    await open(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'Lawy');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(repo.calls.last.query.name, 'Lawy');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Syn');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(repo.calls.last.query.name, 'Syn');
+  });
+  testWidgets('directory has no Search, Back or Sign out controls', (
+    tester,
+  ) async {
+    await start(tester);
+    await open(tester);
+    expect(find.text('Search'), findsNothing);
+    expect(find.byType(BackButton), findsNothing);
+    expect(
+      find.text(
+        'No emergency? You can still talk to a lawyer about any legal question.',
+      ),
+      findsOneWidget,
+    );
+  });
+  testWidgets('city pill shows the profile city', (tester) async {
+    await start(tester);
+    await open(tester);
+    expect(find.text('City One'), findsOneWidget);
+  });
+  testWidgets('city pill is hidden when the profile has no city', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      profiles: FakeProfiles()
+        ..first = const CitizenProfile(displayName: 'Test Citizen'),
+    );
+    await open(tester);
+    expect(find.text('City One'), findsNothing);
   });
   testWidgets('English portfolio biography keeps its direction in Urdu', (
     tester,

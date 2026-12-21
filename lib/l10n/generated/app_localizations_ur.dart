@@ -217,7 +217,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get directoryIntro =>
-      'ہنگامی صورت حال کے بغیر بھی آپ کسی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔ تلاش محدود کرنے کے لیے شہر منتخب کریں۔';
+      'ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔';
 
   @override
   String get directoryLoading => 'وکیل تلاش کیے جا رہے ہیں…';

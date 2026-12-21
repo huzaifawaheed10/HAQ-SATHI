@@ -64,7 +64,7 @@
   "directoryInvalidFee": "Enter a non-negative whole amount in PKR.",
   "directoryApply": "Search",
   "directoryReset": "Reset filters",
-  "directoryIntro": "You can talk to a lawyer about any legal question, even without an emergency. Choose a city to narrow your search.",
+  "directoryIntro": "No emergency? You can still talk to a lawyer about any legal question.",
   "directoryLoading": "Looking for lawyers…",
   "directoryError": "Lawyers could not be loaded. Check your connection and try again.",
   "directoryCategories": "Categories",

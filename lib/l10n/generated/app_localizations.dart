@@ -476,7 +476,7 @@ abstract class AppLocalizations {
   /// No description provided for @directoryIntro.
   ///
   /// In en, this message translates to:
-  /// **'You can talk to a lawyer about any legal question, even without an emergency. Choose a city to narrow your search.'**
+  /// **'No emergency? You can still talk to a lawyer about any legal question.'**
   String get directoryIntro;
 
   /// No description provided for @directoryLoading.
