@@ -162,7 +162,10 @@ class HaqLocationOffCard extends StatelessWidget {
 
 /// Marks legal or safety copy that has not been reviewed by a qualified reviewer.
 class HaqDraftBanner extends StatelessWidget {
-  const HaqDraftBanner({super.key});
+  const HaqDraftBanner({super.key, this.note});
+
+  /// Optional line shown under the draft title, such as what is not yet translated.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -180,14 +183,30 @@ class HaqDraftBanner extends StatelessWidget {
           const Icon(Icons.info_outline, color: Color(0xFF8A4B00)),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              ur
-                  ? 'مسودہ، ابھی قانونی جائزہ نہیں ہوا'
-                  : 'Draft, not yet legally reviewed',
-              style: const TextStyle(
-                color: Color(0xFF8A4B00),
-                fontWeight: FontWeight.w700,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  ur
+                      ? 'مسودہ، ابھی قانونی جائزہ نہیں ہوا'
+                      : 'Draft, not yet legally reviewed',
+                  style: const TextStyle(
+                    color: Color(0xFF8A4B00),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (note != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    note!,
+                    style: const TextStyle(
+                      color: Color(0xFF8A4B00),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],

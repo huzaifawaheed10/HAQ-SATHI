@@ -1,0 +1,237 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../app/widgets/entry_header.dart';
+import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
+import '../../auth/presentation/authentication_controller.dart';
+import '../../auth/presentation/authentication_state.dart';
+import '../../discovery/presentation/discovery_style.dart';
+import '../../profile/data/supabase_citizen_profile_repository.dart';
+
+/// The saved emergency contact from the citizen profile, or null when unset.
+final emergencyContactProvider = FutureProvider.autoDispose<String?>((
+  ref,
+) async {
+  final auth = ref.watch(authenticationControllerProvider);
+  if (auth is! AuthenticationAuthenticated) return null;
+  final profile = await ref
+      .read(citizenProfileRepositoryProvider)
+      .load(auth.identity.userId);
+  final phone = profile.emergencyPhone?.trim();
+  return phone == null || phone.isEmpty ? null : phone;
+}, retry: (_, _) => null);
+
+const _immediateSteps = <String>[
+  "Ask for the officer's name, rank and police station.",
+  'Ask what the specific charge or warrant is.',
+  'Do not sign blank or unread papers (Art. 13).',
+  'Insist on calling a family member or lawyer.',
+];
+
+const _recordItems = <String>[
+  "The officer's name, rank and station",
+  'Time and place of the stop',
+  'What was said and who saw it',
+];
+
+/// S08 Emergency Guide. Steps are design text pending legal review; helpline
+/// numbers are shown as unverified until official verification.
+class EmergencyGuideScreen extends ConsumerStatefulWidget {
+  const EmergencyGuideScreen({super.key});
+
+  @override
+  ConsumerState<EmergencyGuideScreen> createState() =>
+      _EmergencyGuideScreenState();
+}
+
+class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
+  String? _smsError;
+
+  Future<void> _sendFamilyAlert(String phone) async {
+    final ur = isUrduContext(context);
+    setState(() => _smsError = null);
+    const message =
+        'HaqSathi alert: police have stopped or arrested me. '
+        'Please check on me and help me reach a lawyer.';
+    final uri = Uri(
+      scheme: 'sms',
+      path: phone,
+      query: 'body=${Uri.encodeQueryComponent(message)}',
+    );
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      setState(() {
+        _smsError = ur
+            ? 'ایس ایم ایس ایپ نہیں کھل سکی۔'
+            : 'The SMS app could not be opened.';
+      });
+    }
+  }
+
+  Future<void> _call(String number) async {
+    await launchUrl(Uri(scheme: 'tel', path: number));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final theme = Theme.of(context);
+    final contact = ref.watch(emergencyContactProvider);
+
+    return EntryPage(
+      title: ur ? 'ایمرجنسی گائیڈ' : 'Emergency Guide',
+      compactHeader: true,
+      brandedAppBar: true,
+      header: EntryScreenHeader.urgent(
+        title: ur ? 'گرفتاری گائیڈ' : 'Arrest Guide',
+        pill: ur ? 'SOS موڈ' : 'SOS Mode',
+      ),
+      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 1),
+      children: [
+        HaqDraftBanner(
+          note: ur
+              ? 'اردو مراحل قانونی جائزے کے بعد دستیاب ہوں گے۔'
+              : 'Urdu steps will be available after legal review.',
+        ),
+        const SizedBox(height: 12),
+        EntryCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                ur
+                    ? 'فوری اقدامات (پرسکون رہیں)'
+                    : 'Immediate Steps (Stay Calm)',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              for (final step in _immediateSteps) Text('• $step'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        EntryCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                ur ? 'ریکارڈ رکھیں' : 'Keep a record',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              for (final item in _recordItems) Text('• $item'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        EntryCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                ur ? 'خاندان کو الرٹ' : 'Family alert',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              contact.when(
+                loading: () => const LinearProgressIndicator(),
+                error: (_, _) => Text(
+                  ur ? 'ایمرجنسی رابطہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔' : 'Your emergency contact could not be loaded. Try again.',
+                ),
+                data: (phone) => phone == null
+                    ? Text(
+                        ur
+                            ? 'پہلے پروفائل میں ایمرجنسی رابطہ شامل کریں۔'
+                            : 'Add an emergency contact in your profile first.',
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            '${ur ? 'ایمرجنسی رابطہ' : 'Emergency contact'}: $phone',
+                          ),
+                          const SizedBox(height: 8),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: HaqPalette.urgentRed,
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () => _sendFamilyAlert(phone),
+                            child: Text(
+                              ur ? 'SMS کھولیں' : 'Open Pre-Filled SMS',
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              if (_smsError != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _smsError!,
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.location_off_outlined, size: 18),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      ur
+                          ? 'لوکیشن لنک شامل نہیں۔ '
+                          : 'Location link not included. ',
+                    ),
+                  ),
+                  const HaqNotConnectedNote(),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        EntryCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                ur ? 'قانونی امداد کی ہیلپ لائنز' : 'Legal aid helplines',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                ur ? 'یہ نمبر ابھی سرکاری طور پر تصدیق شدہ نہیں ہیں۔' : 'These numbers are not yet verified against official sources.',
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => _call('1099'),
+                child: Text(
+                  ur
+                      ? 'وزارت انسانی حقوق: 1099'
+                      : 'Ministry of Human Rights: 1099',
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => _call('15'),
+                child: Text(ur ? 'پولیس مددگار: 15' : 'Police Madadgar: 15'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          ur
+              ? 'اگر خطرہ ہو تو پہلے مدد بلائیں۔'
+              : 'If you are in danger, call for help first.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: DiscoveryStyle.green(context),
+          ),
+        ),
+      ],
+    );
+  }
+}
