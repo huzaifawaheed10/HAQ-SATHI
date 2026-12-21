@@ -1,0 +1,212 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Picks the approved Urdu or English copy for widgets built in this file.
+bool isUrduContext(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ur';
+
+/// S21: an actionable empty state. Callers decide when it is shown.
+class HaqEmptyState extends StatelessWidget {
+  const HaqEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 40, color: theme.colorScheme.primary),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(body, textAlign: TextAlign.center),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 12),
+            FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// S22: offline notice. Connectivity detection is not connected yet, so the
+/// caller passes the message only when it knows the device is offline.
+class HaqOfflineBanner extends StatelessWidget {
+  const HaqOfflineBanner({super.key, this.message});
+
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8E1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE0B040)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_outlined, color: Color(0xFF8A5A00)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message ??
+                  (ur
+                      ? 'آپ آف لائن ہیں۔ حقوق اور ایمرجنسی گائیڈ اب بھی کام کرتے ہیں۔ وکیل تلاش کرنے کے لیے انٹرنیٹ چاہیے۔'
+                      : 'You are offline. Rights and the Emergency guide still work. Lawyer search needs internet.'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// S24: location is off. Opening system settings is passed in by the caller;
+/// when it is null the button is disabled and the limitation is stated.
+class HaqLocationOffCard extends StatelessWidget {
+  const HaqLocationOffCard({
+    super.key,
+    this.onOpenSettings,
+    this.onContinueWithCity,
+  });
+
+  final VoidCallback? onOpenSettings;
+  final VoidCallback? onContinueWithCity;
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.location_off_outlined,
+            size: 40,
+            color: theme.colorScheme.primary,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            ur ? 'لوکیشن بند ہے' : 'Location is off',
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            ur
+                ? 'وکلا دیکھنے کے لیے شہر منتخب کریں، یا فاصلے کے حساب سے ترتیب کے لیے لوکیشن آن کریں۔ آپ کی لوکیشن کبھی محفوظ نہیں ہوتی۔'
+                : 'Choose a city to see lawyers, or turn on location to sort by distance. Your location is never saved.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: onOpenSettings,
+            child: Text(ur ? 'لوکیشن آن کریں' : 'Turn on location'),
+          ),
+          if (onOpenSettings == null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                ur
+                    ? 'ابھی منسلک نہیں ہے'
+                    : 'Opening settings is not connected yet.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          if (onContinueWithCity != null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: onContinueWithCity,
+              child: Text(ur ? 'شہر کے ساتھ جاری رکھیں' : 'Continue with city'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Marks legal or safety copy that has not been reviewed by a qualified reviewer.
+class HaqDraftBanner extends StatelessWidget {
+  const HaqDraftBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3E0),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE0A050)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: Color(0xFF8A4B00)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              ur
+                  ? 'مسودہ، ابھی قانونی جائزہ نہیں ہوا'
+                  : 'Draft, not yet legally reviewed',
+              style: const TextStyle(
+                color: Color(0xFF8A4B00),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown beside any control whose backend call does not exist yet.
+class HaqNotConnectedNote extends StatelessWidget {
+  const HaqNotConnectedNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    return Text(
+      ur ? 'ابھی منسلک نہیں ہے' : 'Not connected yet',
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(fontStyle: FontStyle.italic),
+    );
+  }
+}
