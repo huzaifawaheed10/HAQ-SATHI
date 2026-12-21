@@ -955,6 +955,14 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Widget renders:** `build/design_audit/widget_check/screen_09/` (English and Urdu, light and dark: 4 PNGs), synthetic fakes only. Not captured on the phone. No action was sent to any backend.
 - **Not shown, no data:** the design's sample lawyer names, the "Report rules" block (three or more reports flag a lawyer), and the audit summary counts. The design's sample figures are not used.
 
+### 2026-12-22 Screen 16 Lawyer Portfolio: presentation change (commit 7a8521e)
+
+- **Status:** Committed in `7a8521e` after owner approval. Four changes only: (1) the branded top bar and the "Advocate Profile" heading row, the same pattern as Screen 15; (2) the Sign out button is removed from the portfolio page, Back is kept; (3) the consultation fee is shown as whole rupees with an "Rs." prefix in English (for example 125050 paisa shows as Rs. 1,251; the value is rounded to the nearest rupee and the stored value is unchanged); (4) the English title changes from "Advocate profile" to "Advocate Profile". The Verified badge, the "Send Request" and "Report Lawyer" labels and the data read are unchanged. "120+ cases" and "1.2 km" from the design are not shown.
+- **Urdu labels, unreviewed:** no new Urdu text was added. The existing Urdu title ("وکیل کا پروفائل") and fee format ("{amount} روپے") were not reviewed and are not verified.
+- **Renders:** `build/design_audit/widget_check/screen_16/` (English and Urdu, light and dark, synthetic fakes).
+- **Not verified:** widget renders only, not verified on the phone. The Urdu renders were not viewed in detail.
+- **Verification:** `dart format` on the changed file; `flutter analyze` No issues found; `flutter test` 274 passed, 1 skipped, on a clean index export before the commit.
+
 ### 2026-12-22 Screen 15 Consent: presentation change (branded header)
 
 - **Status:** Presentation change only. The consent screen now uses the branded top bar and the "Privacy & Safety" heading row, the same pattern as the other entry screens. No pill and no design summary cards. The six approved paragraphs, the `privacy-safety-v1` version, the Accept and continue button, the Decline path and the accept write are unchanged.
