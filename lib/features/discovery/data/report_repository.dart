@@ -5,7 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 
 abstract interface class ReportRepository {
-  Future<void> submit(String owner, String lawyer, String reason, String? details);
+  Future<void> submit(
+    String owner,
+    String lawyer,
+    String reason,
+    String? details,
+  );
 }
 
 final reportRepositoryProvider = Provider<ReportRepository>(
@@ -31,17 +36,26 @@ final class SupabaseReportRepository implements ReportRepository {
   final SupabaseClient client;
 
   @override
-  Future<void> submit(String owner, String lawyer, String reason, String? details) async {
+  Future<void> submit(
+    String owner,
+    String lawyer,
+    String reason,
+    String? details,
+  ) async {
     final session = client.auth.currentSession;
     if (session == null || session.isExpired || session.user.id != owner) {
       throw StateError('Session unavailable');
     }
-    final result = await client.from('reports').insert({
-      'reporter_id': owner,
-      'lawyer_id': lawyer,
-      'reason': reason,
-      'details': details,
-    }).select('id').setHeader('Authorization', 'Bearer ${session.accessToken}')
+    final result = await client
+        .from('reports')
+        .insert({
+          'reporter_id': owner,
+          'lawyer_id': lawyer,
+          'reason': reason,
+          'details': details,
+        })
+        .select('id')
+        .setHeader('Authorization', 'Bearer ${session.accessToken}')
         .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
     if (client.auth.currentSession?.user.id != owner || result.length != 1) {
       throw StateError('Report outcome unconfirmed');
