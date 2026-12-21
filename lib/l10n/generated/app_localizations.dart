@@ -731,6 +731,42 @@ abstract class AppLocalizations {
   /// **'My Profile'**
   String get myProfile;
 
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & Settings'**
+  String get profileTitle;
+
+  /// No description provided for @profileSignedInGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Google'**
+  String get profileSignedInGoogle;
+
+  /// No description provided for @profileSignedInFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Facebook'**
+  String get profileSignedInFacebook;
+
+  /// No description provided for @profileFamilyAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Alert'**
+  String get profileFamilyAlert;
+
+  /// No description provided for @profilePhoneHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with a lawyer only after they accept.'**
+  String get profilePhoneHelper;
+
+  /// No description provided for @profileStorageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored: your questions and lawyer requests. Not stored: your location.'**
+  String get profileStorageNote;
+
   /// No description provided for @profileGoogle.
   ///
   /// In en, this message translates to:

@@ -66,7 +66,7 @@ void main() {
       await tap(tester, 'My Profile');
       expect(profiles.loads, ['first']);
       expect(find.text('TC'), findsOneWidget);
-      expect(find.text('Google account'), findsOneWidget);
+      expect(find.text('Signed in with Google'), findsOneWidget);
       expect(value(tester, 0), 'Test Citizen');
       expect(value(tester, 1), '000-111');
       expect(value(tester, 2), 'City One');
@@ -114,7 +114,7 @@ void main() {
       profiles.first = const CitizenProfile();
       await tap(tester, 'Try again');
       expect(profiles.loads, hasLength(3));
-      expect(find.text('Google account'), findsNothing);
+      expect(find.text('Signed in with Google'), findsNothing);
       for (var index = 0; index < 4; index++) {
         expect(value(tester, index), isEmpty);
       }
@@ -337,4 +337,32 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'profile uses the branded heading, citizen navigation, and shows Family Alert as not connected',
+    (tester) async {
+      await start(tester);
+      await tap(tester, 'My Profile');
+      expect(find.text('Profile & Settings'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationDestination), findsNWidgets(4));
+      expect(find.text('Family Alert'), findsOneWidget);
+      expect(find.text('Not connected yet'), findsOneWidget);
+      expect(
+        find.text(
+          'Stored: your questions and lawyer requests. Not stored: your location.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('phone field shows the helper line under it', (tester) async {
+    await start(tester);
+    await tap(tester, 'My Profile');
+    expect(
+      find.text('Shared with a lawyer only after they accept.'),
+      findsOneWidget,
+    );
+  });
 }
