@@ -152,18 +152,23 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     final shown = items.where((i) => i.status == _filter.name).toList();
     return [
       SegmentedButton<_RequestFilter>(
+        showSelectedIcon: false,
         segments: [
           ButtonSegment(
             value: _RequestFilter.sent,
-            label: Text(_pick(ur, 'New ($sent)', 'نیا ($sent)')),
+            label: _SegmentLabel(_pick(ur, 'New ($sent)', 'نیا ($sent)')),
           ),
           ButtonSegment(
             value: _RequestFilter.accepted,
-            label: Text(_pick(ur, 'Accepted ($accepted)', 'قبول ($accepted)')),
+            label: _SegmentLabel(
+              _pick(ur, 'Accepted ($accepted)', 'قبول ($accepted)'),
+            ),
           ),
           ButtonSegment(
             value: _RequestFilter.declined,
-            label: Text(_pick(ur, 'Declined ($declined)', 'مسترد ($declined)')),
+            label: _SegmentLabel(
+              _pick(ur, 'Declined ($declined)', 'مسترد ($declined)'),
+            ),
           ),
         ],
         selected: {_filter},
@@ -409,6 +414,19 @@ class _CaseCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Keeps a segment label on one line. It shrinks to fit rather than breaking
+/// a word across lines.
+class _SegmentLabel extends StatelessWidget {
+  const _SegmentLabel(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(text, softWrap: false, maxLines: 1),
+  );
 }
 
 class _NotConnectedRow extends StatelessWidget {
