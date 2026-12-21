@@ -9,6 +9,7 @@ import '../../features/account/presentation/account_screen.dart';
 import '../../features/account/presentation/consent_screen.dart';
 import '../../features/auth/presentation/authentication_controller.dart';
 import '../../features/auth/presentation/authentication_screen.dart';
+import '../../features/earnings/presentation/earnings_screen.dart';
 import '../../features/profile/presentation/citizen_profile_screen.dart';
 import '../../features/lawyer_profile/presentation/lawyer_profile_screen.dart';
 import '../../features/lawyer_profile/presentation/lawyer_work_screen.dart';
@@ -52,6 +53,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: citizenHistoryPath, builder: (_, _) => const CitizenHistoryScreen()),
       GoRoute(path: lawyerRequestsPath, builder: (_, _) => const LawyerWorkScreen(cases: false)),
       GoRoute(path: lawyerCasesPath, builder: (_, _) => const LawyerWorkScreen(cases: true)),
+      GoRoute(path: lawyerEarningsPath, builder: (_, _) => const EarningsScreen()),
       GoRoute(
         path: lawyerProfilePath,
         builder: (_, _) => const LawyerProfileScreen(),

@@ -49,6 +49,7 @@ class LawyerProfileScreen extends ConsumerWidget {
         onDestinationSelected: (index) {
           if (index == 0) context.go(lawyerRequestsPath);
           if (index == 1) context.go(lawyerCasesPath);
+          if (index == 2) context.go(lawyerEarningsPath);
         },
         destinations: [
           NavigationDestination(
@@ -62,7 +63,6 @@ class LawyerProfileScreen extends ConsumerWidget {
           NavigationDestination(
             icon: const Icon(Icons.bar_chart),
             label: ur ? 'آمدنی' : 'Earnings',
-            enabled: false,
           ),
           NavigationDestination(
             icon: const Icon(Icons.person_outline),
