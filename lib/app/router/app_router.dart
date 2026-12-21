@@ -23,6 +23,7 @@ import '../../features/discovery/presentation/lawyer_directory_screen.dart';
 import '../../features/discovery/presentation/lawyer_portfolio_screen.dart';
 import '../../features/discovery/presentation/report_lawyer_screen.dart';
 import '../../features/discovery/presentation/consultation_request_screen.dart';
+import '../../features/admin/presentation/admin_reports_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'route_access.dart';
 import 'office_location_lifecycle_gate.dart';
@@ -76,6 +77,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: adminReviewPath,
         builder: (_, _) => const AdminReviewScreen(),
+      ),
+      GoRoute(
+        path: adminReportsPath,
+        builder: (_, _) => const AdminReportsScreen(),
       ),
       GoRoute(path: '/', builder: (context, _) => const AppStartScreen()),
       GoRoute(
