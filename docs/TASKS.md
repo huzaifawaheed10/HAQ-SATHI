@@ -955,6 +955,15 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Widget renders:** `build/design_audit/widget_check/screen_09/` (English and Urdu, light and dark: 4 PNGs), synthetic fakes only. Not captured on the phone. No action was sent to any backend.
 - **Not shown, no data:** the design's sample lawyer names, the "Report rules" block (three or more reports flag a lawyer), and the audit summary counts. The design's sample figures are not used.
 
+### 2026-12-22 Signed-in landing: home screen by role
+
+- **Status:** Owner approved. A ready, consented, unrestricted account now lands on its own home screen instead of the Account holding page: Citizen to Find a lawyer (`/citizen/lawyers`), verified lawyer to Requests (`/lawyer/requests`), admin to Admin Overview (`/admin/overview`). Each landing applies only when the account passes the same owner gate as the target screen.
+- **Holding page kept:** restricted accounts (inactive; pending, rejected or suspended lawyer), accounts that fail the owner gate, and accounts with an unresolved registration attempt still see the Account holding page. Any attempt still present (including an expired one or one bound to another user) keeps the existing owner gates closed, so Account remains where it is resolved. Consent is still required first. `/account` stays reachable from the Account link.
+- **No role state:** the server always returns a role and new sign-ups default to Citizen, so "no role yet" is handled as a pending registration choice on the Account screen. The holding message still appears above that choice; the Account screen was not changed.
+- **Effect:** the Citizen directory landing reads the citizen profile once for its home-city pill. Read only. No role, consent or hosted data changed.
+- **Tests:** new `test/app/router/landing_redirect_test.dart` (landing rules) and `test/support/account_home.dart` (opens `/account` through the router; landing fakes). Whole-app tests that drove the holding page now open it first; admin denial tests now check the Admin Overview location. The resume test uses Flutter's full lifecycle order.
+- **Not verified:** widget and unit tests only. Not checked on the phone.
+
 ### 2026-12-22 Screen 16 Lawyer Portfolio: presentation change (commit 7a8521e)
 
 - **Status:** Committed in `7a8521e` after owner approval. Four changes only: (1) the branded top bar and the "Advocate Profile" heading row, the same pattern as Screen 15; (2) the Sign out button is removed from the portfolio page, Back is kept; (3) the consultation fee is shown as whole rupees with an "Rs." prefix in English (for example 125050 paisa shows as Rs. 1,251; the value is rounded to the nearest rupee and the stored value is unchanged); (4) the English title changes from "Advocate profile" to "Advocate Profile". The Verified badge, the "Send Request" and "Report Lawyer" labels and the data read are unchanged. "120+ cases" and "1.2 km" from the design are not shown.

@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
 import 'lawyer_application_test.dart' show FakeApplications;
+import '../../support/account_home.dart';
 
 void main() {
   late FakeCitizenSession auth;
@@ -29,6 +30,7 @@ void main() {
         overrides: [
           authenticationRepositoryProvider.overrideWithValue(auth),
           accountStatusRepositoryProvider.overrideWithValue(auth),
+          ...landingOverrides(),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           lawyerApplicationRepositoryProvider.overrideWithValue(apps),
         ],
@@ -36,6 +38,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('Lawyer application'));
     await tester.pumpAndSettle();
   }
@@ -231,6 +234,7 @@ void main() {
     await tester.pumpAndSettle();
     if (find.text('Lawyer application').evaluate().isNotEmpty &&
         find.byType(TextFormField).evaluate().isEmpty) {
+      await openAccountHome(tester);
       await tester.tap(find.text('Lawyer application'));
       await tester.pumpAndSettle();
     }
@@ -259,6 +263,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(apps.submissions, 1);
     if (find.text('My Profile').evaluate().isNotEmpty) {
+      await openAccountHome(tester);
       await tester.tap(find.text('Lawyer application'));
       await tester.pumpAndSettle();
     }
@@ -283,6 +288,7 @@ void main() {
         overrides: [
           authenticationRepositoryProvider.overrideWithValue(auth),
           accountStatusRepositoryProvider.overrideWithValue(auth),
+          ...landingOverrides(),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           lawyerApplicationRepositoryProvider.overrideWithValue(apps),
         ],
@@ -290,6 +296,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.ensureVisible(find.text('وکیل کی درخواست'));
     await tester.tap(find.text('وکیل کی درخواست'));
     await tester.pumpAndSettle();

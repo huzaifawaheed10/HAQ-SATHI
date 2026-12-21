@@ -16,6 +16,7 @@ import 'package:haqsathi/features/profile/data/supabase_citizen_profile_reposito
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/account_home.dart';
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
 
@@ -395,6 +396,7 @@ void main() {
     tester,
   ) async {
     await start(tester);
+    await openAccountHome(tester);
     repo.delayed = Completer<DirectoryPage>();
     await tester.tap(find.text('Find a lawyer'));
     await tester.pump();
@@ -430,7 +432,16 @@ void main() {
     scope.read(appRouterProvider).go(lawyerDirectoryPath);
     await tester.pumpAndSettle();
     expect(repo.calls, isEmpty);
-    expect(find.text('Lawyer verification'), findsOneWidget);
+    // The admin is sent to their own home screen instead.
+    expect(
+      scope
+          .read(appRouterProvider)
+          .routerDelegate
+          .currentConfiguration
+          .uri
+          .path,
+      adminOverviewPath,
+    );
   });
   testWidgets('Urdu dark directory scrolls on a narrow large-text screen', (
     tester,

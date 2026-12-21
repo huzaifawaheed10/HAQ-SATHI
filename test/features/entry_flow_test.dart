@@ -18,6 +18,7 @@ import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
 import 'package:haqsathi/features/auth/domain/oauth_attempt.dart';
 
 import '../support/fake_oauth_attempt_store.dart';
+import '../support/account_home.dart';
 
 class FakeAuth implements AuthenticationRepository {
   final events = StreamController<AuthenticationEvent>.broadcast(sync: true);
@@ -95,6 +96,7 @@ void main() {
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           if (clock != null) oauthClockProvider.overrideWithValue(clock),
           accountStatusRepositoryProvider.overrideWithValue(accounts),
+          ...landingOverrides(),
           consentRepositoryProvider.overrideWithValue(consent),
         ],
         child: const HaqSathiApp(),
@@ -263,6 +265,7 @@ void main() {
       accounts.current = account();
       consent.request!.complete();
       await tester.pumpAndSettle();
+      await openAccountHome(tester);
       expect(
         find.text('You are signed in. Your workspace is not available yet.'),
         findsOneWidget,
@@ -302,6 +305,7 @@ void main() {
     accounts.current = account();
     await tester.tap(find.text('Accept and continue'));
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     expect(consent.versions, ['privacy-safety-v1', 'privacy-safety-v1']);
     expect(
       find.text('You are signed in. Your workspace is not available yet.'),
@@ -628,6 +632,7 @@ void main() {
       accounts.current = account();
       await tester.scrollUntilVisible(find.text('Accept and continue'), 300);
       await tester.tap(find.text('Accept and continue'));
+      await openAccountHome(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Choose registration interest'));
       await tester.pumpAndSettle();

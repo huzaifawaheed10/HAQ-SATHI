@@ -10,6 +10,7 @@ import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 
 import 'support/fake_oauth_attempt_store.dart';
+import 'support/account_home.dart';
 
 class _SignedOutAuth implements AuthenticationRepository {
   @override
@@ -69,13 +70,20 @@ void main() {
           authenticationRepositoryProvider.overrideWithValue(_SignedInAuth()),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           accountStatusRepositoryProvider.overrideWithValue(accounts),
+          ...landingOverrides(),
         ],
         child: const HaqSathiApp(),
       ),
     );
     await tester.pumpAndSettle();
     expect(accounts.calls, 1);
+    // Use the order Flutter emits when going to the background and back.
+    // Flutter's lifecycle listener rejects any other transition.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(accounts.calls, 2);

@@ -21,6 +21,7 @@ import 'package:haqsathi/l10n/generated/app_localizations.dart';
 
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
+import '../../support/account_home.dart';
 
 class FakeLawyerProfile implements LawyerProfileRepository {
   int pinCalls = 0;
@@ -208,6 +209,7 @@ Future<void> pumpLawyerProfile(
     UncontrolledProviderScope(container: container, child: const HaqSathiApp()),
   );
   await tester.pumpAndSettle();
+  await openAccountHome(tester);
   await tester.tap(find.text('My Profile'));
   await tester.pumpAndSettle();
 }
@@ -245,6 +247,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Edit profile'));
@@ -293,6 +296,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
@@ -351,6 +355,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Edit profile'));
@@ -398,6 +403,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
@@ -442,6 +448,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pump();
     auth.status = eligibleCitizen;
@@ -494,6 +501,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Edit profile'));
@@ -604,6 +612,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
@@ -655,6 +664,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
@@ -711,6 +721,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Edit profile'));
@@ -810,6 +821,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
     expect(find.text('TEST-1', findRichText: true), findsNothing);

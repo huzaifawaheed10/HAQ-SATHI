@@ -192,14 +192,49 @@ String? entryRedirect(
         account.role == AccountRole.lawyer &&
         account.lawyerStatus == LawyerApplicationStatus.suspended;
     final consentRequired = !hasReviewedCurrentConsent(account);
-    final destination =
-        (!restricted || activeSuspendedLawyer) && consentRequired
-        ? '/consent'
-        : '/account';
-    return path == destination ? null : destination;
+    final String destination;
+    if ((!restricted || activeSuspendedLawyer) && consentRequired) {
+      destination = '/consent';
+    } else if (restricted || _registrationPending(resolution, auth)) {
+      destination = '/account';
+    } else {
+      destination = _landingPath(resolution, auth);
+    }
+    if (path == destination) return null;
+    // The holding page stays reachable from the Account link; it is not a
+    // landing screen for ready accounts.
+    if (path == '/account' && destination != '/consent') return null;
+    return destination;
   }
   if (path == '/' || path == '/auth') return null;
   return '/auth';
+}
+
+/// A registration choice that is still waiting on the Account screen. Such an
+/// attempt is only kept for the signed-in user it was bound to, and only while
+/// it is valid.
+bool _registrationPending(AccountReady resolution, AuthenticationState auth) {
+  if (auth is! AuthenticationAuthenticated) return false;
+  final attempt = auth.attempt;
+  return attempt != null &&
+      !attempt.abandoned &&
+      attempt.userId == resolution.userId &&
+      attempt.validAt(DateTime.now());
+}
+
+/// The first screen for a ready, consented, unrestricted account. Each landing
+/// must pass the same owner gate as its route; anything else stays on Account.
+String _landingPath(AccountReady resolution, AuthenticationState auth) {
+  if (citizenProfileOwner(resolution, auth) != null) {
+    return lawyerDirectoryPath;
+  }
+  if (lawyerProfileOwner(resolution, auth) != null) {
+    return lawyerRequestsPath;
+  }
+  if (adminReviewOwner(resolution, auth) != null) {
+    return adminOverviewPath;
+  }
+  return '/account';
 }
 
 /// RLS and server RPCs remain the security boundary.
