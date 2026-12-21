@@ -11,6 +11,7 @@ import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/account_home.dart';
 import '../../support/profile_fakes.dart';
 
 void main() {
@@ -33,6 +34,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
+    // The directory landing loads the profile for its home-city pill. These
+    // tests count only the loads that the holding page and its buttons cause.
+    profiles.loads.clear();
   }
 
   Future<void> tap(
@@ -298,7 +303,20 @@ void main() {
         container.read(appRouterProvider).go(citizenProfilePath);
         await tester.pumpAndSettle();
         expect(find.byType(CitizenProfileScreen), findsNothing);
-        expect(find.text('Sign out'), findsOneWidget);
+        if (role == AccountRole.admin) {
+          // Admins are sent to their own home screen instead.
+          expect(
+            container
+                .read(appRouterProvider)
+                .routerDelegate
+                .currentConfiguration
+                .uri
+                .path,
+            adminOverviewPath,
+          );
+        } else {
+          expect(find.text('Sign out'), findsOneWidget);
+        }
         expect(profiles.loads, isEmpty);
       },
     );

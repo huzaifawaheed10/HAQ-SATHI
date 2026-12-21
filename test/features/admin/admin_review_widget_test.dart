@@ -8,6 +8,7 @@ import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/account_home.dart';
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
 import 'admin_review_test.dart' show FakeReview;
@@ -36,6 +37,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('Lawyer verification'));
     await tester.pumpAndSettle();
     expect(find.text('City: Synthetic City'), findsOneWidget);
@@ -87,6 +89,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.ensureVisible(find.text('وکیل کی تصدیق'));
     await tester.tap(find.text('وکیل کی تصدیق'));
     await tester.pumpAndSettle();
@@ -122,6 +125,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await openAccountHome(tester);
     await tester.tap(find.text('Lawyer verification'));
     await tester.pumpAndSettle();
     expect(find.textContaining('ABC'), findsOneWidget);

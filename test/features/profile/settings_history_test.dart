@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
+import '../../support/account_home.dart';
 
 class MemoryPreferences implements SharedPreferencesAsync {
   final values = <String, String>{};
@@ -116,6 +117,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
       await tester.pumpAndSettle();
       Future<void> open() async {
