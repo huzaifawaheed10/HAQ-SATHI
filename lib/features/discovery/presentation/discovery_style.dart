@@ -6,7 +6,10 @@ import '../../../l10n/generated/app_localizations.dart';
 
 /// Destinations without implemented routes are shown disabled, never fabricated.
 class CitizenDiscoveryNavigation extends StatelessWidget {
-  const CitizenDiscoveryNavigation({super.key});
+  const CitizenDiscoveryNavigation({super.key, this.selectedIndex = 2});
+
+  /// 0 Rights, 1 Emergency, 2 Lawyers, 3 History.
+  final int selectedIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -14,19 +17,19 @@ class CitizenDiscoveryNavigation extends StatelessWidget {
     return SafeArea(
       top: false,
       child: NavigationBar(
-        selectedIndex: 2,
+        selectedIndex: selectedIndex,
         onDestinationSelected: (index) {
+          if (index == 0) context.go(citizenRightsPath);
+          if (index == 1) context.go(citizenEmergencyPath);
           if (index == 2) context.go(lawyerDirectoryPath);
           if (index == 3) context.go(citizenHistoryPath);
         },
         destinations: [
           NavigationDestination(
-            enabled: false,
             icon: const Icon(Icons.chat_bubble_outline),
             label: text.citizenNavRights,
           ),
           NavigationDestination(
-            enabled: false,
             icon: const Icon(Icons.warning_amber_outlined),
             label: text.citizenNavEmergency,
           ),

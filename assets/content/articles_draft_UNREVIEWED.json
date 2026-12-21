@@ -1,0 +1,232 @@
+[
+  {
+    "no": "9",
+    "title": "Security of person",
+    "category": "police",
+    "keywords": [
+      "life",
+      "safety",
+      "security",
+      "kill",
+      "threat",
+      "liberty"
+    ],
+    "official": "",
+    "simpleEn": "Nobody can take your life or freedom except in accordance with law.",
+    "simpleUr": "قانون کے بغیر کوئی آپ کی جان یا آزادی نہیں چھین سکتا۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "10",
+    "title": "Safeguards on arrest and detention",
+    "category": "police",
+    "keywords": [
+      "arrest",
+      "arrested",
+      "detain",
+      "detained",
+      "police",
+      "warrant",
+      "papers",
+      "lawyer",
+      "custody",
+      "magistrate",
+      "hours",
+      "took"
+    ],
+    "official": "",
+    "simpleEn": "If you are arrested, you must be told why. You can consult a lawyer of your choice. You must be brought before a magistrate within 24 hours, not counting travel time.",
+    "simpleUr": "گرفتاری پر آپ کو وجہ بتانا لازمی ہے۔ آپ اپنی مرضی کے وکیل سے مشورہ کر سکتے ہیں۔ آپ کو 24 گھنٹوں کے اندر، سفر کا وقت چھوڑ کر، مجسٹریٹ کے سامنے پیش کرنا ضروری ہے۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "10A",
+    "title": "Right to a fair trial",
+    "category": "police",
+    "keywords": [
+      "trial",
+      "court",
+      "case",
+      "hearing",
+      "fair",
+      "charge"
+    ],
+    "official": "",
+    "simpleEn": "Everyone is entitled to a fair trial and due process when their rights or a criminal charge are being decided.",
+    "simpleUr": "جب آپ کے حقوق یا فوجداری الزام کا فیصلہ ہو تو آپ کو منصفانہ سماعت اور مناسب قانونی کارروائی کا حق ہے۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "13",
+    "title": "Protection against double punishment and self-incrimination",
+    "category": "police",
+    "keywords": [
+      "confess",
+      "forced",
+      "force",
+      "statement",
+      "sign",
+      "twice",
+      "punish",
+      "testify"
+    ],
+    "official": "",
+    "simpleEn": "You cannot be punished twice for the same offence, and you cannot be forced to testify against yourself.",
+    "simpleUr": "ایک جرم پر دو بار سزا نہیں ہو سکتی، اور آپ کو اپنے خلاف گواہی دینے پر مجبور نہیں کیا جا سکتا۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "14",
+    "title": "Dignity and privacy of home",
+    "category": "police",
+    "keywords": [
+      "torture",
+      "beat",
+      "beaten",
+      "raid",
+      "house",
+      "home",
+      "dignity",
+      "privacy",
+      "search",
+      "abuse"
+    ],
+    "official": "",
+    "simpleEn": "Human dignity and the privacy of your home cannot be violated. Torture to get evidence is not allowed.",
+    "simpleUr": "انسان کی عزت اور گھر کی پرائیویسی محفوظ ہے۔ ثبوت حاصل کرنے کے لیے تشدد کی اجازت نہیں۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "15",
+    "title": "Freedom of movement",
+    "category": "freedoms",
+    "keywords": [
+      "travel",
+      "move",
+      "movement",
+      "live",
+      "reside",
+      "leave",
+      "city"
+    ],
+    "official": "",
+    "simpleEn": "You can move freely and live in any part of the country, subject to reasonable restrictions in the public interest.",
+    "simpleUr": "آپ ملک بھر میں آزادانہ آ جا سکتے اور رہ سکتے ہیں، البتہ عوامی مفاد میں معقول پابندیاں ہو سکتی ہیں۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "16",
+    "title": "Freedom of assembly",
+    "category": "freedoms",
+    "keywords": [
+      "protest",
+      "gather",
+      "assembly",
+      "rally",
+      "meeting",
+      "march"
+    ],
+    "official": "",
+    "simpleEn": "You can gather peacefully and without arms, subject to reasonable restrictions imposed by law.",
+    "simpleUr": "آپ پرامن اور غیر مسلح اجتماع کر سکتے ہیں، البتہ قانون کے تحت معقول پابندیاں لگ سکتی ہیں۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "18",
+    "title": "Freedom of trade, business or profession",
+    "category": "work",
+    "keywords": [
+      "business",
+      "job",
+      "work",
+      "trade",
+      "profession",
+      "shop",
+      "licence"
+    ],
+    "official": "",
+    "simpleEn": "You are free to take up any lawful profession or run any lawful trade or business.",
+    "simpleUr": "آپ کسی بھی جائز پیشے، تجارت یا کاروبار کی آزادی رکھتے ہیں۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "19",
+    "title": "Freedom of speech",
+    "category": "freedoms",
+    "keywords": [
+      "speak",
+      "speech",
+      "post",
+      "express",
+      "journalist",
+      "opinion",
+      "social",
+      "media"
+    ],
+    "official": "",
+    "simpleEn": "You have the right to speak and express yourself, subject to reasonable restrictions imposed by law.",
+    "simpleUr": "آپ کو اظہارِ رائے کی آزادی ہے، البتہ قانون کے تحت معقول پابندیاں ہو سکتی ہیں۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "19A",
+    "title": "Right to information",
+    "category": "freedoms",
+    "keywords": [
+      "information",
+      "records",
+      "documents",
+      "public"
+    ],
+    "official": "",
+    "simpleEn": "You have the right to access information on matters of public importance, subject to law.",
+    "simpleUr": "آپ کو عوامی اہمیت کے معاملات کی معلومات تک رسائی کا حق ہے۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "25",
+    "title": "Equality of citizens",
+    "category": "equality",
+    "keywords": [
+      "equal",
+      "discrimination",
+      "woman",
+      "women",
+      "gender",
+      "treated"
+    ],
+    "official": "",
+    "simpleEn": "All citizens are equal before the law, and there can be no discrimination on the basis of sex alone.",
+    "simpleUr": "تمام شہری قانون کی نظر میں برابر ہیں، اور صرف جنس کی بنیاد پر امتیاز نہیں ہو سکتا۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  },
+  {
+    "no": "25A",
+    "title": "Right to education",
+    "category": "equality",
+    "keywords": [
+      "school",
+      "education",
+      "child",
+      "children",
+      "study",
+      "admission"
+    ],
+    "official": "",
+    "simpleEn": "The State must provide free and compulsory education to children aged five to sixteen.",
+    "simpleUr": "ریاست پانچ سے سولہ سال کے بچوں کو مفت اور لازمی تعلیم فراہم کرے گی۔",
+    "pdfPage": null,
+    "reviewedBy": null
+  }
+]

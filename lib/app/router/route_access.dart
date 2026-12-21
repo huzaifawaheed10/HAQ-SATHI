@@ -14,6 +14,34 @@ const lawyerCasesPath = '/lawyer/cases';
 const lawyerApplicationPath = '/citizen/lawyer-application';
 const lawyerDirectoryPath = '/citizen/lawyers';
 const adminReviewPath = '/admin/lawyer-applications';
+const citizenRightsPath = '/citizen/rights';
+const citizenEmergencyPath = '/citizen/emergency';
+const citizenRequestSentPath = '/citizen/request-sent';
+const lawyerEarningsPath = '/lawyer/earnings';
+const lawyerNewCasePath = '/lawyer/cases/new';
+const adminOverviewPath = '/admin/overview';
+const adminReportsPath = '/admin/reports';
+
+/// Gate for the feature screens added after the first routing slice. Each one
+/// reuses the same owner check as its existing peers.
+bool featureRouteAllowed(
+  String path,
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  if (path == citizenRightsPath ||
+      path == citizenEmergencyPath ||
+      path == citizenRequestSentPath) {
+    return citizenProfileOwner(resolution, auth) != null;
+  }
+  if (path == lawyerEarningsPath || path == lawyerNewCasePath) {
+    return lawyerProfileOwner(resolution, auth) != null;
+  }
+  if (path == adminOverviewPath || path == adminReportsPath) {
+    return adminReviewOwner(resolution, auth) != null;
+  }
+  return false;
+}
 
 String? adminReviewOwner(
   AccountResolutionState resolution,
@@ -90,11 +118,13 @@ String? entryRedirect(
       path.startsWith('$lawyerDirectoryPath/') &&
       path.split('/').length == 4 &&
       path.split('/').last.isNotEmpty;
-  final isReport = path.startsWith('$lawyerDirectoryPath/') &&
+  final isReport =
+      path.startsWith('$lawyerDirectoryPath/') &&
       path.split('/').length == 5 &&
       path.split('/')[3].isNotEmpty &&
       path.split('/').last == 'report';
-  final isRequest = path.startsWith('$lawyerDirectoryPath/') &&
+  final isRequest =
+      path.startsWith('$lawyerDirectoryPath/') &&
       path.split('/').length == 5 &&
       path.split('/')[3].isNotEmpty &&
       path.split('/').last == 'request';
@@ -111,7 +141,15 @@ String? entryRedirect(
     lawyerApplicationPath,
     lawyerDirectoryPath,
     adminReviewPath,
+    citizenRightsPath,
+    citizenEmergencyPath,
+    citizenRequestSentPath,
+    lawyerEarningsPath,
+    lawyerNewCasePath,
+    adminOverviewPath,
+    adminReportsPath,
   };
+  if (featureRouteAllowed(path, resolution, auth)) return null;
   if (path == adminReviewPath && adminReviewOwner(resolution, auth) != null) {
     return null;
   }
@@ -123,12 +161,15 @@ String? entryRedirect(
       citizenProfileOwner(resolution, auth) != null) {
     return null;
   }
-  if (!routes.contains(path) && !isPortfolio && !isReport && !isRequest) return '/';
+  if (!routes.contains(path) && !isPortfolio && !isReport && !isRequest)
+    return '/';
   if ((path == citizenProfilePath || path == citizenHistoryPath) &&
       citizenProfileOwner(resolution, auth) != null) {
     return null;
   }
-  if ((path == lawyerProfilePath || path == lawyerRequestsPath || path == lawyerCasesPath) &&
+  if ((path == lawyerProfilePath ||
+          path == lawyerRequestsPath ||
+          path == lawyerCasesPath) &&
       lawyerProfileOwner(resolution, auth) != null) {
     return null;
   }
