@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../auth/presentation/authentication_controller.dart';
 import '../domain/lawyer_directory.dart';
 import 'lawyer_directory_provider.dart';
 import 'discovery_style.dart';
@@ -40,6 +40,8 @@ class LawyerPortfolioScreen extends ConsumerWidget {
     return EntryPage(
       title: text.portfolioTitle,
       compactHeader: true,
+      brandedAppBar: true,
+      header: EntryScreenHeader.neutral(title: text.portfolioTitle, pill: null),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
         if (state.isLoading) ...[
@@ -67,11 +69,6 @@ class LawyerPortfolioScreen extends ConsumerWidget {
             }
           },
           child: Text(MaterialLocalizations.of(context).backButtonTooltip),
-        ),
-        TextButton(
-          onPressed: () =>
-              ref.read(authenticationControllerProvider.notifier).signOut(),
-          child: Text(text.signOut),
         ),
       ],
     );
@@ -160,7 +157,7 @@ class _PortfolioDetails extends ConsumerWidget {
                   text.portfolioFeeValue(
                     NumberFormat.decimalPattern(
                       Localizations.localeOf(context).toString(),
-                    ).format(lawyer.feePaisa / 100),
+                    ).format((lawyer.feePaisa / 100).round()),
                   ),
                   text.portfolioConsultationLabel,
                 ),
