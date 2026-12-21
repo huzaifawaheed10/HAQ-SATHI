@@ -52,7 +52,9 @@ class LawyerWorkRepository {
       },
     ).setHeader('Authorization', 'Bearer ${session.accessToken}')
         .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-    if (client.auth.currentSession?.user.id != owner) throw StateError('Session changed');
+    if (client.auth.currentSession?.user.id != owner) {
+      throw StateError('Session changed');
+    }
   }
 
   Future<List<LawyerWorkItem>> load(String owner, {required bool cases}) async {
@@ -72,7 +74,9 @@ class LawyerWorkRepository {
     final rows = await query
         .setHeader('Authorization', 'Bearer ${session.accessToken}')
         .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-    if (client.auth.currentSession?.user.id != owner) throw StateError('Session changed');
+    if (client.auth.currentSession?.user.id != owner) {
+      throw StateError('Session changed');
+    }
     // One extra read for matched articles, for all requests at once.
     final articlesByRequest = <String, List<String>>{};
     if (!cases && rows.isNotEmpty) {
@@ -101,7 +105,9 @@ class LawyerWorkRepository {
             .eq('lawyer_user_id', owner).eq('case_id', id).maybeSingle()
             .setHeader('Authorization', 'Bearer ${session.accessToken}')
             .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-        if (client.auth.currentSession?.user.id != owner) throw StateError('Session changed');
+        if (client.auth.currentSession?.user.id != owner) {
+          throw StateError('Session changed');
+        }
         hasShare = share != null;
       }
       final hearing = cases ? row['hearing_at'] as String? : null;
