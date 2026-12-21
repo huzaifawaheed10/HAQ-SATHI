@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
 import '../../../app/router/route_access.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../profile/presentation/citizen_profile_controller.dart';
@@ -71,6 +72,12 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
     ref.invalidate(
       lawyerDirectoryProvider((owner: widget.owner, query: query)),
     );
+  }
+
+  /// Filters the directory by the profile city. Location is not used.
+  void _continueWithCity(String cityName) {
+    city.text = cityName;
+    _search(query.categoryId);
   }
 
   void _searchAsYouType(String _) {
@@ -139,10 +146,13 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
     ));
     final state = ref.watch(provider);
     final page = state.isLoading || state.hasError ? null : state.value;
-    final homeCity = switch (ref.watch(citizenProfileControllerProvider)) {
-      ProfileReady(:final profile) => profile.city,
+    final profileState = ref.watch(citizenProfileControllerProvider);
+    final homeCity = switch (profileState) {
+      ProfileReady(:final profile) => profile.city?.trim(),
       _ => null,
     };
+    final hasHomeCity = homeCity != null && homeCity.isNotEmpty;
+    final ur = isUrduContext(context);
     return EntryPage(
       compactHeader: true,
       title: text.directoryTitle,
@@ -150,7 +160,11 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
       showBackButton: false,
       header: EntryScreenHeader.neutral(
         title: text.directoryTitle,
-        pill: homeCity,
+        pill: switch (profileState) {
+          ProfileReady() =>
+            hasHomeCity ? homeCity : (ur ? 'شہر منتخب نہیں' : 'No city set'),
+          _ => null,
+        },
       ),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
@@ -182,6 +196,12 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
         ),
         const SizedBox(height: 8),
         EntryCard(child: Text(text.directoryIntro)),
+        const SizedBox(height: 12),
+        HaqLocationOffCard(
+          onContinueWithCity: hasHomeCity
+              ? () => _continueWithCity(homeCity)
+              : null,
+        ),
         const SizedBox(height: 12),
         if (state.isLoading) ...[
           const LinearProgressIndicator(),

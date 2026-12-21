@@ -53,8 +53,8 @@ class HaqEmptyState extends StatelessWidget {
   }
 }
 
-/// S22: offline notice. Connectivity detection is not connected yet, so the
-/// caller passes the message only when it knows the device is offline.
+/// S22: offline notice. The caller shows it only while the device is offline;
+/// the default copy is used when no message is passed.
 class HaqOfflineBanner extends StatelessWidget {
   const HaqOfflineBanner({super.key, this.message});
 
@@ -79,8 +79,8 @@ class HaqOfflineBanner extends StatelessWidget {
             child: Text(
               message ??
                   (ur
-                      ? 'آپ آف لائن ہیں۔ حقوق اور ایمرجنسی گائیڈ اب بھی کام کرتے ہیں۔ وکیل تلاش کرنے کے لیے انٹرنیٹ چاہیے۔'
-                      : 'You are offline. Rights and the Emergency guide still work. Lawyer search needs internet.'),
+                      ? 'آپ آف لائن ہیں۔ وکیل تلاش کرنے کے لیے انٹرنیٹ چاہیے۔'
+                      : 'You are offline. Lawyer search needs internet.'),
             ),
           ),
         ],
@@ -128,8 +128,8 @@ class HaqLocationOffCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             ur
-                ? 'وکلا دیکھنے کے لیے شہر منتخب کریں، یا فاصلے کے حساب سے ترتیب کے لیے لوکیشن آن کریں۔ آپ کی لوکیشن کبھی محفوظ نہیں ہوتی۔'
-                : 'Choose a city to see lawyers, or turn on location to sort by distance. Your location is never saved.',
+                ? 'وکلا دیکھنے کے لیے شہر منتخب کریں۔ اس ورژن میں لوکیشن استعمال نہیں ہوتی، اور آپ کی لوکیشن کبھی محفوظ نہیں ہوتی۔'
+                : 'Choose a city to see lawyers. Location is not used in this version, and your location is never saved.',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),

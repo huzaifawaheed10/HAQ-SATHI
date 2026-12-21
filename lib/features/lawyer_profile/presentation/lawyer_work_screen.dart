@@ -146,6 +146,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     String owner,
     bool ur,
   ) {
+    if (items.isEmpty) return _noRequests(ur);
     final sent = items.where((i) => i.status == 'sent').length;
     final accepted = items.where((i) => i.status == 'accepted').length;
     final declined = items.where((i) => i.status == 'declined').length;
@@ -202,6 +203,48 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       const HaqNotConnectedNote(),
     ];
   }
+
+  /// Zero requests in total: the design's empty state and a read-only
+  /// profile checklist. Each row opens the profile; nothing is written here.
+  List<Widget> _noRequests(bool ur) => [
+    HaqEmptyState(
+      icon: Icons.inbox_outlined,
+      title: _pick(ur, 'No requests yet', 'ابھی کوئی درخواست نہیں'),
+      body: _pick(
+        ur,
+        'When a citizen sends you a request, it appears here. Keep your availability on to receive them.',
+        'جب کوئی شہری آپ کو درخواست بھیجے گا تو وہ یہاں دکھائی دے گی۔ درخواستیں وصول کرنے کے لیے اپنی دستیابی آن رکھیں۔',
+      ),
+    ),
+    const SizedBox(height: 12),
+    Text(
+      _pick(ur, 'Complete my profile', 'میری پروفائل مکمل کریں'),
+      style: Theme.of(context).textTheme.titleMedium,
+    ),
+    for (final label in [
+      _pick(
+        ur,
+        'Add your office location and hours',
+        'دفتر کا مقام اور اوقات شامل کریں',
+      ),
+      _pick(
+        ur,
+        'Add practice areas and languages',
+        'مشق کے شعبے اور زبانیں شامل کریں',
+      ),
+      _pick(
+        ur,
+        'Turn on free cases if you take them',
+        'اگر آپ مفت مقدمات لیتے ہیں تو اسے آن کریں',
+      ),
+    ])
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(label),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.go(lawyerProfilePath),
+      ),
+  ];
 
   List<Widget> _caseSection(List<LawyerWorkItem> items, bool ur) => [
     if (items.isEmpty)
