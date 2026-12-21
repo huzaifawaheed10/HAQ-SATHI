@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/router/office_location_lifecycle_gate.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/presentation/account_resolution_controller.dart';
@@ -28,9 +29,21 @@ class LawyerProfileScreen extends ConsumerWidget {
       ref.watch(authenticationControllerProvider),
     );
     final ur = Localizations.localeOf(context).languageCode == 'ur';
+    final accountState = ref.watch(accountResolutionProvider);
+    final verified =
+        accountState is AccountReady &&
+        accountState.account.lawyerStatus == LawyerApplicationStatus.verified;
     return EntryPage(
       title: AppLocalizations.of(context).myProfile,
       compactHeader: true,
+      brandedAppBar: true,
+      showBackButton: false,
+      header: EntryScreenHeader.neutral(
+        title: ur ? 'پروفائل' : 'Profile',
+        pill: verified
+            ? (ur ? 'لائسنس کی تصدیق ہو چکی ہے' : 'License Verified')
+            : null,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: 3,
         onDestinationSelected: (index) {
@@ -71,11 +84,6 @@ class LawyerProfileScreen extends ConsumerWidget {
         ],
         if (state is LawyerProfileReady && owner != null)
           _LawyerProfileForm(key: ValueKey(owner), ready: state),
-        TextButton(
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/account'),
-          child: Text(MaterialLocalizations.of(context).backButtonTooltip),
-        ),
       ],
     );
   }
@@ -318,14 +326,6 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Chip(
-              avatar: const Icon(Icons.verified_outlined, size: 18),
-              label: Text(t('License verified', 'لائسنس کی تصدیق ہو چکی ہے')),
-            ),
-          ),
-          const SizedBox(height: 8),
           LawyerProfileSummary(profile: ready.profile),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -465,24 +465,12 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
               emergency,
               isPhone: true,
             ),
-          ],
-          const SizedBox(height: 16),
-          if (ready.busy) const LinearProgressIndicator(),
-          if (ready.message != null)
-            Text(
-              ready.message == LawyerProfileMessage.saved
-                  ? t('Changes saved.', 'تبدیلیاں محفوظ ہو گئیں۔')
-                  : t(
-                      'Save could not be confirmed. Reload to check before retrying.',
-                      'محفوظ ہونے کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش سے پہلے معلومات چیک کریں۔',
-                    ),
-            ),
-          if (ready.message == LawyerProfileMessage.unconfirmed)
-            OutlinedButton(
-              onPressed: () => ref.invalidate(lawyerProfileControllerProvider),
-              child: Text(t('Reload profile', 'پروفائل دوبارہ لوڈ کریں')),
-            ),
-          if (editing)
+            if (ready.message == LawyerProfileMessage.unconfirmed)
+              OutlinedButton(
+                onPressed: () =>
+                    ref.invalidate(lawyerProfileControllerProvider),
+                child: Text(t('Reload profile', 'پروفائل دوبارہ لوڈ کریں')),
+              ),
             FilledButton(
               onPressed:
                   ready.busy ||
@@ -524,63 +512,78 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                 t('Save profile changes', 'پروفائل کی تبدیلیاں محفوظ کریں'),
               ),
             ),
-          if (ready.profile.hasOfficePin)
+            if (ready.profile.hasOfficePin)
+              OutlinedButton(
+                onPressed: ready.busy || requestingLocation
+                    ? null
+                    : () async {
+                        final confirmed = await showDialog<bool>(
+                          context: context,
+                          builder: (dialog) => AlertDialog(
+                            title: Text(
+                              t(
+                                'Stop sharing office pin?',
+                                'دفتر کا مقام شیئر کرنا بند کریں؟',
+                              ),
+                            ),
+                            content: Text(
+                              t(
+                                'The public office pin will be removed.',
+                                'دفتر کا عوامی مقام ہٹا دیا جائے گا۔',
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(dialog, false),
+                                child: Text(
+                                  MaterialLocalizations.of(context)
+                                      .cancelButtonLabel,
+                                ),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.pop(dialog, true),
+                                child: Text(
+                                  t('Stop sharing', 'شیئر کرنا بند کریں'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirmed == true && context.mounted) {
+                          ref
+                              .read(lawyerProfileControllerProvider.notifier)
+                              .setPin(ready, share: false);
+                        }
+                      },
+                child: Text(
+                  t(
+                    'Stop sharing office pin',
+                    'دفتر کا مقام شیئر کرنا بند کریں',
+                  ),
+                ),
+              ),
             OutlinedButton(
               onPressed: ready.busy || requestingLocation
                   ? null
-                  : () async {
-                      final confirmed = await showDialog<bool>(
-                        context: context,
-                        builder: (dialog) => AlertDialog(
-                          title: Text(
-                            t(
-                              'Stop sharing office pin?',
-                              'دفتر کا مقام شیئر کرنا بند کریں؟',
-                            ),
-                          ),
-                          content: Text(
-                            t(
-                              'The public office pin will be removed.',
-                              'دفتر کا عوامی مقام ہٹا دیا جائے گا۔',
-                            ),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(dialog, false),
-                              child: Text(
-                                MaterialLocalizations.of(context)
-                                    .cancelButtonLabel,
-                              ),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.pop(dialog, true),
-                              child: Text(
-                                t('Stop sharing', 'شیئر کرنا بند کریں'),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (confirmed == true && context.mounted) {
-                        ref
-                            .read(lawyerProfileControllerProvider.notifier)
-                            .setPin(ready, share: false);
-                      }
-                    },
+                  : () => shareOfficeLocation(ready, ur),
               child: Text(
-                t('Stop sharing office pin', 'دفتر کا مقام شیئر کرنا بند کریں'),
+                requestingLocation
+                    ? t('Getting location…', 'مقام حاصل کیا جا رہا ہے…')
+                    : t('Share office location', 'دفتر کا مقام شیئر کریں'),
               ),
             ),
-          OutlinedButton(
-            onPressed: ready.busy || requestingLocation
-                ? null
-                : () => shareOfficeLocation(ready, ur),
-            child: Text(
-              requestingLocation
-                  ? t('Getting location…', 'مقام حاصل کیا جا رہا ہے…')
-                  : t('Share office location', 'دفتر کا مقام شیئر کریں'),
+          ],
+          const SizedBox(height: 16),
+          if (ready.busy) const LinearProgressIndicator(),
+          if (ready.message != null)
+            Text(
+              ready.message == LawyerProfileMessage.saved
+                  ? t('Changes saved.', 'تبدیلیاں محفوظ ہو گئیں۔')
+                  : t(
+                      'Save could not be confirmed. Reload to check before retrying.',
+                      'محفوظ ہونے کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش سے پہلے معلومات چیک کریں۔',
+                    ),
             ),
-          ),
         ],
       ),
     );
