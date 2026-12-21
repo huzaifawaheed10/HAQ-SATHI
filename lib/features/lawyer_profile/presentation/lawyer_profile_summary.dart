@@ -1,12 +1,14 @@
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discovery/presentation/discovery_style.dart' show DiscoveryStyle;
 import '../domain/lawyer_profile.dart';
 
-/// Screen 06 displays the last confirmed profile, including only reported metrics.
+/// Read-only profile (Screen 06): only confirmed values and reported metrics.
+/// Contacts and the office pin are shown only in the edit form.
 class LawyerProfileSummary extends StatelessWidget {
   const LawyerProfileSummary({super.key, required this.profile});
 
@@ -17,8 +19,10 @@ class LawyerProfileSummary extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     final ur = locale.languageCode == 'ur';
+    final palette = HaqPalette.of(context);
     final name = profile.displayName?.trim();
     final title = Theme.of(context).textTheme.titleSmall;
+    final notSet = ur ? 'درج نہیں' : 'Not set';
     Widget section(String label, List<Widget> children) => EntryCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,11 +33,15 @@ class LawyerProfileSummary extends StatelessWidget {
         ],
       ),
     );
-    Widget metric(String label, String value) => Expanded(
+    Widget metric(String label, String value, {Color? color}) => Expanded(
       child: EntryCard(
         child: Column(
           children: [
-            Text(value, style: title, textAlign: TextAlign.center),
+            Text(
+              value,
+              style: title?.copyWith(color: color),
+              textAlign: TextAlign.center,
+            ),
             Text(label, textAlign: TextAlign.center),
           ],
         ),
@@ -45,6 +53,16 @@ class LawyerProfileSummary extends StatelessWidget {
         if (profile.practiceAreaIds.contains(area.id))
           ur ? area.urdu : area.english,
     ];
+    final amount = NumberFormat.decimalPattern(locale.toString())
+        .format(profile.consultationFeePaisa / 100);
+    final highlights = [
+      for (final line in (profile.caseHighlights ?? '').split('\n'))
+        if (line.trim().isNotEmpty) line.trim(),
+    ];
+    final address = profile.officeAddress?.trim();
+    final hours = profile.officeHours?.trim();
+    final hoursRtl =
+        hours != null && RegExp(r'[\u0600-\u06ff]').hasMatch(hours);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -96,16 +114,14 @@ class LawyerProfileSummary extends StatelessWidget {
             const SizedBox(width: 8),
             metric(
               text.portfolioConsultationLabel,
-              text.portfolioFeeValue(
-                NumberFormat.decimalPattern(locale.toString())
-                    .format(profile.consultationFeePaisa / 100),
-              ),
+              ur ? '$amount روپے' : 'Rs $amount',
+              color: palette.green,
             ),
           ],
         ),
         if (tags.isNotEmpty)
           section(
-            ur ? 'عدالتیں اور شعبہ ہائے قانون' : 'Courts & practice areas',
+            ur ? 'عدالتیں اور شعبہ ہائے قانون' : 'Courts & Practice Areas',
             [
               Wrap(
                 spacing: 6,
@@ -114,23 +130,29 @@ class LawyerProfileSummary extends StatelessWidget {
               ),
             ],
           ),
-        if ((profile.officeAddress?.isNotEmpty ?? false) ||
-            (profile.officeHours?.isNotEmpty ?? false))
-          section(ur ? 'چیمبر اور دفتری اوقات' : 'Chamber & office hours', [
-            if (profile.officeAddress?.isNotEmpty ?? false)
-              Text(profile.officeAddress!),
-            if (profile.officeHours?.isNotEmpty ?? false)
-              Text(
-                profile.officeHours!,
-                textDirection:
-                    RegExp(r'[\u0600-\u06ff]').hasMatch(profile.officeHours!)
-                    ? TextDirection.rtl
-                    : TextDirection.ltr,
-              ),
-          ]),
-        if (profile.caseHighlights?.isNotEmpty ?? false)
+        section(ur ? 'چیمبر اور دفتری اوقات' : 'Chamber & Office Hours', [
+          Text(address == null || address.isEmpty ? notSet : address),
+          Text(
+            hours == null || hours.isEmpty ? notSet : hours,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: palette.green, fontWeight: FontWeight.w600),
+            textDirection: hoursRtl ? TextDirection.rtl : TextDirection.ltr,
+          ),
+        ]),
+        if (highlights.isNotEmpty)
           section(ur ? 'اہم مقدمات' : 'Case highlights', [
-            Text(profile.caseHighlights!),
+            for (final line in highlights)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('•'),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(line)),
+                  ],
+                ),
+              ),
           ]),
       ],
     );
