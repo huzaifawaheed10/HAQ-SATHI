@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -32,6 +33,8 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     final submitting = action == ConsentAction.submitting;
     return EntryPage(
       title: text.consentTitle,
+      brandedAppBar: true,
+      header: EntryScreenHeader.neutral(title: text.consentTitle, pill: null),
       children: [
         if (account is AccountReady &&
             account.account.role == AccountRole.lawyer &&
