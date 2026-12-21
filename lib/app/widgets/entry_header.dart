@@ -11,6 +11,8 @@ class HaqPalette {
     required this.line,
     required this.mint,
     required this.green,
+    required this.open,
+    required this.closed,
   });
 
   static const _light = HaqPalette._(
@@ -21,6 +23,8 @@ class HaqPalette {
     line: Color(0xFFD9E3DD),
     mint: Color(0xFFE3EFE9),
     green: Color(0xFF134E3A),
+    open: Color(0xFFB26A00),
+    closed: Color(0xFF5F6B66),
   );
 
   static const _dark = HaqPalette._(
@@ -31,6 +35,8 @@ class HaqPalette {
     line: Color(0xFF273930),
     mint: Color(0xFF1A2E25),
     green: Color(0xFF67C49E),
+    open: Color(0xFFE8A33D),
+    closed: Color(0xFF9BB0A5),
   );
 
   /// The design's urgent red. The design has no dark variant for it.
@@ -46,6 +52,10 @@ class HaqPalette {
   final Color line;
   final Color mint;
   final Color green;
+
+  /// Admin report status colours. The dark values are chosen here, not from the design.
+  final Color open;
+  final Color closed;
 
   static HaqPalette of(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? _dark : _light;
