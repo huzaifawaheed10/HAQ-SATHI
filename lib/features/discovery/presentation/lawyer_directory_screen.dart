@@ -9,7 +9,6 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/router/route_access.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../auth/presentation/authentication_controller.dart';
 import '../../profile/presentation/citizen_profile_controller.dart';
 import '../domain/lawyer_directory.dart';
 import 'lawyer_directory_provider.dart';
@@ -238,11 +237,6 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
               child: Text(text.directoryNext),
             ),
         ],
-        TextButton(
-          onPressed: () =>
-              ref.read(authenticationControllerProvider.notifier).signOut(),
-          child: Text(text.signOut),
-        ),
       ],
     );
   }
