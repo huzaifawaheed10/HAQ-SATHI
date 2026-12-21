@@ -41,11 +41,13 @@ class ConsultationRepository {
         .maybeSingle()
         .setHeader('Authorization', 'Bearer ${session.accessToken}')
         .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-    if (client.auth.currentSession?.user.id != owner)
+    if (client.auth.currentSession?.user.id != owner) {
       throw StateError('Session changed');
+    }
     if (row == null) return false;
-    if (row['lawyer_id'] != lawyer || row['id'] is! String)
+    if (row['lawyer_id'] != lawyer || row['id'] is! String) {
       throw StateError('Attempt mismatch');
+    }
     await store.remove(marker);
     return true;
   }
@@ -75,8 +77,9 @@ class ConsultationRepository {
     if (existing == 'sent') throw StateError('Confirm previous request first');
     final key = existing ?? _newKey();
     if (existing == null) await store.setString(marker, key);
-    if (client.auth.currentSession?.user.id != owner)
+    if (client.auth.currentSession?.user.id != owner) {
       throw StateError('Session changed');
+    }
     final result = await client
         .rpc<dynamic>(
           'submit_consultation_request',

@@ -194,15 +194,17 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
                   if (!mounted) return;
                   setState(() => confirming = false);
                   if (approved != true ||
-                      ref.read(directoryOwnerProvider) != owner)
+                      ref.read(directoryOwnerProvider) != owner) {
                     return;
+                  }
                   setState(() => busy = true);
                   try {
                     await ref
                         .read(reportAttemptStoreProvider)
                         .write(owner, widget.lawyerId, 'unconfirmed');
-                    if (!mounted || ref.read(directoryOwnerProvider) != owner)
+                    if (!mounted || ref.read(directoryOwnerProvider) != owner) {
                       return;
+                    }
                     final text = details.text.trim();
                     await ref
                         .read(reportRepositoryProvider)
@@ -215,23 +217,26 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
                     await ref
                         .read(reportAttemptStoreProvider)
                         .write(owner, widget.lawyerId, 'sent');
-                    if (!mounted || ref.read(directoryOwnerProvider) != owner)
+                    if (!mounted || ref.read(directoryOwnerProvider) != owner) {
                       return;
+                    }
                     setState(() {
                       busy = false;
                       finished = true;
                     });
                   } on PostgrestException catch (error) {
-                    if (!mounted || ref.read(directoryOwnerProvider) != owner)
+                    if (!mounted || ref.read(directoryOwnerProvider) != owner) {
                       return;
+                    }
                     setState(() {
                       busy = false;
                       uncertain = true;
                       denied = error.code == '42501';
                     });
                   } catch (_) {
-                    if (!mounted || ref.read(directoryOwnerProvider) != owner)
+                    if (!mounted || ref.read(directoryOwnerProvider) != owner) {
                       return;
+                    }
                     setState(() {
                       busy = false;
                       uncertain = true;
