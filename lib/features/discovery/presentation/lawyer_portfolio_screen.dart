@@ -244,17 +244,21 @@ class _PortfolioDetails extends ConsumerWidget {
             onPressed: () => context.push(
               '$lawyerDirectoryPath/${Uri.encodeComponent(lawyer.id)}/request${_lawyerQuery(lawyer.name)}',
             ),
-            child: Text(Localizations.localeOf(context).languageCode == 'ur'
-                ? 'درخواست بھیجیں'
-                : 'Send Request'),
+            child: Text(
+              Localizations.localeOf(context).languageCode == 'ur'
+                  ? 'درخواست بھیجیں'
+                  : 'Send Request',
+            ),
           ),
         OutlinedButton(
           onPressed: () => context.push(
             '$lawyerDirectoryPath/${Uri.encodeComponent(lawyer.id)}/report',
           ),
-          child: Text(Localizations.localeOf(context).languageCode == 'ur'
-              ? 'وکیل کی شکایت'
-              : 'Report Lawyer'),
+          child: Text(
+            Localizations.localeOf(context).languageCode == 'ur'
+                ? 'وکیل کی شکایت'
+                : 'Report Lawyer',
+          ),
         ),
       ],
     );

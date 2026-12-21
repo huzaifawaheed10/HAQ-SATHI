@@ -14,7 +14,8 @@ class ConsultationRepository {
   ConsultationRepository(this.client);
   final SupabaseClient client;
 
-  String _marker(String owner, String lawyer) => 'request.attempt.$owner.$lawyer';
+  String _marker(String owner, String lawyer) =>
+      'request.attempt.$owner.$lawyer';
   Future<String?> attempt(String owner, String lawyer) =>
       SharedPreferencesAsync().getString(_marker(owner, lawyer));
 
@@ -32,13 +33,19 @@ class ConsultationRepository {
       await store.remove(marker);
       return true;
     }
-    final row = await client.from('consultation_requests').select('id,lawyer_id')
-        .eq('citizen_id', owner).eq('idempotency_key', key).maybeSingle()
+    final row = await client
+        .from('consultation_requests')
+        .select('id,lawyer_id')
+        .eq('citizen_id', owner)
+        .eq('idempotency_key', key)
+        .maybeSingle()
         .setHeader('Authorization', 'Bearer ${session.accessToken}')
         .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-    if (client.auth.currentSession?.user.id != owner) throw StateError('Session changed');
+    if (client.auth.currentSession?.user.id != owner)
+      throw StateError('Session changed');
     if (row == null) return false;
-    if (row['lawyer_id'] != lawyer || row['id'] is! String) throw StateError('Attempt mismatch');
+    if (row['lawyer_id'] != lawyer || row['id'] is! String)
+      throw StateError('Attempt mismatch');
     await store.remove(marker);
     return true;
   }
@@ -52,7 +59,12 @@ class ConsultationRepository {
     return '${s.substring(0, 8)}-${s.substring(8, 12)}-${s.substring(12, 16)}-${s.substring(16, 20)}-${s.substring(20)}';
   }
 
-  Future<void> submit(String owner, String lawyer, String purpose, String description) async {
+  Future<void> submit(
+    String owner,
+    String lawyer,
+    String purpose,
+    String description,
+  ) async {
     final session = client.auth.currentSession;
     if (session == null || session.isExpired || session.user.id != owner) {
       throw StateError('Session unavailable');
@@ -63,17 +75,25 @@ class ConsultationRepository {
     if (existing == 'sent') throw StateError('Confirm previous request first');
     final key = existing ?? _newKey();
     if (existing == null) await store.setString(marker, key);
-    if (client.auth.currentSession?.user.id != owner) throw StateError('Session changed');
-    final result = await client.rpc<dynamic>('submit_consultation_request', params: {
-      'p_lawyer_id': lawyer,
-      'p_purpose': purpose,
-      'p_description': description,
-      'p_citizen_shares_phone': false,
-      'p_idempotency_key': key,
-      'p_article_numbers': <String>[],
-    }).setHeader('Authorization', 'Bearer ${session.accessToken}')
+    if (client.auth.currentSession?.user.id != owner)
+      throw StateError('Session changed');
+    final result = await client
+        .rpc<dynamic>(
+          'submit_consultation_request',
+          params: {
+            'p_lawyer_id': lawyer,
+            'p_purpose': purpose,
+            'p_description': description,
+            'p_citizen_shares_phone': false,
+            'p_idempotency_key': key,
+            'p_article_numbers': <String>[],
+          },
+        )
+        .setHeader('Authorization', 'Bearer ${session.accessToken}')
         .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-    if (result is! String || result.isEmpty || client.auth.currentSession?.user.id != owner) {
+    if (result is! String ||
+        result.isEmpty ||
+        client.auth.currentSession?.user.id != owner) {
       throw StateError('Request unconfirmed');
     }
     await store.remove(marker);
