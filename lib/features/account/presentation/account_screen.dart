@@ -113,6 +113,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             child: Text(text.adminReviewTitle),
           ),
           const SizedBox(height: 8),
+          FilledButton(
+            onPressed: () => context.push(adminOverviewPath),
+            child: Text(
+              Localizations.localeOf(context).languageCode == 'ur'
+                  ? 'ایڈمن اوورویو'
+                  : 'Admin Overview',
+            ),
+          ),
+          const SizedBox(height: 8),
         ],
         if (lawyerProfileOwner(state, auth) != null) ...[
           FilledButton(
