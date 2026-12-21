@@ -17,6 +17,12 @@ final officeDirectionsProvider = Provider<Future<bool> Function(Uri)>(
       (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
 );
 
+/// Passes the lawyer's public display name to the request screen as plain text.
+String _lawyerQuery(String? name) {
+  final value = name?.trim() ?? '';
+  return value.isEmpty ? '' : '?lawyer=${Uri.encodeQueryComponent(value)}';
+}
+
 class LawyerPortfolioScreen extends ConsumerWidget {
   const LawyerPortfolioScreen({super.key, required this.lawyerId});
   final String lawyerId;
@@ -236,7 +242,7 @@ class _PortfolioDetails extends ConsumerWidget {
         if (lawyer.available)
           FilledButton(
             onPressed: () => context.push(
-              '$lawyerDirectoryPath/${Uri.encodeComponent(lawyer.id)}/request',
+              '$lawyerDirectoryPath/${Uri.encodeComponent(lawyer.id)}/request${_lawyerQuery(lawyer.name)}',
             ),
             child: Text(Localizations.localeOf(context).languageCode == 'ur'
                 ? 'درخواست بھیجیں'

@@ -2,26 +2,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../data/consultation_repository.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 
 class ConsultationRequestScreen extends ConsumerWidget {
-  const ConsultationRequestScreen({super.key, required this.lawyerId});
+  const ConsultationRequestScreen({super.key, required this.lawyerId, this.lawyerName});
   final String lawyerId;
+  /// Public display name, passed as plain text. Null when unknown.
+  final String? lawyerName;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owner = ref.watch(directoryOwnerProvider);
     if (owner == null) return const SizedBox.shrink();
-    return _RequestForm(key: ValueKey((owner, lawyerId)), owner: owner, lawyerId: lawyerId);
+    return _RequestForm(key: ValueKey((owner, lawyerId)), owner: owner, lawyerId: lawyerId, lawyerName: lawyerName);
   }
 }
 
 class _RequestForm extends ConsumerStatefulWidget {
-  const _RequestForm({super.key, required this.owner, required this.lawyerId});
+  const _RequestForm({super.key, required this.owner, required this.lawyerId, this.lawyerName});
   final String owner;
   final String lawyerId;
+  final String? lawyerName;
   @override
   ConsumerState<_RequestForm> createState() => _RequestFormState();
 }
@@ -86,8 +90,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             }
             setState(() => busy = true);
             try {
+              final router = GoRouter.of(context);
               await ref.read(consultationRepositoryProvider).submit(widget.owner, widget.lawyerId, purpose!, text);
-              if (mounted && ref.read(directoryOwnerProvider) == widget.owner) setState(() { busy = false; sent = true; });
+              if (mounted && ref.read(directoryOwnerProvider) == widget.owner) {
+                setState(() { busy = false; sent = true; });
+                router.go(Uri(path: citizenRequestSentPath, queryParameters: {'purpose': purpose!, if (widget.lawyerName != null) 'lawyer': widget.lawyerName!}).toString());
+              }
             } catch (_) {
               if (mounted && ref.read(directoryOwnerProvider) == widget.owner) setState(() { busy = false; uncertain = true; });
             }

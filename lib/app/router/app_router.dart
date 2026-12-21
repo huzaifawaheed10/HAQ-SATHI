@@ -23,6 +23,7 @@ import '../../features/discovery/presentation/lawyer_directory_screen.dart';
 import '../../features/discovery/presentation/lawyer_portfolio_screen.dart';
 import '../../features/discovery/presentation/report_lawyer_screen.dart';
 import '../../features/discovery/presentation/consultation_request_screen.dart';
+import '../../features/discovery/presentation/request_sent_screen.dart';
 import '../../features/admin/presentation/admin_overview_screen.dart';
 import '../../features/admin/presentation/admin_reports_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -80,6 +81,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const AdminReviewScreen(),
       ),
       GoRoute(
+        path: citizenRequestSentPath,
+        builder: (_, state) => RequestSentScreen(
+          lawyerName: state.uri.queryParameters['lawyer'],
+          purpose: state.uri.queryParameters['purpose'],
+        ),
+      ),
+      GoRoute(
         path: adminOverviewPath,
         builder: (_, _) => const AdminOverviewScreen(),
       ),
@@ -108,6 +116,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'request',
                 builder: (_, state) => ConsultationRequestScreen(
                   lawyerId: state.pathParameters['lawyerId']!,
+                  lawyerName: state.uri.queryParameters['lawyer'],
                 ),
               ),
               GoRoute(

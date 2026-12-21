@@ -28,6 +28,7 @@ const _stubPaths = [
   adminReportsPath,
   lawyerEarningsPath,
   lawyerNewCasePath,
+  citizenRequestSentPath,
 ];
 
 /// Overrides that sign in a fake citizen. The real controller runs unchanged.
@@ -56,8 +57,12 @@ Future<void> pumpFeature(
       for (final path in _stubPaths)
         GoRoute(
           path: path,
-          builder: (_, _) => Scaffold(body: Text('STUB $path')),
+          builder: (_, state) => Scaffold(body: Text('STUB ${state.uri}')),
         ),
+      GoRoute(
+        path: '$lawyerDirectoryPath/:lawyerId/request',
+        builder: (_, state) => Scaffold(body: Text('STUB ${state.uri}')),
+      ),
     ],
   );
   await tester.pumpWidget(
