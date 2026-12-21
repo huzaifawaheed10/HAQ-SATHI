@@ -223,7 +223,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get directoryIntro =>
-      'You can talk to a lawyer about any legal question, even without an emergency. Choose a city to narrow your search.';
+      'No emergency? You can still talk to a lawyer about any legal question.';
 
   @override
   String get directoryLoading => 'Looking for lawyers…';

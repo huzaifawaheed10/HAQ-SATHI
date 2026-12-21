@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/router/route_access.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
+import '../../profile/presentation/citizen_profile_controller.dart';
 import '../domain/lawyer_directory.dart';
 import 'lawyer_directory_provider.dart';
 import 'discovery_style.dart';
@@ -34,9 +38,11 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
   final city = TextEditingController();
   final fee = TextEditingController();
   DirectoryQuery query = initialDirectoryQuery;
+  Timer? _typingDelay;
 
   @override
   void dispose() {
+    _typingDelay?.cancel();
     name.dispose();
     city.dispose();
     fee.dispose();
@@ -48,8 +54,9 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
     int? experienceMask,
     int? languageMask,
     bool? freeOnly,
+    bool unfocus = true,
   }) {
-    FocusScope.of(context).unfocus();
+    if (unfocus) FocusScope.of(context).unfocus();
     setState(
       () => query = (
         name: name.text.trim(),
@@ -65,6 +72,13 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
     ref.invalidate(
       lawyerDirectoryProvider((owner: widget.owner, query: query)),
     );
+  }
+
+  void _searchAsYouType(String _) {
+    _typingDelay?.cancel();
+    _typingDelay = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) _search(query.categoryId, unfocus: false);
+    });
   }
 
   Future<void> _showFilters(List<PracticeCategory> categories) async {
@@ -126,9 +140,19 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
     ));
     final state = ref.watch(provider);
     final page = state.isLoading || state.hasError ? null : state.value;
+    final homeCity = switch (ref.watch(citizenProfileControllerProvider)) {
+      ProfileReady(:final profile) => profile.city,
+      _ => null,
+    };
     return EntryPage(
       compactHeader: true,
       title: text.directoryTitle,
+      brandedAppBar: true,
+      showBackButton: false,
+      header: EntryScreenHeader.neutral(
+        title: text.directoryTitle,
+        pill: homeCity,
+      ),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
         Row(
@@ -137,7 +161,12 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
               child: TextFormField(
                 controller: name,
                 maxLength: 120,
-                onFieldSubmitted: (_) => _search(query.categoryId),
+                textInputAction: TextInputAction.search,
+                onChanged: _searchAsYouType,
+                onFieldSubmitted: (_) {
+                  _typingDelay?.cancel();
+                  _search(query.categoryId);
+                },
                 decoration: InputDecoration(
                   labelText: text.directorySearch,
                   prefixIcon: const Icon(Icons.search),
@@ -151,10 +180,6 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
               icon: const Icon(Icons.tune),
             ),
           ],
-        ),
-        FilledButton(
-          onPressed: () => _search(query.categoryId),
-          child: Text(text.directoryApply),
         ),
         const SizedBox(height: 8),
         EntryCard(child: Text(text.directoryIntro)),
@@ -213,10 +238,6 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
               child: Text(text.directoryNext),
             ),
         ],
-        TextButton(
-          onPressed: () => context.go('/account'),
-          child: Text(MaterialLocalizations.of(context).backButtonTooltip),
-        ),
         TextButton(
           onPressed: () =>
               ref.read(authenticationControllerProvider.notifier).signOut(),

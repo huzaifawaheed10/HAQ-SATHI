@@ -14,6 +14,7 @@ class EntryPage extends ConsumerWidget {
     this.bottomNavigationBar,
     this.brandedAppBar = false,
     this.header,
+    this.showBackButton = true,
   });
   final String title;
   final List<Widget> children;
@@ -28,6 +29,10 @@ class EntryPage extends ConsumerWidget {
   /// Optional heading strip placed between the top bar and the scrolling
   /// content. It stays fixed while the content scrolls.
   final Widget? header;
+
+  /// Set to false on a screen reached by push that the design shows as a tab
+  /// root (no back arrow). Only the branded top bar uses it.
+  final bool showBackButton;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,6 +69,7 @@ class EntryPage extends ConsumerWidget {
     final urdu = Localizations.localeOf(context).languageCode == 'ur';
     return AppBar(
       titleSpacing: 16,
+      automaticallyImplyLeading: showBackButton,
       backgroundColor: p.card,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
