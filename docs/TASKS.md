@@ -955,6 +955,12 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Widget renders:** `build/design_audit/widget_check/screen_09/` (English and Urdu, light and dark: 4 PNGs), synthetic fakes only. Not captured on the phone. No action was sent to any backend.
 - **Not shown, no data:** the design's sample lawyer names, the "Report rules" block (three or more reports flag a lawyer), and the audit summary counts. The design's sample figures are not used.
 
+### 2026-12-22 Screen 15 Consent: presentation change (branded header)
+
+- **Status:** Presentation change only. The consent screen now uses the branded top bar and the "Privacy & Safety" heading row, the same pattern as the other entry screens. No pill and no design summary cards. The six approved paragraphs, the `privacy-safety-v1` version, the Accept and continue button, the Decline path and the accept write are unchanged.
+- **Renders:** `build/design_audit/widget_check/screen_15/` (English and Urdu, light and dark, synthetic fakes).
+- **Not verified:** the back arrow on this gate screen is the existing `EntryPage` default. Not checked on the device.
+
 ### 2026-12-22 Screens 12 to 14 Empty, Offline and Location Off: built, awaiting owner approval (not committed)
 
 - **Status:** Built and tested in the working copy. Not committed. Not captured on the phone. No hosted writes.
