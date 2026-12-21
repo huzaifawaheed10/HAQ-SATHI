@@ -8,40 +8,56 @@ import '../../../l10n/generated/app_localizations.dart';
 class CitizenDiscoveryNavigation extends StatelessWidget {
   const CitizenDiscoveryNavigation({super.key, this.selectedIndex = 2});
 
-  /// 0 Rights, 1 Emergency, 2 Lawyers, 3 History.
-  final int selectedIndex;
+  /// 0 Rights, 1 Emergency, 2 Lawyers, 3 History. Null selects no tab.
+  final int? selectedIndex;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
+    final bar = NavigationBar(
+      // NavigationBar needs an index in range. With no tab selected, index 0 is
+      // passed and the selected look is removed below.
+      selectedIndex: selectedIndex ?? 0,
+      onDestinationSelected: (index) {
+        if (index == 0) context.go(citizenRightsPath);
+        if (index == 1) context.go(citizenEmergencyPath);
+        if (index == 2) context.go(lawyerDirectoryPath);
+        if (index == 3) context.go(citizenHistoryPath);
+      },
+      destinations: [
+        NavigationDestination(
+          icon: const Icon(Icons.chat_bubble_outline),
+          label: text.citizenNavRights,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.warning_amber_outlined),
+          label: text.citizenNavEmergency,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.balance),
+          label: text.citizenNavLawyers,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.person_outline),
+          label: text.citizenNavHistory,
+        ),
+      ],
+    );
+    if (selectedIndex != null) {
+      return SafeArea(top: false, child: bar);
+    }
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return SafeArea(
       top: false,
-      child: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          if (index == 0) context.go(citizenRightsPath);
-          if (index == 1) context.go(citizenEmergencyPath);
-          if (index == 2) context.go(lawyerDirectoryPath);
-          if (index == 3) context.go(citizenHistoryPath);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.chat_bubble_outline),
-            label: text.citizenNavRights,
+      child: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          indicatorColor: Colors.transparent,
+          iconTheme: WidgetStatePropertyAll(IconThemeData(color: muted)),
+          labelTextStyle: WidgetStatePropertyAll(
+            TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: muted),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.warning_amber_outlined),
-            label: text.citizenNavEmergency,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.balance),
-            label: text.citizenNavLawyers,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            label: text.citizenNavHistory,
-          ),
-        ],
+        ),
+        child: bar,
       ),
     );
   }
