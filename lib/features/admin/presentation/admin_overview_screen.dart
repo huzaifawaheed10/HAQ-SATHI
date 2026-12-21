@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
@@ -9,9 +8,8 @@ import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
-import '../data/supabase_admin_activity_repository.dart';
 import '../data/supabase_admin_review_repository.dart';
-import '../domain/admin_activity.dart';
+import 'admin_activity_list.dart';
 
 /// Pending licence applications from the existing verification repository.
 final pendingLawyerCountProvider = FutureProvider.autoDispose<int>((ref) async {
@@ -21,17 +19,6 @@ final pendingLawyerCountProvider = FutureProvider.autoDispose<int>((ref) async {
       .read(adminReviewRepositoryProvider)
       .pending(auth.identity.userId);
   return items.length;
-}, retry: (_, _) => null);
-
-/// Newest audit rows. A signed-out session is an error, not an empty list.
-final recentActivityProvider = FutureProvider.autoDispose<List<AuditEvent>>((
-  ref,
-) async {
-  final auth = ref.watch(authenticationControllerProvider);
-  if (auth is! AuthenticationAuthenticated) {
-    throw StateError('Session unavailable');
-  }
-  return ref.read(adminActivityRepositoryProvider).recent(auth.identity.userId);
 }, retry: (_, _) => null);
 
 enum _AdminTab { overview, licenses, reports, content }
@@ -168,7 +155,7 @@ class _OverviewTab extends StatelessWidget {
           style: theme.textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
-        const _ActivityList(),
+        const AdminActivityList(),
       ],
     );
   }
@@ -240,60 +227,6 @@ class _NotConnectedKpi extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// Read-only list of recent audit rows. Empty and error states are shown as
-/// they are; no rows are invented.
-class _ActivityList extends ConsumerWidget {
-  const _ActivityList();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ur = isUrduContext(context);
-    final theme = Theme.of(context);
-    final activity = ref.watch(recentActivityProvider);
-    return activity.when(
-      loading: () => const LinearProgressIndicator(),
-      error: (_, _) => EntryCard(
-        child: Text(
-          ur
-              ? 'سرگرمی لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔'
-              : 'Activity could not be loaded. Try again.',
-        ),
-      ),
-      data: (events) {
-        if (events.isEmpty) {
-          return EntryCard(
-            child: Text(ur ? 'ابھی کوئی سرگرمی نہیں۔' : 'No recent activity.'),
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final event in events)
-              EntryCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      event.action.replaceAll('_', ' '),
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    Text(
-                      DateFormat('d MMM yyyy, h:mm a')
-                          .format(event.occurredAt.toLocal()),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    if (event.reason != null && event.reason!.trim().isNotEmpty)
-                      Text(event.reason!),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
 }
 
 class _LicensesTab extends StatelessWidget {
