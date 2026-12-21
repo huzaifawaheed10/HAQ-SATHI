@@ -1,0 +1,10 @@
+{
+  "status": "source-cross-checked only; not a linguistic, geographic, or production approval",
+  "source": "GeoNames Pakistan gazetteer and its individual place pages, checked 2026-12-20",
+  "aliases": [
+    {"id": 1168197, "feature_code": "PPLA", "en": "Peshawar", "ur": "پشاور", "source_page": "https://www.geonames.org/1168197/peshawar.html"},
+    {"id": 1176615, "feature_code": "PPLC", "en": "Islamabad", "ur": "اسلام آباد", "source_page": "https://www.geonames.org/1176615/islamabad.html"},
+    {"id": 1172451, "feature_code": "PPLA", "en": "Lahore", "ur": "لاہور", "source_page": "https://www.geonames.org/1172451/lahore.html"},
+    {"id": 1174872, "feature_code": "PPLA", "en": "Karachi", "ur": "کراچی", "source_page": "https://www.geonames.org/1174872/karachi.html"}
+  ]
+}

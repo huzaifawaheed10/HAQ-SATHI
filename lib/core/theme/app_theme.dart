@@ -14,6 +14,8 @@ abstract final class AppTheme {
     ).copyWith(secondary: antiqueGold);
 
     return ThemeData(
+      fontFamily: 'Inter',
+      fontFamilyFallback: const ['NotoNastaliqUrdu'],
       colorScheme: colorScheme,
       brightness: brightness,
       useMaterial3: true,

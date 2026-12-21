@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_page.dart';
@@ -106,6 +107,37 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           child: Text(message, style: Theme.of(context).textTheme.titleMedium),
         ),
         const SizedBox(height: 16),
+        if (adminReviewOwner(state, auth) != null) ...[
+          FilledButton(
+            onPressed: () => context.push(adminReviewPath),
+            child: Text(text.adminReviewTitle),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (lawyerProfileOwner(state, auth) != null) ...[
+          FilledButton(
+            onPressed: () => context.push(lawyerProfilePath),
+            child: Text(text.myProfile),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (state is AccountReady &&
+            freshChoiceUser != state.userId &&
+            citizenProfileOwner(state, auth) != null) ...[
+          FilledButton(
+            onPressed: () => context.push(lawyerDirectoryPath),
+            child: Text(text.directoryTitle),
+          ),
+          FilledButton(
+            onPressed: () => context.push(citizenProfilePath),
+            child: Text(text.myProfile),
+          ),
+          OutlinedButton(
+            onPressed: () => context.push(lawyerApplicationPath),
+            child: Text(text.lawyerApplicationTitle),
+          ),
+          const SizedBox(height: 8),
+        ],
         if (state is AccountResolutionError || state is AccountReady)
           OutlinedButton(
             onPressed: () =>

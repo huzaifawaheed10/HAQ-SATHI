@@ -91,4 +91,14 @@ final class AccountResolutionController
       ref.read(authenticationControllerProvider.notifier).retryRestoration();
     }
   }
+
+  /// Revalidate after an in-progress foreground flow without discarding its UI.
+  void refreshCurrentAccount() {
+    final auth = ref.read(authenticationControllerProvider);
+    if (auth is AuthenticationAuthenticated && state is AccountReady) {
+      unawaited(_resolve(auth.identity.userId, ++_generation));
+    } else {
+      retry();
+    }
+  }
 }

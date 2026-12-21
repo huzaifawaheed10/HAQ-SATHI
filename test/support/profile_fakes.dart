@@ -1,0 +1,111 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
+import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
+import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
+import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
+import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
+import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
+
+import 'fake_oauth_attempt_store.dart';
+
+const eligibleCitizen = AccountStatus(
+  role: AccountRole.citizen,
+  isActive: true,
+  lawyerStatus: null,
+  requiredConsentVersion: 'privacy-safety-v1',
+  hasCurrentConsent: true,
+);
+
+class FakeCitizenSession
+    implements AuthenticationRepository, AccountStatusRepository {
+  final events = StreamController<AuthenticationEvent>.broadcast(sync: true);
+  AccountStatus status = eligibleCitizen;
+  int signOuts = 0;
+
+  ProviderContainer container(FakeProfiles profiles) => ProviderContainer.test(
+    overrides: [
+      authenticationRepositoryProvider.overrideWithValue(this),
+      accountStatusRepositoryProvider.overrideWithValue(this),
+      oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+      citizenProfileRepositoryProvider.overrideWithValue(profiles),
+    ],
+  );
+
+  @override
+  Stream<AuthenticationEvent> get changes => events.stream;
+
+  @override
+  Future<AuthenticationIdentity> restoreSession() async =>
+      const AuthenticationIdentity('first');
+
+  void switchTo(String userId) {
+    events.add(
+      AuthenticationEvent.authenticated(AuthenticationIdentity(userId)),
+    );
+  }
+
+  @override
+  Future<AccountStatus> getMyAccountStatus() async => status;
+
+  @override
+  Future<void> signOut() async {
+    signOuts++;
+    events.add(const AuthenticationEvent.signedOut());
+  }
+
+  @override
+  Future<void> startSignIn(AuthenticationProvider provider) =>
+      throw StateError('Profile tests must never start OAuth');
+}
+
+class FakeProfiles implements CitizenProfileRepository {
+  final loads = <String>[];
+  final details = <({String id, String? name, String? city})>[];
+  final contacts = <({String id, String? phone, String? emergency})>[];
+  Completer<CitizenProfile>? pendingLoad;
+  Completer<void>? pendingDetails;
+  Completer<void>? pendingContacts;
+  Object? loadError;
+  Object? detailsError;
+  Object? contactsError;
+  CitizenProfile first = const CitizenProfile(
+    displayName: 'Test Citizen',
+    city: 'City One',
+    phone: '000-111',
+    emergencyPhone: '000-222',
+    linkedProvider: AuthenticationProvider.google,
+  );
+
+  @override
+  Future<CitizenProfile> load(String userId) async {
+    loads.add(userId);
+    if (loadError case final error?) throw error;
+    if (userId == 'second') return const CitizenProfile(displayName: 'Second');
+    return pendingLoad == null ? first : await pendingLoad!.future;
+  }
+
+  @override
+  Future<void> updateDetails(
+    String userId, {
+    required String? displayName,
+    required String? city,
+  }) async {
+    details.add((id: userId, name: displayName, city: city));
+    if (detailsError case final error?) throw error;
+    await pendingDetails?.future;
+  }
+
+  @override
+  Future<void> updateContacts(
+    String userId, {
+    required String? phone,
+    required String? emergencyPhone,
+  }) async {
+    contacts.add((id: userId, phone: phone, emergency: emergencyPhone));
+    if (contactsError case final error?) throw error;
+    await pendingContacts?.future;
+  }
+}

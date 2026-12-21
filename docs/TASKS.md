@@ -1,5 +1,535 @@
 # Implementation roadmap and progress
 
+## Discovery design review (2026-12-20)
+
+- Reviewed the sole `design/` file. Frames 09, 14, 15 and 17 govern the
+  results, discovery, filters and portfolio. Added reference-colored rounded
+  initials and mint badges to the existing directory cards and portfolio.
+  Fixed direction of lawyer-provided biography, education and case highlights
+  for mixed English/Urdu display. The English-in-Urdu regression test passes.
+- `flutter analyze --no-pub` passed and the complete suite passed 153 tests.
+  A separate offline fake-backed Android APK was rebuilt and installed. On the
+  phone, the English directory cards and portfolio and the Urdu dark portfolio
+  were inspected. A rebuilt Urdu dark portfolio showed English biography
+  punctuation in the correct order. Screenshots are in the ignored
+  `local-evidence/device-review-2026-12/simulated-discovery/` directory.
+- Visual alignment is incomplete. The existing inline filters differ from the
+  Screen 15 sheet, the Citizen bottom navigation is not implemented, and the
+  reference fonts are not bundled. Portfolio sections and metrics remain laid
+  out differently from Screen 17. The current session did not complete the
+  requested physical review of paging, filter controls and directory Urdu/dark
+  states. Earlier offline English name search and category-empty checks remain
+  recorded below. No live Data API or hosted write was performed in this review.
+- Distance and ranking rules, phone-sharing withdrawal discoverability and live
+  multi-account verification remain open.
+
+## Stage E portfolio checkpoint recovery (2026-12-20)
+
+- The existing uncommitted source includes the next read-only portfolio
+  increment. A Citizen can open a listed lawyer's public profile from the
+  directory, including available public biography, education, practice areas,
+  courts, languages, office details and explicitly shared office-pin directions.
+  Existing RLS remains authoritative. Missing and failed profile loads have
+  distinct retry/unavailable behavior. `url_launcher` 6.3.3 was already present
+  transitively and is now declared directly for map handoff.
+- Fresh `flutter analyze --no-pub` reported no issues and the complete Flutter
+  suite passed 152 tests. The discovery tests include loopback SDK responses,
+  unavailable profiles, consented office pins and a fake map-handler failure.
+  `git diff --check` passed with line-ending notices and all four migration
+  hashes matched. No application source changes were needed in this recovery.
+- Earlier read-only requests to the isolated development public Data API returned
+  HTTP 200 and zero rows for active categories, directory and portfolio shapes.
+  This does not verify populated results or authenticated isolation. Earlier
+  separate-package offline phone observations covered English search, a name
+  match and a category-filtered empty result. The current session found no ADB
+  devices, so the remaining physical review of filters, paging, Urdu/dark,
+  error/retry and portfolio is blocked pending reconnection. Existing ignored
+  evidence is under `local-evidence/device-review-2026-12/simulated-discovery/`.
+- Distance and top-lawyer ranking still need approved rules. Consultation phone
+  withdrawal discoverability and live multi-account verification remain open.
+
+## Administrator review assessment and Stage E discovery (2026-12-20)
+
+- [x] Reviewed FR-27 and the supported portion of FR-38 against Screen 12,
+  `admin_get_lawyer_applications` and `review_lawyer_application`. The pending
+  queue, explicit approval and rejection reason, client eligibility guard and
+  applicant resubmission are implemented. Recorded evidence consists of the
+  latest 139-test Flutter checkpoint, offline synthetic device review and
+  35 passing rollback-wrapped D2 database assertions with simulated identities.
+  Real administrator/applicant authentication, Data API queue and decisions,
+  real cross-account isolation and post-decision app routing remain unverified.
+  Screen 12's education/enrolment, specialty, courts, scans and independent
+  bar-council verification evidence are absent from the pending queue contract.
+  The full FR-38 checklist and recent decisions view remain incomplete. Review
+  is against current pending state and matching submitted license; the decision
+  RPC has no expected submission revision for an independently corrected
+  application that reuses its license. Cross-admin stale-decision semantics
+  need separate contract review before claiming concurrency coverage.
+- [x] Started Stage E with read-only lawyer discovery (FR-15/30 and the city,
+  category and fee portions of FR-31). An eligible Citizen can navigate from
+  the account screen to Find a lawyer, search by name and chosen city, filter
+  by server-supplied active categories and maximum fee, reset filters and page
+  results. The Supabase adapter requests only public columns and relationships,
+  explicitly filters listed/available profiles and excludes the viewer's own
+  draft; the existing RLS determines verified, active, consented visibility.
+  No private credentials or contacts are requested. The UI renders public
+  city, experience, fee in PKR, pro-bono flag, categories and languages, with
+  bilingual loading/empty/error/retry states and account-scoped query providers.
+  Nine focused tests passed, including actual SDK requests against loopback
+  HTTP fixtures, paging, fee parsing, role guard, late response and Urdu dark
+  narrow layout. No hosted directory request, seed or write was performed.
+- [x] `flutter gen-l10n` completed, `flutter analyze --no-pub` reported zero
+  issues, the complete Flutter suite passed 148 tests, and the development debug
+  APK built. All four migration hashes matched and `git diff --check` passed
+  with Windows line-ending notices. New directory device and live Data API
+  checks have not been performed; the development APK was not installed.
+- Remaining Stage E work includes profile/portfolio actions, additional
+  filters and location sorting. City search works without location permission;
+  an approved city-centre source and location integration are needed for actual
+  distance. Top-lawyer ranking has no approved metric, ratings are deferred,
+  and the initial development migrations seed no categories or lawyers. The
+  consultation and phone withdrawal workflow is gated by the documented
+  restricted-state request-ID discoverability gap. A narrow privacy-only
+  listing contract requires separate review before a complete withdrawal UI.
+
+## Administrator physical-device review (2026-12-20)
+
+- [x] Full Flutter suite after the explicit-approval test addition passed all
+  139 tests. Built and installed an isolated fake-backed Android review app
+  from `build/admin_synthetic_project/`, package
+  `com.huzaifawaheed.haqsathi.adminreview`. The APK manifest verified no
+  Internet permission or OAuth VIEW callback. Its entry point uses fake Auth,
+  account and admin repositories and does not initialize Supabase. The actual
+  development installation and account data were left intact.
+- [x] On Android 23129RN51X, inspected the queue with three synthetic applicants,
+  English light and Urdu RTL/dark, scrolling to the final applicant, approval
+  confirmation and a fake approval removing the selected item. The rejection
+  dialog disabled confirmation when empty and enabled it after synthetic text
+  entry, with the keyboard visible and the character counter readable. Urdu
+  approval/rejection dialogs, simulated loading, generic load failure and
+  successful retry were observed. Only fake in-memory decisions were made.
+- [x] Corrected the admin city label from first-person "My city" to "City"
+  (also localized in Urdu), and used theme error colors for rejection actions
+  to match Screen 12's visual treatment. Localized label regression assertions
+  were added to existing widget tests. `flutter gen-l10n`, analysis (zero
+  issues) and the full suite (139 passing) succeeded after the fixes. Rebuilt
+  and installed the offline review APK and confirmed the corrected queue in
+  English light and Urdu dark, including the red rejection dialog and a fake
+  rejection which removed only the selected applicant. Screenshots are in
+  ignored `local-evidence/device-review-2026-12/simulated-admin/`.
+- Screen 12's card structure and approval/rejection hierarchy are preserved
+  in the queue with confirmation dialogs. Education/enrolment details,
+  specialty, court matches, document scans and independent bar-list verification
+  evidence are unavailable in the pending RPC. Recent decisions could use
+  other existing status filters but are outside this increment; no fake
+  history or verification checklist is displayed. The demo shell exposes
+  review-only reset, error and theme controls; real navigation is widget-tested.
+- Live administrator/applicant login, Data API decisions, resulting account
+  transitions and multi-account isolation remain unverified. No hosted data
+  was changed. All four migration hashes matched and `git diff --check` passed
+  with Windows line-ending notices.
+
+## Administrator lawyer application review — FR-27 (2026-12-20)
+
+- [x] Owner accepted D2 for continued development with its live end-to-end
+  limitations, and approved this administrator increment. Added a guarded
+  administrator queue using `admin_get_lawyer_applications('pending')` and
+  explicit approval or rejection using `review_lawyer_application`. Applicant
+  details use only fields returned by the contract. Approval asks the admin to
+  confirm independent license verification; rejection requires a reason.
+- [x] Added Riverpod session/account isolation, duplicate-action protection,
+  uncertainty handling that requires a queue refresh, retry, bilingual UI and
+  responsive RTL/dark widget coverage. No client role assignment was added.
+  `flutter gen-l10n` completed; `flutter analyze --no-pub` reported no issues;
+  the complete Flutter suite passed 138 tests. The four migration hashes match
+  the established baseline and `git diff --check` passed with line-ending
+  warnings. No hosted data was written for this increment.
+- [x] The development debug APK built successfully. After the full-suite run,
+  an additional explicit-approval confirmation widget test was added; the
+  focused administrator suite then passed 9 tests. The full-suite result remains
+  138 tests at its earlier checkpoint; it was not rerun after that test-only edit.
+- Live administrator/applicant Data API and device workflows remain untested;
+  SQL contract verification used simulated claims. The reference's document
+  scan, education, specialty and verification checklist are not supported by
+  this queue contract and are not presented as verified. No admin document upload,
+  report moderation or other admin feature was implemented.
+
+## D2 focused database transaction (2026-12-20)
+
+- [x] On the isolated development project, ran
+  `supabase/tests/d2_application_rollback_test.sql` with synthetic transaction-
+  local Auth identities and JWT subjects. The final psql run exited 0 and
+  reported 35 of 35 pgTAP assertions passing, zero failures. It covered consent,
+  submission, duplicate denial, role protection, cross-account profile read and
+  update isolation, private-table grants, review authorization, rejection,
+  correction, resubmission, matching approval, notification and audit counts.
+- [x] Independent read-only snapshots before and after the final run matched
+  for all 22 application tables and auth.users, including counts and row
+  fingerprints. The consent-function fingerprint remained
+  `a721bc9eb13339e3c7e3db8c2fc81a7e`. No persistent test fixtures or cleanup
+  were needed. The existing account rows remained unchanged in that comparison.
+- This SQL transaction simulated identity claims; it did not test Google
+  sign-in, real JWT validation, the Data API, phone UI or concurrency. Those
+  live paths remain separate verification work. A prior 33-assertion run also
+  passed and was independently compared before adding two isolation assertions.
+
+## D2 database-only testing investigation (2026-12-20)
+
+- Reviewed the existing rollback-wrapped 212-assertion pgTAP harness. Synthetic
+  Auth rows and transaction-local authenticated role/JWT subjects can exercise
+  D2 database rules without Google accounts. The prior 212-pass result is
+  historical. Read-only checks confirmed pgTAP installed, historical fixture
+  IDs unused and one existing Auth user. A focused D2-only harness is proposed
+  because the broad suite assumes its former baseline and temporarily replaces
+  the consent function. No new database test or hosted fixture was run.
+- Local `flutter test --no-pub test/features/lawyer_application` passed all
+  16 fake-backed unit and widget tests during this investigation.
+- The alternative cannot validate Google sign-in, actual JWT verification,
+  Data API behavior, the phone UI or concurrency. Confirmed rollback should
+  leave no fixtures; any persistent cleanup still requires explicit approval.
+
+## D2 live-test preflight (2026-12-20)
+
+- The owner authorized isolated synthetic identity provisioning and planned
+  applicant, administrator and isolation test writes; cleanup remains subject
+  to a separate exact-inventory approval. A read-only development connection
+  verified the intended tenant and TLS 1.3. Its inventory returned one Auth
+  user, one Citizen role, one consent receipt, zero lawyer credential rows,
+  zero lawyer public profiles, zero application audit rows and zero
+  notifications. The existing account was not changed.
+- Four expected migration versions are recorded. Authenticated execute grants
+  exist for the submission and review RPCs, while direct authenticated role
+  updates are denied. These are grant and inventory checks, not live workflow
+  or multi-account isolation tests.
+- The plan requires three distinct owner-controlled synthetic Google identities;
+  their availability and provider eligibility are not established. No new
+  accounts, fixtures or hosted test writes were created. Applicant/admin and
+  cross-account live tests remain blocked pending suitable identities and their
+  safe authentication. No cleanup is needed for this preflight.
+
+## D2 development-device update and live-test preparation (2026-12-20)
+
+- [x] Built the current development debug APK with the two D2 presentation
+  fixes. Compared its package and signing certificate against the APK pulled
+  from the phone; both matched. `adb install -r` succeeded without clearing
+  app data. The launched app displayed My Profile, Lawyer application and
+  Sign out, confirming that the existing signed-in session was available.
+  No lawyer application was submitted. The pending/rejected states were not
+  newly exercised against the hosted account.
+- [x] Prepared [the isolated live-test proposal](D2_LIVE_TEST_PLAN.md),
+  including synthetic identities, admin bootstrap, rejection/resubmission,
+  approval, isolation, dependency inventory and separately authorized cleanup.
+  No new account or hosted fixture was created. Live multi-account testing,
+  administrator operations and cleanup remain unexecuted and require approval.
+- The most recent complete suite and analyzer results remain those recorded
+  below: 130 tests passed and no analyzer issues after the presentation fixes.
+  They were not rerun for this APK update, which changed no application source.
+
+## Stage D2 — Lawyer Application and Verification Status (2026-12-20)
+
+- [x] Reviewed pending and rejected applicant screens on Android 23129RN51X
+  using an isolated synthetic build under `build/d2_synthetic_project/` and
+  separate package `com.huzaifawaheed.haqsathi.review`. Its APK has no
+  Internet permission, no development OAuth callback and no Supabase
+  initialization. Authentication, account status and applications use fakes;
+  submission is disabled by the fake repository. Reviewed pending and
+  rejected states in English light and Urdu RTL/dark, including the synthetic
+  rejection reason and correction fields. Demo controls are review-only.
+  Screenshots are in ignored `local-evidence/device-review-2026-12/simulated-d2/`.
+- [x] Fixed two D2 presentation issues exposed during this review. Pending
+  status now shows Citizen status instead of asking for another submission;
+  rejection reasons use their own text direction for readable mixed-language
+  punctuation. Widget regressions cover both. The initial navigation step in
+  one new test failed due to an incorrect back-button finder and was corrected.
+  The complete Flutter suite passed **130 tests** after the fixes, analyzer
+  reported no issues, and `git diff --check` passed with line-ending notices.
+  All four migration hashes matched the baseline. The isolated APK was rebuilt
+  and the corrected pending and rejected Urdu dark screens were inspected.
+  The existing development app remains installed with its locally stored
+  session; the new presentation fixes were installed only in the synthetic
+  review app. No hosted data was changed. Live applicant submission,
+  administrator decisions and multi-account isolation remain unverified.
+
+- [x] Fixed applicant-form validation display without changing validation
+  rules. Error text wraps, field edits revalidate, and visible errors update
+  after language changes. `flutter analyze --no-pub` reported no issues and
+  32 focused application/entry tests passed, including a narrow, large-text
+  widget regression covering wrapping, correction and English/Urdu switches.
+  The debug APK built and installed with a matching package/signing certificate
+  using `adb install -r`. On the phone, the existing session resumed, English
+  errors wrapped, a synthetic correction cleared its error, and the remaining
+  error switched Urdu/English immediately. Urdu RTL in dark mode was inspected.
+  English and light mode were restored, the synthetic input was discarded, and
+  both fields reopened empty. No application was submitted or hosted data
+  changed. Pending/rejected states remain untested on the phone.
+
+- [~] Physical form review on the existing signed-in Android account: English
+  form, keyboard, scrolling, and required-field validation were observed.
+  An empty submit attempt displayed validation and did not call the submit
+  RPC. A temporary synthetic license value was entered and discarded by
+  leaving the form. Urdu RTL and dark mode were visually inspected; English
+  and light mode were restored and reopening showed both fields empty.
+  At that earlier checkpoint validation guidance was truncated, an error
+  remained visible after the field was corrected until revalidation, and a
+  prior English error remained English when switching to Urdu. The later fix
+  and phone recheck are recorded above. The existing
+  demo does not provide isolated D2 pending/rejected states; those remain
+  untested on the phone. No application or hosted data was submitted.
+
+- [x] Investigated the phone load failure using a read-only request against the
+  isolated development project. The account's application RPC returned no rows.
+  Its singular POST response was HTTP 406/PGRST116 with zero-row wording that the
+  installed PostgREST SDK's `maybeSingle()` did not recognize. A bounded GET
+  returned HTTP 200 and an empty JSON list. The adapter now checks the list
+  length explicitly and fails closed for multiple or malformed rows. The
+  compact applicant header removes the title truncation seen on the phone.
+  `flutter analyze --no-pub` passed and 31 focused tests passed, including
+  synthetic SDK regression cases for empty, single, multiple and malformed
+  results. The debug APK built and was installed with matching signing
+  certificate using `adb install -r`. The session resumed and the phone showed
+  the full title and the two empty application fields. No application was
+  submitted and no hosted data was changed. Pending/rejected device testing
+  and live multi-account isolation remain unverified.
+
+- [~] Physical Android review on wireless 23129RN51X: the D2 debug APK matched
+  the installed package and signing certificate, and `adb install -r` reported
+  success. The existing signed-in session resumed. Opening Lawyer application
+  displayed the generic load-error state; a single retry returned the same
+  error. The cause remains unverified. The error, retry, back and sign-out
+  controls were visible; the title was truncated in the phone header. The
+  earlier entry demo has no isolated D2 pending/rejected configuration. The
+  application form, keyboard, validation, pending and rejected states were not
+  exercised on the phone. No application was submitted and no test account or
+  hosted record was created or modified. The private screenshot is under the
+  ignored local device evidence directory. Resolve the load error before
+  claiming D2 device acceptance.
+
+- [~] Owner approved D2 and approved use of existing entry/profile components
+  because the reference has no applicant form or rejection screen. Implemented
+  the guarded Citizen application route, explicit license/council submission,
+  pending and rejected states, rejection reason and explicit credential
+  correction/resubmission. The applicant stays a Citizen until administrator
+  approval. No admin review, document upload, migration or hosted write was
+  performed. A failed submission requires status refresh before retry because
+  its outcome may be uncertain.
+- [x] `flutter gen-l10n` completed. `flutter analyze --no-pub` reported no
+  issues. `flutter test --no-pub --dart-define-from-file=supabase.local.json
+  --reporter expanded` passed 125 tests, including fake-backed submission,
+  duplicate prevention, uncertain outcomes, status refresh, stale responses,
+  rejection, retry and Urdu RTL/dark layout. These tests do not establish live
+  RPC behavior. At that checkpoint device review had not run; the subsequent
+  phone result is recorded above. Live multi-account isolation remains untested.
+- [x] `flutter build apk --debug --no-pub --dart-define-from-file=supabase.local.json`
+  completed successfully. The APK was not installed or launched for D2.
+
+## Stage D1 — Citizen Profile and Private Contacts (2026-12-20)
+
+- [x] Owner-approved live private-contact save and restoration on the existing
+  isolated development account. Read-only preflight confirmed one eligible
+  Google Citizen, both contact values NULL, name and city NULL, no accepted
+  phone-sharing requests and zero application audit events. Two synthetic
+  numbers were saved through the Android profile and confirmed by independent
+  read-only database verification and reopening. Both were cleared, saved and
+  independently confirmed NULL, with name and city still NULL. Both saves
+  reported success, application audit count remained zero and the contact
+  updated_at timestamp changed. Reopening showed empty fields and disabled save.
+  Live cross-account isolation remains unverified.
+
+- [x] Owner-approved live City save and restoration on the existing isolated
+  development account. A read-only baseline confirmed a sole Google user,
+  active Citizen with current consent and SQL NULL city. On the Android app,
+  `D1 Test City` was saved, independently confirmed by a read-only database
+  query and displayed after reopening. The city was cleared and saved, then
+  independently confirmed NULL and empty after reopening. Both app saves
+  reported success. The other three profile fields remained empty on screen;
+  no contacts were edited. Profile timestamps changed. At that checkpoint,
+  contact saving was unverified; the subsequent entry above records its
+  successful save and restoration. Cross-account live testing remains unverified.
+
+- [~] Physical Android review on the existing signed-in development session:
+  My Profile opened in English light mode. Scrolling exposed the lower controls.
+  The phone keyboard opened and a temporary two-digit phone value produced the
+  expected validation message. The input was cleared without saving. Urdu RTL,
+  dark mode and system font scale 1.3 were inspected on the phone; scrolling
+  reached the save and sign-out controls. The original English, light mode and
+  font scale 1.0 were restored, and the reopened profile showed its original
+  empty fields and disabled save. Captures are in the ignored private device
+  evidence folder. At that checkpoint, real profile save was unverified. The
+  later entries above record the approved saves. Other validation cases, wider
+  device sizes and full accessibility testing remain unverified. No hosted
+  writes or new OAuth attempts were performed during the visual review.
+
+- [x] Owner approved local implementation of the profile portion of FR-3 and
+  FR-35. **My Profile** opens Screen 16 from the signed-in account screen.
+  Eligible Citizens can view, edit and clear their name, city, phone and
+  emergency number. The screen uses English and Urdu, RTL layout, light and
+  dark themes, validation, loading, save feedback, explicit retry and sign-out.
+- [x] Added `lib/features/profile/`, integrated `lib/app/router/` and
+  `lib/features/account/presentation/account_screen.dart`, and updated the
+  ARBs and generated files under `lib/l10n/`. The owner-filtered `profiles`
+  update and private contact RPCs are separate operations. The app reports
+  partial saves, blocks duplicate submissions and drops stale account results.
+  No new storage, dependency, migration or RPC was introduced.
+- [x] Added `test/features/profile/` and `test/support/profile_fakes.dart`.
+  `flutter pub get --offline --enforce-lockfile`, `flutter gen-l10n` and
+  `dart format` on the changed Dart files completed. `flutter analyze --no-pub`
+  reported no issues. `flutter test --no-pub --dart-define-from-file=supabase.local.json --reporter expanded`
+  exited 0 with **114 tests passed** (83 existing and 31 new). Fakes cover
+  switching accounts, consent loss, sign-out during save, stale responses,
+  partial failure and retries. The installed SDK used only a synthetic
+  loopback server for profile request tests. A first pass exposed a null
+  request body for the no-argument read. Sending an explicit empty parameter
+  map fixed it. No hosted data or provider configuration was changed.
+- [x] `flutter build apk --debug --no-pub --dart-define-from-file=supabase.local.json`
+  exited 0 and produced `build/app/outputs/flutter-apk/app-debug.apk`.
+  `aapt dump badging` confirmed `com.huzaifawaheed.haqsathi.dev`. The ignored
+  configuration matched the isolated URL and key pin. `git diff --check`
+  passed with Windows line-ending notices. The four migration SHA-256 values
+  matched the recorded baseline.
+- [x] `flutter test --no-pub --reporter expanded build/d1_review/capture_test.dart`
+  passed separately. Inspected synthetic English light and Urdu dark renders
+  in the ignored `build/d1_review/` folder, including 320 × 640 at 1.6× text
+  size and scrolling. The test renderer used a substitute font. The Flutter
+  debug banner overlaps the corner of the badge in the simulated captures.
+- [~] Historical pre-device checkpoint: at this point physical Android and
+  hosted profile read/write verification had not yet run. The later D1 entries
+  above record the completed phone review and City/contact save and restoration.
+  Live cross-account isolation and the OAuth duplicate-launch scenario remain
+  unverified. The owner has since approved the applicant increment, Stage D2.
+
+## Latest Google OAuth development checkpoint
+
+- Authentication follow-up: Codex observed the Android app's signed-in
+  workspace-placeholder screen; Chrome activity was present, but the old
+  browser flow's state was not established. No live OAuth was initiated.
+  `flutter test --no-pub test/features/auth/authentication_controller_test.dart`
+  passed all 26 tests, including the fake-repository duplicate-launch check;
+  `flutter analyze --no-pub` found no issues. No reproducible authentication
+  code defect was established. Live duplicate-attempt prevention remains
+  untested and the earlier connection-refused error remains unexplained.
+- Targeted verification: `flutter test
+  test/features/auth/authentication_controller_test.dart` exited 0 with all 26
+  tests passing, including the fake-repository duplicate-launch test. Live
+  duplicate-attempt prevention on the phone remains untested.
+- Latest reported device state: HaqSathi is foregrounded and displays the
+  signed-in workspace placeholder. Chrome has activity, but that does not
+  establish whether the original Google page remains open. Live duplicate-
+  attempt prevention remains untested. Source inspection found a controller
+  guard and an existing fake-repository duplicate-launch test; neither was
+  rerun for this documentation checkpoint.
+- Duplicate-attempt test: Codex independently observed signed-out entry after
+  normal sign-out and one Google tap opening Chrome. The foreground state then
+  changed before the app could be inspected; testing stopped. No second tap was
+  performed, so duplicate-attempt prevention remains unverified. The Google
+  flow may still be open; do not assume browser closure.
+- Google retry: the owner reports completing the existing Google flow and
+  seeing the signed-in workspace-placeholder screen. This is an owner-observed
+  app result, not an independent server verification for that retry.
+- Google retry continuation: after the owner-reported browser closure and
+  acknowledgement, Codex independently observed the signed-out entry screen,
+  started one Google attempt, observed Chrome foreground and then the app's
+  provider-waiting screen. Account selection and return are pending the owner;
+  the retry has not passed. No second attempt was started; duplicate-attempt
+  behavior remains untested. The previous browser error remains unexplained.
+- The owner reports closing the Google sign-in page and acknowledging it in
+  HaqSathi; the app returned to the Sign in / Create account screen. Codex
+  independently observed that entry screen afterward. This resolves the observed
+  stuck-warning checkpoint but does not establish why it appeared previously.
+- Retry precheck: the owner reported closing the Google page and tapping the
+  browser-closed acknowledgement. A subsequent Android screenshot still
+  showed the cleared-choice/browser warning and the same acknowledgement
+  button. A read-only development check showed an active Citizen with current
+  consent, zero Auth sessions and zero lawyer applications; profile, contact
+  and consent row counts remained one each. The reason the displayed state did
+  not advance is unknown. Retry and duplicate-attempt tests stopped before any
+  new OAuth launch; do not classify this observation as a confirmed app defect.
+- During the signed-out continuation, the owner reported selecting a Google
+  account. A subsequent read-only check showed zero Auth sessions, an active
+  Citizen with current consent, zero lawyer applications and the profile,
+  contact and consent rows still present. The app still showed the cleared-
+  choice/browser warning. Browser closure and the result of the selection were
+  not established; no browser-closed acknowledgement or retry was performed.
+- With explicit authorization to revoke the test Auth session, Codex signed out
+  through the Android app: its entry screen appeared, and a read-only check
+  showed zero Auth sessions while the sole active Citizen, profile, contact and
+  consent receipt remained. After a process restart without clearing data, the
+  branded signed-out start screen returned. Codex selected Lawyer interest and
+  launched Google without selecting an account; returning to the app showed
+  provider-waiting guidance. After another app process restart, entering the
+  app again restored the waiting state with no second provider-launch control.
+  Returning to sign-in cleared the choice and displayed the browser-may-still-
+  be-open warning. A read-only check again showed zero sessions and no lawyer
+  applications, with the protected application rows still present. Browser
+  closure, actual retry, concurrent double-tap behavior and 30-minute expiry
+  have not yet been verified. The earlier connection-refused error remains
+  unexplained. Local device screenshots are ignored.
+- Subsequent Android checks: with the existing signed-in Citizen, Codex opened
+  the fresh-interest selector and separately selected and confirmed Lawyer and
+  Citizen interest. Each returned to the signed-in account screen. Read-only
+  development checks after Lawyer confirmation and after the final restart
+  showed an active Citizen, current consent, one Auth session and zero lawyer
+  applications. Codex stopped and restarted only the development app process;
+  it subsequently returned to the signed-in account screen without clearing
+  app data. This verifies the observed local choices and restoration for this
+  account, not the initial OAuth registration or all account-switch paths.
+  The earlier browser connection-refused error remains unexplained. Sign-out
+  and signed-out OAuth scenarios were not repeated: revoking an Auth session
+  may remove session records, and this checkpoint prohibits deleting records.
+- Late Google return: the owner reports completing the previously opened
+  browser flow after abandoning Lawyer interest. Codex observed the signed-in
+  account screen and opened its fresh registration-interest selector: neither
+  Citizen nor Lawyer was selected and confirmation was disabled. A read-only
+  development database check showed an active Citizen with current consent,
+  one Auth session and no lawyer application. The checked authorization and
+  fresh-choice criteria passed. The earlier browser connection-refused error
+  remains unexplained.
+- 2026-12-18 continuation: ADB detected the Android phone and captured its home
+  screen. After one successful app-switch command, the recent-activity metadata
+  did not identify a Chrome or custom-tab activity. This does not prove the
+  original Google page was closed; its state and the late-return result remain
+  unknown. No new OAuth attempt or browser-closed acknowledgement was made.
+  A read-only check reported the sole Google account as an active Citizen with
+  current consent, zero sessions and zero lawyer applications. Further device
+  testing stopped; do not mark late return or additional scenarios passed.
+- Late-return continuation: the owner reported abandoning a Lawyer choice
+  while leaving the browser open. Codex independently captured the development
+  app displaying the cleared-choice warning and its browser-closed button; the
+  button was not pressed. A read-only development database check reported an
+  active Citizen with current consent, zero Auth sessions and zero lawyer
+  applications for the sole Google user. An Android app-switch command did not
+  return and was terminated; a subsequent screenshot still showed the warning.
+  The browser's current state and the late-return outcome remain unverified.
+  Further device interaction was stopped. Screenshots are kept under the ignored
+  device-review evidence directory.
+- The owner enabled Google and configured the development Android redirect.
+  On the Android device, the owner observed Google returning to HaqSathi,
+  successful account resolution with current consent, session restoration after
+  reopening, sign-out, and a signed-out state after reopening again. These are
+  owner observations, not independently witnessed device tests.
+- A separate read-only query against `sobgiohswfmnifhkynbu` found exactly one
+  Auth user with a Google identity and reported Citizen, active, current
+  consent. A later count-only read-only inventory found one matching profile,
+  account role, contact row and consent receipt, one Google identity, zero
+  sessions, and zero rows in the other 18 application tables. The owner must
+  privately confirm the account identity before any cleanup. Auth audit and
+  other platform records were not fully inventoried.
+- The owner reports one Android Google cancellation/return test: they selected
+  Create account → Lawyer, opened Google, returned without completing sign-in,
+  and used the return-to-signed-out action. The entry screen reappeared; after
+  reopening Create account, neither role card was selected. This is an
+  owner-observed UI result; waiting guidance, backend role/application state and
+  late returns were not independently verified as part of this test.
+- Remaining live cases include provider error/cancellation variants, 30-minute
+  expiry, restart and account switch with pending intent,
+  Citizen/Lawyer registration confirmation, existing-account sign-in and
+  rejection of duplicate launches. Facebook remains untested live. The test
+  account and its dependent records remain in development; any targeted
+  cleanup requires a separate reviewed plan and explicit approval. No account
+  or record was deleted during this checkpoint.
+
+The dated entries below are historical; later checkpoints supersede their
+statements that Google provider setup or all live OAuth remained unverified.
+
 Phase 0 baseline approved by the owner on 2026-12-14. Phase 1 app bootstrap and Android acceptance completed; the local Supabase service runtime remains blocked by the missing container runtime. Update this file with date, changed paths, commands, actual results, unresolved issues and next task after each phase. Do not mark complete based on generated code alone.
 
 | Phase | Pending work | Acceptance gate |
@@ -143,7 +673,7 @@ Phase 0 baseline approved by the owner on 2026-12-14. Phase 1 app bootstrap and 
   future work. The hosted redirect allowlist, provider setup and live OAuth
   verification require separate approval. No provider or backend changes were
   made.
-- [ ] Stages D–H: applicant workflows, discovery/requests,
+- [ ] Remaining Stages D–H: applicant workflows, discovery/requests,
   private/shared cases, later approved features, and device/release validation.
   Resolve privacy-withdrawal discoverability and other listed backend contract
   gaps before the affected feature; do not silently change migrations.
@@ -258,3 +788,218 @@ Phase 0 baseline approved by the owner on 2026-12-14. Phase 1 app bootstrap and 
 - Next: owner review and explicit approval of persistent synthetic concurrency fixtures, synthetic administrator bootstrap, and any later cleanup. Prepare two independent database sessions and an optional read-only observer; verify each of the six lock orderings with fresh synthetic records. The disposable development database will contain committed synthetic rows after these checks; do not promise a zero-row restoration or delete/reset without separate authorization.
 
 - 2026-12-16 cleanup preparation only: isolated development read-only inventory and guarded preview passed (native exit 0), with eight synthetic Auth users, 22 app tables, 22 notices, 12 audit events, six requests, four cases and two withdrawn shares. All 27 Auth tables were countable; only auth.users and 85 platform auth.schema_migrations rows were populated. Exact notification/audit/request/case IDs and whole-application-row fingerprints were captured in the local cleanup guard; the proposed single transaction obtains bounded locks, checks fixture shape and exact state, deletes in dependency order and asserts the zero baseline before commit. Catalog and migration baselines captured; server-reported lock privileges exist on 33 tables. A read-only negative test correctly rejected the then-nonempty database; at that checkpoint positive validation and destructive SQL were unexecuted and approval remained required. See the later cleanup entry and `supabase/tests/concurrency_cleanup_readiness.md`.
+
+
+### 2026-12-20 discovery visual alignment follow-up
+
+- Screen 15: the filter button opens a scrollable, dismissible sheet with existing city, maximum-fee and category filters, validation, reset and explicit apply. Cancelling discards draft edits. Experience, language, free-case, distance, ratings and saved-filter controls from the mockup are not represented as functioning controls: the current directory contract does not implement them. Distance and ranking rules remain unresolved.
+- Screens 14 and 17: added the referenced Citizen navigation with Lawyers active; Rights, Emergency and History remain disabled until their routes exist. Bundled Inter, Plus Jakarta Sans and Noto Nastaliq Urdu with their OFL licenses. Portfolio displays separate experience and consultation metric cards; case counts remain hidden under the approved MVP decision.
+- On the connected Android phone, an isolated offline synthetic review package (no INTERNET permission) showed the category filter apply, forward pagination from the first 20 results to synthetic result 21, the Urdu RTL dark discovery screen and Urdu dark filter sheet, and the English portfolio metrics. Screenshots are in the ignored simulated-discovery evidence directory. City and fee submission, reverse paging, the final singular wording correction, and the final metric styling in Urdu were not independently rechecked on the phone. No hosted records or existing app data were changed.
+- `flutter analyze --no-pub` passed with zero issues; `flutter test --no-pub --dart-define-from-file=supabase.local.json` passed all 154 tests (exit 0). The fake-backed widget test covers fee validation, cancelled filter edits, category application, paging and Urdu RTL/dark navigation labels. No live Data API or cross-account verification was performed. Phone-sharing withdrawal discoverability, distance/ranking rules and live multi-account checks remain open. Full visual parity with every Screen 15 control is not claimed while the unsupported controls remain deferred.
+
+
+### 2026-12-20 Screen 15 contract review and phone follow-up
+
+- FR-31 specifies experience, distance, fee, category, language, free cases and availability; PRD priorities classify filters beyond distance and fee as could-have. Ratings are expressly deferred and hidden. Saved filters and a matching count appear in the mockup but are not specified as required features.
+- Current query filters name, exact city, one category and maximum fee, and always requires listed/available lawyers; it orders by name and ID. Experience, language, free-case and distance filter parameters are absent. Experience and pro-bono fields and the lawyer-language relation already exist under directory read policies; a future change may apply those predicates server-side before pagination without necessarily changing schema. Multi-range boundaries and language selection semantics need definition.
+- Distance and sorting need an owner-approved location/fallback policy, lawful candidate retrieval and a way to paginate without uploading or storing citizen GPS. Available-now off conflicts with FR-15's available-only listing and needs a product decision. Rating remains deferred; no ranking, rating, saved-filter or database implementation was added. Phone-sharing withdrawal discoverability and live multi-account verification remain open.
+- Connected Android offline synthetic review (separate no-INTERNET package): page two showed synthetic lawyers 22 and 23 and Previous page; tapping it returned to synthetic lawyer 01 on page one. The portfolio metric displayed `1 year`; the directory card still displayed `Experience: 1 years`, so that separate singular defect remains open. The installed review APK included the current plural-localization fix; no hosted records, app account data or source code were changed for these checks. Screenshot stored in the ignored simulated-discovery evidence directory.
+
+
+### 2026-12-20 directory wording and Screen 15 decisions
+
+- Fixed the English directory-card experience wording with localized plural rules. The fake-backed card test verifies 0 years, 1 year and 2 years; Urdu wording is unchanged. `flutter gen-l10n`, `flutter test --no-pub test/features/discovery` (16 passed) and `flutter analyze --no-pub` (zero issues) passed. The fixed directory card was not rechecked on a phone in this slice. No discovery query, hosted data or migrations changed.
+- Pending owner decisions (proposals, not implemented): define non-overlapping experience ranges and the 20+ case; choose single or multiple languages and, if multiple, any-versus-all matching; make free-cases-only a boolean constraint when enabled and unrestricted when disabled; reconcile the availability switch with FR-15's available-only discovery; define a fee slider maximum, step, unlimited behavior and handling of fees above the maximum.
+- Distance requires an approved origin (transient device location or chosen city), an authoritative offline city-centre source and missing-city behavior, and agreed straight-line/radius, sorting, tie-breaking and unknown-distance rules. No Citizen GPS coordinates may be uploaded or stored. Correct filtering and pagination must be designed together so eligible results are not lost. Ranking, phone-sharing withdrawal discoverability and live multi-account verification remain separate open items.
+
+
+### 2026-12-20 approved discovery filter implementation
+
+- Owner approved and local UI/query now support multiple non-overlapping experience ranges (under 1, 1-4, 5-9, 10-14, 15-19, 20+), multiple languages with any-selected matching, and free-cases-only. Results remain listed and available only; no availability switch. Category, fee, name and city filters remain supported. Applying resets pagination; paging retains selected filters; reset clears them; cancelled sheet edits are discarded. English/Urdu controls are available, with RTL/dark widget coverage.
+- Data adapter constructs fixed-value experience predicates and an aliased inner language match before range pagination while separately selecting all visible language rows. It uses existing public tables and RLS; no database or migration changes. Repository tests inspect generated HTTP requests and lookahead/pagination, not a real PostgREST server; live Data API semantics and multi-account behavior remain unverified.
+- `flutter gen-l10n` passed; `flutter analyze --no-pub` passed with zero issues; `flutter test --no-pub test/features/discovery` passed 20 tests; the complete `flutter test --no-pub --dart-define-from-file=supabase.local.json` suite passed 159 tests. No physical-device or hosted database test was performed for these new filters.
+- Fee slider is deferred pending a data-informed maximum and step. Distance remains deferred pending location source, city fallback, calculation, radius and sorting approval, with no Citizen GPS upload or storage. Ratings/ranking, phone-sharing withdrawal discoverability and live multi-account verification remain separate open items.
+
+
+### 2026-12-20 discovery filters: phone and Data API verification
+
+- Connected Android physical review used the separate `com.huzaifawaheed.haqsathi.discoveryreview` offline synthetic app, whose APK manifest has no INTERNET permission. The ignored review fixture was updated locally to model 90 synthetic lawyers and the three new predicates; it is a fake repository and does not prove server behavior. The existing development app and account data were not modified.
+- In English, selected under-one and 5-9-year ranges, English plus Urdu, and free-cases-only. The first results included an English-only zero-year lawyer and an Urdu-only seven-year lawyer, both free-case eligible; page one ended with synthetic 55/56 and page two began with 61, consistent with the fixture's 30 combined matches. On page two, reopening filters showed both ranges, both languages and the free-case switch still selected. Toggling the 1-4 range and closing without applying left it unselected on reopening. Reset cleared both selected languages and the free-case switch; after applying, the previously excluded two-year Pashto synthetic lawyer appeared. The Urdu/RTL dark sheet showed both ranges, both languages and the switch selected, and applying displayed the expected synthetic English-only and Urdu-only matches. Screenshots are in the ignored `local-evidence/device-review-2026-12/simulated-discovery/` folder.
+- Issue observed: the existing lawyer-card language display renders the Pashto code `ps` literally instead of the localized Pashto name; the filter chip itself is localized. This is a presentation follow-up; no application code changed during verification.
+- Read-only anonymous publishable-key GET requests were made only to the explicitly verified isolated development URL. Baseline, multiple-experience, multiple-language aliased join, free-case and combined filter queries each returned HTTP 200 with zero rows. Thus the empty responses demonstrate request acceptance, not matching, pagination correctness or authenticated-user behavior. Live filtering is blocked by unavailable visible suitable data; real JWT, cross-account and populated Data API verification remain unverified. No hosted records were created or modified.
+- Four migration hashes match the foundation baseline. No Flutter tests were run in this verification slice. Distance, ranking, fee-slider rules and consultation phone-sharing withdrawal discoverability remain open.
+
+
+### 2026-12-20 discovery card Pashto label
+
+- Directory cards now map the existing `ps` language code to the already localized Pashto name; unknown codes retain their previous fallback. A fake-backed widget regression checks English and Urdu labels and the unknown-code fallback. `flutter test --no-pub test/features/discovery` passed 21 tests; `flutter analyze --no-pub` reported no issues.
+- Rebuilt and updated only the separate no-INTERNET synthetic Android review package. On the connected phone, synthetic cards showed `Languages: Pashto` in English and the localized Pashto name in Urdu; screenshots are in the ignored simulated-discovery evidence directory. No hosted operation occurred. Earlier development Data API requests returned zero rows, so populated live filtering and authenticated multi-account verification remain unverified.
+
+
+### 2026-12-20 portfolio Pashto label
+
+- The portfolio maps `ps` to the existing localized Pashto label, preserving unknown-code fallback. A fake-backed widget regression verified English, Urdu and an unknown code. `flutter test --no-pub test/features/discovery` passed 22 tests and `flutter analyze --no-pub` reported no issues.
+- A separately installed, no-INTERNET synthetic review APK showed the portfolio language as `Pashto` in English and the localized Pashto label in Urdu on the connected phone. Screenshots are in the ignored simulated-discovery evidence folder. No hosted operation occurred; populated live Data API matching and authenticated multi-account verification remain unverified.
+
+
+### 2026-12-20 fee, distance and offline city-centre research (pending approval)
+
+- Fee proposal remains unapproved and the slider deferred until representative lawyer fee data exists: minimum PKR 0; propose a PKR 500 step only provisionally; maximum to be selected from representative data; Any fee by default, retaining exact maximum-fee input. The sample PKR 2,000 in Screen 15 and test fees are illustrative, not a market distribution.
+- Distance proposal remains unapproved: allow a transient on-device GPS origin or chosen city; consider 5/10/25 km and Any, straight-line calculations, nearest-first with stable tie-break, explicit unknown handling, and a reviewed city-centre fallback when a lawyer has not shared an office pin. Citizen GPS must never be uploaded, stored or logged. A locally resolved city or pin is approximate, not an exact office address. Exact filtering and ordering must occur before pagination; a bounded complete candidate set or other reviewed architecture is required, accounting for server limits and changing records. Server-side exact GPS sorting would violate the current no-upload rule.
+- The design illustrates Peshawar, Islamabad, Lahore and Karachi; these are examples, not an approved exhaustive catalogue. Lawyer/citizen city is currently free text, and coverage, ambiguous names, aliases, Urdu names and unmapped cities require explicit review.
+- GeoNames gazetteer: a freely downloadable country extract with PPL feature types, coordinates and alternate-name files; the gazetteer readme specifies CC BY 4.0 and as-is accuracy (https://download.geonames.org/export/dump/readme.txt). Separate official GeoNames pages for the four example cities were located; that does not verify every city or make a point an authoritative centre. GeoNames postal-code files are a separate dataset and their separate licence must not be conflated.
+- SimpleMaps Pakistan free subset: provider describes 18 prominent cities as MIT-licensed and offers CSV/JSON (https://simplemaps.com/data/pk-cities/). That count is too small to establish nationwide coverage; the individual four-city list and relevant redistribution terms were not independently checked. Do not assume the separate commercial/full dataset shares those terms.
+- Natural Earth 1:10m populated places: public-domain source (https://www.naturalearthdata.com/about/terms-of-use/) containing major cities and a sample of smaller towns (https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/). It is a cartographic dataset and was not verified for all example cities or smaller locations; its selection and point precision may be unsuitable for nationwide radius filtering.
+- OpenStreetMap: downloadable community place data under ODbL with attribution and potential share-alike obligations (https://www.openstreetmap.org/copyright); coverage and quality vary by place and any extraction/distribution needs licence review. No dataset comparison here establishes survey accuracy or validates the exact intended city centres.
+- Preliminary recommendation only: evaluate a versioned, locally bundled GeoNames-derived Pakistan populated-place subset; retain source version, attribution/CC BY notice, transformations, reviewed bilingual aliases and stable IDs. Check coverage against the eventual approved city list and manually validate representative points; show unmapped/ambiguous as unknown rather than guessing. Compare licence obligations and corrections before approval. No external dataset was downloaded, imported or bundled, and no app code, design, hosted data or GPS data was changed. Prior live discovery queries returned zero visible rows; populated live matching remains unverified.
+
+
+### 2026-12-21 Pakistan offline populated-place candidate (not app-connected)
+
+- Prepared `content/geonames_pk_candidate/` from the GeoNames Pakistan gazetteer and alternate-name archives downloaded 2026-12-20. The versioned research snapshot contains 150,427 class-P PK records across all seven admin1 codes present in that source plus two records without admin1; its compressed size is 4,389,470 bytes (42,005,209 uncompressed). Source/download hashes, CC BY 4.0 attribution and modifications, feature-type counts and reproduction instructions are in the candidate README. This is not proof of complete Pakistan coverage or geographical accuracy.
+- 11,694 records have an English-tagged source alias and 678 an Urdu-tagged source alias; 11,691 and 672 respectively have a non-historical, non-ended tagged alias. Most aliases have not received independent or expert review. Eight aliases for four design-example places were cross-checked against the source only; linguistic approval and independent coordinate validation remain outstanding. Abandoned, destroyed, neighbourhood and other source types are retained for collision detection, not approved as city centres.
+- The separate Python review prototype only returns an ID for an exact, source-checked eligible alias with one matching source record; missing, unreviewed and ambiguous names return unavailable. It rejects the English Islamabad and Lahore examples because they collide in the snapshot. The prototype is not connected to the app and does not show or compute actual distances. Any future UI must show unavailable on no confident match and must never upload or store Citizen GPS.
+- Local verification: four Python candidate tests passed, including unique IDs/range checks, source-alias checks and ambiguity rejection; independently regenerated gzip hash matched the candidate. Candidate text whitespace and `git diff --check` passed (Git emitted line-ending notices); all four database migration hashes matched. No Flutter tests, phone review, database writes or hosted operations were performed. Fee slider, distance architecture/rules and populated live discovery matching remain unverified/deferred.
+
+
+### 2026-12-21 compact GeoNames lookup review
+
+- Prepared a separate Python/SQLite review prototype that streams the unchanged 150,427-place snapshot into an indexed 14,065,664-byte local database; indexed name checks avoid loading the 42,005,209-byte uncompressed snapshot into app memory. No mobile memory or performance measurement has been made. The SQLite output is in ignored build/, is not bundled, and can be regenerated; the original snapshot and CC BY attribution remain unchanged.
+- `COLLISIONS.md` records all 54 Islamabad and two Lahore source matches, with feature and administrative codes. Automatic lookup fails closed on any collision. A proposed explicit-ID choice requires the exact name/ID pair to appear in the four-city source-checked English/Urdu overlay; no unreviewed alias, feature rank or population automatically selects a city. The future user-selection flow and independent linguistic/geographic review remain unapproved. Missing or ambiguous input remains unavailable.
+- `python content/geonames_pk_candidate/test_compact_lookup.py -v`: three tests passed for nationwide row count/index use, collisions, explicit reviewed selection, four English/Urdu pairs and unknown names. The snapshot SHA-256 remains `73b9b293500017582cf079f07bd28f084820c2763e3ecaf02c295431b5e3a26f`. No Flutter integration, Citizen GPS, hosted data, migrations or app design changed; live populated discovery matching remains unverified.
+
+
+### 2026-12-21 GeoNames Android benchmark
+
+- A separate no-Internet/no-location native debug benchmark ran on Xiaomi 23129RN51X, Android 16, armeabi-v7a. APK 6,283,676 bytes; bundled SQLite compressed 6,271,374 bytes and extracted 14,065,664 bytes. First asset copy 285.840 ms and database open 7.784 ms; launch-only cold baseline 783 ms excludes database and workloads. The native benchmark is not Flutter integration.
+- Indexed lookups rejected ambiguous Islamabad/Lahore, unknown and uniquely unreviewed names; explicit matching source-checked IDs succeeded and an incorrect ID failed. One-device per-case first and 500-repeat latency statistics, process VmHWM/PSS, methodology and limitations are recorded in `content/geonames_pk_candidate/README.md`; raw tagged logs and native harness are in ignored build/. The full workload launch time includes thousands of synchronous queries and is not normal startup time.
+- Installed SQLite SHA-256 matched the local index; original snapshot hash unchanged. No Citizen GPS, hosted operation, migration or production app integration was used. The benchmark uses ASCII examples and is not Unicode case-fold parity validation. Populated live discovery matching remains unverified.
+
+
+### 2026-12-21 city lookup Unicode review and integration gate
+
+- Added and ran Python SQLite prototype checks for Urdu source-checked aliases, full-width Latin NFKC normalization, Urdu/Arabic character distinctions, zero-width-joiner variants and ambiguous Lahore with/without explicit source-checked ID. `python content/geonames_pk_candidate/test_compact_lookup.py -v` and `test_candidate.py -v` each passed four tests. The original snapshot SHA-256 is unchanged.
+- A local desktop Java probe showed NFKC plus Java lowercase differs from Python NFKC plus case-folding (e.g. sharp-s), so the existing Android benchmark normalization is not sufficient for safe production matching. The four bilingual city aliases are GeoNames source-cross-checked only, not independently linguistically or geographically reviewed. Local city integration must not represent them as approved or show distances while these gates remain unresolved.
+- Android native benchmark asset occupied 6,271,374 bytes compressed in its standalone APK and 14,065,664 bytes extracted; its 35,759 KB PSS sample and 112,388 KB process VmHWM are whole native benchmark-process figures, not Flutter memory deltas. Flutter app size and memory impact remain unmeasured. No Citizen GPS, hosted operations, or migrations were used.
+
+
+### 2026-12-21 provisional local city preview
+
+- Owner approved the four GeoNames source-cross-checked aliases as clearly labelled provisional choices for local preparation only. Screen 15 now contains a separate local preview: exact English or Urdu aliases only, explicit choice including collisions, generic unknown/error/retry states, and distance always unavailable. Selection is transient and does not alter the existing directory query, request a location, or transmit or store Citizen GPS. Closing the sheet discards it. The existing city-text search and its existing pagination are unchanged; no distance filter, sort or distance pagination was added.
+- Android uses a read-only SQLite copy in app cache on a background worker and the source-checked alias overlay; only these four exact aliases are offered, with no fuzzy matching or Java/Python case-fold equivalence assumed. This is provisional, not a nationwide reviewed list or approval of coordinate accuracy. Unsupported platforms safely show lookup unavailable. GeoNames CC BY attribution is shown in the preview.
+- Python candidate and compact-lookup suites passed four tests each, including Urdu, NFKC, script differences and ambiguous Lahore. Desktop Java lowercase differed from Python case-folding for sharp-s; the app deliberately fails closed rather than applying that Java normalization. Flutter `flutter analyze --no-pub` passed; 26 discovery tests passed after the final Dart change. The complete Flutter suite passed 165 tests after the final local-preview and Android overlay changes.
+- A separate offline synthetic Android APK exercised the native lookup: Lahore showed an ambiguity warning and required explicit selection, after which distance stayed unavailable; an unknown name returned unavailable. The final offline synthetic Android build, with the bundled JSON overlay, again showed the Lahore ambiguity warning, required explicit selection and kept distance unavailable. The review package had no Internet or location permission. Urdu/RTL selection was tested with a fake widget and Urdu SQLite aliases in Python, not as a real Android native-channel Urdu input.
+- Flutter debug APK inspection showed the SQLite asset at approximately 6,804,151 compressed bytes and 14,065,664 bytes extracted into app cache; the final debug APK size was 207,068,182 bytes; the alias overlay added 385 compressed bytes, not an incremental release-size comparison. Flutter process memory impact remains unmeasured. Earlier native debug PSS/VmHWM figures cover a separate whole process and are not Flutter memory estimates. Live populated Data API matching, independently reviewed city aliases and coordinates, distance source/radius/sort rules and complete mobile Unicode support remain open.
+# Current progress chart — 2026-12-21
+
+This chart summarizes the current checkpoint; detailed historical evidence below remains intact. “Unverified” is not a pass. The latest owner instruction supersedes the earlier deferred-testing workflow: complete and verify one section before starting another.
+
+| Feature or requirement | Status and evidence | Next action |
+| --- | --- | --- |
+| Database foundation and RLS | Development foundation completed; previously recorded 212 pgTAP assertions and six concurrency scenarios passed. | Retain evidence; separately authorize any future backend changes. |
+| Authentication and consent (FR-1–2) | Google sign-in, consent and session restoration previously observed on the device; fake-backed tests pass. Live duplicate-attempt prevention and Facebook remain unverified; phone OTP deferred. | Plan separately authorized provider/device checks; obtain reviewed Urdu consent before release. |
+| Citizen profile and settings (FR-3, 5, 35) | Profile fields implemented; controlled city and private-contact save/restoration previously recorded. Language, dark mode and text-size preference persistence and a confirmed question-history-only deletion flow are implemented but untested. Activity summary and live cross-account isolation remain unverified. | Complete activity summary where supported; test persisted preferences, deletion failures, account switching and isolated cross-account behavior during the final verification phase. |
+| Lawyer application and administrator review (FR-27, 38) | Local applicant and admin review implemented and fake-tested; D2 accepted with limits. Rollback-wrapped server-contract tests passed previously; real app/Data API and cross-account end-to-end remain unverified. Applicant details are limited by the existing contract. | Plan authorized isolated live verification and resolve missing detail contracts before expanding UI. |
+| Lawyer profile, availability and office (FR-4, 26, 33) | Public directory/portfolio reads exist; complete lawyer editing, availability and office workflows remain outstanding. | Review contracts and approve the next bounded increment; do not invent office location. |
+| Discovery and portfolio (FR-15, 30–32) | Local search, filters, pagination and portfolio implemented; fake-backed suite passes. Phone synthetic checks previously covered filters and layouts. This run confirmed the Lahore collision warning and one experience checkbox only; other filter interactions were not repeated. Live Data API previously returned zero directory rows; populated matching remains unverified. | Arrange authorized populated synthetic Data API verification; repeat outstanding phone combinations as needed. Ranking and ratings need approved rules. |
+| City preview and distance (FR-15, 31–33) | Four source-checked aliases offered as provisional, explicit local choices; distance remains unavailable. Phone showed Lahore ambiguity; Urdu native-channel input and Flutter memory impact remain unverified. | Obtain independent alias/coordinate review and approve source, fallback, radius, sorting and unknown-distance rules before distance filtering or distance pagination. Never upload or store Citizen GPS. |
+| Fee slider (FR-31) | Deferred; representative lawyer fee data and maximum/step decision absent. | Review representative data and obtain owner decision. |
+| Consultation, contact sharing and reports (FR-16–19, 34) | Backend contracts exist; app workflows remain incomplete. Phone-sharing withdrawal discoverability remains an open contract/design gate. | Resolve withdrawal discoverability before implementing the affected flow; plan privacy and cross-account tests. |
+| Cases, sharing, reminders and earnings (FR-20–25) | Database foundation exists; app screens and integration remain outstanding. Voice-note storage deferred. | Resolve case-sharing lifecycle/discoverability gate; implement approved increments and test private-data isolation. |
+| Rights, content and emergency (FR-6–14) | Not complete; legal source material and summaries require qualified review, and helplines need official verification. Optional AI deferred. | Review sources and product scope before publishing or implementing dependent content. |
+| Administration and audit (FR-28–29, 37, 39–40) | Review queue implemented; suspension/report UI, overview, content management and activity log remain incomplete or unverified. | Review available server contracts and implement only separately approved slices. |
+| Unfinished screen states and release readiness (FR-36) | Loading/error states have fake coverage for implemented slices; remaining screens, offline/location-off states, populated-data paths and real multi-account journeys are not comprehensively verified. | Track each screen as implemented and test with isolated data; decide release identity and live provider configuration separately. |
+
+Current verification: `flutter analyze --no-pub` passed with no issues; `flutter test --no-pub --dart-define-from-file=supabase.local.json --reporter expanded` passed 165 tests; `flutter build apk --debug --no-pub --dart-define-from-file=supabase.local.json` passed. On the connected phone the separate synthetic review app displayed the Lahore ambiguity warning and an experience checkbox changed to checked. These limited observations do not establish all filters, languages or device states. No live Data API test or hosted write was performed in this verification.
+
+Subsequent implementation: profile language and dark-mode controls were added after the above verification. Their preferences are session-only, and they have not been analyzed, built, tested or reviewed on a device. The earlier results do not validate this change. Comprehensive verification remains pending the end of the implementation phase per owner instruction. Distance source, fallback, radius, sort and unknown-distance rules; fee-slider maximum and step; and privacy withdrawal discoverability remain unresolved gates.
+
+Further implementation: Screen 16 now offers normal/large text using the device text scaler, with English and Urdu localization generated from ARB files. Language, theme and text size currently last only for the app session; persistent preferences remain required by USER_FLOWS.md. No tests, analysis, build or device checks were run for this change. The history screen combines questions, consultation requests and shared cases, while the existing direct deletion grant covers only question history: the scope and safe semantics of “Delete my history” need resolution before exposing a destructive control.
+
+Latest owner decision supersedes the history-deletion uncertainty above: deletion covers saved questions only, never consultation requests or shared cases. Implemented a confirmation dialog and a session-bound, owner-filtered question-history deletion adapter, with duplicate-action protection and an unconfirmed result for zero rows or errors. Added device-local SharedPreferences storage for language, theme and text size; writes are serialized and restoration cannot overwrite a newer selection. Storage errors retain the current in-memory preference but persistence is not guaranteed. Localization generation and Dart formatting completed. No tests, analysis, build, device review or hosted writes were performed; the new behavior and earlier screen work remain unverified. Other planned screens and the distance, fee-slider and privacy contract gates remain open.
+
+## Section-by-section completion plan
+
+The approved HTML frames are the visual source. Each section requires relevant automated tests, Flutter analysis and a safe device review when available before moving on. Backend or legal gates remain explicit.
+
+| Section and screens | Requirements and dependencies | Acceptance checks | Current status |
+| --- | --- | --- | --- |
+| 1. Profile settings and question history — 16 | FR-3, 5, 35; existing Citizen/consent gate, local preferences, question-history RLS. Delete questions only. | Persistence and storage-failure fallback; confirmation, owner scoping, failure and empty outcomes; bilingual RTL, dark, sizing and isolated device review. | Complete for local development: 34 profile tests, clean analyzer, loopback owner-filter test, isolated phone review and restart passed. Hosted deletion, real multi-account Data API and production release remain unverified. |
+| 2. Citizen profile and activity — 16, 10 | FR-3, 10, 35; private contacts and authorized activity contracts. | Save/retry and private-field isolation; no fabricated activity; device and multi-account checks. | Profile implemented; activity and live cross-account verification open. |
+| 3. Lawyer profile and availability — 06 | FR-4, 26, 33; verified-lawyer RLS, permitted profile fields and explicit pin sharing. | Authorized edits, suspension gates, no unsupported metrics, localized device review. | **In progress.** Prior evidence includes 29 passing profile/account/router tests, analysis, debug build and offline English, Urdu/RTL, light, dark and larger-text review. Genuine GPS acquisition (18.6 seconds) and cancellation at Urdu confirmation passed on API 36. API 29 and earlier, live owner reads/saves and cross-account authorization remain blocked. |
+| 4. Lawyer discovery and portfolio — 09, 14, 15, 17, 21, 23, 24 | FR-15, 30–33, 36; existing public directory. Fee-slider and distance/ranking rules need owner decisions; GPS remains local. | Filters before pagination, empty/loading/error, portfolio and RTL/dark; populated Data API and phone checks. | Implemented in part; populated live matching and rules blocked. |
+| 5. Consultation and reports — 03, 10, 18, 20, 25 | FR-16–19, 34; request/decision RPCs, explicit contact consent and withdrawal discoverability. | Idempotency, actor authorization, notifications, contact privacy and account isolation. | Not complete; withdrawal discoverability gate open. |
+| 6. Cases and earnings — 04, 05, 10, 19 | FR-20–25; private data, case sharing/withdrawal contracts, local reminder and earnings aggregate decisions. | Independent explicit sharing, private field isolation, six stages, frozen history, reminders and PKR aggregates. | Not complete; sharing lifecycle and aggregation contract gates open. |
+| 7. Rights, history and emergency — 07, 08, 10, 22 | FR-6–14, 36; qualified review of legal text/summaries, verified helplines and offline history rules. | Exact sourced text, reviewed bilingual content, safe offline and emergency behavior; no invented legal advice. | Blocked in part on legal and source review. |
+| 8. Administration — 11, 12, 13 | FR-27–29, 37–40; role-guarded review/moderation/audit contracts and reviewer-approved content. | Permission denial, audit, accurate queue/details and bilingual device review; live multi-account checks. | Review queue implemented; remaining screens and live checks open. |
+| 9. Authentication and shared states — 01, 02, 21–25 | FR-1–2, 36; OAuth configuration and reviewed Urdu consent. Phone OTP deferred. | Session restoration, consent, accessibility, provider and failure states; independently scoped live tests. | Google device path observed; Facebook, duplicate live attempts and release consent unverified. |
+
+Section 1 verification update: `flutter test --no-pub test/features/profile` passed 33 tests. The new fake-backed tests cover preference restoration across provider-container recreation, read/write storage failure fallback, cancellation, confirmation, fake-repository owner changes and empty/error/success messages. These tests do not validate the actual PostgREST owner filter or persistence across an Android process restart. `flutter analyze --no-pub` passed with no issues after correcting a deprecated text-scaling access. The phone was connected; the existing synthetic review app targets other screens, so the new settings and deletion dialog were not reviewed on the device. No hosted history was deleted. Section 1 remains in progress and no later section has been started.
+
+Latest section 1 verification supersedes the pending checks in the preceding paragraph. A loopback HTTP test observed the SDK send DELETE only to `question_history` with the synthetic signed-in Citizen filter and synthetic bearer session; a different requested owner was rejected before a request. This does not verify hosted RLS or a real Data API session. `flutter test --no-pub test/features/profile` passed 34 tests and `flutter analyze --no-pub` reported no issues. A separately installed `com.huzaifawaheed.haqsathi.settingsreview` debug app used fake repositories and synthetic profile data, with no Internet or location permission. On Android the English screen, Urdu RTL, dark mode and large text were observed; Urdu, dark and large remained selected after force-stop/restart. The confirmation and synthetic success, empty and failure outcomes were observed; empty and failure both displayed the unconfirmed message. The first isolated build encountered the Kotlin incremental-cache error; disabling incremental Kotlin compilation in the ignored review project allowed the build to pass. No development app data or hosted records were changed. The owner asked to stop after this section; no other section was started.
+
+Owner accepted section 1 for continued development; hosted deletion and real multi-account verification are still not claimed. Section 2's activity/history depends on unfinished consultation and case-sharing flows and their privacy-discoverability gates. Section 3's Screen 06 and owner profile grants exist, but a complete section also requires explicit office-pin handling and full verified-lawyer workflow; it remains unimplemented pending completion rather than being marked done on a partial screen.
+
+Section 3 started: reviewed Screen 06, owner profile grants, private contact RPC, read-only credential RPC and explicit office-pin RPC. Added an unused route-owner gate plus an owner-session-bound partial profile/verified-credential read adapter; neither is connected to navigation or a screen. Profile/contact edits, availability, language and practice details, location acquisition and explicit pin consent remain to implement. No tests, analyzer or device checks were run for this incomplete section; no backend records or migrations changed. Hosted question-history deletion, live cross-account verification and consultation/case-sharing privacy gaps remain open.
+
+Section 3 subsequent work: expanded the still-unconnected adapter with owner-filtered profile updates, private contact read/write, and explicit office-pin share/withdraw RPC calls. The contact RPC replaces both numbers; the future controller must preserve the separately returned emergency number when changing the phone. The pin method requires finite in-range coordinates when sharing. The caller must still provide a deliberate sharing decision and device-location acquisition; no location integration, screen, navigation or controller is present. Language, practice areas and other profile fields remain unfinished. This adapter has not been tested or analyzed. No hosted writes were performed.
+
+Latest section 3 work supersedes the unconnected status above: added a verified-lawyer-only route, account entry, initial localized profile form and controller with guarded loading, save states, availability/pro-bono controls, owner-bound profile/contact writes and confirmed pin withdrawal. When only one contact is edited, the controller reloads the pair and submits the latest other value; the existing two-argument RPC has no compare-and-swap, so concurrent contact edits may still race. The app has no device-location provider yet; sharing a new pin is unavailable even though the backend RPC exists. Language, practice-area/court editing, additional profile details and Screen 06 visual parity remain incomplete. No tests, analyzer, device review or hosted writes were performed for this incomplete work. Hosted deletion and live cross-account verification remain unverified; consultation and case-sharing privacy gates remain open.
+
+Latest section 3 checkpoint supersedes the incomplete feature descriptions above: added language, court and active practice-area editing, education and case highlights, PKR entry, and a foreground Android office-location action that requests permission only when tapped, displays coordinates for separate confirmation, and cancels an active request when the activity stops. Existing pin withdrawal remains confirmed. Android versions below API 30 return location unavailable; behavior on physical devices and permission denial/re-entry remains unverified. The supported RLS relationship updates are separate transactions; on failure the UI reports an unconfirmed result and requires reload. Contacts are reloaded before paired updates, but concurrent edits can still race because no compare-and-swap exists. `flutter test --no-pub test/features/lawyer_profile` passed 3 fake/loopback tests; `flutter analyze --no-pub` passed; the Android debug APK built; `git diff --check` passed with line-ending warnings. `adb devices` found no phone, so no device review or full visual parity claim is made. Hosted deletion, real cross-account verification and consultation/case-sharing privacy gaps remain open. No hosted write or migration was performed.
+
+Section 3 resume verification: a delayed resume test exposed that an account refresh could redirect away before the location confirmation. The local flow now coordinates that refresh, rechecks server account status before displaying coordinates, cancels a pending request if the screen is left, and resumes normal account refresh afterward. Fake tests cover delayed resume, suspension during the request, cancellation on leaving, verified-owner gating, explicit confirmation, paired contact preservation, and synthetic loopback pin RPC validation. `flutter test --no-pub test/features/lawyer_profile` passed 6 tests; `flutter analyze --no-pub` found no issues; `flutter build apk --debug --no-pub --dart-define-from-file=supabase.local.json` passed. The real Android permission dialog, timeout, foreground cancellation and visual layout were not verified because `adb devices` showed no device. Relationship updates and contact replacement are not atomic across requests; concurrent edits and partial success remain limitations. No hosted records, migrations, commits or pushes were changed.
+
+Section 3 device review on 21 December: an Android 36 phone ran a separate, internet-disabled synthetic lawyer review package. The production development package was absent from the active Android user, so a fresh development install could not preserve or verify the prior session. English and Urdu/RTL layouts, dark mode, scrolling and the Screen 06 summary were inspected. Supported experience and fee metrics are shown; the reference case-count metric remains omitted under the approved MVP decision. A numeric office-hours range appeared reversed in Urdu and was corrected and rechecked on the device. The Android permission prompt appeared after tapping Share office location. In the isolated review build, delivery of a location sample was replaced with either a synthetic coordinate or no sample; a separate confirmation appeared and was cancelled, the 20-second timeout showed the localized recovery message, and leaving the screen cancelled the pending request. No real sensor coordinate or hosted share was tested. A route refresh previously reset the screen after timeout; account revalidation now preserves the editor while still redirecting on invalid account status. Fake tests cover unsaved edits on failure, account suspension, owner guard, pin confirmation and RPC scoping. Eight lawyer-profile tests and sixteen account/router tests passed, Flutter analysis reported no issues, and the development debug APK built. Real sensor acquisition, the production verified-lawyer session and hosted cross-account/write paths remain unverified. Contacts and relationship updates retain the documented concurrent-edit and partial-success limitations. Hosted history deletion and consultation/case-sharing privacy discoverability remain open.
+
+The final development APK's package ID and signing certificate were compared with the newly installed development package; they matched, and an in-place update and launch succeeded. The start screen was observed. No prior signed-in session was present on this Android user, so session preservation could not be verified.
+
+A further offline review-package run called the actual Android location provider, with its output replaced by synthetic coordinates before reaching Flutter. No location fix arrived within 20 seconds, and the timeout was observed. Successful real-provider acquisition therefore remains unverified. The review package has no internet permission and no hosted pin was shared.
+
+Latest section 3 retry: on the connected Android 36 phone, the separate offline review app displayed the foreground permission prompt and called the Android location provider once. No fix arrived during the 20-second limit; the app returned to the profile. Successful real-location acquisition remains unverified. The review app cannot access the network and would replace a received location before passing it to Flutter. No verified-lawyer session is available in the development installation, so real account authorization and hosted profile or pin writes remain unverified. The previously observed synthetic English, Urdu/RTL and dark layouts, timeout recovery and leave-screen cancellation remain the device evidence. The fresh combined lawyer-profile, account and route suite passed 24 tests, `flutter analyze --no-pub` reported no issues, and the development debug APK built. Section 3 remains in progress pending a successful location fix and applicable live account verification. Android below API 30 currently reports location unavailable and needs support or an approved platform limitation. Phone-sharing withdrawal and case-sharing lifecycle gates, hosted deletion and live cross-account verification remain open; discovery distance and fee rules remain undecided.
+
+Section 3 compatibility follow-up supersedes the prior Android-version limitation: pre-API 30 uses a foreground one-shot listener, a 20-second timeout, and listener removal on cancellation; Android 30 and later retain the existing API. No backend change was made. The Android debug build compiled, but the connected Android 36 device cannot exercise the older branch and no native legacy-device test has run. Two additional fake-backed regressions check that a late profile load is discarded on account switch and a failed relationship update reports an unconfirmed save. The combined profile/account/router suite passed 26 tests and analysis reported no issues. The previously installed offline synthetic review app showed the Urdu profile on the phone; it does not contain the new native change. No new real-location attempt was made because suitable conditions for a fix were not established. Live owner scoping and saves require a separately authorized verified-lawyer session and plan. Contact replacement and relationship operations still have concurrent-edit and partial-success limits. The section remains in progress.
+
+Section 3 latest review: no API 29-or-earlier device was connected and the Android emulator listed no configured virtual devices. The older location listener has compiled but remains unverified at runtime. The current offline synthetic APK, with no internet permission and the current native code, was installed separately and inspected on Android 36. The profile summary was viewed in English and Urdu/RTL in light mode and in both languages with dark mode and 1.3 system text scaling; scrolling was checked in Urdu. The original system appearance and text scale were restored. No location was requested in this review. Fake tests now also cover permission denial, the withdrawal confirmation and uncertain contact saves preserving the other number. The combined profile/account/router suite passed 29 tests, Flutter analysis reported no issues and the debug APK built. A successful genuine location fix, native legacy path, live verified-lawyer owner and cross-account operations remain unverified. The existing contact race and partial relationship update limitations persist. Section 3 remains in progress.
+
+Section 3 acceptance checklist for the locally implemented profile, availability, private contacts and explicit pin controls. One of three runtime/live checks has passed.
+
+1. **Pre-API 30 location listener — blocked.** Use an Android API 29-or-earlier device or configured emulator and an isolated offline build. Exercise permission denial, a successful provider result when available, timeout and leaving the screen, observing that the listener stops. Do not share a pin. The SDK inventory below found no installed system image or configured AVD.
+2. **Genuine location acquisition and cancellation passed on API 36.** The offline app received a foreground GPS fix in 18.6 seconds. Tapping Cancel on the existing Urdu confirmation returned to the profile with no pin saved or shared.
+3. **Live owner-scoped access and saving — blocked.** The [Screen 06 live-test draft](FLUTTER_INTEGRATION_PLAN.md#screen-06-live-test-draft) awaits owner approval and two authorized synthetic sessions. It covers owner reads, a reversible save, cross-account denial, baseline comparison and restoration. Cleanup requires separate approval. Suspension and role denial remain unverified without suitable pre-existing test identities.
+
+Contact RPC replacement can race concurrent edits; profile, relationship and contact writes are separate and may partially succeed. Failures are reported as unconfirmed and require a reload. These are not resolved by the local checks. The section remains in progress. This checkpoint review made no application-code change and did not rerun tests, analysis or device checks.
+
+Earlier availability check: ADB reported one connected 23129RN51X phone running Android API 36, and the installed Android emulator listed no configured virtual devices. Location services were enabled, but that setting alone did not establish conditions for a genuine fix; no location attempt was made. The documented verified-lawyer live-test session and separately approved owner/cross-account save plan are still unavailable. No legacy runtime, genuine-fix or live Data API acceptance result was obtained; section 3 remains in progress.
+
+**Section 3 device follow-up, 2026-12-21.** `adb devices -l` showed one wireless 23129RN51X on Android 16 (API 36). The separately installed offline Lawyer Review APK matched the local review build. With GPS and network location enabled, the synthetic lawyer profile requested location once using Android's “Only this time” permission. Android recorded GPS delivery about 18.6 seconds after registration and immediately removed the request. The Urdu confirmation dialog displayed both coordinates. Stopped there without confirming, saving or publishing a pin. No coordinate values were recorded in the notes. The development installation was left intact. No source changes or repeat automated checks. The legacy runtime and authorized live checks above remain blocked.
+
+**Cancellation follow-up, 2026-12-21.** Tapped Cancel once in that same offline dialog. The coordinates disappeared, the Urdu profile offered “Share office location” again and no withdrawal action appeared. No location retry or hosted operation occurred. `emulator -list-avds` exited 0 with zero configured virtual devices. The only connected phone runs API 36, so the legacy listener remains unverified. Section 3 stays in progress pending the legacy and authorized live checks.
+
+**Local SDK inventory, 2026-12-21.** Neither `C:\Android\Sdk` nor `%LOCALAPPDATA%\Android\Sdk` contained a `system-images` directory, an installed system-image package or a `system.img` file. Both emulator executables returned exit 0 and no AVDs with `-list-avds`. No API 29-or-earlier runtime was available. No downloads, emulator creation, location checks or hosted operations were performed. Section 3 remains **in progress**.
+
+**Android support review.** The debug merged manifest declares minSdk 24 and Gradle uses `flutter.minSdkVersion`. The PRD calls for a mid-range Android phone without specifying a minimum API. Therefore the current build supports API 24–29 and its pre-30 listener requires runtime verification on a device or configured emulator in that range. This is a build-support conclusion, not an independently specified PRD minimum. The draft live-test write scope and approval request are recorded in the integration plan. No hosted test has been authorized or run.
+
+**Live-test authorization update.** The owner approved the three proposed writes and confirmed that two synthetic verified-lawyer identities are available. Access to their separate authenticated sessions and the required baseline have not yet been established. No live test or hosted write has been performed. API 24–29 runtime verification remains blocked. The section remains in progress.
+
+**Live-test session preparation.** One wireless Android phone was visible. The ignored local configuration contains the development project URL, but the running app's target and lawyer sessions have not been independently confirmed. Bringing the development app forward returned an Android launch timeout; an accessibility check did not establish a signed-in or signed-out screen. No identity or baseline was confirmed and no hosted test write was attempted. Await the owner opening the app and establishing the authorized lawyer sessions. API 24–29 verification remains blocked.
+
+**Further session check.** The Android 36 phone has the development application ID installed and the local configuration names the isolated project. The installed APK does not match the current local debug APK, so its build-time target remains unverified. The app was brought forward, but the accessibility screen tree was unavailable. Neither session nor baseline was confirmed. No hosted writes were attempted. Stop until the installed environment and authorized sessions can be verified without accessing credentials.
+
+**Current-source debug APK and verification, 2026-12-21.** Built `build/submission/haqsathi-current-debug.apk` from the isolated-development configuration. The APK is 207,068,182 bytes, built at 20:51:26 local time, package `com.huzaifawaheed.haqsathi.dev`, signed with the Android debug certificate. The final `flutter analyze --no-pub` reported no issues and the complete Flutter suite passed 181 tests. `git diff --check` passed. The first test run exposed preference-store initialization outside its fallback and an outdated Citizen-profile test expectation after the lawyer profile entry was added. The initialization now falls within the existing error handling and the test retains its Citizen route denial assertions.
+
+On the connected Android 36 phone, the already installed offline synthetic lawyer review app displayed the English lawyer profile. The settings and discovery review apps launched, but screen inspection did not succeed during this pass. No current-source APK installation, hosted operation, account selection, profile save or office-pin sharing was performed. Live populated directory, verified-lawyer owner and cross-account checks, and API 24–29 runtime remain unverified. Lawyer Profile and Availability remains **in progress**.
+
+For the nine grouped requirement sections in the section-by-section chart, the current acceptance-based count is one complete for local development, five partial, three blocked and zero not started. Counting only complete sections gives 1 / 9 = 11.1%; this is a coarse, equally weighted section measure, not an individual FR or release-readiness percentage. Hosted deletion and live isolation remain outside the completed local section's verified scope.
+
+**Submission APK phone check, 2026-12-21.** The existing `build/submission/haqsathi-current-debug.apk` package ID and signing-certificate SHA-256 matched the installed development package. One `adb install -r` completed with exit 0 and Success. Android retained the original first-install timestamp; existing app data was not cleared. On Android 36 the app showed the branded start screen and, after Get started, a provider-waiting screen for an existing sign-in attempt. Its browser state was not established, so no provider action or account selection was attempted. Other role-specific screens were not demonstrated in this run. No hosted write was performed. Screen 06 remains in progress with its legacy and live authorization checks outstanding.
+
+**Implementation-pass review.** The owner authorized work across the remaining approved sections, with comprehensive verification after implementation. Local review confirms existing request and case RPCs and an RLS-governed report insert, but the app flows are not yet implemented. Phone and case withdrawal discoverability, case re-sharing/edit projections and earnings aggregation still need contract review. Rights and emergency guidance require approved legal content and verified sources. Distance and fee-slider rules remain unresolved. These gates do not mean every other part of the unfinished sections is blocked. No application implementation or fresh tests were completed in this review; the implementation pass and final verification remain outstanding. Existing live multi-account, populated directory and Android API 24–29 checks remain unverified. The contact race and partial-save limitations remain.
+
+**Implementation pass in progress.** Added an initial Screen 20 report route, localized form and owner-session-bound insert adapter under existing report RLS. This is unfinished and unverified: duplicate prevention after leaving or restarting the screen and recovery from an uncertain insert require further work, as do accessibility, design parity and automated coverage. Consultation and case app flows remain unimplemented; no tests, analysis, build, device review or hosted operations ran in this pass. Do not treat this increment or the overall implementation pass as complete. The previously recorded legal, privacy-discoverability, earnings, distance and fee gates remain open.
+
+**Further implementation, unverified.** Report attempts now persist a scoped local marker before inserting, preventing a blind retry after navigation or restart while app storage remains intact. The existing contract has no client idempotency identifier, so a lost response cannot be attributed to a particular insert with certainty. The conservative marker also blocks later reports against the same lawyer and requires a reviewed recovery design. Added initial verified-lawyer request and case lists and accept/decline RPC actions with lawyer phone sharing forced off. These screens are incomplete: request creation, case creation/editing, progress and other required workflows are not implemented. All new code, localization, accessibility and design alignment require verification. No tests, analyzer, build or device review were run. Existing legal-content, privacy withdrawal, earnings, distance and fee decisions remain open.
+
+**Further implementation pass, unverified.** Added a consultation request form and RPC adapter with phone sharing fixed off and an attempt marker containing an idempotency key. Added an initial Citizen history screen with owner-filtered question, request and shared-case reads. The marker is conservative and currently blocks another request to the same lawyer after an attempt, including across restart; safe reconciliation and repeat-request handling remain incomplete. History does not yet show shared updates or full case detail. Case creation, editing and progress actions remain unimplemented. No tests, analysis, build, device review or hosted writes were performed. The pass remains in progress.
+
+**Subsequent local implementation, unverified.** The request RPC compares all submitted fields when a key already exists. The client now retains the key across an uncertain attempt, checks the exact owner/key through the existing read policy, and allows an explicit replay with the retained key after the user re-enters details. An exact existing row or confirmed RPC response clears the marker so a later request can use a new key. A missing row does not prove an earlier request cannot still be in flight. Narrative text is not persisted locally; recovery requires re-entry and does not guarantee identical text when no prior row committed. Citizen history now reads client-visible updates and shared-case hearing/withdrawal fields under RLS. Case creation and editing remain to implement. Stage advancement remains unavailable because its RPC also updates active shared snapshots and a separate client-side check cannot guarantee an atomic no-share condition. The implementation pass, tests, analyzer, build and device review remain outstanding.

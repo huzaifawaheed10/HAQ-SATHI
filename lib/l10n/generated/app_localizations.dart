@@ -95,6 +95,756 @@ abstract class AppLocalizations {
     Locale('ur'),
   ];
 
+  /// No description provided for @deleteQuestionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete question history'**
+  String get deleteQuestionHistory;
+
+  /// No description provided for @deleteQuestionHistoryConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your saved questions? Consultation requests and shared cases will not be deleted. This cannot be undone.'**
+  String get deleteQuestionHistoryConfirmation;
+
+  /// No description provided for @questionHistoryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved questions were deleted. Questions added during deletion may remain.'**
+  String get questionHistoryDeleted;
+
+  /// No description provided for @questionHistoryUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion could not be confirmed. Your history may already be empty, or access may have changed. Please check your account and try again.'**
+  String get questionHistoryUnconfirmed;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get settingsTextSize;
+
+  /// No description provided for @settingsTextNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get settingsTextNormal;
+
+  /// No description provided for @settingsTextLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get settingsTextLarge;
+
+  /// No description provided for @settingsDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get settingsDarkMode;
+
+  /// No description provided for @localCityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'City location preview'**
+  String get localCityTitle;
+
+  /// No description provided for @localCityNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Local preview only. Four source-checked cities are provisional; distance is unavailable and this does not change your search.'**
+  String get localCityNotice;
+
+  /// No description provided for @localCityInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact city name (English or Urdu)'**
+  String get localCityInput;
+
+  /// No description provided for @localCityCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check city locally'**
+  String get localCityCheck;
+
+  /// No description provided for @localCityLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get localCityLoading;
+
+  /// No description provided for @localCityUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No provisional city match is available. Distance remains unavailable.'**
+  String get localCityUnavailable;
+
+  /// No description provided for @localCityError.
+  ///
+  /// In en, this message translates to:
+  /// **'The local city reference could not be opened. Try again; distance remains unavailable.'**
+  String get localCityError;
+
+  /// No description provided for @localCityAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'This name matches more than one place. Select the provisional city explicitly.'**
+  String get localCityAmbiguous;
+
+  /// No description provided for @localCitySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional city selected for this preview. Distance is unavailable.'**
+  String get localCitySelected;
+
+  /// No description provided for @localCityAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'City data: GeoNames (geonames.org), CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Modified: selected Pakistani places and aliases; approximate and not independently verified.'**
+  String get localCityAttribution;
+
+  /// No description provided for @directoryExperienceFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Work experience'**
+  String get directoryExperienceFilter;
+
+  /// No description provided for @directoryExperienceUnderOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 1 year'**
+  String get directoryExperienceUnderOne;
+
+  /// No description provided for @directoryExperienceOneToFour.
+  ///
+  /// In en, this message translates to:
+  /// **'1–4 years'**
+  String get directoryExperienceOneToFour;
+
+  /// No description provided for @directoryExperienceFiveToNine.
+  ///
+  /// In en, this message translates to:
+  /// **'5–9 years'**
+  String get directoryExperienceFiveToNine;
+
+  /// No description provided for @directoryExperienceTenToFourteen.
+  ///
+  /// In en, this message translates to:
+  /// **'10–14 years'**
+  String get directoryExperienceTenToFourteen;
+
+  /// No description provided for @directoryExperienceFifteenToNineteen.
+  ///
+  /// In en, this message translates to:
+  /// **'15–19 years'**
+  String get directoryExperienceFifteenToNineteen;
+
+  /// No description provided for @directoryExperienceTwentyPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'20+ years'**
+  String get directoryExperienceTwentyPlus;
+
+  /// No description provided for @directoryPashto.
+  ///
+  /// In en, this message translates to:
+  /// **'Pashto'**
+  String get directoryPashto;
+
+  /// No description provided for @directoryFreeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cases only'**
+  String get directoryFreeOnly;
+
+  /// No description provided for @portfolioExperienceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience'**
+  String get portfolioExperienceLabel;
+
+  /// No description provided for @portfolioYearsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1 year} other{{years} years}}'**
+  String portfolioYearsValue(int years);
+
+  /// No description provided for @portfolioConsultationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation'**
+  String get portfolioConsultationLabel;
+
+  /// No description provided for @portfolioFeeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'PKR {amount}'**
+  String portfolioFeeValue(String amount);
+
+  /// No description provided for @directoryFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by'**
+  String get directoryFilterTitle;
+
+  /// No description provided for @directoryFilterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get directoryFilterApply;
+
+  /// No description provided for @citizenNavRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Rights'**
+  String get citizenNavRights;
+
+  /// No description provided for @citizenNavEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get citizenNavEmergency;
+
+  /// No description provided for @citizenNavLawyers.
+  ///
+  /// In en, this message translates to:
+  /// **'Lawyers'**
+  String get citizenNavLawyers;
+
+  /// No description provided for @citizenNavHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get citizenNavHistory;
+
+  /// No description provided for @portfolioOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get portfolioOpen;
+
+  /// No description provided for @portfolioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advocate profile'**
+  String get portfolioTitle;
+
+  /// No description provided for @portfolioVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get portfolioVerified;
+
+  /// No description provided for @portfolioAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get portfolioAvailable;
+
+  /// No description provided for @portfolioNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepting requests'**
+  String get portfolioNotAvailable;
+
+  /// No description provided for @portfolioLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading lawyer profile…'**
+  String get portfolioLoading;
+
+  /// No description provided for @portfolioError.
+  ///
+  /// In en, this message translates to:
+  /// **'The lawyer profile could not be loaded. Try again.'**
+  String get portfolioError;
+
+  /// No description provided for @portfolioUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This lawyer profile is no longer available.'**
+  String get portfolioUnavailable;
+
+  /// No description provided for @portfolioAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get portfolioAbout;
+
+  /// No description provided for @portfolioCourtsLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Courts and languages'**
+  String get portfolioCourtsLanguages;
+
+  /// No description provided for @portfolioEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get portfolioEducation;
+
+  /// No description provided for @portfolioHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Case highlights provided by the lawyer'**
+  String get portfolioHighlights;
+
+  /// No description provided for @portfolioOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get portfolioOffice;
+
+  /// No description provided for @portfolioDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Get directions'**
+  String get portfolioDirections;
+
+  /// No description provided for @portfolioDirectionsError.
+  ///
+  /// In en, this message translates to:
+  /// **'No map app could open this office pin.'**
+  String get portfolioDirectionsError;
+
+  /// No description provided for @portfolioNoPin.
+  ///
+  /// In en, this message translates to:
+  /// **'An office pin has not been shared.'**
+  String get portfolioNoPin;
+
+  /// No description provided for @portfolioPhonePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'A phone number is available only after acceptance and the number owner\'s explicit sharing permission.'**
+  String get portfolioPhonePrivacy;
+
+  /// No description provided for @directoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a lawyer'**
+  String get directoryTitle;
+
+  /// No description provided for @directorySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by lawyer name'**
+  String get directorySearch;
+
+  /// No description provided for @directoryCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City (optional)'**
+  String get directoryCity;
+
+  /// No description provided for @directoryMaximumFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum consultation fee (PKR)'**
+  String get directoryMaximumFee;
+
+  /// No description provided for @directoryInvalidFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a non-negative whole amount in PKR.'**
+  String get directoryInvalidFee;
+
+  /// No description provided for @directoryApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get directoryApply;
+
+  /// No description provided for @directoryReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get directoryReset;
+
+  /// No description provided for @directoryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You can talk to a lawyer about any legal question, even without an emergency. Choose a city to narrow your search.'**
+  String get directoryIntro;
+
+  /// No description provided for @directoryLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for lawyers…'**
+  String get directoryLoading;
+
+  /// No description provided for @directoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Lawyers could not be loaded. Check your connection and try again.'**
+  String get directoryError;
+
+  /// No description provided for @directoryCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get directoryCategories;
+
+  /// No description provided for @directoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get directoryAll;
+
+  /// No description provided for @directoryAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available lawyers'**
+  String get directoryAvailable;
+
+  /// No description provided for @directoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No available lawyers match your search. Try another city or clear the filters.'**
+  String get directoryEmpty;
+
+  /// No description provided for @directoryPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get directoryPrevious;
+
+  /// No description provided for @directoryNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get directoryNext;
+
+  /// No description provided for @directoryUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Name not provided'**
+  String get directoryUnnamed;
+
+  /// No description provided for @directoryExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience: {years, plural, =1{1 year} other{{years} years}}'**
+  String directoryExperience(int years);
+
+  /// No description provided for @directoryFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation fee: PKR {amount}'**
+  String directoryFee(String amount);
+
+  /// No description provided for @directoryProBono.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepts free cases'**
+  String get directoryProBono;
+
+  /// No description provided for @directoryLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get directoryLanguages;
+
+  /// No description provided for @directoryEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get directoryEnglish;
+
+  /// No description provided for @directoryUrdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get directoryUrdu;
+
+  /// No description provided for @adminReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lawyer verification'**
+  String get adminReviewTitle;
+
+  /// No description provided for @adminReviewLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading applications…'**
+  String get adminReviewLoading;
+
+  /// No description provided for @adminReviewError.
+  ///
+  /// In en, this message translates to:
+  /// **'Applications could not be loaded. Check your access and try again.'**
+  String get adminReviewError;
+
+  /// No description provided for @adminReviewUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'The decision could not be confirmed. Refresh the queue before trying again.'**
+  String get adminReviewUncertain;
+
+  /// No description provided for @adminReviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No applications are waiting for review.'**
+  String get adminReviewEmpty;
+
+  /// No description provided for @adminReviewUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Name not provided'**
+  String get adminReviewUnnamed;
+
+  /// No description provided for @adminReviewSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get adminReviewSubmitted;
+
+  /// No description provided for @adminReviewCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get adminReviewCity;
+
+  /// No description provided for @adminReviewApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and publish profile'**
+  String get adminReviewApprove;
+
+  /// No description provided for @adminReviewReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject with reason'**
+  String get adminReviewReject;
+
+  /// No description provided for @adminReviewReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejection'**
+  String get adminReviewReason;
+
+  /// No description provided for @adminReviewConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that you have independently verified the submitted license. Approval publishes the profile.'**
+  String get adminReviewConfirm;
+
+  /// No description provided for @lawyerApplicationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lawyer application'**
+  String get lawyerApplicationTitle;
+
+  /// No description provided for @applicationIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit your license number and bar council for administrator review. You remain a Citizen until approved.'**
+  String get applicationIntro;
+
+  /// No description provided for @applicationLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted license number'**
+  String get applicationLicense;
+
+  /// No description provided for @applicationCouncil.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar council'**
+  String get applicationCouncil;
+
+  /// No description provided for @applicationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value on one line within the allowed length.'**
+  String get applicationRequired;
+
+  /// No description provided for @applicationSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit application'**
+  String get applicationSend;
+
+  /// No description provided for @applicationResubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmit application'**
+  String get applicationResubmit;
+
+  /// No description provided for @applicationLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your application…'**
+  String get applicationLoading;
+
+  /// No description provided for @applicationSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting your application…'**
+  String get applicationSaving;
+
+  /// No description provided for @applicationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your application. Check your connection and try again.'**
+  String get applicationFailed;
+
+  /// No description provided for @applicationUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm submission. Check your application status before trying again.'**
+  String get applicationUncertain;
+
+  /// No description provided for @applicationReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejection'**
+  String get applicationReason;
+
+  /// No description provided for @applicationStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application is pending administrator review.'**
+  String get applicationStatusPending;
+
+  /// No description provided for @applicationStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application was rejected. Correct your details before resubmitting.'**
+  String get applicationStatusRejected;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get myProfile;
+
+  /// No description provided for @profileGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account'**
+  String get profileGoogle;
+
+  /// No description provided for @profileFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook account'**
+  String get profileFacebook;
+
+  /// No description provided for @profileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileName;
+
+  /// No description provided for @profilePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get profilePhone;
+
+  /// No description provided for @profileCity.
+  ///
+  /// In en, this message translates to:
+  /// **'My city'**
+  String get profileCity;
+
+  /// No description provided for @profileEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact number'**
+  String get profileEmergency;
+
+  /// No description provided for @profilePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'A lawyer can see your current phone number, including changes, only after accepting your request and with your permission. Your emergency contact number stays private.'**
+  String get profilePrivacy;
+
+  /// No description provided for @profileOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'All fields are optional. Clear a field to remove its value.'**
+  String get profileOptional;
+
+  /// No description provided for @profileTextError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use up to 120 characters on one line.'**
+  String get profileTextError;
+
+  /// No description provided for @profilePhoneError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 3 digits and up to 32 characters. You can include a leading +, spaces, dashes and parentheses.'**
+  String get profilePhoneError;
+
+  /// No description provided for @profileLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your profile…'**
+  String get profileLoading;
+
+  /// No description provided for @profileLoadFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t load your profile. Please try again.'**
+  String get profileLoadFailure;
+
+  /// No description provided for @profileAccessFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm access to your profile. Check your account and consent before trying again.'**
+  String get profileAccessFailure;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Profile'**
+  String get profileSave;
+
+  /// No description provided for @profileSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving profile…'**
+  String get profileSaving;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved.'**
+  String get profileSaved;
+
+  /// No description provided for @profileDetailsFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm your profile changes. Check your connection and try again.'**
+  String get profileDetailsFailure;
+
+  /// No description provided for @profileContactsFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm your phone changes. Check your connection and try again.'**
+  String get profileContactsFailure;
+
+  /// No description provided for @profilePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and city saved. We couldn’t confirm your phone changes.'**
+  String get profilePartial;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
@@ -272,7 +1022,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationAuthority.
   ///
   /// In en, this message translates to:
-  /// **'Your existing account and application status determine your access. The separate lawyer application form is not yet available. Administrator approval is required; nothing is submitted here.'**
+  /// **'Your existing account and application status determine your access. Administrator approval is required; nothing is submitted here. Open the separate lawyer application to apply.'**
   String get registrationAuthority;
 
   /// No description provided for @serverCitizen.
@@ -302,7 +1052,7 @@ abstract class AppLocalizations {
   /// No description provided for @applicationRejected.
   ///
   /// In en, this message translates to:
-  /// **'Lawyer application: Rejected; correction and resubmission require the future application form.'**
+  /// **'Lawyer application: Rejected; open your application to correct and resubmit.'**
   String get applicationRejected;
 
   /// No description provided for @confirmChoice.

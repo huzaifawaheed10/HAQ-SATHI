@@ -6,19 +6,132 @@ enum RouteRequirement { public, citizen, lawyer, admin }
 
 // The text for this version is approved for development testing only.
 const reviewedDevelopmentConsentVersion = 'privacy-safety-v1';
+const citizenProfilePath = '/citizen/profile';
+const citizenHistoryPath = '/citizen/history';
+const lawyerProfilePath = '/lawyer/profile';
+const lawyerRequestsPath = '/lawyer/requests';
+const lawyerCasesPath = '/lawyer/cases';
+const lawyerApplicationPath = '/citizen/lawyer-application';
+const lawyerDirectoryPath = '/citizen/lawyers';
+const adminReviewPath = '/admin/lawyer-applications';
+
+String? adminReviewOwner(
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  if (resolution is! AccountReady ||
+      auth is! AuthenticationAuthenticated ||
+      auth.identity.userId != resolution.userId ||
+      resolution.userId.isEmpty ||
+      auth.attempt != null ||
+      routeAccessRedirect(
+            adminReviewPath,
+            RouteRequirement.admin,
+            resolution,
+          ) !=
+          null) {
+    return null;
+  }
+  return resolution.userId;
+}
 
 bool hasReviewedCurrentConsent(AccountStatus account) =>
     account.hasCurrentConsent &&
     account.requiredConsentVersion == reviewedDevelopmentConsentVersion;
 
-/// Entry routes only; protected role routes must also use routeAccessRedirect.
+/// Client-side routing gate; database authorization remains authoritative.
+String? lawyerProfileOwner(
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  if (resolution is! AccountReady ||
+      auth is! AuthenticationAuthenticated ||
+      auth.identity.userId != resolution.userId ||
+      resolution.userId.isEmpty ||
+      auth.attempt != null ||
+      routeAccessRedirect(
+            lawyerProfilePath,
+            RouteRequirement.lawyer,
+            resolution,
+          ) !=
+          null) {
+    return null;
+  }
+  return resolution.userId;
+}
+
+/// One gate for the route, its entry button and all profile operations.
+String? citizenProfileOwner(
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  if (resolution is! AccountReady ||
+      auth is! AuthenticationAuthenticated ||
+      auth.identity.userId != resolution.userId ||
+      resolution.userId.isEmpty ||
+      auth.attempt != null ||
+      routeAccessRedirect(
+            citizenProfilePath,
+            RouteRequirement.citizen,
+            resolution,
+          ) !=
+          null) {
+    return null;
+  }
+  return resolution.userId;
+}
+
 String? entryRedirect(
   String path,
   AccountResolutionState resolution,
   AuthenticationState auth,
 ) {
-  const routes = {'/', '/auth', '/account', '/consent'};
-  if (!routes.contains(path)) return '/';
+  final isPortfolio =
+      path.startsWith('$lawyerDirectoryPath/') &&
+      path.split('/').length == 4 &&
+      path.split('/').last.isNotEmpty;
+  final isReport = path.startsWith('$lawyerDirectoryPath/') &&
+      path.split('/').length == 5 &&
+      path.split('/')[3].isNotEmpty &&
+      path.split('/').last == 'report';
+  final isRequest = path.startsWith('$lawyerDirectoryPath/') &&
+      path.split('/').length == 5 &&
+      path.split('/')[3].isNotEmpty &&
+      path.split('/').last == 'request';
+  const routes = {
+    '/',
+    '/auth',
+    '/account',
+    '/consent',
+    citizenProfilePath,
+    citizenHistoryPath,
+    lawyerProfilePath,
+    lawyerRequestsPath,
+    lawyerCasesPath,
+    lawyerApplicationPath,
+    lawyerDirectoryPath,
+    adminReviewPath,
+  };
+  if (path == adminReviewPath && adminReviewOwner(resolution, auth) != null) {
+    return null;
+  }
+  if (path == lawyerApplicationPath &&
+      citizenProfileOwner(resolution, auth) != null) {
+    return null;
+  }
+  if ((path == lawyerDirectoryPath || isPortfolio || isReport || isRequest) &&
+      citizenProfileOwner(resolution, auth) != null) {
+    return null;
+  }
+  if (!routes.contains(path) && !isPortfolio && !isReport && !isRequest) return '/';
+  if ((path == citizenProfilePath || path == citizenHistoryPath) &&
+      citizenProfileOwner(resolution, auth) != null) {
+    return null;
+  }
+  if ((path == lawyerProfilePath || path == lawyerRequestsPath || path == lawyerCasesPath) &&
+      lawyerProfileOwner(resolution, auth) != null) {
+    return null;
+  }
   if (resolution is AccountLoading) {
     return path == '/' || path == '/account' ? null : '/account';
   }
@@ -47,7 +160,6 @@ String? entryRedirect(
   return '/auth';
 }
 
-/// Return to the existing public start route until a protected screen exists.
 /// RLS and server RPCs remain the security boundary.
 String? routeAccessRedirect(
   String path,
@@ -65,7 +177,9 @@ String? routeAccessRedirect(
         RouteRequirement.public => true,
         RouteRequirement.citizen =>
           account.role == AccountRole.citizen &&
-              account.lawyerStatus != LawyerApplicationStatus.suspended,
+              (account.lawyerStatus == null ||
+                  account.lawyerStatus == LawyerApplicationStatus.pending ||
+                  account.lawyerStatus == LawyerApplicationStatus.rejected),
         RouteRequirement.lawyer =>
           account.role == AccountRole.lawyer &&
               account.lawyerStatus == LawyerApplicationStatus.verified,

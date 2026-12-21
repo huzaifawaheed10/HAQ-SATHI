@@ -1,0 +1,140 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/haqsathi_app.dart';
+import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
+import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
+import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
+import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/fake_oauth_attempt_store.dart';
+import '../../support/profile_fakes.dart';
+import 'admin_review_test.dart' show FakeReview;
+
+void main() {
+  testWidgets('approval requires explicit confirmation', (tester) async {
+    final auth = FakeCitizenSession()
+      ..status = const AccountStatus(
+        role: AccountRole.admin,
+        isActive: true,
+        lawyerStatus: null,
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: true,
+      );
+    final repo = FakeReview();
+    addTearDown(() => auth.events.close());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(auth),
+          accountStatusRepositoryProvider.overrideWithValue(auth),
+          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+          adminReviewRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: const HaqSathiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lawyer verification'));
+    await tester.pumpAndSettle();
+    expect(find.text('City: Synthetic City'), findsOneWidget);
+    expect(find.text('My city: Synthetic City'), findsNothing);
+    await tester.ensureVisible(find.text('Approve and publish profile'));
+    await tester.tap(find.text('Approve and publish profile'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, 0);
+    expect(find.textContaining('independently verified'), findsOneWidget);
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Approve and publish profile').last,
+    );
+    await tester.pumpAndSettle();
+    expect(repo.calls, 1);
+  });
+  testWidgets('narrow Urdu dark review screen is RTL and scrollable', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.localesTestValue = const [Locale('ur')];
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(() {
+      tester.view.reset();
+      tester.platformDispatcher.clearLocalesTestValue();
+      tester.platformDispatcher.clearPlatformBrightnessTestValue();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+    final auth = FakeCitizenSession()
+      ..status = const AccountStatus(
+        role: AccountRole.admin,
+        isActive: true,
+        lawyerStatus: null,
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: true,
+      );
+    final repo = FakeReview();
+    addTearDown(() => auth.events.close());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(auth),
+          accountStatusRepositoryProvider.overrideWithValue(auth),
+          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+          adminReviewRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: const HaqSathiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('وکیل کی تصدیق'));
+    await tester.tap(find.text('وکیل کی تصدیق'));
+    await tester.pumpAndSettle();
+    final target = find.textContaining('ABC');
+    expect(find.text('شہر: Synthetic City'), findsOneWidget);
+    expect(Directionality.of(tester.element(target)), TextDirection.rtl);
+    expect(Theme.of(tester.element(target)).brightness, Brightness.dark);
+    await tester.ensureVisible(find.text('وجہ کے ساتھ مسترد کریں'));
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('admin can review a rejection only after entering a reason', (
+    tester,
+  ) async {
+    final auth = FakeCitizenSession()
+      ..status = const AccountStatus(
+        role: AccountRole.admin,
+        isActive: true,
+        lawyerStatus: null,
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: true,
+      );
+    final repo = FakeReview();
+    addTearDown(() => auth.events.close());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(auth),
+          accountStatusRepositoryProvider.overrideWithValue(auth),
+          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+          adminReviewRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: const HaqSathiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lawyer verification'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ABC'), findsOneWidget);
+    await tester.ensureVisible(find.text('Reject with reason'));
+    await tester.tap(find.text('Reject with reason'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, 0);
+    await tester.enterText(find.byType(TextField), 'Synthetic reason');
+    await tester.pump();
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Reject with reason').last,
+    );
+    await tester.pumpAndSettle();
+    expect(repo.calls, 1);
+  });
+}

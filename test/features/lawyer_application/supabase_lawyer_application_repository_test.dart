@@ -1,0 +1,81 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
+import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+void main() {
+  late SupabaseClient client;
+  late SupabaseLawyerApplicationRepository repository;
+  late HttpServer server;
+  Object response = [];
+  String? method;
+  Map<String, String>? query;
+  setUp(() async {
+    response = [];
+    method = null;
+    query = null;
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) async {
+      method = request.method;
+      query = request.uri.queryParameters;
+      request.response.headers.contentType = ContentType.json;
+      request.response.write(jsonEncode(response));
+      await request.response.close();
+    });
+    client = SupabaseClient(
+      'http://127.0.0.1:${server.port}',
+      'synthetic',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+    );
+    await client.auth.recoverSession(
+      jsonEncode({
+        'access_token': 'synthetic',
+        'token_type': 'bearer',
+        'user': {'id': 'test-user'},
+      }),
+    );
+    repository = SupabaseLawyerApplicationRepository(client);
+  });
+  tearDown(() async {
+    await client.dispose();
+    await server.close(force: true);
+  });
+
+  test(
+    'zero application rows return null through the SDK list response',
+    () async {
+      expect(await repository.load('test-user'), isNull);
+      expect(method, 'GET');
+      expect(query?['limit'], '2');
+    },
+  );
+  test('one rejected row preserves reason and submitted credentials', () async {
+    response = [
+      {
+        'status': 'rejected',
+        'submitted_license': 'test',
+        'bar_council': 'test',
+        'rejection_reason': 'Correct details',
+      },
+    ];
+    final result = await repository.load('test-user');
+    expect(result?.status, ApplicationStatus.rejected);
+    expect(result?.rejectionReason, 'Correct details');
+  });
+  test('multiple rows and malformed records fail closed', () async {
+    response = [<String, Object?>{}, <String, Object?>{}];
+    await expectLater(repository.load('test-user'), throwsFormatException);
+    response = [
+      {
+        'status': 'rejected',
+        'submitted_license': 'test',
+        'bar_council': 'test',
+        'rejection_reason': null,
+      },
+    ];
+    await expectLater(repository.load('test-user'), throwsFormatException);
+  });
+}

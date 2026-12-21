@@ -1,0 +1,275 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
+import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+void main() {
+  test('fee filter converts whole rupees in English and Urdu digits', () {
+    expect(directoryFeePaisa('0'), 0);
+    expect(directoryFeePaisa('۱۵۰۰'), 150000);
+    expect(directoryFeePaisa('١٥٠٠'), 150000);
+    expect(directoryFeePaisa('-1'), isNull);
+    expect(directoryFeePaisa('1.5'), isNull);
+    expect(directoryFeePaisa('1000000000'), isNull);
+  });
+  late HttpServer server;
+  late SupabaseClient client;
+  late SupabaseLawyerDirectoryRepository repo;
+  late List<Map<String, dynamic>> rows;
+  late List<Uri> requests;
+  final category = {'id': 1, 'name_en': 'Family', 'name_ur': 'خاندانی'};
+  Map<String, dynamic> row(String id) => {
+    'user_id': id,
+    'display_name': 'Synthetic',
+    'city': 'Test City',
+    'experience_years': 5,
+    'consultation_fee_paisa': 125050,
+    'accepts_pro_bono': false,
+    'is_listed': true,
+    'available': true,
+    'lawyer_practice_areas': [
+      {'practice_area_id': 1, 'practice_areas': category},
+    ],
+    'lawyer_languages': [
+      {'language_code': 'en'},
+    ],
+  };
+
+  setUp(() async {
+    rows = [row('other')];
+    requests = [];
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) async {
+      requests.add(request.uri);
+      expect(request.method, 'GET');
+      request.response.headers.contentType = ContentType.json;
+      request.response.write(
+        jsonEncode(
+          request.uri.path.endsWith('/practice_areas') ? [category] : rows,
+        ),
+      );
+      await request.response.close();
+    });
+    client = SupabaseClient(
+      'http://127.0.0.1:${server.port}',
+      'synthetic',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+    );
+    await client.auth.recoverSession(
+      jsonEncode({
+        'access_token': 'synthetic',
+        'token_type': 'bearer',
+        'user': {'id': 'test-user'},
+      }),
+    );
+    repo = SupabaseLawyerDirectoryRepository(client);
+  });
+  tearDown(() async {
+    await client.dispose();
+    await server.close(force: true);
+  });
+
+  test('reads only listed available public profiles with scoped category, city, name and fee filters', () async {
+    final page = await repo.search('test-user', (
+      name: 'Syn',
+      city: 'Test City',
+      categoryId: 1,
+      maximumFeePaisa: 150000,
+      experienceMask: 0,
+      languageMask: 0,
+      freeOnly: false,
+      offset: 20,
+    ));
+    expect(page.lawyers.single.feePaisa, 125050);
+    expect(page.lawyers.single.categories.single.nameUr, 'خاندانی');
+    expect(page.categories.single.id, 1);
+    final query = requests.last.queryParameters;
+    expect(requests.last.path, endsWith('/lawyer_public_profiles'));
+    expect(query['is_listed'], 'eq.true');
+    expect(query['available'], 'eq.true');
+    expect(query['user_id'], 'neq.test-user');
+    expect(query['display_name'], 'ilike.%Syn%');
+    expect(query['city'], 'ilike.Test City');
+    expect(query['consultation_fee_paisa'], 'lte.150000');
+    expect(query['lawyer_practice_areas.practice_area_id'], 'eq.1');
+    expect(query['select'], contains('lawyer_practice_areas!inner'));
+    expect(query['select'], isNot(contains('phone')));
+    expect(query['offset'], '20');
+    expect(query['limit'], '21');
+  });
+
+  test(
+    'applies experience, any-language and pro bono predicates before paging',
+    () async {
+      rows.single['lawyer_languages'] = [
+        {'language_code': 'en'},
+        {'language_code': 'ps'},
+      ];
+      final page = await repo.search('test-user', (
+        name: '',
+        city: '',
+        categoryId: null,
+        maximumFeePaisa: null,
+        experienceMask:
+            ExperienceRange.underOne.bit |
+            ExperienceRange.fiveToNine.bit |
+            ExperienceRange.twentyPlus.bit,
+        languageMask: DirectoryLanguage.urdu.bit | DirectoryLanguage.pashto.bit,
+        freeOnly: true,
+        offset: 20,
+      ));
+      final q = requests.last.queryParameters;
+      expect(
+        q['or'],
+        '(and(experience_years.gte.0,experience_years.lte.0),and(experience_years.gte.5,experience_years.lte.9),experience_years.gte.20)',
+      );
+      expect(q['language_match.language_code'], 'in.("ur","ps")');
+      expect(
+        q['select'],
+        contains('language_match:lawyer_languages!inner(language_code)'),
+      );
+      expect(q['select'], contains('lawyer_languages(language_code)'));
+      expect(q['accepts_pro_bono'], 'eq.true');
+      expect(q['offset'], '20');
+      expect(q['limit'], '21');
+      expect(page.lawyers.single.languages, ['en', 'ps']);
+    },
+  );
+
+  test('each experience interval uses its approved inclusive bounds', () async {
+    const expected = [
+      '(and(experience_years.gte.0,experience_years.lte.0))',
+      '(and(experience_years.gte.1,experience_years.lte.4))',
+      '(and(experience_years.gte.5,experience_years.lte.9))',
+      '(and(experience_years.gte.10,experience_years.lte.14))',
+      '(and(experience_years.gte.15,experience_years.lte.19))',
+      '(experience_years.gte.20)',
+    ];
+    for (final range in ExperienceRange.values) {
+      await repo.search('test-user', (
+        name: '',
+        city: '',
+        categoryId: null,
+        maximumFeePaisa: null,
+        experienceMask: range.bit,
+        languageMask: 0,
+        freeOnly: false,
+        offset: 0,
+      ));
+      expect(requests.last.queryParameters['or'], expected[range.index]);
+      expect(
+        requests.last.queryParameters.containsKey('accepts_pro_bono'),
+        isFalse,
+      );
+      expect(
+        requests.last.queryParameters.containsKey(
+          'language_match.language_code',
+        ),
+        isFalse,
+      );
+    }
+  });
+
+  test('invalid filter masks fail before issuing requests', () async {
+    await expectLater(
+      repo.search('test-user', (
+        name: '',
+        city: '',
+        categoryId: null,
+        maximumFeePaisa: null,
+        experienceMask: 64,
+        languageMask: 0,
+        freeOnly: false,
+        offset: 0,
+      )),
+      throwsArgumentError,
+    );
+    expect(requests, isEmpty);
+  });
+
+  test('lookahead indicates another page without exposing extra row', () async {
+    rows = List.generate(21, (index) => row('other-$index'));
+    final page = await repo.search('test-user', initialDirectoryQuery);
+    expect(page.lawyers.length, 20);
+    expect(page.hasMore, isTrue);
+  });
+
+  test(
+    'rejects own draft or unavailable rows and mismatched sessions',
+    () async {
+      rows = [row('test-user')];
+      await expectLater(
+        repo.search('test-user', initialDirectoryQuery),
+        throwsFormatException,
+      );
+      rows = [row('other')..['available'] = false];
+      await expectLater(
+        repo.search('test-user', initialDirectoryQuery),
+        throwsFormatException,
+      );
+      final before = requests.length;
+      await expectLater(
+        repo.search('wrong-owner', initialDirectoryQuery),
+        throwsStateError,
+      );
+      expect(requests.length, before);
+    },
+  );
+  test(
+    'portfolio loads only the requested listed public row and consented pin',
+    () async {
+      rows = [
+        row('other')..addAll({
+          'available': false,
+          'bio': 'Synthetic biography',
+          'education': 'Education',
+          'office_address': 'Office',
+          'office_hours': '10-5',
+          'case_highlights': 'Public highlights',
+          'office_latitude': 1.25,
+          'office_longitude': 2.5,
+          'office_pin_shared_at': '2026-12-20T00:00:00Z',
+          'lawyer_courts': [
+            {'court_name': 'Synthetic court'},
+          ],
+        }),
+      ];
+      final portfolio = await repo.loadPortfolio('test-user', 'other');
+      expect(portfolio?.summary.available, isFalse);
+      expect(portfolio?.courts.single, 'Synthetic court');
+      expect(portfolio?.directionsUri?.toString(), 'geo:1.25,2.5?q=1.25,2.5');
+      expect(requests.last.queryParameters['user_id'], 'eq.other');
+      expect(requests.last.queryParameters['is_listed'], 'eq.true');
+      expect(requests.last.queryParameters['select'], isNot(contains('phone')));
+      rows.single['office_pin_shared_at'] = null;
+      expect(
+        (await repo.loadPortfolio('test-user', 'other'))?.directionsUri,
+        isNull,
+      );
+      rows.single['office_pin_shared_at'] = '2026-12-20T00:00:00Z';
+      rows.single['office_latitude'] = 91;
+      expect(
+        (await repo.loadPortfolio('test-user', 'other'))?.directionsUri,
+        isNull,
+      );
+    },
+  );
+  test(
+    'portfolio handles disappearance, rejects wrong identities and own draft',
+    () async {
+      rows = [];
+      expect(await repo.loadPortfolio('test-user', 'other'), isNull);
+      rows = [row('wrong')];
+      await expectLater(
+        repo.loadPortfolio('test-user', 'other'),
+        throwsFormatException,
+      );
+      final count = requests.length;
+      expect(await repo.loadPortfolio('test-user', 'test-user'), isNull);
+      expect(requests.length, count);
+    },
+  );
+}

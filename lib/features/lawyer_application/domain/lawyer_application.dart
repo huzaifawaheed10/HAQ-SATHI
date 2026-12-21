@@ -1,0 +1,26 @@
+enum ApplicationStatus { pending, rejected }
+
+final class LawyerApplication {
+  const LawyerApplication({
+    required this.status,
+    required this.license,
+    required this.barCouncil,
+    this.rejectionReason,
+  });
+  final ApplicationStatus status;
+  final String license;
+  final String barCouncil;
+  final String? rejectionReason;
+}
+
+bool validApplicationField(String value, int maximum) {
+  final trimmed = value.trim();
+  return trimmed.isNotEmpty &&
+      trimmed.runes.length <= maximum &&
+      !trimmed.contains(RegExp(r'[\x00-\x1f]'));
+}
+
+abstract interface class LawyerApplicationRepository {
+  Future<LawyerApplication?> load(String userId);
+  Future<void> submit(String userId, String license, String barCouncil);
+}

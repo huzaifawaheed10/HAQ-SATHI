@@ -1,0 +1,40 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/router/route_access.dart';
+import '../../account/presentation/account_resolution_controller.dart';
+import '../../auth/presentation/authentication_controller.dart';
+import '../data/supabase_lawyer_directory_repository.dart';
+import '../domain/lawyer_directory.dart';
+
+final directoryOwnerProvider = Provider<String?>(
+  (ref) => citizenProfileOwner(
+    ref.watch(accountResolutionProvider),
+    ref.watch(authenticationControllerProvider),
+  ),
+);
+
+final lawyerDirectoryProvider = FutureProvider.autoDispose
+    .family<DirectoryPage, ({String owner, DirectoryQuery query})>((
+      ref,
+      args,
+    ) async {
+      if (ref.watch(directoryOwnerProvider) != args.owner) {
+        throw StateError('Directory unavailable');
+      }
+      return ref
+          .watch(lawyerDirectoryRepositoryProvider)
+          .search(args.owner, args.query);
+    }, retry: (_, _) => null);
+
+final lawyerPortfolioProvider = FutureProvider.autoDispose
+    .family<LawyerPortfolio?, ({String owner, String lawyerId})>((
+      ref,
+      args,
+    ) async {
+      if (ref.watch(directoryOwnerProvider) != args.owner) {
+        throw StateError('Portfolio unavailable');
+      }
+      return ref
+          .watch(lawyerPortfolioRepositoryProvider)
+          .loadPortfolio(args.owner, args.lawyerId);
+    }, retry: (_, _) => null);

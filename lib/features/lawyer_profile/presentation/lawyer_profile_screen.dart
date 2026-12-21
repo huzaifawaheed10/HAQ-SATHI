@@ -1,0 +1,588 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+import '../../../app/router/route_access.dart';
+import '../../../app/router/office_location_lifecycle_gate.dart';
+import '../../../app/widgets/entry_page.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../account/presentation/account_resolution_controller.dart';
+import '../../account/data/supabase_account_status_repository.dart';
+import '../../account/domain/account_status.dart';
+import '../../auth/presentation/authentication_controller.dart';
+import '../../profile/domain/citizen_profile.dart';
+import 'lawyer_profile_controller.dart';
+import 'lawyer_profile_summary.dart';
+
+class LawyerProfileScreen extends ConsumerWidget {
+  const LawyerProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(lawyerProfileControllerProvider);
+    final owner = lawyerProfileOwner(
+      ref.watch(accountResolutionProvider),
+      ref.watch(authenticationControllerProvider),
+    );
+    final ur = Localizations.localeOf(context).languageCode == 'ur';
+    return EntryPage(
+      title: AppLocalizations.of(context).myProfile,
+      compactHeader: true,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: 3,
+        onDestinationSelected: (index) {
+          if (index == 0) context.go(lawyerRequestsPath);
+          if (index == 1) context.go(lawyerCasesPath);
+        },
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.inbox_outlined),
+            label: ur ? 'درخواستیں' : 'Requests',
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.work_outline),
+            label: ur ? 'مقدمات' : 'Cases',
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.bar_chart),
+            label: ur ? 'آمدنی' : 'Earnings',
+            enabled: false,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            label: ur ? 'پروفائل' : 'Profile',
+          ),
+        ],
+      ),
+      children: [
+        if (state is LawyerProfileLoading)
+          const Center(child: CircularProgressIndicator()),
+        if (state is LawyerProfileError) ...[
+          Text(
+            ur ? 'پروفائل لوڈ نہیں ہو سکا۔' : 'Could not load your profile.',
+          ),
+          OutlinedButton(
+            onPressed: () => ref.invalidate(lawyerProfileControllerProvider),
+            child: Text(AppLocalizations.of(context).retry),
+          ),
+        ],
+        if (state is LawyerProfileReady && owner != null)
+          _LawyerProfileForm(key: ValueKey(owner), ready: state),
+        TextButton(
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/account'),
+          child: Text(MaterialLocalizations.of(context).backButtonTooltip),
+        ),
+      ],
+    );
+  }
+}
+
+class _LawyerProfileForm extends ConsumerStatefulWidget {
+  const _LawyerProfileForm({super.key, required this.ready});
+  final LawyerProfileReady ready;
+  @override
+  ConsumerState<_LawyerProfileForm> createState() => _LawyerProfileFormState();
+}
+
+class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
+  final form = GlobalKey<FormState>();
+  late final city = TextEditingController(text: widget.ready.profile.city);
+  late final bio = TextEditingController(text: widget.ready.profile.bio);
+  late final address = TextEditingController(
+    text: widget.ready.profile.officeAddress,
+  );
+  late final hours = TextEditingController(
+    text: widget.ready.profile.officeHours,
+  );
+  late final education = TextEditingController(
+    text: widget.ready.profile.education,
+  );
+  late final highlights = TextEditingController(
+    text: widget.ready.profile.caseHighlights,
+  );
+  late final languages = TextEditingController(
+    text: widget.ready.profile.languages.join(', '),
+  );
+  late final courts = TextEditingController(
+    text: widget.ready.profile.courts.join('\n'),
+  );
+  late final selectedAreas = widget.ready.profile.practiceAreaIds.toSet();
+  late final phone = TextEditingController(text: widget.ready.profile.phone);
+  late final emergency = TextEditingController(
+    text: widget.ready.profile.emergencyPhone,
+  );
+  late final years = TextEditingController(
+    text: '${widget.ready.profile.experienceYears}',
+  );
+  late final fee = TextEditingController(
+    text:
+        '${widget.ready.profile.consultationFeePaisa ~/ 100}.${(widget.ready.profile.consultationFeePaisa % 100).toString().padLeft(2, '0')}',
+  );
+  late bool available = widget.ready.profile.available;
+  late bool proBono = widget.ready.profile.acceptsProBono;
+  bool requestingLocation = false;
+  bool editing = false;
+  OfficeLocationLifecycleGate? _locationGate;
+
+  Future<void> shareOfficeLocation(LawyerProfileReady original, bool ur) async {
+    if (requestingLocation || original.busy) return;
+    final gate = ref.read(officeLocationLifecycleGateProvider);
+    if (!gate.begin()) return;
+    _locationGate = gate;
+    final owner = lawyerProfileOwner(
+      ref.read(accountResolutionProvider),
+      ref.read(authenticationControllerProvider),
+    );
+    final accounts = ref.read(accountStatusRepositoryProvider);
+    setState(() => requestingLocation = true);
+    try {
+      if (owner == null) return;
+      final position = await const MethodChannel('haqsathi/office_location')
+          .invokeMapMethod<String, dynamic>('getForegroundLocation');
+      if (!mounted) return;
+      final lat = position?['latitude'];
+      final lon = position?['longitude'];
+      if (lat is! num ||
+          lon is! num ||
+          !lat.isFinite ||
+          !lon.isFinite ||
+          lat < -90 ||
+          lat > 90 ||
+          lon < -180 ||
+          lon > 180) {
+        throw const FormatException('Invalid position');
+      }
+      final account = await accounts.getMyAccountStatus().timeout(
+        const Duration(seconds: 15),
+      );
+      if (!mounted) return;
+      if (lawyerProfileOwner(
+                ref.read(accountResolutionProvider),
+                ref.read(authenticationControllerProvider),
+              ) !=
+              owner ||
+          !account.isActive ||
+          account.role != AccountRole.lawyer ||
+          account.lawyerStatus != LawyerApplicationStatus.verified ||
+          !hasReviewedCurrentConsent(account)) {
+        throw StateError('Account unavailable');
+      }
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: Text(
+            ur ? 'دفتر کا مقام شیئر کریں؟' : 'Share this office location?',
+          ),
+          content: Text(
+            ur
+                ? 'یہ مقام عوامی طور پر دکھایا جائے گا۔\nعرض بلد: ${lat.toStringAsFixed(6)}\nطول بلد: ${lon.toStringAsFixed(6)}'
+                : 'This location will be public.\nLatitude: ${lat.toStringAsFixed(6)}\nLongitude: ${lon.toStringAsFixed(6)}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(ur ? 'مقام شیئر کریں' : 'Share location'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true) return;
+      // The controller checks that the same owner and state are still current.
+      await ref
+          .read(lawyerProfileControllerProvider.notifier)
+          .setPin(
+            original,
+            share: true,
+            latitude: lat.toDouble(),
+            longitude: lon.toDouble(),
+          );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ur ? 'مقام دستیاب نہیں۔ اجازت اور مقام کی ترتیبات چیک کریں۔' : 'Location unavailable. Check permission and location settings.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      gate.finish();
+      _locationGate = null;
+      if (mounted) setState(() => requestingLocation = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_locationGate != null) {
+      _locationGate!.finish();
+      _locationGate = null;
+      unawaited(
+        const MethodChannel('haqsathi/office_location')
+            .invokeMethod<void>('cancelForegroundLocation')
+            .catchError((_) {}),
+      );
+    }
+    for (final controller in [
+      city,
+      bio,
+      address,
+      hours,
+      education,
+      highlights,
+      languages,
+      courts,
+      phone,
+      emergency,
+      years,
+      fee,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  String? nullable(String value) => value.trim().isEmpty ? null : value.trim();
+
+  int? feeInPaisa(String value) {
+    final match = RegExp(r'^(\d{1,12})(?:\.(\d{1,2}))?$')
+        .firstMatch(value.trim());
+    if (match == null) return null;
+    return int.parse(match.group(1)!) * 100 +
+        int.parse((match.group(2) ?? '').padRight(2, '0'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = Localizations.localeOf(context).languageCode == 'ur';
+    final ready = widget.ready;
+    String t(String en, String urdu) => ur ? urdu : en;
+    Widget field(
+      String label,
+      TextEditingController controller, {
+      bool number = false,
+      bool isPhone = false,
+      bool isFee = false,
+      int? limit,
+    }) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: TextFormField(
+        controller: controller,
+        enabled: !ready.busy && !requestingLocation,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          errorMaxLines: 4,
+        ),
+        keyboardType: isPhone
+            ? TextInputType.phone
+            : number || isFee
+            ? TextInputType.number
+            : TextInputType.text,
+        textDirection: isPhone || number || isFee ? TextDirection.ltr : null,
+        validator: (value) {
+          final text = (value ?? '').trim();
+          if (isPhone && !CitizenProfile.validPhone(text)) {
+            return t('Enter a valid phone number.', 'درست فون نمبر درج کریں۔');
+          }
+          if (number && (int.tryParse(text) == null || int.parse(text) < 0)) {
+            return t(
+              'Enter a non-negative whole number.',
+              'صفر یا مثبت عدد درج کریں۔',
+            );
+          }
+          if (isFee && feeInPaisa(text) == null) {
+            return t(
+              'Enter a valid PKR amount with up to two decimals.',
+              'روپے میں درست رقم درج کریں، اعشاریہ کے بعد دو ہندسے تک۔',
+            );
+          }
+          if (limit != null && text.runes.length > limit) {
+            return t('This value is too long.', 'یہ اندراج بہت طویل ہے۔');
+          }
+          return null;
+        },
+      ),
+    );
+    return Form(
+      key: form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Chip(
+              avatar: const Icon(Icons.verified_outlined, size: 18),
+              label: Text(t('License verified', 'لائسنس کی تصدیق ہو چکی ہے')),
+            ),
+          ),
+          const SizedBox(height: 8),
+          LawyerProfileSummary(profile: ready.profile),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            icon: Icon(editing ? Icons.expand_less : Icons.edit_outlined),
+            onPressed: ready.busy || requestingLocation
+                ? null
+                : () => setState(() => editing = !editing),
+            label: Text(
+              editing
+                  ? t('Hide editor', 'ترمیم بند کریں')
+                  : t('Edit profile', 'پروفائل میں ترمیم کریں'),
+            ),
+          ),
+          if (editing) ...[
+            SwitchListTile(
+              title: Text(t('Available', 'دستیاب')),
+              value: available,
+              onChanged: ready.busy || requestingLocation
+                  ? null
+                  : (v) => setState(() => available = v),
+            ),
+            SwitchListTile(
+              title: Text(t('Accepts free cases', 'مفت مقدمات قبول کریں')),
+              value: proBono,
+              onChanged: ready.busy || requestingLocation
+                  ? null
+                  : (v) => setState(() => proBono = v),
+            ),
+            field(t('City', 'شہر'), city, limit: 120),
+            field(t('About', 'تعارف'), bio, limit: 4000),
+            field(
+              t('Experience in years', 'تجربہ سالوں میں'),
+              years,
+              number: true,
+            ),
+            field(
+              t('Consultation fee (PKR)', 'مشاورتی فیس (روپے)'),
+              fee,
+              isFee: true,
+            ),
+            field(t('Office address', 'دفتر کا پتہ'), address),
+            field(t('Office hours', 'دفتری اوقات'), hours),
+            field(t('Education', 'تعلیم'), education),
+            field(t('Case highlights', 'اہم مقدمات'), highlights),
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: TextFormField(
+                controller: languages,
+                enabled: !ready.busy && !requestingLocation,
+                decoration: InputDecoration(
+                  labelText: t(
+                    'Language codes, separated by commas',
+                    'زبانوں کے کوڈ، کاما سے جدا کریں',
+                  ),
+                  border: const OutlineInputBorder(),
+                  errorMaxLines: 4,
+                ),
+                textDirection: TextDirection.ltr,
+                validator: (value) {
+                  final items = (value ?? '')
+                      .split(',')
+                      .map((v) => v.trim())
+                      .where((v) => v.isNotEmpty)
+                      .toList();
+                  if (items.toSet().length != items.length ||
+                      items.any(
+                        (v) => !RegExp(r'^[a-z]{2,3}(-[A-Z]{2})?$').hasMatch(v),
+                      )) {
+                    return t(
+                      'Enter distinct language codes such as en, ur or ps.',
+                      'مختلف زبانوں کے کوڈ درج کریں، مثلاً en، ur یا ps۔',
+                    );
+                  }
+                  return null;
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: TextFormField(
+                controller: courts,
+                enabled: !ready.busy && !requestingLocation,
+                minLines: 2,
+                maxLines: 5,
+                decoration: InputDecoration(
+                  labelText: t(
+                    'Courts, one per line',
+                    'عدالتیں، ہر سطر میں ایک',
+                  ),
+                  border: const OutlineInputBorder(),
+                  errorMaxLines: 4,
+                ),
+                validator: (value) {
+                  final items = (value ?? '')
+                      .split('\n')
+                      .map((v) => v.trim())
+                      .where((v) => v.isNotEmpty)
+                      .toList();
+                  if (items.toSet().length != items.length ||
+                      items.any((v) => v.runes.length > 160)) {
+                    return t(
+                      'Enter distinct court names of at most 160 characters.',
+                      'مختلف عدالتوں کے نام درج کریں، زیادہ سے زیادہ 160 حروف۔',
+                    );
+                  }
+                  return null;
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(t('Practice areas', 'شعبہ ہائے قانون')),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final area in ready.profile.practiceAreas)
+                  FilterChip(
+                    label: Text(ur ? area.urdu : area.english),
+                    selected: selectedAreas.contains(area.id),
+                    onSelected: ready.busy || requestingLocation
+                        ? null
+                        : (selected) {
+                            setState(() {
+                              if (selected) {
+                                selectedAreas.add(area.id);
+                              } else {
+                                selectedAreas.remove(area.id);
+                              }
+                            });
+                          },
+                  ),
+              ],
+            ),
+            field(t('Phone', 'فون'), phone, isPhone: true),
+            field(
+              t('Emergency contact', 'ہنگامی رابطہ'),
+              emergency,
+              isPhone: true,
+            ),
+          ],
+          const SizedBox(height: 16),
+          if (ready.busy) const LinearProgressIndicator(),
+          if (ready.message != null)
+            Text(
+              ready.message == LawyerProfileMessage.saved
+                  ? t('Changes saved.', 'تبدیلیاں محفوظ ہو گئیں۔')
+                  : t(
+                      'Save could not be confirmed. Reload to check before retrying.',
+                      'محفوظ ہونے کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش سے پہلے معلومات چیک کریں۔',
+                    ),
+            ),
+          if (ready.message == LawyerProfileMessage.unconfirmed)
+            OutlinedButton(
+              onPressed: () => ref.invalidate(lawyerProfileControllerProvider),
+              child: Text(t('Reload profile', 'پروفائل دوبارہ لوڈ کریں')),
+            ),
+          if (editing)
+            FilledButton(
+              onPressed:
+                  ready.busy ||
+                      requestingLocation ||
+                      ready.message == LawyerProfileMessage.unconfirmed
+                  ? null
+                  : () {
+                      if (!form.currentState!.validate()) return;
+                      ref
+                          .read(lawyerProfileControllerProvider.notifier)
+                          .save(
+                            ready,
+                            city: nullable(city.text),
+                            bio: nullable(bio.text),
+                            officeAddress: nullable(address.text),
+                            officeHours: nullable(hours.text),
+                            education: nullable(education.text),
+                            caseHighlights: nullable(highlights.text),
+                            languages: languages.text
+                                .split(',')
+                                .map((v) => v.trim())
+                                .where((v) => v.isNotEmpty)
+                                .toList(),
+                            courts: courts.text
+                                .split('\n')
+                                .map((v) => v.trim())
+                                .where((v) => v.isNotEmpty)
+                                .toList(),
+                            practiceAreaIds: selectedAreas.toList(),
+                            years: int.parse(years.text.trim()),
+                            feePaisa: feeInPaisa(fee.text)!,
+                            available: available,
+                            proBono: proBono,
+                            phone: nullable(phone.text),
+                            emergencyPhone: nullable(emergency.text),
+                          );
+                    },
+              child: Text(
+                t('Save profile changes', 'پروفائل کی تبدیلیاں محفوظ کریں'),
+              ),
+            ),
+          if (ready.profile.hasOfficePin)
+            OutlinedButton(
+              onPressed: ready.busy || requestingLocation
+                  ? null
+                  : () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialog) => AlertDialog(
+                          title: Text(
+                            t(
+                              'Stop sharing office pin?',
+                              'دفتر کا مقام شیئر کرنا بند کریں؟',
+                            ),
+                          ),
+                          content: Text(
+                            t(
+                              'The public office pin will be removed.',
+                              'دفتر کا عوامی مقام ہٹا دیا جائے گا۔',
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialog, false),
+                              child: Text(
+                                MaterialLocalizations.of(context)
+                                    .cancelButtonLabel,
+                              ),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(dialog, true),
+                              child: Text(
+                                t('Stop sharing', 'شیئر کرنا بند کریں'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirmed == true && context.mounted) {
+                        ref
+                            .read(lawyerProfileControllerProvider.notifier)
+                            .setPin(ready, share: false);
+                      }
+                    },
+              child: Text(
+                t('Stop sharing office pin', 'دفتر کا مقام شیئر کرنا بند کریں'),
+              ),
+            ),
+          OutlinedButton(
+            onPressed: ready.busy || requestingLocation
+                ? null
+                : () => shareOfficeLocation(ready, ur),
+            child: Text(
+              requestingLocation
+                  ? t('Getting location…', 'مقام حاصل کیا جا رہا ہے…')
+                  : t('Share office location', 'دفتر کا مقام شیئر کریں'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

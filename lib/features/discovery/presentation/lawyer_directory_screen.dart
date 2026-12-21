@@ -1,0 +1,527 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/widgets/entry_page.dart';
+import '../../../app/router/route_access.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/presentation/authentication_controller.dart';
+import '../domain/lawyer_directory.dart';
+import 'lawyer_directory_provider.dart';
+import 'discovery_style.dart';
+import 'local_city_preview.dart';
+
+class LawyerDirectoryScreen extends ConsumerWidget {
+  const LawyerDirectoryScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owner = ref.watch(directoryOwnerProvider);
+    if (owner == null) return const SizedBox.shrink();
+    return _DirectoryView(key: ValueKey(owner), owner: owner);
+  }
+}
+
+class _DirectoryView extends ConsumerStatefulWidget {
+  const _DirectoryView({super.key, required this.owner});
+  final String owner;
+  @override
+  ConsumerState<_DirectoryView> createState() => _DirectoryViewState();
+}
+
+class _DirectoryViewState extends ConsumerState<_DirectoryView> {
+  final name = TextEditingController();
+  final city = TextEditingController();
+  final fee = TextEditingController();
+  DirectoryQuery query = initialDirectoryQuery;
+
+  @override
+  void dispose() {
+    name.dispose();
+    city.dispose();
+    fee.dispose();
+    super.dispose();
+  }
+
+  void _search(
+    int? categoryId, {
+    int? experienceMask,
+    int? languageMask,
+    bool? freeOnly,
+  }) {
+    FocusScope.of(context).unfocus();
+    setState(
+      () => query = (
+        name: name.text.trim(),
+        city: city.text.trim(),
+        categoryId: categoryId,
+        maximumFeePaisa: directoryFeePaisa(fee.text),
+        experienceMask: experienceMask ?? query.experienceMask,
+        languageMask: languageMask ?? query.languageMask,
+        freeOnly: freeOnly ?? query.freeOnly,
+        offset: 0,
+      ),
+    );
+    ref.invalidate(
+      lawyerDirectoryProvider((owner: widget.owner, query: query)),
+    );
+  }
+
+  Future<void> _showFilters(List<PracticeCategory> categories) async {
+    final result =
+        await showModalBottomSheet<
+          ({
+            String city,
+            String fee,
+            int? categoryId,
+            int experienceMask,
+            int languageMask,
+            bool freeOnly,
+          })
+        >(
+          context: context,
+          isScrollControlled: true,
+          showDragHandle: true,
+          builder: (_) => _DirectoryFilters(
+            initialCity: city.text,
+            initialFee: fee.text,
+            initialCategory: query.categoryId,
+            initialExperience: query.experienceMask,
+            initialLanguages: query.languageMask,
+            initialFreeOnly: query.freeOnly,
+            categories: categories,
+          ),
+        );
+    if (!mounted || result == null) return;
+    city.text = result.city;
+    fee.text = result.fee;
+    _search(
+      result.categoryId,
+      experienceMask: result.experienceMask,
+      languageMask: result.languageMask,
+      freeOnly: result.freeOnly,
+    );
+  }
+
+  void _page(int offset) => setState(
+    () => query = (
+      name: query.name,
+      city: query.city,
+      categoryId: query.categoryId,
+      maximumFeePaisa: query.maximumFeePaisa,
+      experienceMask: query.experienceMask,
+      languageMask: query.languageMask,
+      freeOnly: query.freeOnly,
+      offset: offset,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final provider = lawyerDirectoryProvider((
+      owner: widget.owner,
+      query: query,
+    ));
+    final state = ref.watch(provider);
+    final page = state.isLoading || state.hasError ? null : state.value;
+    return EntryPage(
+      compactHeader: true,
+      title: text.directoryTitle,
+      bottomNavigationBar: const CitizenDiscoveryNavigation(),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TextFormField(
+                controller: name,
+                maxLength: 120,
+                onFieldSubmitted: (_) => _search(query.categoryId),
+                decoration: InputDecoration(
+                  labelText: text.directorySearch,
+                  prefixIcon: const Icon(Icons.search),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ),
+            IconButton(
+              onPressed: () => _showFilters(page?.categories ?? const []),
+              tooltip: text.directoryFilterTitle,
+              icon: const Icon(Icons.tune),
+            ),
+          ],
+        ),
+        FilledButton(
+          onPressed: () => _search(query.categoryId),
+          child: Text(text.directoryApply),
+        ),
+        const SizedBox(height: 8),
+        EntryCard(child: Text(text.directoryIntro)),
+        const SizedBox(height: 12),
+        if (state.isLoading) ...[
+          const LinearProgressIndicator(),
+          Text(text.directoryLoading),
+        ] else if (state.hasError) ...[
+          EntryCard(child: Text(text.directoryError)),
+          OutlinedButton(
+            onPressed: () => ref.invalidate(provider),
+            child: Text(text.retry),
+          ),
+        ] else if (page != null) ...[
+          if (page.categories.isNotEmpty) ...[
+            Text(
+              text.directoryCategories,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                ChoiceChip(
+                  label: Text(text.directoryAll),
+                  selected: query.categoryId == null,
+                  onSelected: (_) => _search(null),
+                ),
+                for (final category in page.categories)
+                  ChoiceChip(
+                    label: Text(category.label(language)),
+                    selected: query.categoryId == category.id,
+                    onSelected: (_) => _search(category.id),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          Text(
+            text.directoryAvailable,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          if (page.lawyers.isEmpty) EntryCard(child: Text(text.directoryEmpty)),
+          for (final lawyer in page.lawyers) ...[
+            const SizedBox(height: 8),
+            _LawyerCard(lawyer: lawyer),
+          ],
+          if (query.offset > 0)
+            OutlinedButton(
+              onPressed: () => _page(query.offset - directoryPageSize),
+              child: Text(text.directoryPrevious),
+            ),
+          if (page.hasMore)
+            OutlinedButton(
+              onPressed: () => _page(query.offset + directoryPageSize),
+              child: Text(text.directoryNext),
+            ),
+        ],
+        TextButton(
+          onPressed: () => context.go('/account'),
+          child: Text(MaterialLocalizations.of(context).backButtonTooltip),
+        ),
+        TextButton(
+          onPressed: () =>
+              ref.read(authenticationControllerProvider.notifier).signOut(),
+          child: Text(text.signOut),
+        ),
+      ],
+    );
+  }
+}
+
+class _DirectoryFilters extends StatefulWidget {
+  const _DirectoryFilters({
+    required this.initialCity,
+    required this.initialFee,
+    required this.initialCategory,
+    required this.initialExperience,
+    required this.initialLanguages,
+    required this.initialFreeOnly,
+    required this.categories,
+  });
+  final String initialCity;
+  final String initialFee;
+  final int? initialCategory;
+  final int initialExperience;
+  final int initialLanguages;
+  final bool initialFreeOnly;
+  final List<PracticeCategory> categories;
+  @override
+  State<_DirectoryFilters> createState() => _DirectoryFiltersState();
+}
+
+class _DirectoryFiltersState extends State<_DirectoryFilters> {
+  final form = GlobalKey<FormState>();
+  late final city = TextEditingController(text: widget.initialCity);
+  late final fee = TextEditingController(text: widget.initialFee);
+  late int? categoryId = widget.initialCategory;
+  late int experienceMask = widget.initialExperience;
+  late int languageMask = widget.initialLanguages;
+  late bool freeOnly = widget.initialFreeOnly;
+  @override
+  void dispose() {
+    city.dispose();
+    fee.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: form,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        text.directoryFilterTitle,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      tooltip: MaterialLocalizations.of(context)
+                          .closeButtonTooltip,
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+                Text(
+                  text.directoryExperienceFilter,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                for (final range in ExperienceRange.values)
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(switch (range) {
+                      ExperienceRange.underOne =>
+                        text.directoryExperienceUnderOne,
+                      ExperienceRange.oneToFour =>
+                        text.directoryExperienceOneToFour,
+                      ExperienceRange.fiveToNine =>
+                        text.directoryExperienceFiveToNine,
+                      ExperienceRange.tenToFourteen =>
+                        text.directoryExperienceTenToFourteen,
+                      ExperienceRange.fifteenToNineteen =>
+                        text.directoryExperienceFifteenToNineteen,
+                      ExperienceRange.twentyPlus =>
+                        text.directoryExperienceTwentyPlus,
+                    }),
+                    value: experienceMask & range.bit != 0,
+                    onChanged: (checked) => setState(() {
+                      if (checked == true) {
+                        experienceMask |= range.bit;
+                      } else {
+                        experienceMask &= ~range.bit;
+                      }
+                    }),
+                  ),
+                TextFormField(
+                  controller: city,
+                  maxLength: 120,
+                  decoration: InputDecoration(
+                    labelText: text.directoryCity,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const LocalCityPreview(),
+                TextFormField(
+                  controller: fee,
+                  maxLength: 9,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: text.directoryMaximumFee,
+                    border: const OutlineInputBorder(),
+                    errorMaxLines: 3,
+                  ),
+                  validator: (value) =>
+                      value == null ||
+                          value.trim().isEmpty ||
+                          directoryFeePaisa(value) != null
+                      ? null
+                      : text.directoryInvalidFee,
+                ),
+                if (widget.categories.isNotEmpty) ...[
+                  Text(text.directoryCategories),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: Text(text.directoryAll),
+                        selected: categoryId == null,
+                        onSelected: (_) => setState(() => categoryId = null),
+                      ),
+                      for (final category in widget.categories)
+                        ChoiceChip(
+                          label: Text(
+                            category.label(
+                              Localizations.localeOf(context).languageCode,
+                            ),
+                          ),
+                          selected: categoryId == category.id,
+                          onSelected: (_) =>
+                              setState(() => categoryId = category.id),
+                        ),
+                    ],
+                  ),
+                ],
+                Text(
+                  text.directoryLanguages,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final language in DirectoryLanguage.values)
+                      FilterChip(
+                        label: Text(switch (language) {
+                          DirectoryLanguage.english => text.directoryEnglish,
+                          DirectoryLanguage.urdu => text.directoryUrdu,
+                          DirectoryLanguage.pashto => text.directoryPashto,
+                        }),
+                        selected: languageMask & language.bit != 0,
+                        onSelected: (selected) => setState(() {
+                          if (selected) {
+                            languageMask |= language.bit;
+                          } else {
+                            languageMask &= ~language.bit;
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(text.directoryFreeOnly),
+                  value: freeOnly,
+                  onChanged: (value) => setState(() => freeOnly = value),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          form.currentState?.reset();
+                          city.clear();
+                          fee.clear();
+                          setState(() {
+                            categoryId = null;
+                            experienceMask = 0;
+                            languageMask = 0;
+                            freeOnly = false;
+                          });
+                        },
+                        child: Text(text.directoryReset),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () {
+                          if (form.currentState?.validate() != true) return;
+                          Navigator.pop(context, (
+                            city: city.text,
+                            fee: fee.text,
+                            categoryId: categoryId,
+                            experienceMask: experienceMask,
+                            languageMask: languageMask,
+                            freeOnly: freeOnly,
+                          ));
+                        },
+                        child: Text(text.directoryFilterApply),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LawyerCard extends StatelessWidget {
+  const _LawyerCard({required this.lawyer});
+  final DirectoryLawyer lawyer;
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final name = lawyer.name?.trim();
+    final categories = lawyer.categories
+        .map((item) => item.label(Localizations.localeOf(context).languageCode))
+        .join(' · ');
+    final money = NumberFormat.decimalPattern(locale)
+        .format(lawyer.feePaisa / 100);
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DiscoveryStyle.initials(context, name),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name == null || name.isEmpty
+                          ? text.directoryUnnamed
+                          : name,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    if (categories.isNotEmpty) Text(categories),
+                    if (lawyer.city?.trim().isNotEmpty == true)
+                      Text(lawyer.city!),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(text.directoryExperience(lawyer.experienceYears)),
+          Text(text.directoryFee(money)),
+          if (lawyer.proBono)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: DiscoveryStyle.badge(context, text.directoryProBono),
+            ),
+          if (lawyer.languages.isNotEmpty)
+            Text(
+              '${text.directoryLanguages}: ${lawyer.languages.map((code) => switch (code) {
+                'en' => text.directoryEnglish,
+                'ur' => text.directoryUrdu,
+                'ps' => text.directoryPashto,
+                _ => code,
+              }).join(', ')}',
+            ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => context.push(
+              '$lawyerDirectoryPath/${Uri.encodeComponent(lawyer.id)}',
+            ),
+            child: Text(text.portfolioOpen),
+          ),
+        ],
+      ),
+    );
+  }
+}
