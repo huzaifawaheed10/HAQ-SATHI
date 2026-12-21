@@ -9,8 +9,9 @@ import '../data/citizen_history_repository.dart';
 
 final citizenHistoryProvider = FutureProvider.autoDispose
     .family<CitizenHistory, String>((ref, owner) {
-      if (ref.watch(directoryOwnerProvider) != owner)
+      if (ref.watch(directoryOwnerProvider) != owner) {
         throw StateError('Account unavailable');
+      }
       return ref.watch(citizenHistoryRepositoryProvider).load(owner);
     }, retry: (_, _) => null);
 

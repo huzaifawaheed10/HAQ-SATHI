@@ -161,8 +161,9 @@ String? entryRedirect(
       citizenProfileOwner(resolution, auth) != null) {
     return null;
   }
-  if (!routes.contains(path) && !isPortfolio && !isReport && !isRequest)
+  if (!routes.contains(path) && !isPortfolio && !isReport && !isRequest) {
     return '/';
+  }
   if ((path == citizenProfilePath || path == citizenHistoryPath) &&
       citizenProfileOwner(resolution, auth) != null) {
     return null;

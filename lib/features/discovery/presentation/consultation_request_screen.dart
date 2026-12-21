@@ -81,12 +81,13 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         });
       }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           loading = false;
           uncertain = true;
           storageFailure = true;
         });
+      }
     }
   }
 
@@ -203,11 +204,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                     }
                   } catch (_) {
                     if (mounted &&
-                        ref.read(directoryOwnerProvider) == widget.owner)
+                        ref.read(directoryOwnerProvider) == widget.owner) {
                       setState(() {
                         busy = false;
                         uncertain = true;
                       });
+                    }
                   }
                 },
           child: Text(t('Send Request', 'درخواست بھیجیں')),

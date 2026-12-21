@@ -44,8 +44,9 @@ class CitizenHistoryRepository {
       final result = await query
           .setHeader('Authorization', 'Bearer ${session.accessToken}')
           .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-      if (client.auth.currentSession?.user.id != owner)
+      if (client.auth.currentSession?.user.id != owner) {
         throw StateError('Session changed');
+      }
       return result;
     }
 
