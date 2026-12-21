@@ -9,10 +9,6 @@ import '../../features/account/presentation/account_screen.dart';
 import '../../features/account/presentation/consent_screen.dart';
 import '../../features/auth/presentation/authentication_controller.dart';
 import '../../features/auth/presentation/authentication_screen.dart';
-import '../../features/earnings/presentation/earnings_screen.dart';
-import '../../features/cases/presentation/new_case_screen.dart';
-import '../../features/rights/presentation/ask_rights_screen.dart';
-import '../../features/emergency/presentation/emergency_guide_screen.dart';
 import '../../features/profile/presentation/citizen_profile_screen.dart';
 import '../../features/lawyer_profile/presentation/lawyer_profile_screen.dart';
 import '../../features/lawyer_profile/presentation/lawyer_work_screen.dart';
@@ -24,8 +20,12 @@ import '../../features/discovery/presentation/lawyer_portfolio_screen.dart';
 import '../../features/discovery/presentation/report_lawyer_screen.dart';
 import '../../features/discovery/presentation/consultation_request_screen.dart';
 import '../../features/discovery/presentation/request_sent_screen.dart';
+import '../../features/rights/presentation/ask_rights_screen.dart';
+import '../../features/emergency/presentation/emergency_guide_screen.dart';
 import '../../features/admin/presentation/admin_overview_screen.dart';
 import '../../features/admin/presentation/admin_reports_screen.dart';
+import '../../features/earnings/presentation/earnings_screen.dart';
+import '../../features/cases/presentation/new_case_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'route_access.dart';
 import 'office_location_lifecycle_gate.dart';
@@ -56,21 +56,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       );
     },
     routes: [
-      GoRoute(path: citizenHistoryPath, builder: (_, _) => const CitizenHistoryScreen()),
-      GoRoute(path: lawyerRequestsPath, builder: (_, _) => const LawyerWorkScreen(cases: false)),
-      GoRoute(path: lawyerCasesPath, builder: (_, _) => const LawyerWorkScreen(cases: true)),
-      GoRoute(path: lawyerEarningsPath, builder: (_, _) => const EarningsScreen()),
       GoRoute(
-        path: citizenRightsPath,
-        builder: (_, _) => const AskRightsScreen(),
+        path: citizenHistoryPath,
+        builder: (_, _) => const CitizenHistoryScreen(),
       ),
       GoRoute(
-        path: citizenEmergencyPath,
-        builder: (_, _) => const EmergencyGuideScreen(),
+        path: lawyerRequestsPath,
+        builder: (_, _) => const LawyerWorkScreen(cases: false),
       ),
       GoRoute(
-        path: lawyerNewCasePath,
-        builder: (_, _) => const NewCaseScreen(),
+        path: lawyerCasesPath,
+        builder: (_, _) => const LawyerWorkScreen(cases: true),
       ),
       GoRoute(
         path: lawyerProfilePath,
@@ -81,11 +77,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const AdminReviewScreen(),
       ),
       GoRoute(
+        path: citizenRightsPath,
+        builder: (_, _) => const AskRightsScreen(),
+      ),
+      GoRoute(
+        path: citizenEmergencyPath,
+        builder: (_, _) => const EmergencyGuideScreen(),
+      ),
+      GoRoute(
         path: citizenRequestSentPath,
         builder: (_, state) => RequestSentScreen(
           lawyerName: state.uri.queryParameters['lawyer'],
           purpose: state.uri.queryParameters['purpose'],
         ),
+      ),
+      GoRoute(
+        path: lawyerEarningsPath,
+        builder: (_, _) => const EarningsScreen(),
+      ),
+      GoRoute(
+        path: lawyerNewCasePath,
+        builder: (_, _) => const NewCaseScreen(),
       ),
       GoRoute(
         path: adminOverviewPath,
