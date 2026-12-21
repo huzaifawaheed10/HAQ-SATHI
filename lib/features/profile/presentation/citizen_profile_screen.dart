@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../app/locale/app_locale_controller.dart';
 import '../../../app/theme/app_theme_mode_controller.dart';
 import '../../../app/theme/app_text_size_controller.dart';
+import '../../../app/widgets/entry_header.dart';
+import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
+import '../../discovery/presentation/discovery_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/domain/authentication_repository.dart';
@@ -34,76 +37,65 @@ class CitizenProfileScreen extends ConsumerWidget {
     final state = ref.watch(citizenProfileControllerProvider);
     final account = ref.watch(accountResolutionProvider);
     final saving = state is ProfileReady && state.save == ProfileSave.saving;
+    // PopScope keeps the back button from leaving while a save is in progress.
     return PopScope(
       canPop: !saving,
-      child: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Column(
-                children: [
-                  _ProfileHeader(saving: saving),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (state is ProfileLoading) ...[
-                            const LinearProgressIndicator(),
-                            const SizedBox(height: 16),
-                            Text(text.profileLoading),
-                          ] else if (state is ProfileUnavailable) ...[
-                            if (state.detailsSaved) ...[
-                              Text(text.profilePartial),
-                              const SizedBox(height: 8),
-                            ],
-                            Text(switch (state.reason) {
-                              ProfileFailure.denied =>
-                                text.profileAccessFailure,
-                              ProfileFailure.offline => text.authNetworkFailure,
-                              ProfileFailure.unavailable =>
-                                text.profileLoadFailure,
-                            }),
-                            const SizedBox(height: 16),
-                            OutlinedButton(
-                              onPressed: () {
-                                if (state.reason == ProfileFailure.denied) {
-                                  ref
-                                      .read(accountResolutionProvider.notifier)
-                                      .retry();
-                                } else {
-                                  ref.invalidate(
-                                    citizenProfileControllerProvider,
-                                  );
-                                }
-                              },
-                              child: Text(text.retry),
-                            ),
-                          ] else if (state is ProfileReady) ...[
-                            _ProfileForm(key: ObjectKey(account), ready: state),
-                          ],
-                          const SizedBox(height: 8),
-                          const _AppearanceSettings(),
-                          const _DeleteQuestionHistory(),
-                          TextButton(
-                            onPressed: () => ref
-                                .read(authenticationControllerProvider.notifier)
-                                .signOut(),
-                            child: Text(text.signOut),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      child: EntryPage(
+        title: text.profileTitle,
+        brandedAppBar: true,
+        header: EntryScreenHeader.neutral(title: text.profileTitle, pill: null),
+        bottomNavigationBar: const CitizenDiscoveryNavigation(
+          selectedIndex: null,
         ),
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (state is ProfileLoading) ...[
+                const LinearProgressIndicator(),
+                const SizedBox(height: 16),
+                Text(text.profileLoading),
+              ] else if (state is ProfileUnavailable) ...[
+                if (state.detailsSaved) ...[
+                  Text(text.profilePartial),
+                  const SizedBox(height: 8),
+                ],
+                Text(switch (state.reason) {
+                  ProfileFailure.denied => text.profileAccessFailure,
+                  ProfileFailure.offline => text.authNetworkFailure,
+                  ProfileFailure.unavailable => text.profileLoadFailure,
+                }),
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  onPressed: () {
+                    if (state.reason == ProfileFailure.denied) {
+                      ref.read(accountResolutionProvider.notifier).retry();
+                    } else {
+                      ref.invalidate(citizenProfileControllerProvider);
+                    }
+                  },
+                  child: Text(text.retry),
+                ),
+              ] else if (state is ProfileReady) ...[
+                _ProfileForm(key: ObjectKey(account), ready: state),
+              ],
+              const SizedBox(height: 8),
+              const _AppearanceSettings(),
+              const SizedBox(height: 12),
+              Text(
+                text.profileStorageNote,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const _DeleteQuestionHistory(),
+              TextButton(
+                onPressed: () => ref
+                    .read(authenticationControllerProvider.notifier)
+                    .signOut(),
+                child: Text(text.signOut),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -238,81 +230,6 @@ class _AppearanceSettings extends ConsumerWidget {
   }
 }
 
-class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.saving});
-  final bool saving;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final text = AppLocalizations.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 16, 8),
-        child: Row(
-          children: [
-            IconButton(
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: saving
-                  ? null
-                  : () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go('/account');
-                      }
-                    },
-              icon: const BackButtonIcon(),
-            ),
-            Expanded(
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      text.myProfile,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _mint(context),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Text(
-                      text.citizenChoice,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: _green(context),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ProfileForm extends ConsumerStatefulWidget {
   const _ProfileForm({super.key, required this.ready});
   final ProfileReady ready;
@@ -386,9 +303,15 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           const SizedBox(height: 12),
           Text(text.profileOptional, style: theme.textTheme.bodySmall),
           _field(text.profileName, _name),
-          _field(text.profilePhone, _phone, phone: true),
+          _field(
+            text.profilePhone,
+            _phone,
+            phone: true,
+            helper: text.profilePhoneHelper,
+          ),
           _field(text.profileCity, _city),
           _field(text.profileEmergency, _emergency, phone: true, last: true),
+          const _FamilyAlertRow(),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(12),
@@ -420,7 +343,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           if (saving) const LinearProgressIndicator(),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: _green(context),
+              backgroundColor: HaqPalette.of(context).green,
               minimumSize: const Size(0, 48),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -445,6 +368,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     TextEditingController controller, {
     bool phone = false,
     bool last = false,
+    String? helper,
   }) {
     final text = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -483,6 +407,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                     : text.profileTextError;
               },
               decoration: InputDecoration(
+                helperText: helper,
+                helperMaxLines: 2,
                 errorMaxLines: 8,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -517,8 +443,8 @@ class _Identity extends StatelessWidget {
     final name = profile.displayName?.trim() ?? '';
     final parts = name.split(RegExp(r'\s+'));
     final provider = switch (profile.linkedProvider) {
-      AuthenticationProvider.google => text.profileGoogle,
-      AuthenticationProvider.facebook => text.profileFacebook,
+      AuthenticationProvider.google => text.profileSignedInGoogle,
+      AuthenticationProvider.facebook => text.profileSignedInFacebook,
       null => null,
     };
     return Row(
@@ -567,6 +493,27 @@ class _Identity extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _FamilyAlertRow extends StatelessWidget {
+  const _FamilyAlertRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text.profileFamilyAlert, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          const HaqNotConnectedNote(),
+        ],
+      ),
     );
   }
 }

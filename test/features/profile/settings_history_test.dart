@@ -120,7 +120,14 @@ void main() {
       await tester.pumpAndSettle();
       Future<void> open() async {
         final button = find.text('Delete question history');
-        await tester.ensureVisible(button);
+        // The page now has a fixed bottom bar, so scroll the list until the
+        // button is clear of it before tapping.
+        await tester.dragUntilVisible(
+          button,
+          find.byType(ListView).first,
+          const Offset(0, -120),
+        );
+        await tester.pump();
         await tester.tap(button);
         await tester.pumpAndSettle();
       }
@@ -163,8 +170,8 @@ void main() {
       expect(history.owners, ['first', 'first', 'first']);
       auth.switchTo('second');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('My Profile'));
-      await tester.pumpAndSettle();
+      // The profile stays open for the new owner under its own heading.
+      expect(find.text('Profile & Settings'), findsOneWidget);
       await open();
       await tester.tap(find.text('Delete question history').last);
       await tester.pumpAndSettle();

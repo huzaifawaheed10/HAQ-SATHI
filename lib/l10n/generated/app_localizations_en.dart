@@ -373,6 +373,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myProfile => 'My Profile';
 
   @override
+  String get profileTitle => 'Profile & Settings';
+
+  @override
+  String get profileSignedInGoogle => 'Signed in with Google';
+
+  @override
+  String get profileSignedInFacebook => 'Signed in with Facebook';
+
+  @override
+  String get profileFamilyAlert => 'Family Alert';
+
+  @override
+  String get profilePhoneHelper =>
+      'Shared with a lawyer only after they accept.';
+
+  @override
+  String get profileStorageNote =>
+      'Stored: your questions and lawyer requests. Not stored: your location.';
+
+  @override
   String get profileGoogle => 'Google account';
 
   @override

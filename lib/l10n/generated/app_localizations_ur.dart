@@ -360,6 +360,26 @@ class AppLocalizationsUr extends AppLocalizations {
   String get myProfile => 'میرا پروفائل';
 
   @override
+  String get profileTitle => 'پروفائل اور ترتیبات';
+
+  @override
+  String get profileSignedInGoogle => 'گوگل کے ذریعے سائن ان';
+
+  @override
+  String get profileSignedInFacebook => 'فیس بک کے ذریعے سائن ان';
+
+  @override
+  String get profileFamilyAlert => 'فیملی الرٹ';
+
+  @override
+  String get profilePhoneHelper =>
+      'صرف وکیل کے قبول کرنے کے بعد ہی ان کے ساتھ شیئر ہوگا۔';
+
+  @override
+  String get profileStorageNote =>
+      'محفوظ: آپ کے سوالات اور وکیل کی درخواستیں۔ محفوظ نہیں: آپ کا مقام۔';
+
+  @override
   String get profileGoogle => 'گوگل اکاؤنٹ';
 
   @override
