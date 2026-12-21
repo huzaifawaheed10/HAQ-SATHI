@@ -116,16 +116,21 @@ void main() {
   }
 
   Future<void> reveal(WidgetTester tester, Finder target) async {
-    await tester.scrollUntilVisible(
-      target,
-      150,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    final scrollable = find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    if (target.evaluate().isEmpty) {
+      // Lazy lists do not build items above the viewport, and
+      // scrollUntilVisible only drags up. Return to the top first.
+      await tester.drag(scrollable, const Offset(0, 4000));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+    await tester.scrollUntilVisible(target, 150, scrollable: scrollable);
     await tester.ensureVisible(target);
     await tester.pump();
   }
@@ -374,6 +379,7 @@ void main() {
       repo.fail = true;
       await start(tester);
       await open(tester);
+      await reveal(tester, find.textContaining('could not be loaded'));
       expect(find.textContaining('could not be loaded'), findsOneWidget);
       expect(find.text('private'), findsNothing);
       repo.fail = false;

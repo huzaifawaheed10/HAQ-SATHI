@@ -129,6 +129,18 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
           style: theme.textTheme.titleMedium,
         ),
         const SizedBox(height: 12),
+        if (!online) ...[
+          const HaqOfflineBanner(),
+          const SizedBox(height: 8),
+          _OfflineRows(ur: ur),
+          const SizedBox(height: 12),
+        ] else ...[
+          OutlinedButton(
+            onPressed: () => context.go(lawyerDirectoryPath),
+            child: Text(ur ? 'وکیل تلاش کریں' : 'Find a lawyer'),
+          ),
+          const SizedBox(height: 12),
+        ],
         const HaqDraftBanner(),
         const SizedBox(height: 12),
         EntryCard(
@@ -339,6 +351,50 @@ class _ArticleSheet extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// What works offline and what needs a connection. Plain copy only.
+class _OfflineRows extends StatelessWidget {
+  const _OfflineRows({required this.ur});
+
+  final bool ur;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.check_circle_outline, color: theme.colorScheme.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                ur
+                    ? 'حقوق اور بنڈل شدہ ایمرجنسی اقدامات آف لائن کام کرتے ہیں۔'
+                    : 'Rights and the bundled Emergency steps work offline.',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Icon(Icons.cloud_off_outlined, color: theme.colorScheme.outline),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                ur
+                    ? 'محفوظ ایمرجنسی رابطہ نمبر کے لیے انٹرنیٹ چاہیے۔'
+                    : 'The saved emergency contact needs a connection.',
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
