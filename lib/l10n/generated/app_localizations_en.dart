@@ -124,7 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String portfolioFeeValue(String amount) {
-    return 'PKR $amount';
+    return 'Rs. $amount';
   }
 
   @override
@@ -149,7 +149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioOpen => 'Profile';
 
   @override
-  String get portfolioTitle => 'Advocate profile';
+  String get portfolioTitle => 'Advocate Profile';
 
   @override
   String get portfolioVerified => 'Verified';

@@ -290,7 +290,7 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioFeeValue.
   ///
   /// In en, this message translates to:
-  /// **'PKR {amount}'**
+  /// **'Rs. {amount}'**
   String portfolioFeeValue(String amount);
 
   /// No description provided for @directoryFilterTitle.
@@ -338,7 +338,7 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioTitle.
   ///
   /// In en, this message translates to:
-  /// **'Advocate profile'**
+  /// **'Advocate Profile'**
   String get portfolioTitle;
 
   /// No description provided for @portfolioVerified.
