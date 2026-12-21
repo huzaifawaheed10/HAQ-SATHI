@@ -1,110 +1,425 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/lawyer_navigation.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../data/lawyer_work_repository.dart';
+import 'lawyer_profile_controller.dart';
 
 final lawyerWorkProvider = FutureProvider.autoDispose
     .family<List<LawyerWorkItem>, ({String owner, bool cases})>((ref, args) {
-  final owner = lawyerProfileOwner(
-    ref.watch(accountResolutionProvider),
-    ref.watch(authenticationControllerProvider),
-  );
-  if (owner != args.owner) throw StateError('Account unavailable');
-  return ref.watch(lawyerWorkRepositoryProvider).load(owner!, cases: args.cases);
-}, retry: (_, _) => null);
+      final owner = lawyerProfileOwner(
+        ref.watch(accountResolutionProvider),
+        ref.watch(authenticationControllerProvider),
+      );
+      if (owner != args.owner) throw StateError('Account unavailable');
+      return ref
+          .watch(lawyerWorkRepositoryProvider)
+          .load(owner!, cases: args.cases);
+    }, retry: (_, _) => null);
 
-class LawyerWorkScreen extends ConsumerWidget {
+/// Request filters. The names match the consultation_requests status values.
+enum _RequestFilter { sent, accepted, declined }
+
+const _stageOrder = [
+  'filed',
+  'hearing',
+  'evidence',
+  'arguments',
+  'judgment',
+  'closed',
+];
+
+String _pick(bool ur, String en, String urdu) => ur ? urdu : en;
+
+String _purposeLabel(bool ur, String raw) => switch (raw) {
+  'emergency' => _pick(ur, 'Emergency', 'ہنگامی'),
+  'legal_issue' => _pick(ur, 'Legal issue', 'قانونی مسئلہ'),
+  'consultation' => _pick(ur, 'Consultation', 'مشاورت'),
+  _ => raw,
+};
+
+String _requestStatusLabel(bool ur, String raw) => switch (raw) {
+  'sent' => _pick(ur, 'New', 'نیا'),
+  'accepted' => _pick(ur, 'Accepted', 'قبول شدہ'),
+  'declined' => _pick(ur, 'Declined', 'مسترد'),
+  'cancelled' => _pick(ur, 'Cancelled', 'منسوخ'),
+  _ => raw,
+};
+
+String _stageLabel(bool ur, String raw) => switch (raw) {
+  'filed' => _pick(ur, 'Filed', 'دائر'),
+  'hearing' => _pick(ur, 'Hearing', 'سماعت'),
+  'evidence' => _pick(ur, 'Evidence', 'شہادت'),
+  'arguments' => _pick(ur, 'Arguments', 'دلائل'),
+  'judgment' => _pick(ur, 'Judgment', 'فیصلہ'),
+  'closed' => _pick(ur, 'Closed', 'بند'),
+  _ => raw,
+};
+
+String _dateLabel(DateTime value) =>
+    DateFormat('d MMM yyyy, h:mm a').format(value.toLocal());
+
+class LawyerWorkScreen extends ConsumerStatefulWidget {
   const LawyerWorkScreen({super.key, required this.cases});
   final bool cases;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LawyerWorkScreen> createState() => _LawyerWorkScreenState();
+}
+
+class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
+  _RequestFilter _filter = _RequestFilter.sent;
+
+  @override
+  Widget build(BuildContext context) {
     final owner = lawyerProfileOwner(
       ref.watch(accountResolutionProvider),
       ref.watch(authenticationControllerProvider),
     );
     if (owner == null) return const SizedBox.shrink();
-    final ur = Localizations.localeOf(context).languageCode == 'ur';
-    String t(String en, String urdu) => ur ? urdu : en;
-    final provider = lawyerWorkProvider((owner: owner, cases: cases));
+    final ur = isUrduContext(context);
+    final provider = lawyerWorkProvider((owner: owner, cases: widget.cases));
     final state = ref.watch(provider);
+    final items = state.value;
+    final title = _pick(
+      ur,
+      widget.cases ? 'Cases' : 'Requests',
+      widget.cases ? 'مقدمات' : 'درخواستیں',
+    );
+    final loaded = items != null && !state.isLoading && !state.hasError;
+
     return EntryPage(
-      title: cases ? t('Cases', 'مقدمات') : t('Requests', 'درخواستیں'),
+      title: title,
       compactHeader: true,
+      brandedAppBar: true,
+      showBackButton: false,
+      header: EntryScreenHeader.neutral(title: title, pill: null),
+      bottomNavigationBar: LawyerNavigation(
+        selectedIndex: widget.cases ? 1 : 0,
+        ur: ur,
+      ),
       children: [
+        if (!widget.cases) const _IdentityCard(),
         if (state.isLoading) const LinearProgressIndicator(),
         if (state.hasError) ...[
-          Text(t('Unable to load. Please try again.', 'فہرست لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔')),
-          OutlinedButton(onPressed: () => ref.invalidate(provider), child: Text(t('Retry', 'دوبارہ کوشش کریں'))),
+          Text(
+            _pick(
+              ur,
+              'Unable to load. Please try again.',
+              'فہرست لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
+            ),
+          ),
+          OutlinedButton(
+            onPressed: () => ref.invalidate(provider),
+            child: Text(_pick(ur, 'Retry', 'دوبارہ کوشش کریں')),
+          ),
         ],
-        if (state.value != null && !state.isLoading && !state.hasError) ...[
-          if (state.value!.isEmpty) Text(t('No items yet.', 'ابھی کوئی اندراج نہیں۔')),
-          for (final item in state.value!)
-            _WorkCard(key: ValueKey((owner, item.id)), owner: owner, item: item, cases: cases),
-        ],
-        TextButton(onPressed: () => context.go(lawyerProfilePath), child: Text(t('My Profile', 'میرا پروفائل'))),
+        if (loaded)
+          if (widget.cases)
+            ..._caseSection(items, ur)
+          else
+            ..._requestSection(items, owner, ur),
+        if (widget.cases)
+          FilledButton(
+            onPressed: () => context.go(lawyerNewCasePath),
+            child: Text(_pick(ur, '+ New Case', '+ نیا مقدمہ')),
+          ),
         TextButton(
-          onPressed: () => ref.read(authenticationControllerProvider.notifier).signOut(),
-          child: Text(t('Sign out', 'سائن آؤٹ')),
+          onPressed: () =>
+              ref.read(authenticationControllerProvider.notifier).signOut(),
+          child: Text(_pick(ur, 'Sign out', 'سائن آؤٹ')),
         ),
       ],
     );
   }
-}
 
-class _WorkCard extends ConsumerStatefulWidget {
-  const _WorkCard({super.key, required this.owner, required this.item, required this.cases});
-  final String owner;
-  final LawyerWorkItem item;
-  final bool cases;
-  @override
-  ConsumerState<_WorkCard> createState() => _WorkCardState();
-}
-
-class _WorkCardState extends ConsumerState<_WorkCard> {
-  bool busy = false;
-  bool uncertain = false;
-  @override
-  Widget build(BuildContext context) {
-    final ur = Localizations.localeOf(context).languageCode == 'ur';
-    String t(String en, String urdu) => ur ? urdu : en;
-    Future<void> decide(bool accept) async {
-      if (busy || uncertain) return;
-      setState(() => busy = true);
-      try {
-        await ref.read(lawyerWorkRepositoryProvider).decide(widget.owner, widget.item.id, accept);
-        if (!mounted) return;
-        ref.invalidate(lawyerWorkProvider((owner: widget.owner, cases: false)));
-      } catch (_) {
-        if (mounted) setState(() { busy = false; uncertain = true; });
-      }
-    }
-    return EntryCard(child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(widget.item.title),
-        Text(widget.item.status),
-        if (busy) const LinearProgressIndicator(),
-        if (uncertain) ...[
-          Text(t('The result could not be confirmed. Reload before trying again.', 'نتیجے کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش سے پہلے فہرست لوڈ کریں۔')),
-          TextButton(
-            onPressed: () => ref.invalidate(lawyerWorkProvider((owner: widget.owner, cases: widget.cases))),
-            child: Text(t('Reload', 'دوبارہ لوڈ کریں')),
+  List<Widget> _requestSection(
+    List<LawyerWorkItem> items,
+    String owner,
+    bool ur,
+  ) {
+    final sent = items.where((i) => i.status == 'sent').length;
+    final accepted = items.where((i) => i.status == 'accepted').length;
+    final declined = items.where((i) => i.status == 'declined').length;
+    final shown = items.where((i) => i.status == _filter.name).toList();
+    return [
+      SegmentedButton<_RequestFilter>(
+        segments: [
+          ButtonSegment(
+            value: _RequestFilter.sent,
+            label: Text(_pick(ur, 'New ($sent)', 'نیا ($sent)')),
+          ),
+          ButtonSegment(
+            value: _RequestFilter.accepted,
+            label: Text(_pick(ur, 'Accepted ($accepted)', 'قبول ($accepted)')),
+          ),
+          ButtonSegment(
+            value: _RequestFilter.declined,
+            label: Text(_pick(ur, 'Declined ($declined)', 'مسترد ($declined)')),
           ),
         ],
-        if (!widget.cases && widget.item.status == 'sent' && !uncertain)
-          Wrap(spacing: 8, children: [
-            FilledButton(onPressed: busy ? null : () => decide(true), child: Text(t('Accept', 'قبول کریں'))),
-            OutlinedButton(onPressed: busy ? null : () => decide(false), child: Text(t('Decline', 'انکار کریں'))),
-          ]),
-        if (widget.cases && widget.item.hasShare)
-          Text(t('Shared-case changes are unavailable until withdrawal is supported.', 'شیئر شدہ مقدمے میں تبدیلی فی الحال دستیاب نہیں۔')),
-      ],
-    ));
+        selected: {_filter},
+        onSelectionChanged: (selection) =>
+            setState(() => _filter = selection.first),
+      ),
+      if (shown.isEmpty)
+        Text(
+          _pick(
+            ur,
+            'No requests in this list.',
+            'اس فہرست میں کوئی درخواست نہیں۔',
+          ),
+        ),
+      for (final item in shown)
+        _RequestCard(key: ValueKey((owner, item.id)), owner: owner, item: item),
+      Text(
+        _pick(
+          ur,
+          '$sent New · $accepted Accepted · $declined Declined',
+          '$sent نئی · $accepted قبول · $declined مسترد',
+        ),
+      ),
+      Text(
+        _pick(
+          ur,
+          'Open a request to see the situation and the articles the citizen matched.',
+          'درخواست کھولیں تاکہ صورتِ حال اور شہری کے ملائے گئے آرٹیکل دیکھ سکیں۔',
+        ),
+      ),
+      const HaqNotConnectedNote(),
+    ];
   }
+
+  List<Widget> _caseSection(List<LawyerWorkItem> items, bool ur) => [
+    if (items.isEmpty)
+      Text(_pick(ur, 'No cases yet.', 'ابھی کوئی مقدمہ نہیں۔')),
+    for (final item in items) _CaseCard(item: item),
+    Text(_pick(ur, 'Upcoming hearings', 'آنے والی سماعتیں')),
+    const HaqNotConnectedNote(),
+    Text(
+      _pick(
+        ur,
+        'Shared-case changes are unavailable until withdrawal is supported.',
+        'شیئر شدہ مقدمے میں تبدیلی فی الحال دستیاب نہیں۔',
+      ),
+    ),
+  ];
+}
+
+/// Read-only identity from the lawyer's existing profile. Availability toggles are left out.
+class _IdentityCard extends ConsumerWidget {
+  const _IdentityCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(lawyerProfileControllerProvider);
+    if (state is! LawyerProfileReady) return const SizedBox.shrink();
+    final ur = isUrduContext(context);
+    final profile = state.profile;
+    final areas = [
+      for (final area in profile.practiceAreas) ur ? area.urdu : area.english,
+    ];
+    final details = [
+      if (areas.isNotEmpty) areas.join(' · '),
+      if (profile.city != null) profile.city!,
+    ];
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_pick(ur, 'Verified Advocate', 'تصدیق شدہ وکیل')),
+          if (profile.displayName != null) Text(profile.displayName!),
+          if (details.isNotEmpty) Text(details.join(' · ')),
+        ],
+      ),
+    );
+  }
+}
+
+class _RequestCard extends ConsumerStatefulWidget {
+  const _RequestCard({super.key, required this.owner, required this.item});
+  final String owner;
+  final LawyerWorkItem item;
+
+  @override
+  ConsumerState<_RequestCard> createState() => _RequestCardState();
+}
+
+class _RequestCardState extends ConsumerState<_RequestCard> {
+  bool busy = false;
+  bool uncertain = false;
+
+  Future<void> _decide(bool accept) async {
+    if (busy || uncertain) return;
+    setState(() => busy = true);
+    try {
+      await ref
+          .read(lawyerWorkRepositoryProvider)
+          .decide(widget.owner, widget.item.id, accept);
+      if (!mounted) return;
+      ref.invalidate(lawyerWorkProvider((owner: widget.owner, cases: false)));
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          uncertain = true;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final theme = Theme.of(context);
+    final item = widget.item;
+    final created = item.createdAt;
+    final meta = [
+      _requestStatusLabel(ur, item.status),
+      if (created != null)
+        DateFormat('d MMM, h:mm a').format(created.toLocal()),
+    ].join(' · ');
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _purposeLabel(ur, item.title),
+            style: theme.textTheme.titleMedium,
+          ),
+          Text(meta),
+          if (item.body != null && item.body!.trim().isNotEmpty)
+            Text(item.body!),
+          if (item.articles.isNotEmpty)
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final article in item.articles)
+                  Chip(
+                    label: Text(_pick(ur, 'Art. $article', 'آرٹیکل $article')),
+                  ),
+              ],
+            ),
+          if (busy) const LinearProgressIndicator(),
+          if (uncertain) ...[
+            Text(
+              _pick(
+                ur,
+                'The result could not be confirmed. Reload before trying again.',
+                'نتیجے کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش سے پہلے فہرست لوڈ کریں۔',
+              ),
+            ),
+            TextButton(
+              onPressed: () => ref.invalidate(
+                lawyerWorkProvider((owner: widget.owner, cases: false)),
+              ),
+              child: Text(_pick(ur, 'Reload', 'دوبارہ لوڈ کریں')),
+            ),
+          ] else if (item.status == 'sent')
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton(
+                  onPressed: busy ? null : () => _decide(true),
+                  child: Text(_pick(ur, 'Accept', 'قبول کریں')),
+                ),
+                OutlinedButton(
+                  onPressed: busy ? null : () => _decide(false),
+                  child: Text(_pick(ur, 'Decline', 'انکار کریں')),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CaseCard extends StatelessWidget {
+  const _CaseCard({required this.item});
+  final LawyerWorkItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final theme = Theme.of(context);
+    final stageIndex = _stageOrder.indexOf(item.status);
+    final position = stageIndex < 0 ? null : stageIndex + 1;
+    final stage = _stageLabel(ur, item.status);
+    final details = [
+      if (item.clientName != null) item.clientName!,
+      if (item.court != null) item.court!,
+    ];
+    final hearing = item.hearingAt;
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(item.title, style: theme.textTheme.titleMedium),
+          if (details.isNotEmpty) Text(details.join(' · ')),
+          if (hearing != null)
+            Text(_pick(ur, 'Hearing: ', 'سماعت: ') + _dateLabel(hearing)),
+          Text(
+            position == null
+                ? _pick(ur, 'Stage: $stage', 'مرحلہ: $stage')
+                : _pick(
+                    ur,
+                    'Stage: $stage ($position of ${_stageOrder.length})',
+                    'مرحلہ: $stage ($position از ${_stageOrder.length})',
+                  ),
+          ),
+          if (position != null) ...[
+            LinearProgressIndicator(value: position / _stageOrder.length),
+            Text(
+              _pick(
+                ur,
+                'Stage-based progress: ${(position * 100 / _stageOrder.length).round()}%',
+                'مرحلے کی بنیاد پر پیش رفت: ${(position * 100 / _stageOrder.length).round()}%',
+              ),
+            ),
+          ],
+          if (item.hasShare)
+            Text(
+              _pick(
+                ur,
+                'Shared with the client. Changes are not available yet.',
+                'موکل کے ساتھ شیئر ہے۔ تبدیلیاں ابھی دستیاب نہیں۔',
+              ),
+            ),
+          _NotConnectedRow(
+            label: _pick(ur, 'Move to next stage', 'اگلے مرحلے میں لے جائیں'),
+          ),
+          _NotConnectedRow(
+            label: _pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ'),
+          ),
+          _NotConnectedRow(label: _pick(ur, 'Voice note', 'صوتی نوٹ')),
+          _NotConnectedRow(
+            label: _pick(ur, 'Fee and payment', 'فیس اور ادائیگی'),
+          ),
+          _NotConnectedRow(label: _pick(ur, 'Reminder', 'یاد دہانی')),
+        ],
+      ),
+    );
+  }
+}
+
+class _NotConnectedRow extends StatelessWidget {
+  const _NotConnectedRow({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: Text(label)),
+      const HaqNotConnectedNote(),
+    ],
+  );
 }
