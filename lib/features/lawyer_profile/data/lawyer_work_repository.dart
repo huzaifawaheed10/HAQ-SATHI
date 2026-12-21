@@ -43,14 +43,16 @@ class LawyerWorkRepository {
     if (session == null || session.isExpired || session.user.id != owner) {
       throw StateError('Session unavailable');
     }
-    await client.rpc<dynamic>(
-      'decide_consultation_request',
-      params: {
-        'p_request_id': requestId,
-        'p_decision': accept ? 'accepted' : 'declined',
-        'p_lawyer_shares_phone': false,
-      },
-    ).setHeader('Authorization', 'Bearer ${session.accessToken}')
+    await client
+        .rpc<dynamic>(
+          'decide_consultation_request',
+          params: {
+            'p_request_id': requestId,
+            'p_decision': accept ? 'accepted' : 'declined',
+            'p_lawyer_shares_phone': false,
+          },
+        )
+        .setHeader('Authorization', 'Bearer ${session.accessToken}')
         .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
     if (client.auth.currentSession?.user.id != owner) {
       throw StateError('Session changed');
@@ -64,9 +66,14 @@ class LawyerWorkRepository {
     }
     final PostgrestTransformBuilder<List<Map<String, dynamic>>> query;
     if (cases) {
-      query = client.rpc<List<Map<String, dynamic>>>('get_my_cases', params: const {}, get: true);
+      query = client.rpc<List<Map<String, dynamic>>>(
+        'get_my_cases',
+        params: const {},
+        get: true,
+      );
     } else {
-      query = client.from('consultation_requests')
+      query = client
+          .from('consultation_requests')
           .select('id,purpose,description,status,created_at')
           .eq('lawyer_id', owner)
           .order('created_at', ascending: false);
@@ -101,8 +108,12 @@ class LawyerWorkRepository {
       final id = (cases ? row['case_id'] : row['id']) as String;
       var hasShare = false;
       if (cases) {
-        final share = await client.from('case_shares').select('case_id')
-            .eq('lawyer_user_id', owner).eq('case_id', id).maybeSingle()
+        final share = await client
+            .from('case_shares')
+            .select('case_id')
+            .eq('lawyer_user_id', owner)
+            .eq('case_id', id)
+            .maybeSingle()
             .setHeader('Authorization', 'Bearer ${session.accessToken}')
             .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
         if (client.auth.currentSession?.user.id != owner) {
