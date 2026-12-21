@@ -9,20 +9,35 @@ import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 
 class ConsultationRequestScreen extends ConsumerWidget {
-  const ConsultationRequestScreen({super.key, required this.lawyerId, this.lawyerName});
+  const ConsultationRequestScreen({
+    super.key,
+    required this.lawyerId,
+    this.lawyerName,
+  });
   final String lawyerId;
+
   /// Public display name, passed as plain text. Null when unknown.
   final String? lawyerName;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owner = ref.watch(directoryOwnerProvider);
     if (owner == null) return const SizedBox.shrink();
-    return _RequestForm(key: ValueKey((owner, lawyerId)), owner: owner, lawyerId: lawyerId, lawyerName: lawyerName);
+    return _RequestForm(
+      key: ValueKey((owner, lawyerId)),
+      owner: owner,
+      lawyerId: lawyerId,
+      lawyerName: lawyerName,
+    );
   }
 }
 
 class _RequestForm extends ConsumerStatefulWidget {
-  const _RequestForm({super.key, required this.owner, required this.lawyerId, this.lawyerName});
+  const _RequestForm({
+    super.key,
+    required this.owner,
+    required this.lawyerId,
+    this.lawyerName,
+  });
   final String owner;
   final String lawyerId;
   final String? lawyerName;
@@ -33,78 +48,181 @@ class _RequestForm extends ConsumerStatefulWidget {
 class _RequestFormState extends ConsumerState<_RequestForm> {
   final description = TextEditingController();
   String? purpose;
-  bool loading = true, busy = false, sent = false, uncertain = false, storageFailure = false;
+  bool loading = true,
+      busy = false,
+      sent = false,
+      uncertain = false,
+      storageFailure = false;
   @override
-  void initState() { super.initState(); _restore(); }
+  void initState() {
+    super.initState();
+    _restore();
+  }
+
   Future<void> _restore() async {
     try {
-      final marker = await ref.read(consultationRepositoryProvider).attempt(widget.owner, widget.lawyerId);
+      final marker = await ref
+          .read(consultationRepositoryProvider)
+          .attempt(widget.owner, widget.lawyerId);
       if (!mounted) return;
       if (marker != null) {
-        final found = await ref.read(consultationRepositoryProvider).reconcile(widget.owner, widget.lawyerId);
+        final found = await ref
+            .read(consultationRepositoryProvider)
+            .reconcile(widget.owner, widget.lawyerId);
         if (!mounted) return;
-        setState(() { loading = false; sent = found; uncertain = !found; });
+        setState(() {
+          loading = false;
+          sent = found;
+          uncertain = !found;
+        });
       } else {
-        setState(() { loading = false; });
+        setState(() {
+          loading = false;
+        });
       }
     } catch (_) {
-      if (mounted) setState(() { loading = false; uncertain = true; storageFailure = true; });
+      if (mounted)
+        setState(() {
+          loading = false;
+          uncertain = true;
+          storageFailure = true;
+        });
     }
   }
+
   @override
-  void dispose() { description.dispose(); super.dispose(); }
+  void dispose() {
+    description.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ur = Localizations.localeOf(context).languageCode == 'ur';
     String t(String a, String b) => ur ? b : a;
     final locked = loading || busy || sent || storageFailure;
-    return EntryPage(title: t('Send Request', 'درخواست بھیجیں'), compactHeader: true,
+    return EntryPage(
+      title: t('Send Request', 'درخواست بھیجیں'),
+      compactHeader: true,
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
         Text(t('Purpose', 'مقصد')),
-        for (final choice in <(String, String)>[
-          ('emergency', t('Emergency', 'ہنگامی صورتحال')),
-          ('legal_issue', t('Legal issue', 'قانونی مسئلہ')),
-          ('consultation', t('Just a consultation', 'صرف مشاورت')),
-        ])
-          RadioListTile<String>(value: choice.$1, groupValue: purpose,
-            onChanged: locked ? null : (v) => setState(() => purpose = v), title: Text(choice.$2)),
-        TextField(controller: description, enabled: !locked, maxLength: 2000,
-          minLines: 3, maxLines: 6,
-          decoration: InputDecoration(labelText: t('Description', 'تفصیل'))),
-        EntryCard(child: Text(t('Your phone number will not be shared.', 'آپ کا فون نمبر شیئر نہیں کیا جائے گا۔'))),
+        RadioGroup<String>(
+          groupValue: purpose,
+          onChanged: (v) {
+            if (!locked) setState(() => purpose = v);
+          },
+          child: AbsorbPointer(
+            absorbing: locked,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final choice in <(String, String)>[
+                  ('emergency', t('Emergency', 'ہنگامی صورتحال')),
+                  ('legal_issue', t('Legal issue', 'قانونی مسئلہ')),
+                  ('consultation', t('Just a consultation', 'صرف مشاورت')),
+                ])
+                  RadioListTile<String>(
+                    value: choice.$1,
+                    title: Text(choice.$2),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        TextField(
+          controller: description,
+          enabled: !locked,
+          maxLength: 2000,
+          minLines: 3,
+          maxLines: 6,
+          decoration: InputDecoration(labelText: t('Description', 'تفصیل')),
+        ),
+        EntryCard(
+          child: Text(
+            t(
+              'Your phone number will not be shared.',
+              'آپ کا فون نمبر شیئر نہیں کیا جائے گا۔',
+            ),
+          ),
+        ),
         if (loading || busy) const LinearProgressIndicator(),
         if (sent) Text(t('Request sent.', 'درخواست بھیج دی گئی۔')),
-        if (uncertain) Text(t(
-          'The earlier request is unconfirmed. To retry, enter the same purpose and description. A different request cannot reuse that attempt.',
-          'پچھلی درخواست کی تصدیق نہیں ہوئی۔ دوبارہ کوشش کے لیے وہی مقصد اور تفصیل درج کریں۔')),
-        if (storageFailure) Text(t(
-          'The attempt could not be checked. Return later and check history.',
-          'درخواست کی جانچ نہیں ہو سکی۔ بعد میں تاریخ دیکھیں۔')),
+        if (uncertain)
+          Text(
+            t(
+              'The earlier request is unconfirmed. To retry, enter the same purpose and description. A different request cannot reuse that attempt.',
+              'پچھلی درخواست کی تصدیق نہیں ہوئی۔ دوبارہ کوشش کے لیے وہی مقصد اور تفصیل درج کریں۔',
+            ),
+          ),
+        if (storageFailure)
+          Text(
+            t(
+              'The attempt could not be checked. Return later and check history.',
+              'درخواست کی جانچ نہیں ہو سکی۔ بعد میں تاریخ دیکھیں۔',
+            ),
+          ),
         FilledButton(
-          onPressed: locked || purpose == null ? null : () async {
-            final text = description.text.trim();
-            if (text.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('Enter a description.', 'تفصیل درج کریں۔'))));
-              return;
-            }
-            setState(() => busy = true);
-            try {
-              final router = GoRouter.of(context);
-              await ref.read(consultationRepositoryProvider).submit(widget.owner, widget.lawyerId, purpose!, text);
-              if (mounted && ref.read(directoryOwnerProvider) == widget.owner) {
-                setState(() { busy = false; sent = true; });
-                router.go(Uri(path: citizenRequestSentPath, queryParameters: {'purpose': purpose!, if (widget.lawyerName != null) 'lawyer': widget.lawyerName!}).toString());
-              }
-            } catch (_) {
-              if (mounted && ref.read(directoryOwnerProvider) == widget.owner) setState(() { busy = false; uncertain = true; });
-            }
-          },
+          onPressed: locked || purpose == null
+              ? null
+              : () async {
+                  final text = description.text.trim();
+                  if (text.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          t('Enter a description.', 'تفصیل درج کریں۔'),
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                  setState(() => busy = true);
+                  final router = GoRouter.of(context);
+                  try {
+                    await ref
+                        .read(consultationRepositoryProvider)
+                        .submit(widget.owner, widget.lawyerId, purpose!, text);
+                    if (!mounted) return;
+                    if (ref.read(directoryOwnerProvider) == widget.owner) {
+                      setState(() {
+                        busy = false;
+                        sent = true;
+                      });
+                      // The inline "Request sent" text stays as the fallback.
+                      router.go(
+                        Uri(
+                          path: citizenRequestSentPath,
+                          queryParameters: {
+                            'purpose': purpose!,
+                            if (widget.lawyerName != null)
+                              'lawyer': widget.lawyerName!,
+                          },
+                        ).toString(),
+                      );
+                    }
+                  } catch (_) {
+                    if (mounted &&
+                        ref.read(directoryOwnerProvider) == widget.owner)
+                      setState(() {
+                        busy = false;
+                        uncertain = true;
+                      });
+                  }
+                },
           child: Text(t('Send Request', 'درخواست بھیجیں')),
         ),
-        TextButton(onPressed: () {
-          if (context.canPop()) { context.pop(); } else { context.go('/citizen/lawyers'); }
-        }, child: Text(MaterialLocalizations.of(context).backButtonTooltip)),
-      ]);
+        TextButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/citizen/lawyers');
+            }
+          },
+          child: Text(MaterialLocalizations.of(context).backButtonTooltip),
+        ),
+      ],
+    );
   }
 }

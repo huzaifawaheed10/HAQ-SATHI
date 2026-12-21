@@ -16,7 +16,11 @@ class ReportLawyerScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final owner = ref.watch(directoryOwnerProvider);
     if (owner == null) return const SizedBox.shrink();
-    return _ReportForm(key: ValueKey((owner, lawyerId)), owner: owner, lawyerId: lawyerId);
+    return _ReportForm(
+      key: ValueKey((owner, lawyerId)),
+      owner: owner,
+      lawyerId: lawyerId,
+    );
   }
 }
 
@@ -48,7 +52,9 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
 
   Future<void> _restore() async {
     try {
-      final saved = await ref.read(reportAttemptStoreProvider).read(widget.owner, widget.lawyerId);
+      final saved = await ref
+          .read(reportAttemptStoreProvider)
+          .read(widget.owner, widget.lawyerId);
       if (!mounted) return;
       setState(() {
         finished = saved == 'sent';
@@ -57,7 +63,10 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() { loading = false; storageFailure = true; });
+      setState(() {
+        loading = false;
+        storageFailure = true;
+      });
     }
   }
 
@@ -73,32 +82,53 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     final ur = Localizations.localeOf(context).languageCode == 'ur';
     String t(String en, String urdu) => ur ? urdu : en;
     final choices = [
-      t('Asked for money outside the agreed fee', 'طے شدہ فیس کے علاوہ رقم مانگی'),
+      t(
+        'Asked for money outside the agreed fee',
+        'طے شدہ فیس کے علاوہ رقم مانگی',
+      ),
       t('Rude or unprofessional', 'غیر پیشہ ورانہ یا نامناسب رویہ'),
       t('Fake or wrong information', 'غلط یا جعلی معلومات'),
       t('Other', 'دیگر'),
     ];
+    final reasonLocked =
+        loading || storageFailure || busy || finished || uncertain;
     return EntryPage(
       title: t('Report Lawyer', 'وکیل کی شکایت'),
       compactHeader: true,
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
         if (loading) const LinearProgressIndicator(semanticsLabel: 'Loading'),
-        if (storageFailure) Text(t(
-          'Local storage is unavailable. A report cannot be sent safely.',
-          'مقامی ذخیرہ دستیاب نہیں۔ شکایت محفوظ طریقے سے نہیں بھیجی جا سکتی۔',
-        )),
-        Text(t('Reason', 'وجہ'), style: Theme.of(context).textTheme.titleMedium),
-        for (var i = 0; i < choices.length; i++)
-          RadioListTile<int>(
-            value: i,
-            groupValue: reason,
-            onChanged: loading || storageFailure || busy || finished || uncertain ? null : (v) => setState(() => reason = v),
-            title: Text(choices[i]),
+        if (storageFailure)
+          Text(
+            t(
+              'Local storage is unavailable. A report cannot be sent safely.',
+              'مقامی ذخیرہ دستیاب نہیں۔ شکایت محفوظ طریقے سے نہیں بھیجی جا سکتی۔',
+            ),
           ),
+        Text(
+          t('Reason', 'وجہ'),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        RadioGroup<int>(
+          groupValue: reason,
+          onChanged: (v) {
+            if (!reasonLocked) setState(() => reason = v);
+          },
+          child: AbsorbPointer(
+            absorbing: reasonLocked,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < choices.length; i++)
+                  RadioListTile<int>(value: i, title: Text(choices[i])),
+              ],
+            ),
+          ),
+        ),
         TextField(
           controller: details,
-          enabled: !loading && !storageFailure && !busy && !finished && !uncertain,
+          enabled:
+              !loading && !storageFailure && !busy && !finished && !uncertain,
           maxLength: 4000,
           minLines: 3,
           maxLines: 6,
@@ -107,55 +137,119 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
             hintText: t('What happened?', 'کیا ہوا؟'),
           ),
         ),
-        EntryCard(child: Text(t(
-          'Your report goes to the admin for review.',
-          'آپ کی شکایت جائزے کے لیے منتظم کو بھیجی جائے گی۔',
-        ))),
+        EntryCard(
+          child: Text(
+            t(
+              'Your report goes to the admin for review.',
+              'آپ کی شکایت جائزے کے لیے منتظم کو بھیجی جائے گی۔',
+            ),
+          ),
+        ),
         if (busy) const LinearProgressIndicator(),
         if (finished) Text(t('Report sent.', 'شکایت بھیج دی گئی۔')),
-        if (denied) Text(t('You are not authorized to submit this report.', 'آپ کو یہ شکایت بھیجنے کی اجازت نہیں۔')),
-        if (uncertain) Text(t(
-          'Submission could not be confirmed. Do not submit it again until its status is checked.',
-          'شکایت بھیجنے کی تصدیق نہیں ہو سکی۔ حیثیت معلوم ہونے تک دوبارہ نہ بھیجیں۔',
-        )),
+        if (denied)
+          Text(
+            t(
+              'You are not authorized to submit this report.',
+              'آپ کو یہ شکایت بھیجنے کی اجازت نہیں۔',
+            ),
+          ),
+        if (uncertain)
+          Text(
+            t(
+              'Submission could not be confirmed. Do not submit it again until its status is checked.',
+              'شکایت بھیجنے کی تصدیق نہیں ہو سکی۔ حیثیت معلوم ہونے تک دوبارہ نہ بھیجیں۔',
+            ),
+          ),
         FilledButton(
-          onPressed: reason == null || loading || storageFailure || busy || finished || uncertain || confirming ? null : () async {
-            setState(() => confirming = true);
-            final approved = await showDialog<bool>(
-              context: context,
-              builder: (dialog) => AlertDialog(
-                title: Text(t('Send to Admin?', 'منتظم کو بھیجیں؟')),
-                actions: [
-                  TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel)),
-                  FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(t('Send', 'بھیجیں'))),
-                ],
-              ),
-            );
-            if (!mounted) return;
-            setState(() => confirming = false);
-            if (approved != true || ref.read(directoryOwnerProvider) != owner) return;
-            setState(() => busy = true);
-            try {
-              await ref.read(reportAttemptStoreProvider).write(owner, widget.lawyerId, 'unconfirmed');
-              if (!mounted || ref.read(directoryOwnerProvider) != owner) return;
-              final text = details.text.trim();
-              await ref.read(reportRepositoryProvider).submit(owner, widget.lawyerId, choices[reason!], text.isEmpty ? null : text);
-              await ref.read(reportAttemptStoreProvider).write(owner, widget.lawyerId, 'sent');
-              if (!mounted || ref.read(directoryOwnerProvider) != owner) return;
-              setState(() { busy = false; finished = true; });
-            } on PostgrestException catch (error) {
-              if (!mounted || ref.read(directoryOwnerProvider) != owner) return;
-              setState(() { busy = false; uncertain = true; denied = error.code == '42501'; });
-            } catch (_) {
-              if (!mounted || ref.read(directoryOwnerProvider) != owner) return;
-              setState(() { busy = false; uncertain = true; });
-            }
-          },
+          onPressed:
+              reason == null ||
+                  loading ||
+                  storageFailure ||
+                  busy ||
+                  finished ||
+                  uncertain ||
+                  confirming
+              ? null
+              : () async {
+                  setState(() => confirming = true);
+                  final approved = await showDialog<bool>(
+                    context: context,
+                    builder: (dialog) => AlertDialog(
+                      title: Text(t('Send to Admin?', 'منتظم کو بھیجیں؟')),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialog, false),
+                          child: Text(
+                            MaterialLocalizations.of(dialog).cancelButtonLabel,
+                          ),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(dialog, true),
+                          child: Text(t('Send', 'بھیجیں')),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (!mounted) return;
+                  setState(() => confirming = false);
+                  if (approved != true ||
+                      ref.read(directoryOwnerProvider) != owner)
+                    return;
+                  setState(() => busy = true);
+                  try {
+                    await ref
+                        .read(reportAttemptStoreProvider)
+                        .write(owner, widget.lawyerId, 'unconfirmed');
+                    if (!mounted || ref.read(directoryOwnerProvider) != owner)
+                      return;
+                    final text = details.text.trim();
+                    await ref
+                        .read(reportRepositoryProvider)
+                        .submit(
+                          owner,
+                          widget.lawyerId,
+                          choices[reason!],
+                          text.isEmpty ? null : text,
+                        );
+                    await ref
+                        .read(reportAttemptStoreProvider)
+                        .write(owner, widget.lawyerId, 'sent');
+                    if (!mounted || ref.read(directoryOwnerProvider) != owner)
+                      return;
+                    setState(() {
+                      busy = false;
+                      finished = true;
+                    });
+                  } on PostgrestException catch (error) {
+                    if (!mounted || ref.read(directoryOwnerProvider) != owner)
+                      return;
+                    setState(() {
+                      busy = false;
+                      uncertain = true;
+                      denied = error.code == '42501';
+                    });
+                  } catch (_) {
+                    if (!mounted || ref.read(directoryOwnerProvider) != owner)
+                      return;
+                    setState(() {
+                      busy = false;
+                      uncertain = true;
+                    });
+                  }
+                },
           child: Text(t('Send to Admin', 'منتظم کو بھیجیں')),
         ),
-        TextButton(onPressed: () {
-          if (context.canPop()) { context.pop(); } else { context.go('/citizen/lawyers'); }
-        }, child: Text(MaterialLocalizations.of(context).backButtonTooltip)),
+        TextButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/citizen/lawyers');
+            }
+          },
+          child: Text(MaterialLocalizations.of(context).backButtonTooltip),
+        ),
       ],
     );
   }
