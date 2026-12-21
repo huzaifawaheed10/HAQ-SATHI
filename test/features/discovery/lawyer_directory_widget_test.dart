@@ -485,6 +485,7 @@ void main() {
     await open(tester);
     expect(find.text('Search'), findsNothing);
     expect(find.byType(BackButton), findsNothing);
+    expect(find.text('Sign out'), findsNothing);
     expect(
       find.text(
         'No emergency? You can still talk to a lawyer about any legal question.',
