@@ -65,6 +65,30 @@ void main() {
     expect(result?.status, ApplicationStatus.rejected);
     expect(result?.rejectionReason, 'Correct details');
   });
+  test('the submission time is read from the same response', () async {
+    response = [
+      {
+        'status': 'pending',
+        'submitted_license': 'test',
+        'bar_council': 'test',
+        'rejection_reason': null,
+        'submitted_at': '2099-01-02T12:00:00+00:00',
+      },
+    ];
+    final result = await repository.load('test-user');
+    expect(result?.submittedAt, DateTime.utc(2099, 1, 2, 12));
+    expect(result?.submittedAt?.isUtc, isTrue);
+    response = [
+      {
+        'status': 'pending',
+        'submitted_license': 'test',
+        'bar_council': 'test',
+        'rejection_reason': null,
+        'submitted_at': 'not a time',
+      },
+    ];
+    await expectLater(repository.load('test-user'), throwsFormatException);
+  });
   test('multiple rows and malformed records fail closed', () async {
     response = [<String, Object?>{}, <String, Object?>{}];
     await expectLater(repository.load('test-user'), throwsFormatException);

@@ -6,11 +6,15 @@ final class LawyerApplication {
     required this.license,
     required this.barCouncil,
     this.rejectionReason,
+    this.submittedAt,
   });
   final ApplicationStatus status;
   final String license;
   final String barCouncil;
   final String? rejectionReason;
+
+  /// When the current application was submitted, as the server recorded it.
+  final DateTime? submittedAt;
 }
 
 bool validApplicationField(String value, int maximum) {
