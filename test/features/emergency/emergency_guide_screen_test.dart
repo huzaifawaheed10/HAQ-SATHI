@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
@@ -67,6 +68,30 @@ void main() {
       find.text('Your emergency contact could not be loaded. Try again.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('offline, the steps and helplines still show', (tester) async {
+    // With no connection the saved contact cannot be read from the server.
+    profiles.loadError = const SocketException('Network is unreachable');
+    await start(tester);
+
+    expect(find.text('Immediate Steps (Stay Calm)'), findsOneWidget);
+    expect(
+      find.text("• Ask for the officer's name, rank and police station."),
+      findsOneWidget,
+    );
+    expect(find.text('Keep a record'), findsOneWidget);
+    expect(find.text('Ministry of Human Rights: 1099'), findsOneWidget);
+    expect(find.text('Police Madadgar: 15'), findsOneWidget);
+    expect(
+      find.text('If you are in danger, call for help first.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Your emergency contact could not be loaded. Try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('Open Pre-Filled SMS'), findsNothing);
   });
 
   testWidgets('no saved contact asks the user to add one', (tester) async {

@@ -69,6 +69,30 @@ void main() {
     expect(find.text('STUB $lawyerDirectoryPath'), findsOneWidget);
   });
 
+  testWidgets('offline, the bundled articles load and search works', (
+    tester,
+  ) async {
+    // No content override: the draft asset bundled in the app is read.
+    await pumpFeature(
+      tester,
+      screen: const AskRightsScreen(),
+      overrides: [
+        ...signedInOverrides(auth),
+        onlineStatusProvider.overrideWith((ref) => Stream.value(false)),
+      ],
+    );
+
+    expect(find.text(_offlineBanner), findsOneWidget);
+    expect(find.text('Security of person'), findsOneWidget);
+    expect(find.text('Safeguards on arrest and detention'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), 'magistrate');
+    await settle(tester);
+
+    expect(find.text('Safeguards on arrest and detention'), findsOneWidget);
+    expect(find.text('Security of person'), findsNothing);
+  });
+
   testWidgets('offline copy is shown in Urdu', (tester) async {
     await start(tester, online: false, locale: const Locale('ur'));
 

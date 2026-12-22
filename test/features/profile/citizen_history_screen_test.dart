@@ -20,6 +20,22 @@ final class _History implements CitizenHistoryRepository {
   Future<CitizenHistory> load(String owner) async => history;
 }
 
+/// Fails while [fail] is set, and counts loads.
+final class _FlakyHistory implements CitizenHistoryRepository {
+  bool fail = true;
+  int calls = 0;
+
+  @override
+  SupabaseClient get client => throw UnimplementedError();
+
+  @override
+  Future<CitizenHistory> load(String owner) async {
+    calls++;
+    if (fail) throw StateError('network');
+    return _synthetic;
+  }
+}
+
 // Far-future dates, so "upcoming" does not depend on when the test runs.
 final _synthetic = CitizenHistory(
   [
@@ -81,6 +97,30 @@ void main() {
       citizenHistoryRepositoryProvider.overrideWithValue(_History(history)),
     ],
   );
+
+  testWidgets('a failed load shows the error, and Retry loads again', (
+    tester,
+  ) async {
+    final repo = _FlakyHistory();
+    await pumpFeature(
+      tester,
+      screen: const CitizenHistoryScreen(),
+      overrides: [
+        ...signedInOverrides(auth),
+        citizenHistoryRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+
+    expect(find.text('Unable to load history.'), findsOneWidget);
+    final failedLoads = repo.calls;
+
+    repo.fail = false;
+    await tapText(tester, 'Retry');
+
+    expect(repo.calls, failedLoads + 1);
+    expect(find.text('Unable to load history.'), findsNothing);
+    expect(find.text(iso('Synthetic case')), findsOneWidget);
+  });
 
   testWidgets('shared case card shows stage, progress and the latest update', (
     tester,
