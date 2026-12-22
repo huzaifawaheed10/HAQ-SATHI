@@ -18,8 +18,9 @@ bool _isUrdu(BuildContext context) =>
 String _t(BuildContext context, String en, String urdu) =>
     _isUrdu(context) ? urdu : en;
 
-/// The applicant's own view of their lawyer application, opened from Profile
-/// & Settings. The design has no frame for it, so it uses the branded top bar
+/// The applicant's own view of their lawyer application: the home screen of a
+/// citizen whose application is pending or rejected, and opened from Profile &
+/// Settings. The design has no frame for it, so it uses the branded top bar
 /// and heading row of the other citizen screens.
 class LawyerApplicationStatusScreen extends ConsumerWidget {
   const LawyerApplicationStatusScreen({super.key});
@@ -90,8 +91,8 @@ class LawyerApplicationStatusScreen extends ConsumerWidget {
   }
 }
 
-/// Status, submission date and, for a rejected application, the reason the
-/// administrator gave. [application] is null when the citizen has not
+/// Status, submission date, review date when there is one and, for a rejected
+/// application, the reason the administrator gave. [application] is null when the citizen has not
 /// applied. Also shown on the form once an application is pending.
 class ApplicationStatusCard extends StatelessWidget {
   const ApplicationStatusCard({super.key, required this.application});
@@ -103,6 +104,7 @@ class ApplicationStatusCard extends StatelessWidget {
     final theme = Theme.of(context);
     final status = application?.status;
     final submitted = application?.submittedAt;
+    final reviewed = application?.reviewedAt;
     final reason = application?.rejectionReason;
     return EntryCard(
       child: Column(
@@ -114,15 +116,16 @@ class ApplicationStatusCard extends StatelessWidget {
             _row(
               context,
               _t(context, 'Submitted', 'جمع کرانے کی تاریخ'),
-              Text(
-                DateFormat(
-                  'd MMM yyyy',
-                  Localizations.localeOf(context).toString(),
-                ).format(submitted.toLocal()),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              _date(context, submitted),
+            ),
+          ],
+          // Only when the server sends one; a pending application has none.
+          if (reviewed != null) ...[
+            const SizedBox(height: 8),
+            _row(
+              context,
+              _t(context, 'Reviewed', 'جائزے کی تاریخ'),
+              _date(context, reviewed),
             ),
           ],
           const SizedBox(height: 12),
@@ -148,6 +151,16 @@ class ApplicationStatusCard extends StatelessWidget {
       ),
     );
   }
+
+  /// A server time as a local date, for example "2 Jan 2099".
+  Widget _date(BuildContext context, DateTime time) => Text(
+    DateFormat(
+      'd MMM yyyy',
+      Localizations.localeOf(context).toString(),
+    ).format(time.toLocal()),
+    style: Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontWeight: FontWeight.w600),
+  );
 
   /// Label at the start, value at the end; wraps on a narrow screen.
   Widget _row(BuildContext context, String label, Widget value) => SizedBox(
