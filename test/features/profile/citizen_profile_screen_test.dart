@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
+import 'package:haqsathi/app/locale/app_locale_controller.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
+import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -383,4 +387,127 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'the Urdu account header leaves room for Nastaliq letters; English keeps its heights',
+    (tester) async {
+      // No name, so the header shows the role, as on the phone.
+      profiles.first = const CitizenProfile(
+        linkedProvider: AuthenticationProvider.google,
+      );
+      await start(tester);
+      await tap(tester, 'My Profile');
+      final styles = Theme.of(tester.element(find.byType(CitizenProfileScreen)))
+          .textTheme;
+      final title = styles.titleMedium!;
+      final subtitle = styles.bodySmall!;
+      expect(
+        tester.getSize(find.text('Citizen')).height,
+        moreOrLessEquals(title.fontSize! * title.height!, epsilon: 0.5),
+      );
+      expect(
+        tester.getSize(find.text('Signed in with Google')).height,
+        moreOrLessEquals(subtitle.fontSize! * subtitle.height!, epsilon: 0.5),
+      );
+
+      container.read(appLocaleProvider.notifier).select('ur');
+      await tester.pumpAndSettle();
+      // Each line is at least as tall as the font's letters can reach, so the
+      // name cannot run into the sign-in line under it.
+      final extent = _nastaliqExtent();
+      final name = tester.getRect(find.text('شہری'));
+      final signedIn = tester.getRect(find.text('گوگل کے ذریعے سائن ان'));
+      expect(
+        name.height,
+        greaterThanOrEqualTo(extent * title.fontSize! - 0.01),
+      );
+      expect(
+        signedIn.height,
+        greaterThanOrEqualTo(extent * subtitle.fontSize! - 0.01),
+      );
+      expect(signedIn.top, greaterThanOrEqualTo(name.bottom - 0.01));
+    },
+  );
+
+  /// The page on top. Profile is pushed over the page that opened it, so the
+  /// router's base location would not show it.
+  String location() => container
+      .read(appRouterProvider)
+      .routerDelegate
+      .currentConfiguration
+      .last
+      .matchedLocation;
+
+  /// Pumps frame by frame, so a passing redirect to the start screen is seen.
+  Future<void> expectProfileStaysOpen(WidgetTester tester) async {
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(location(), citizenProfilePath);
+      expect(find.byType(AppStartScreen), findsNothing);
+    }
+    await tester.pumpAndSettle();
+    expect(location(), citizenProfilePath);
+    expect(find.byType(CitizenProfileScreen), findsOneWidget);
+  }
+
+  testWidgets('switching the theme keeps Profile & Settings open', (
+    tester,
+  ) async {
+    await start(tester);
+    await tap(tester, 'My Profile');
+    expect(location(), citizenProfilePath);
+    final darkMode = find.widgetWithText(SwitchListTile, 'Dark mode');
+    for (final brightness in [Brightness.dark, Brightness.light]) {
+      await tester.ensureVisible(darkMode);
+      await tester.pump();
+      await tester.tap(darkMode);
+      await expectProfileStaysOpen(tester);
+      expect(
+        Theme.of(tester.element(find.byType(CitizenProfileScreen))).brightness,
+        brightness,
+      );
+    }
+  });
+
+  testWidgets(
+    'a session refresh rechecks the account but keeps Profile & Settings open',
+    (tester) async {
+      await start(tester);
+      await tap(tester, 'My Profile');
+      final reads = auth.statusReads;
+      // The recheck crosses the network, so a passing loading state would
+      // last for frames, as it did on the phone.
+      auth.statusDelay = const Duration(milliseconds: 300);
+      // What the app sees when Supabase refreshes the access token.
+      auth.events.add(
+        const AuthenticationEvent.authenticated(
+          AuthenticationIdentity('first'),
+          isSignIn: false,
+        ),
+      );
+      await expectProfileStaysOpen(tester);
+      expect(auth.statusReads, reads + 1);
+      expect(find.text('Signed in with Google'), findsOneWidget);
+    },
+  );
+}
+
+/// NotoNastaliqUrdu's ascent plus descent in ems, read from the bundled font:
+/// the height its letters can take up on one line.
+double _nastaliqExtent() {
+  final bytes = File('assets/fonts/NotoNastaliqUrdu.ttf').readAsBytesSync();
+  final data = ByteData.sublistView(bytes);
+  int table(String tag) {
+    for (var i = 0; i < data.getUint16(4); i++) {
+      final record = 12 + 16 * i;
+      if (String.fromCharCodes(bytes, record, record + 4) == tag) {
+        return data.getUint32(record + 8);
+      }
+    }
+    throw StateError('The font has no $tag table');
+  }
+
+  final unitsPerEm = data.getUint16(table('head') + 18);
+  final hhea = table('hhea');
+  return (data.getInt16(hhea + 4) - data.getInt16(hhea + 6)) / unitsPerEm;
 }

@@ -24,6 +24,11 @@ class FakeCitizenSession
   final events = StreamController<AuthenticationEvent>.broadcast(sync: true);
   AccountStatus status = eligibleCitizen;
   int signOuts = 0;
+  int statusReads = 0;
+
+  /// How long an account status read takes. A real read crosses the network,
+  /// so the app shows its loading state for frames; zero answers at once.
+  Duration statusDelay = Duration.zero;
 
   ProviderContainer container(FakeProfiles profiles) => ProviderContainer.test(
     overrides: [
@@ -48,7 +53,11 @@ class FakeCitizenSession
   }
 
   @override
-  Future<AccountStatus> getMyAccountStatus() async => status;
+  Future<AccountStatus> getMyAccountStatus() async {
+    statusReads++;
+    if (statusDelay > Duration.zero) await Future<void>.delayed(statusDelay);
+    return status;
+  }
 
   @override
   Future<void> signOut() async {

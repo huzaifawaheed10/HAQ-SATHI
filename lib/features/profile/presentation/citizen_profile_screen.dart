@@ -531,6 +531,12 @@ class _Identity extends StatelessWidget {
       AuthenticationProvider.facebook => text.profileSignedInFacebook,
       null => null,
     };
+    // Nastaliq letters are much taller than Latin ones: at the theme's line
+    // heights the name ran into the sign-in line under it. In Urdu both lines
+    // get the font's full height; English keeps the theme's heights.
+    final lineHeight = Localizations.localeOf(context).languageCode == 'ur'
+        ? AppTheme.urduLineHeight
+        : null;
     return Row(
       children: [
         ExcludeSemantics(
@@ -569,10 +575,16 @@ class _Identity extends StatelessWidget {
                 name.isEmpty ? text.citizenChoice : name,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
+                  height: lineHeight,
                 ),
               ),
               if (provider != null)
-                Text(provider, style: theme.textTheme.bodySmall),
+                Text(
+                  provider,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    height: lineHeight,
+                  ),
+                ),
             ],
           ),
         ),

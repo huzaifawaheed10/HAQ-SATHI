@@ -4,6 +4,12 @@ abstract final class AppTheme {
   static const Color forestGreen = Color(0xFF134E3A);
   static const Color antiqueGold = Color(0xFFB68938);
 
+  /// Line height for Urdu lines stacked with no gap between them, such as a
+  /// name over a subtitle. NotoNastaliqUrdu's ascent and descent add up to
+  /// 2.5 em (Inter's to 1.2 em), so at Material's fixed heights of 1.33 to
+  /// 1.5 its letters reach into the line above or below.
+  static const double urduLineHeight = 2.5;
+
   static final ThemeData light = _buildTheme(Brightness.light);
   static final ThemeData dark = _buildTheme(Brightness.dark);
 

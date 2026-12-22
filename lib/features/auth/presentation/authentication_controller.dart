@@ -183,8 +183,22 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
     final revision = _revision;
     _operation = null;
     _expiryTimer?.cancel();
-    state = const AuthenticationInitializing();
+    // A token refresh for the user already signed in keeps that state while
+    // it is handled. Passing through initializing made the account load again
+    // and the router send the user to the start screen, then home, from any
+    // screen (seen on Profile & Settings). Every other event starts afresh.
+    if (!_refreshesCurrentUser(event)) {
+      state = const AuthenticationInitializing();
+    }
     unawaited(_handleEvent(event, revision));
+  }
+
+  bool _refreshesCurrentUser(AuthenticationEvent event) {
+    final current = state;
+    return event.kind == AuthenticationEventKind.authenticated &&
+        !event.isSignIn &&
+        current is AuthenticationAuthenticated &&
+        current.identity.userId == event.identity?.userId;
   }
 
   Future<void> _handleEvent(AuthenticationEvent event, int revision) async {
