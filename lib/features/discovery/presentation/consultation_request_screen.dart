@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
 import '../data/consultation_repository.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
+import 'lawyer_identity_card.dart';
 
 class ConsultationRequestScreen extends ConsumerWidget {
   const ConsultationRequestScreen({
@@ -111,6 +113,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       header: EntryScreenHeader.neutral(title: title, pill: null),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
+        LawyerIdentityCard(
+          owner: widget.owner,
+          lawyerId: widget.lawyerId,
+          fallbackName: widget.lawyerName,
+        ),
+        const SizedBox(height: 16),
         Text(t('Purpose', 'مقصد')),
         RadioGroup<String>(
           groupValue: purpose,
@@ -144,11 +152,26 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           decoration: InputDecoration(labelText: t('Description', 'تفصیل')),
         ),
         EntryCard(
-          child: Text(
-            t(
-              'Your phone number will not be shared.',
-              'آپ کا فون نمبر شیئر نہیں کیا جائے گا۔',
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t(
+                  'Your phone number will not be shared.',
+                  'آپ کا فون نمبر شیئر نہیں کیا جائے گا۔',
+                ),
+              ),
+              const SizedBox(height: 8),
+              // The design's switch is left out until the rule for
+              // withdrawing a shared number is decided.
+              Text(
+                t(
+                  'Share my phone number if the lawyer accepts',
+                  'اگر وکیل قبول کرے تو میرا فون نمبر شیئر کریں',
+                ),
+              ),
+              const HaqNotConnectedNote(),
+            ],
           ),
         ),
         if (loading || busy) const LinearProgressIndicator(),
@@ -217,6 +240,26 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                   }
                 },
           child: Text(t('Send Request', 'درخواست بھیجیں')),
+        ),
+        const SizedBox(height: 12),
+        NextStepsCard(
+          title: t('What happens next', 'آگے کیا ہوگا'),
+          steps: [
+            t(
+              'The lawyer receives your request.',
+              'وکیل کو آپ کی درخواست مل جاتی ہے۔',
+            ),
+            t(
+              'If they accept, the request shows as accepted in History.',
+              'اگر وکیل قبول کر لے تو تاریخچہ میں درخواست قبول شدہ دکھائی دے گی۔',
+            ),
+          ],
+          notConnected: [
+            t(
+              'Calling the lawyer, sharing documents and sending more details',
+              'وکیل کو کال کرنا، دستاویزات شیئر کرنا اور مزید تفصیل بھیجنا',
+            ),
+          ],
         ),
         TextButton(
           onPressed: () {
