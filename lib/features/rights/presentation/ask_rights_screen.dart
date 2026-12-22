@@ -237,15 +237,16 @@ class _LoadingCopy extends StatelessWidget {
     children: [
       const LinearProgressIndicator(),
       const SizedBox(height: 12),
+      // Owner decision: "Loading articles…". The Urdu is an unreviewed
+      // translation. S23's "You can still read your rights while you wait"
+      // is left out here, because the rights are what is loading.
       Text(
-        ur ? 'حقوق لوڈ ہو رہے ہیں…' : 'Loading rights…',
+        ur ? 'آرٹیکل لوڈ ہو رہے ہیں…' : 'Loading articles…',
         textAlign: TextAlign.center,
       ),
       const SizedBox(height: 4),
       Text(
-        ur
-            ? 'عموماً چند سیکنڈ لگتے ہیں۔ انتظار کے دوران آپ اپنے حقوق پڑھ سکتے ہیں۔'
-            : 'This usually takes a few seconds. You can still read your rights while you wait.',
+        ur ? 'عموماً چند سیکنڈ لگتے ہیں۔' : 'This usually takes a few seconds.',
         textAlign: TextAlign.center,
       ),
     ],

@@ -62,18 +62,18 @@ void main() {
     ],
   );
 
-  testWidgets('loading shows the S23 copy and the draft banner', (
+  testWidgets('loading says articles are loading and shows the draft banner', (
     tester,
   ) async {
     repo.pending = Completer<List<RightsArticle>>();
     await start(tester);
 
-    expect(find.text('Loading rights…'), findsOneWidget);
+    expect(find.text('Loading articles…'), findsOneWidget);
+    expect(find.text('This usually takes a few seconds.'), findsOneWidget);
+    // The S23 sentence does not fit while the rights themselves load.
     expect(
-      find.text(
-        'This usually takes a few seconds. You can still read your rights while you wait.',
-      ),
-      findsOneWidget,
+      find.textContaining('read your rights while you wait'),
+      findsNothing,
     );
     expect(find.text('Draft, not yet legally reviewed'), findsOneWidget);
   });
