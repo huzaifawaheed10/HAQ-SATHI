@@ -81,7 +81,13 @@ void main() {
       await settle(tester);
       await tester.enterText(find.byType(TextField), 'Synthetic question');
       await settle(tester);
-      await tapText(tester, 'Send Request');
+      // The heading row also reads "Send Request" (design frame S18), so tap
+      // the button itself rather than the first matching text.
+      final send = find.widgetWithText(FilledButton, 'Send Request');
+      await tester.ensureVisible(send);
+      await tester.pump();
+      await tester.tap(send);
+      await settle(tester);
 
       expect(repo.submitted, hasLength(1));
       expect(repo.submitted.single.$2, 'L1');

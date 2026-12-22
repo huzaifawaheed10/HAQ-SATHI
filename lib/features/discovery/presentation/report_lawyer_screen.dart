@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../data/report_repository.dart';
 import 'discovery_style.dart';
@@ -92,9 +93,12 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     ];
     final reasonLocked =
         loading || storageFailure || busy || finished || uncertain;
+    final title = t('Report Lawyer', 'وکیل کی شکایت');
     return EntryPage(
-      title: t('Report Lawyer', 'وکیل کی شکایت'),
+      title: title,
       compactHeader: true,
+      brandedAppBar: true,
+      header: EntryScreenHeader.neutral(title: title, pill: null),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
         if (loading) const LinearProgressIndicator(semanticsLabel: 'Loading'),
