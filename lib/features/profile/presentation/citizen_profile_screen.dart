@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -10,6 +11,7 @@ import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/domain/authentication_repository.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -82,6 +84,7 @@ class CitizenProfileScreen extends ConsumerWidget {
               ],
               const SizedBox(height: 8),
               const _AppearanceSettings(),
+              const _LawyerApplicationLink(),
               const SizedBox(height: 12),
               Text(
                 text.profileStorageNote,
@@ -97,6 +100,86 @@ class CitizenProfileScreen extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Opens the lawyer application status. Shown to a citizen with no
+/// application, or a pending or rejected one; hidden from verified and
+/// suspended lawyers and from any account that fails the citizen gate.
+class _LawyerApplicationLink extends ConsumerWidget {
+  const _LawyerApplicationLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final resolution = ref.watch(accountResolutionProvider);
+    final auth = ref.watch(authenticationControllerProvider);
+    if (resolution is! AccountReady ||
+        citizenProfileOwner(resolution, auth) == null) {
+      return const SizedBox.shrink();
+    }
+    final urdu = Localizations.localeOf(context).languageCode == 'ur';
+    String t(String en, String ur) => urdu ? ur : en;
+    final status = switch (resolution.account.lawyerStatus) {
+      null => t('Not applied yet', 'ابھی درخواست نہیں دی'),
+      LawyerApplicationStatus.pending => t('Pending review', 'جائزہ زیر التوا'),
+      LawyerApplicationStatus.rejected => t('Rejected', 'مسترد'),
+      LawyerApplicationStatus.verified ||
+      LawyerApplicationStatus.suspended => null,
+    };
+    if (status == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final p = HaqPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      // One button for screen readers with only the link's own text; without
+      // this its tap and text merge into the page around it.
+      child: MergeSemantics(
+        child: Semantics(
+          button: true,
+          // The same surface, border and radius as EntryCard, with a ripple.
+          child: Material(
+            color: theme.colorScheme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => context.push(lawyerApplicationStatusPath),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(Icons.badge_outlined, color: p.green),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppLocalizations.of(context).lawyerApplicationTitle,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            status,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: p.mute,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: p.mute),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
