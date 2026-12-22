@@ -8,6 +8,7 @@ import '../../../app/widgets/entry_page.dart';
 import '../data/report_repository.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
+import 'lawyer_identity_card.dart';
 
 class ReportLawyerScreen extends ConsumerWidget {
   const ReportLawyerScreen({super.key, required this.lawyerId});
@@ -101,6 +102,12 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
       header: EntryScreenHeader.neutral(title: title, pill: null),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
+        LawyerIdentityCard(
+          owner: owner,
+          lawyerId: widget.lawyerId,
+          showCity: true,
+        ),
+        const SizedBox(height: 16),
         if (loading) const LinearProgressIndicator(semanticsLabel: 'Loading'),
         if (storageFailure)
           Text(
@@ -248,6 +255,26 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
                   }
                 },
           child: Text(t('Send to Admin', 'منتظم کو بھیجیں')),
+        ),
+        const SizedBox(height: 12),
+        NextStepsCard(
+          title: t('What happens next', 'آگے کیا ہوگا'),
+          steps: [
+            t(
+              'The admin reviews your report.',
+              'منتظم آپ کی شکایت کا جائزہ لیتا ہے۔',
+            ),
+            t(
+              'The admin can dismiss it or suspend the lawyer.',
+              'منتظم شکایت خارج کر سکتا ہے یا وکیل کو معطل کر سکتا ہے۔',
+            ),
+          ],
+          notConnected: [
+            t(
+              'Flagging serious or repeated reports',
+              'سنگین یا بار بار کی شکایات کو نمایاں کرنا',
+            ),
+          ],
         ),
         TextButton(
           onPressed: () {
