@@ -211,8 +211,12 @@ void main() {
     ]) {
       final citizen = ready(lawyer: lawyer);
       expect(entryRedirect(lawyerApplicationStatusPath, citizen, auth), isNull);
-      // Applicants stay citizens, so they still land on Find a lawyer.
-      expect(entryRedirect('/', citizen, auth), lawyerDirectoryPath);
+      // An applicant lands on the status; a citizen who has not applied
+      // lands on Find a lawyer.
+      expect(
+        entryRedirect('/', citizen, auth),
+        lawyer == null ? lawyerDirectoryPath : lawyerApplicationStatusPath,
+      );
     }
     expect(
       entryRedirect(

@@ -35,20 +35,28 @@ void main() {
       expect(entryRedirect('/account', citizen, _signedIn), isNull);
     });
 
-    test(
-      'a pending or rejected lawyer application still lands on Find a lawyer',
-      () {
-        for (final status in [
-          LawyerApplicationStatus.pending,
-          LawyerApplicationStatus.rejected,
-        ]) {
-          expect(
-            entryRedirect('/', _ready(lawyer: status), _signedIn),
-            lawyerDirectoryPath,
-          );
-        }
-      },
-    );
+    test('a pending or rejected lawyer application lands on its status', () {
+      for (final status in [
+        LawyerApplicationStatus.pending,
+        LawyerApplicationStatus.rejected,
+      ]) {
+        final applicant = _ready(lawyer: status);
+        expect(
+          entryRedirect('/', applicant, _signedIn),
+          lawyerApplicationStatusPath,
+        );
+        expect(
+          entryRedirect('/auth', applicant, _signedIn),
+          lawyerApplicationStatusPath,
+        );
+        // Still a citizen: the citizen screens stay open to them.
+        expect(
+          entryRedirect(lawyerDirectoryPath, applicant, _signedIn),
+          isNull,
+        );
+        expect(entryRedirect(citizenProfilePath, applicant, _signedIn), isNull);
+      }
+    });
 
     test('a verified lawyer lands on Requests', () {
       final lawyer = _ready(

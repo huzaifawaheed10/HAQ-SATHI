@@ -233,7 +233,13 @@ bool _registrationPending(AccountReady resolution, AuthenticationState auth) {
 /// must pass the same owner gate as its route; anything else stays on Account.
 String _landingPath(AccountReady resolution, AuthenticationState auth) {
   if (citizenProfileOwner(resolution, auth) != null) {
-    return lawyerDirectoryPath;
+    // An applicant keeps the Citizen role; while the application is pending
+    // or rejected, its status is their home. Without one: Find a lawyer.
+    return switch (resolution.account.lawyerStatus) {
+      LawyerApplicationStatus.pending ||
+      LawyerApplicationStatus.rejected => lawyerApplicationStatusPath,
+      _ => lawyerDirectoryPath,
+    };
   }
   if (lawyerProfileOwner(resolution, auth) != null) {
     return lawyerRequestsPath;
