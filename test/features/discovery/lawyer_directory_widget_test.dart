@@ -401,8 +401,14 @@ void main() {
     await tester.tap(find.text('Find a lawyer'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await reveal(tester, find.byType(LinearProgressIndicator));
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    // Design frame S23: placeholder cards and a note while loading.
+    await reveal(tester, find.text('Looking for lawyers…'));
+    expect(find.text('Looking for lawyers…'), findsOneWidget);
+    final note = find.textContaining(
+      'You can still read your rights while you wait',
+    );
+    await reveal(tester, note);
+    expect(note, findsOneWidget);
     final old = repo.delayed!;
     repo.delayed = null;
     auth.switchTo('second');
@@ -416,6 +422,29 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Synthetic Lawyer'), findsNothing);
+  });
+  testWidgets('loading placeholders hold still when motion is reduced', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await start(tester);
+    await openAccountHome(tester);
+    repo.delayed = Completer<DirectoryPage>();
+    await tester.tap(find.text('Find a lawyer'));
+    // Nothing animates while loading, so the frames settle.
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Looking for lawyers…'));
+    expect(find.text('Looking for lawyers…'), findsOneWidget);
+    final pending = repo.delayed!;
+    repo.delayed = null;
+    pending.complete(
+      const DirectoryPage(lawyers: [lawyer], categories: [], hasMore: false),
+    );
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Synthetic Lawyer'));
+    expect(find.text('Looking for lawyers…'), findsNothing);
   });
   testWidgets('admin cannot open citizen directory directly', (tester) async {
     auth.status = const AccountStatus(
