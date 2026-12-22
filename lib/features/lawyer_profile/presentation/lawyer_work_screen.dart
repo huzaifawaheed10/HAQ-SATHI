@@ -184,8 +184,11 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
             'اس فہرست میں کوئی درخواست نہیں۔',
           ),
         ),
-      for (final item in shown)
+      // The same 12 px gap between request cards as between case cards.
+      for (final (index, item) in shown.indexed) ...[
+        if (index > 0) const SizedBox(height: 12),
         _RequestCard(key: ValueKey((owner, item.id)), owner: owner, item: item),
+      ],
       Text(
         _pick(
           ur,
@@ -287,14 +290,19 @@ class _IdentityCard extends ConsumerWidget {
       if (areas.isNotEmpty) areas.join(' · '),
       if (profile.city != null) profile.city!,
     ];
-    return EntryCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(_pick(ur, 'Verified Advocate', 'تصدیق شدہ وکیل')),
-          if (profile.displayName != null) Text(profile.displayName!),
-          if (details.isNotEmpty) Text(details.join(' · ')),
-        ],
+    // A 12 px gap below the card, as between the cards on this screen. It
+    // goes with the card, so there is no extra space when the card is hidden.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: EntryCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_pick(ur, 'Verified Advocate', 'تصدیق شدہ وکیل')),
+            if (profile.displayName != null) Text(profile.displayName!),
+            if (details.isNotEmpty) Text(details.join(' · ')),
+          ],
+        ),
       ),
     );
   }
