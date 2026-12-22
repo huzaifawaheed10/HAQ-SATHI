@@ -59,7 +59,7 @@ void main() {
       );
       expect(
         entryRedirect(citizenProfilePath, const AccountLoading(), signedIn),
-        '/account',
+        '/',
       );
       for (final status in [null, ...LawyerApplicationStatus.values]) {
         final resolved = AccountReady(

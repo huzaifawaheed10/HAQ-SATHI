@@ -98,6 +98,29 @@ void main() {
     });
   });
 
+  group('while the account loads', () {
+    test('every screen waits on the start screen, Account included', () {
+      for (final path in [
+        '/auth',
+        '/account',
+        '/consent',
+        lawyerDirectoryPath,
+        citizenHistoryPath,
+        citizenProfilePath,
+      ]) {
+        expect(entryRedirect(path, const AccountLoading(), _signedIn), '/');
+      }
+      expect(entryRedirect('/', const AccountLoading(), _signedIn), isNull);
+    });
+
+    test('a fresh sign-in reaches Find a lawyer, not the holding page', () {
+      // Sign-in hands over to the start screen while the account loads; the
+      // start screen then opens the landing once the account is ready.
+      expect(entryRedirect('/auth', const AccountLoading(), _signedIn), '/');
+      expect(entryRedirect('/', _ready(), _signedIn), lawyerDirectoryPath);
+    });
+  });
+
   group('registration choice on the Account screen', () {
     AuthenticationAuthenticated withAttempt(OAuthAttempt attempt) =>
         AuthenticationAuthenticated(

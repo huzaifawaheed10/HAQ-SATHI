@@ -68,8 +68,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Sets 10:00 through the time picker's text-input mode, because the
-  /// dial numbers are painted and cannot be tapped by text.
+  /// Sets 10:00 AM through the time picker's text-input mode, because the
+  /// dial numbers are painted and cannot be tapped by text. The picker starts
+  /// at the current time, so AM is chosen explicitly; otherwise a run after
+  /// midday keeps PM and saves 22:00. The date is next month, so 10:00 AM is
+  /// always in the future.
   Future<void> pickTime(WidgetTester tester) async {
     await tester.tap(find.text('Pick time'));
     await tester.pumpAndSettle();
@@ -92,6 +95,13 @@ void main() {
           )
           .at(1),
       '00',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TimePickerDialog),
+        matching: find.text('AM'),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK').last);

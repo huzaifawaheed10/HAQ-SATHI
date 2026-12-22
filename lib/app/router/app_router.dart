@@ -42,7 +42,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(authenticationControllerProvider, (_, _) => refresh.value++);
   final lifecycle = _AccountResumeObserver(() {
     if (!locationGate.pending) {
-      ref.read(accountResolutionProvider.notifier).retry();
+      // Recheck the account on return without leaving the screen in use.
+      ref.read(accountResolutionProvider.notifier).refreshCurrentAccount();
     }
   });
   WidgetsBinding.instance.addObserver(lifecycle);

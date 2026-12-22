@@ -8,6 +8,7 @@ import 'package:haqsathi/features/account/presentation/account_resolution_contro
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
+import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
 
 import '../../support/fake_oauth_attempt_store.dart';
 
@@ -213,5 +214,54 @@ void main() {
       isFalse,
     );
     expect(accounts.calls, hasLength(2));
+  });
+
+  Future<void> signInReady() async {
+    await settle();
+    auth.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('user-a')),
+    );
+    await settle();
+    accounts.calls.single.complete(citizen);
+    await settle();
+  }
+
+  test('a change in the same session rechecks without loading', () async {
+    await signInReady();
+    // Using a registration choice re-emits the same signed-in user.
+    await container
+        .read(authenticationControllerProvider.notifier)
+        .clearRegistrationIntent();
+    expect(container.read(accountResolutionProvider), isA<AccountReady>());
+    expect(accounts.calls, hasLength(2));
+    accounts.calls.last.complete(
+      const AccountStatus(
+        role: AccountRole.citizen,
+        isActive: false,
+        lawyerStatus: null,
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: true,
+      ),
+    );
+    await settle();
+    expect(
+      (container.read(
+        accountResolutionProvider,
+      ) as AccountReady).account.isActive,
+      isFalse,
+    );
+  });
+
+  test('refresh keeps the ready account; retry loads it again', () async {
+    await signInReady();
+    final notifier = container.read(accountResolutionProvider.notifier);
+    notifier.refreshCurrentAccount();
+    expect(container.read(accountResolutionProvider), isA<AccountReady>());
+    expect(accounts.calls, hasLength(2));
+    accounts.calls.last.complete(citizen);
+    await settle();
+    notifier.retry();
+    expect(container.read(accountResolutionProvider), isA<AccountLoading>());
+    expect(accounts.calls, hasLength(3));
   });
 }

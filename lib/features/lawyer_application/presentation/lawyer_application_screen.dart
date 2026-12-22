@@ -36,8 +36,9 @@ class LawyerApplicationScreen extends ConsumerWidget {
               ),
             ),
             OutlinedButton(
-              onPressed: () =>
-                  ref.read(accountResolutionProvider.notifier).retry(),
+              onPressed: () => ref
+                  .read(accountResolutionProvider.notifier)
+                  .refreshCurrentAccount(),
               child: Text(text.retry),
             ),
           ] else if (state is ApplicationReady) ...[
@@ -54,9 +55,10 @@ class LawyerApplicationScreen extends ConsumerWidget {
           ],
           const SizedBox(height: 16),
           TextButton(
+            // Back opens the home screen the router picks for the account.
             onPressed: state is ApplicationReady && state.submitting
                 ? null
-                : () => context.go('/account'),
+                : () => context.go('/'),
             child: Text(MaterialLocalizations.of(context).backButtonTooltip),
           ),
           TextButton(

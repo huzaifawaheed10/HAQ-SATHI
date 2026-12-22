@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:haqsathi/app/haqsathi_app.dart';
+import 'package:haqsathi/app/router/app_router.dart';
+import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/data/supabase_consent_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -16,9 +18,12 @@ import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
 import 'package:haqsathi/features/auth/domain/oauth_attempt.dart';
+import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
+import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
 
 import '../support/fake_oauth_attempt_store.dart';
 import '../support/account_home.dart';
+import 'lawyer_application/lawyer_application_test.dart' show FakeApplications;
 
 class FakeAuth implements AuthenticationRepository {
   final events = StreamController<AuthenticationEvent>.broadcast(sync: true);
@@ -87,6 +92,7 @@ void main() {
   late FakeAuth auth;
   late FakeAccounts accounts;
   late FakeConsent consent;
+  late FakeApplications applications;
 
   Future<void> start(WidgetTester tester, {DateTime Function()? clock}) async {
     await tester.pumpWidget(
@@ -98,12 +104,21 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(accounts),
           ...landingOverrides(),
           consentRepositoryProvider.overrideWithValue(consent),
+          lawyerApplicationRepositoryProvider.overrideWithValue(applications),
         ],
         child: const HaqSathiApp(),
       ),
     );
     await tester.pumpAndSettle();
   }
+
+  String location(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(HaqSathiApp)))
+          .read(appRouterProvider)
+          .routerDelegate
+          .currentConfiguration
+          .uri
+          .path;
 
   Future<void> signInEvent(WidgetTester tester) async {
     auth.events.add(
@@ -119,6 +134,7 @@ void main() {
     auth = FakeAuth();
     accounts = FakeAccounts();
     consent = FakeConsent();
+    applications = FakeApplications();
   });
   tearDown(() async {
     await auth.events.close();
@@ -206,7 +222,10 @@ void main() {
     accounts.request = Completer<AccountStatus>();
     await signInEvent(tester);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Checking your account…'), findsOneWidget);
+    // The app waits on the start screen while the account is checked; a
+    // failure then opens Account with the error and Try again.
+    expect(find.byType(AppStartScreen), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
     accounts.request!.completeError(Exception('private backend information'));
     await tester.pumpAndSettle();
     expect(
@@ -228,6 +247,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.signOuts, 1);
     expect(find.text('Continue with Google'), findsOneWidget);
+  });
+
+  testWidgets('a fresh sign-in opens Find a lawyer, not the Account page', (
+    tester,
+  ) async {
+    accounts.current = account();
+    await start(tester);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await signInEvent(tester);
+    await tester.pumpAndSettle();
+    expect(location(tester), lawyerDirectoryPath);
+    expect(find.text('Find a lawyer'), findsWidgets);
+    expect(
+      find.text('You are signed in. Your workspace is not available yet.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a confirmed citizen choice opens Find a lawyer', (tester) async {
+    accounts.current = account();
+    await start(tester);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Citizen'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Continue with Google'));
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+    await signInEvent(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm your choice'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Confirm and continue'), 100);
+    await tester.tap(find.text('Confirm and continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm your choice'), findsNothing);
+    expect(location(tester), lawyerDirectoryPath);
   });
 
   testWidgets(
@@ -482,10 +540,23 @@ void main() {
       expect(find.text('Current account: Citizen'), findsOneWidget);
       expect(find.text('Lawyer application: Pending review'), findsOneWidget);
       expect(find.textContaining('nothing is submitted here'), findsOneWidget);
+      applications.current = const LawyerApplication(
+        status: ApplicationStatus.pending,
+        license: 'SYNTHETIC',
+        barCouncil: 'Synthetic Council',
+      );
       await tester.scrollUntilVisible(find.text('Confirm and continue'), 100);
       await tester.tap(find.text('Confirm and continue'));
       await tester.pumpAndSettle();
       expect(find.text('Confirm your choice'), findsNothing);
+      // A confirmed lawyer interest continues to the application, which shows
+      // the pending review instead of the holding page.
+      expect(location(tester), lawyerApplicationPath);
+      expect(
+        find.textContaining('pending administrator review'),
+        findsOneWidget,
+      );
+      expect(applications.submissions, 0);
       expect(consent.versions, ['privacy-safety-v1']);
     },
   );
@@ -543,6 +614,7 @@ void main() {
       await tester.tap(find.text('Confirm and continue'));
       await tester.pumpAndSettle();
       expect(find.textContaining('could not be matched safely'), findsNothing);
+      expect(location(tester), lawyerApplicationPath);
     },
   );
 
@@ -632,8 +704,10 @@ void main() {
       accounts.current = account();
       await tester.scrollUntilVisible(find.text('Accept and continue'), 300);
       await tester.tap(find.text('Accept and continue'));
-      await openAccountHome(tester);
+      // Consent first reaches the landing; the holding page is then opened
+      // directly to choose again.
       await tester.pumpAndSettle();
+      await openAccountHome(tester);
       await tester.tap(find.text('Choose registration interest'));
       await tester.pumpAndSettle();
       expect(find.text('Confirm your choice'), findsOneWidget);

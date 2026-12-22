@@ -247,21 +247,36 @@ class _RegistrationConfirmationState
         ),
         const SizedBox(height: 12),
         FilledButton(
-          onPressed: choice == null ? null : _finish,
+          onPressed: choice == null ? null : () => _finish(confirmed: true),
           child: Text(text.confirmChoice),
         ),
-        TextButton(onPressed: _finish, child: Text(text.discardChoice)),
+        TextButton(
+          onPressed: () => _finish(confirmed: false),
+          child: Text(text.discardChoice),
+        ),
       ],
     );
   }
 
-  Future<void> _finish() async {
+  Future<void> _finish({required bool confirmed}) async {
     if (widget.onDone case final onDone?) {
       onDone();
       return;
     }
+    final lawyer =
+        confirmed &&
+        (widget.attempt.intent ?? selected) == RegistrationIntent.lawyer;
     await ref
         .read(authenticationControllerProvider.notifier)
         .clearRegistrationIntent();
+    if (!mounted) return;
+    final auth = ref.read(authenticationControllerProvider);
+    if (auth is! AuthenticationAuthenticated) return;
+    // The choice is used up, so leave the holding page. A confirmed lawyer
+    // interest continues to the application form when this account may apply;
+    // anything else opens the home screen the router picks for the account.
+    final canApply =
+        citizenProfileOwner(ref.read(accountResolutionProvider), auth) != null;
+    context.go(lawyer && canApply ? lawyerApplicationPath : '/');
   }
 }
