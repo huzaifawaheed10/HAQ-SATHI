@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../domain/admin_review.dart';
@@ -17,14 +18,15 @@ class AdminReviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final state = ref.watch(adminReviewControllerProvider);
+    final ur = Localizations.localeOf(context).languageCode == 'ur';
+    // The design's title for this screen (frame S12). The Account page link
+    // keeps its own label, adminReviewTitle.
+    final title = ur ? 'وکیل کی تصدیق' : 'Verify Advocate';
     return EntryPage(
       compactHeader: true,
-      title: text.adminReviewTitle,
+      title: title,
       brandedAppBar: true,
-      header: EntryScreenHeader.neutral(
-        title: text.adminReviewTitle,
-        pill: null,
-      ),
+      header: EntryScreenHeader.neutral(title: title, pill: null),
       children: [
         if (state is AdminReviewLoading) ...[
           const LinearProgressIndicator(),
@@ -65,6 +67,16 @@ class AdminReviewScreen extends ConsumerWidget {
                   Text(
                     '${text.adminReviewSubmitted}: ${DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.submittedAt.toLocal())}',
                   ),
+                  const SizedBox(height: 12),
+                  // The design's checks (bar council listing, courts and
+                  // city, education) need details the application does not
+                  // collect, so no item is ticked.
+                  Text(
+                    ur ? 'جائزے کی فہرست' : 'Review checklist',
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const HaqNotConnectedNote(),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: state.busy

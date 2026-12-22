@@ -42,6 +42,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('City: Synthetic City'), findsOneWidget);
     expect(find.text('My city: Synthetic City'), findsNothing);
+    // Design frame S12: the screen title, and a checklist with nothing ticked
+    // because the application has no details to check it against.
+    expect(find.text('Verify Advocate'), findsWidgets);
+    expect(find.text('Review checklist'), findsOneWidget);
+    expect(find.text('Not connected yet'), findsOneWidget);
+    expect(find.textContaining('✓'), findsNothing);
     await tester.ensureVisible(find.text('Approve and publish profile'));
     await tester.tap(find.text('Approve and publish profile'));
     await tester.pumpAndSettle();
