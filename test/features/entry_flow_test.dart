@@ -169,6 +169,32 @@ void main() {
     },
   );
 
+  testWidgets('sign-in lists only what the app does (design frame S01)', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text(
+        'Verified lawyers by city, including lawyers who accept free cases',
+      ),
+      200,
+      scrollable: scrollable,
+    );
+    expect(find.text('Why HaqSathi'), findsOneWidget);
+    expect(
+      find.text('Read constitutional rights articles in Urdu and English'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('SMS alert'), findsOneWidget);
+    // The design's sample claims that the app does not support.
+    expect(find.textContaining('near you'), findsNothing);
+    expect(find.textContaining('one tap'), findsNothing);
+    expect(auth.launches, isEmpty);
+  });
+
   testWidgets(
     'OAuth launch waits for session, supports cancellation guidance and safe error',
     (tester) async {
