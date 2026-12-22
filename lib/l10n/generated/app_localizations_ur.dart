@@ -310,6 +310,17 @@ class AppLocalizationsUr extends AppLocalizations {
       'تصدیق کریں کہ آپ نے جمع کرائے گئے لائسنس کی آزادانہ جانچ کی ہے۔ منظوری سے پروفائل شائع ہو جائے گا۔';
 
   @override
+  String adminApplicationsPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count درخواستیں زیرِ جائزہ',
+      one: '1 درخواست زیرِ جائزہ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lawyerApplicationTitle => 'وکیل کی درخواست';
 
   @override

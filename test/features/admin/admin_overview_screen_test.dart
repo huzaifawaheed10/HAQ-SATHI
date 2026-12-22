@@ -69,9 +69,13 @@ void main() {
   });
   tearDown(() => auth.events.close());
 
-  Future<void> start(WidgetTester tester) => pumpFeature(
+  Future<void> start(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+  }) => pumpFeature(
     tester,
     screen: const AdminOverviewScreen(),
+    locale: locale,
     overrides: [
       ...signedInOverrides(auth),
       adminReviewRepositoryProvider.overrideWithValue(licenses),
@@ -183,9 +187,28 @@ void main() {
     await start(tester);
 
     await tapText(tester, 'Licenses');
-    expect(find.text('1 applications pending'), findsOneWidget);
+    expect(find.text('1 application pending'), findsOneWidget);
     await tapText(tester, 'Open licence review');
 
     expect(find.text('STUB /admin/lawyer-applications'), findsOneWidget);
+  });
+
+  testWidgets('the Licenses count is singular for 1 and plural for 2', (
+    tester,
+  ) async {
+    for (final (count, locale, tab, text) in [
+      (1, 'en', 'Licenses', '1 application pending'),
+      (2, 'en', 'Licenses', '2 applications pending'),
+      (1, 'ur', 'لائسنس', '1 درخواست زیرِ جائزہ'),
+      (2, 'ur', 'لائسنس', '2 درخواستیں زیرِ جائزہ'),
+    ]) {
+      licenses.items = [for (var i = 0; i < count; i++) _application('$i')];
+      // A fresh app each time, so the count is read again.
+      await tester.pumpWidget(const SizedBox());
+      await start(tester, locale: Locale(locale));
+      await tapText(tester, tab);
+
+      expect(find.text(text), findsOneWidget, reason: '$count in $locale');
+    }
   });
 }

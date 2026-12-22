@@ -322,6 +322,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Confirm that you have independently verified the submitted license. Approval publishes the profile.';
 
   @override
+  String adminApplicationsPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count applications pending',
+      one: '1 application pending',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lawyerApplicationTitle => 'Lawyer application';
 
   @override
