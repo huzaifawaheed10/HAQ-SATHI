@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/authentication_repository.dart';
@@ -222,7 +223,63 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
             label: Text(text.signInFacebook),
           ),
         ],
+        const SizedBox(height: 24),
+        const _WhyHaqSathi(),
       ],
+    );
+  }
+}
+
+/// The design's "Why HaqSathi" list (frame S01), reworded so that each line
+/// says only what the app does today. The Urdu is unreviewed.
+class _WhyHaqSathi extends StatelessWidget {
+  const _WhyHaqSathi();
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = Localizations.localeOf(context).languageCode == 'ur';
+    final theme = Theme.of(context);
+    final items = ur
+        ? const [
+            'آئینی حقوق کے آرٹیکل اردو اور انگریزی میں پڑھیں',
+            'پولیس کے روکنے یا گرفتاری پر ہنگامی رہنمائی، اور ہنگامی رابطہ نمبر پر ایس ایم ایس الرٹ',
+            'شہر کے لحاظ سے تصدیق شدہ وکلا، بشمول مفت مقدمات قبول کرنے والے وکلا',
+          ]
+        : const [
+            'Read constitutional rights articles in Urdu and English',
+            'Emergency guide for police stops and arrests, with an SMS alert to your emergency contact',
+            'Verified lawyers by city, including lawyers who accept free cases',
+          ];
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            ur ? 'حق ساتھی کیوں' : 'Why HaqSathi',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontFamily: 'PlusJakartaSans',
+              fontFamilyFallback: const ['NotoNastaliqUrdu'],
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.check_rounded,
+                    size: 18,
+                    color: HaqPalette.of(context).green,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(item)),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
