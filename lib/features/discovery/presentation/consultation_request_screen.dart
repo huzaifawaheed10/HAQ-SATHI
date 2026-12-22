@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../data/consultation_repository.dart';
 import 'discovery_style.dart';
@@ -102,9 +103,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
     final ur = Localizations.localeOf(context).languageCode == 'ur';
     String t(String a, String b) => ur ? b : a;
     final locked = loading || busy || sent || storageFailure;
+    final title = t('Send Request', 'درخواست بھیجیں');
     return EntryPage(
-      title: t('Send Request', 'درخواست بھیجیں'),
+      title: title,
       compactHeader: true,
+      brandedAppBar: true,
+      header: EntryScreenHeader.neutral(title: title, pill: null),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
         Text(t('Purpose', 'مقصد')),
