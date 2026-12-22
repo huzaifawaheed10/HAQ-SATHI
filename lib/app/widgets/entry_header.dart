@@ -190,18 +190,24 @@ class EntryScreenHeader extends StatelessWidget {
     super.key,
     required this.title,
     required this.pill,
+    this.action,
   }) : _urgent = false;
 
   const EntryScreenHeader.urgent({
     super.key,
     required this.title,
     required this.pill,
+    this.action,
   }) : _urgent = true;
 
   final String title;
 
   /// Pill label. Null hides the pill.
   final String? pill;
+
+  /// Optional control at the end of the row, such as a link to another
+  /// screen. It brings its own 48 dp touch target.
+  final Widget? action;
   final bool _urgent;
 
   @override
@@ -235,9 +241,21 @@ class EntryScreenHeader extends StatelessWidget {
             ),
           );
 
+    final trailing = action;
+    // With an action, the row is at least as tall as its 48 dp target, so the
+    // vertical padding moves onto the title to keep the strip compact.
+    final titleText = Text(
+      title,
+      style: titleStyle,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: trailing == null ? 10 : 0,
+      ),
       decoration: _urgent
           ? const BoxDecoration(color: HaqPalette.urgentRed)
           : BoxDecoration(
@@ -249,14 +267,15 @@ class EntryScreenHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: titleStyle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: trailing == null
+                ? titleText
+                : Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: titleText,
+                  ),
           ),
           if (pillLabel != null) ...[const SizedBox(width: 8), pillLabel],
+          if (trailing != null) ...[const SizedBox(width: 8), trailing],
         ],
       ),
     );

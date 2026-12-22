@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -86,7 +87,7 @@ class AdminReviewScreen extends ConsumerWidget {
         TextButton(
           onPressed: state is AdminReviewReady && state.busy
               ? null
-              : () => context.go('/account'),
+              : () => context.go(adminOverviewPath),
           child: Text(MaterialLocalizations.of(context).backButtonTooltip),
         ),
         TextButton(

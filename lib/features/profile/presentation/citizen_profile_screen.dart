@@ -44,9 +44,8 @@ class CitizenProfileScreen extends ConsumerWidget {
         title: text.profileTitle,
         brandedAppBar: true,
         header: EntryScreenHeader.neutral(title: text.profileTitle, pill: null),
-        bottomNavigationBar: const CitizenDiscoveryNavigation(
-          selectedIndex: null,
-        ),
+        // Profile opens from the History tab, which the design keeps selected.
+        bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,7 +68,9 @@ class CitizenProfileScreen extends ConsumerWidget {
                 OutlinedButton(
                   onPressed: () {
                     if (state.reason == ProfileFailure.denied) {
-                      ref.read(accountResolutionProvider.notifier).retry();
+                      ref
+                          .read(accountResolutionProvider.notifier)
+                          .refreshCurrentAccount();
                     } else {
                       ref.invalidate(citizenProfileControllerProvider);
                     }

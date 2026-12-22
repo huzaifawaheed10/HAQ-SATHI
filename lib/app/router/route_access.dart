@@ -175,7 +175,9 @@ String? entryRedirect(
     return null;
   }
   if (resolution is AccountLoading) {
-    return path == '/' || path == '/account' ? null : '/account';
+    // Until the account is known, wait on the start screen. Once it is ready
+    // the rules below choose the first screen, so no one is left on Account.
+    return path == '/' ? null : '/';
   }
   if (resolution is AccountResolutionError &&
       auth is! AuthenticationRecoverableFailure) {
@@ -201,8 +203,9 @@ String? entryRedirect(
       destination = _landingPath(resolution, auth);
     }
     if (path == destination) return null;
-    // The holding page stays reachable from the Account link; it is not a
-    // landing screen for ready accounts.
+    // A ready account is never sent to the holding page and no screen links
+    // to it. One already there is not moved; the registration choice on that
+    // page sends the user on when it is used.
     if (path == '/account' && destination != '/consent') return null;
     return destination;
   }

@@ -59,6 +59,29 @@ final class AccountResolutionController
   }
 
   void _onAuth(AuthenticationState auth) {
+    if (_readyUser(auth) case final userId?) {
+      // The same session changed, for example a registration choice was used
+      // or expired. Recheck without taking the user off the screen in use.
+      unawaited(_resolve(userId, ++_generation));
+      return;
+    }
+    _reload(auth);
+  }
+
+  /// The user id when [auth] is the signed-in user whose account is already
+  /// ready; otherwise null.
+  String? _readyUser(AuthenticationState auth) {
+    final current = state;
+    if (auth is AuthenticationAuthenticated &&
+        current is AccountReady &&
+        current.userId == auth.identity.userId) {
+      return current.userId;
+    }
+    return null;
+  }
+
+  /// Forgets the known account and resolves it again from the start.
+  void _reload(AuthenticationState auth) {
     final generation = ++_generation;
     if (auth is AuthenticationAuthenticated) {
       state = const AccountLoading();
@@ -83,20 +106,23 @@ final class AccountResolutionController
     }
   }
 
+  /// Resolves the account again from the start. The router shows the start
+  /// screen until it is ready.
   void retry() {
     final auth = ref.read(authenticationControllerProvider);
     if (auth is AuthenticationAuthenticated) {
-      _onAuth(auth);
+      _reload(auth);
     } else if (auth is AuthenticationRecoverableFailure) {
       ref.read(authenticationControllerProvider.notifier).retryRestoration();
     }
   }
 
-  /// Revalidate after an in-progress foreground flow without discarding its UI.
+  /// Revalidate the known account without discarding the screen in use: on
+  /// resume, after a foreground flow, or when a screen tries again.
   void refreshCurrentAccount() {
     final auth = ref.read(authenticationControllerProvider);
-    if (auth is AuthenticationAuthenticated && state is AccountReady) {
-      unawaited(_resolve(auth.identity.userId, ++_generation));
+    if (_readyUser(auth) case final userId?) {
+      unawaited(_resolve(userId, ++_generation));
     } else {
       retry();
     }

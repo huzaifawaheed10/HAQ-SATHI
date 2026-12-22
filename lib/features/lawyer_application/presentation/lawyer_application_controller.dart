@@ -114,7 +114,8 @@ final class LawyerApplicationController
       if (!_current(scope, owner)) return;
       // Refresh server role and status, then read the application again. A
       // successful RPC alone does not create an applicant-side role grant.
-      scope.read(accountResolutionProvider.notifier).retry();
+      // The screen stays open and shows the status the server returns.
+      scope.read(accountResolutionProvider.notifier).refreshCurrentAccount();
     } catch (_) {
       // The RPC may have committed even if its reply was lost. Do not allow
       // a repeat submission until both account and application are reloaded.

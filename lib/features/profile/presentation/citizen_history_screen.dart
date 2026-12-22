@@ -3,7 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../discovery/presentation/discovery_style.dart';
 import '../../discovery/presentation/lawyer_directory_provider.dart';
 import '../data/citizen_history_repository.dart';
 
@@ -56,9 +59,31 @@ class CitizenHistoryScreen extends ConsumerWidget {
           ),
       ],
     );
+    final title = t('History & Case', 'تاریخ اور مقدمہ');
     return EntryPage(
-      title: t('History & Case', 'تاریخ اور مقدمہ'),
+      title: title,
       compactHeader: true,
+      brandedAppBar: true,
+      showBackButton: false,
+      // Profile & Settings opens from this tab's header, where the design
+      // shows the user's name.
+      header: EntryScreenHeader.neutral(
+        title: title,
+        pill: null,
+        action: TextButton(
+          onPressed: () => context.push(citizenProfilePath),
+          style: TextButton.styleFrom(
+            foregroundColor: HaqPalette.of(context).green,
+            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            // Keep the theme's font and Urdu fallback; set only size and weight.
+            textStyle: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          child: Text(AppLocalizations.of(context).myProfile),
+        ),
+      ),
+      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
       children: [
         if (state.isLoading) const LinearProgressIndicator(),
         if (state.hasError) ...[
