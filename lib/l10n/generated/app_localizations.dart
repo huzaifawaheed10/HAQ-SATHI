@@ -641,6 +641,12 @@ abstract class AppLocalizations {
   /// **'Confirm that you have independently verified the submitted license. Approval publishes the profile.'**
   String get adminReviewConfirm;
 
+  /// No description provided for @adminApplicationsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 application pending} other{{count} applications pending}}'**
+  String adminApplicationsPending(int count);
+
   /// No description provided for @lawyerApplicationTitle.
   ///
   /// In en, this message translates to:

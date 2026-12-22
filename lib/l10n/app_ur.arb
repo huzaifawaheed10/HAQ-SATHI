@@ -90,6 +90,7 @@
   "adminReviewReject": "وجہ کے ساتھ مسترد کریں",
   "adminReviewReason": "مسترد کرنے کی وجہ",
   "adminReviewConfirm": "تصدیق کریں کہ آپ نے جمع کرائے گئے لائسنس کی آزادانہ جانچ کی ہے۔ منظوری سے پروفائل شائع ہو جائے گا۔",
+  "adminApplicationsPending": "{count, plural, =1{1 درخواست زیرِ جائزہ} other{{count} درخواستیں زیرِ جائزہ}}",
   "@@locale": "ur",
   "lawyerApplicationTitle": "وکیل کی درخواست",
   "applicationIntro": "منتظم کے جائزے کے لیے اپنا لائسنس نمبر اور بار کونسل جمع کرائیں۔ منظوری تک آپ شہری رہیں گے۔",

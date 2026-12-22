@@ -6,6 +6,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../data/supabase_admin_review_repository.dart';
@@ -249,9 +250,9 @@ class _LicensesTab extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               pending.maybeWhen(
-                data: (count) => ur
-                    ? '$count درخواستیں زیرِ جائزہ'
-                    : '$count applications pending',
+                data: (count) =>
+                    AppLocalizations.of(context)
+                        .adminApplicationsPending(count),
                 orElse: () =>
                     ur ? 'درخواستیں لوڈ ہو رہی ہیں' : 'Loading applications',
               ),
