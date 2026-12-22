@@ -202,4 +202,52 @@ void main() {
       );
     },
   );
+
+  test('the application status page is for citizens who may apply', () {
+    for (final lawyer in [
+      null,
+      LawyerApplicationStatus.pending,
+      LawyerApplicationStatus.rejected,
+    ]) {
+      final citizen = ready(lawyer: lawyer);
+      expect(entryRedirect(lawyerApplicationStatusPath, citizen, auth), isNull);
+      // Applicants stay citizens, so they still land on Find a lawyer.
+      expect(entryRedirect('/', citizen, auth), lawyerDirectoryPath);
+    }
+    expect(
+      entryRedirect(
+        lawyerApplicationStatusPath,
+        ready(
+          role: AccountRole.lawyer,
+          lawyer: LawyerApplicationStatus.verified,
+        ),
+        auth,
+      ),
+      lawyerRequestsPath,
+    );
+    // Inactive and suspended accounts keep the Account page.
+    expect(
+      entryRedirect(lawyerApplicationStatusPath, ready(active: false), auth),
+      '/account',
+    );
+    expect(
+      entryRedirect(
+        lawyerApplicationStatusPath,
+        ready(
+          role: AccountRole.lawyer,
+          lawyer: LawyerApplicationStatus.suspended,
+        ),
+        auth,
+      ),
+      '/account',
+    );
+    expect(
+      entryRedirect(
+        lawyerApplicationStatusPath,
+        const AccountSignedOut(),
+        const AuthenticationUnauthenticated(),
+      ),
+      '/auth',
+    );
+  });
 }

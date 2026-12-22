@@ -9,6 +9,7 @@ import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../domain/lawyer_application.dart';
 import 'lawyer_application_controller.dart';
+import 'lawyer_application_status_screen.dart';
 
 class LawyerApplicationScreen extends ConsumerWidget {
   const LawyerApplicationScreen({super.key});
@@ -48,8 +49,10 @@ class LawyerApplicationScreen extends ConsumerWidget {
                   : text.applicationIntro,
             ),
             const SizedBox(height: 16),
+            // The same status card as the status screen, so the date the
+            // server recorded shows as soon as an application is pending.
             if (state.application?.status == ApplicationStatus.pending)
-              EntryCard(child: Text(text.applicationStatusPending))
+              ApplicationStatusCard(application: state.application)
             else
               _ApplicationForm(key: ObjectKey(account), ready: state),
           ],

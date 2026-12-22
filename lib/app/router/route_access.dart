@@ -12,6 +12,7 @@ const lawyerProfilePath = '/lawyer/profile';
 const lawyerRequestsPath = '/lawyer/requests';
 const lawyerCasesPath = '/lawyer/cases';
 const lawyerApplicationPath = '/citizen/lawyer-application';
+const lawyerApplicationStatusPath = '/citizen/lawyer-application/status';
 const lawyerDirectoryPath = '/citizen/lawyers';
 const adminReviewPath = '/admin/lawyer-applications';
 const citizenRightsPath = '/citizen/rights';
@@ -139,6 +140,7 @@ String? entryRedirect(
     lawyerRequestsPath,
     lawyerCasesPath,
     lawyerApplicationPath,
+    lawyerApplicationStatusPath,
     lawyerDirectoryPath,
     adminReviewPath,
     citizenRightsPath,
@@ -153,7 +155,9 @@ String? entryRedirect(
   if (path == adminReviewPath && adminReviewOwner(resolution, auth) != null) {
     return null;
   }
-  if (path == lawyerApplicationPath &&
+  // The application and its status are for citizens only: with no
+  // application, or a pending or rejected one (the citizen gate's statuses).
+  if ((path == lawyerApplicationPath || path == lawyerApplicationStatusPath) &&
       citizenProfileOwner(resolution, auth) != null) {
     return null;
   }
