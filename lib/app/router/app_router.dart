@@ -14,6 +14,7 @@ import '../../features/lawyer_profile/presentation/lawyer_profile_screen.dart';
 import '../../features/lawyer_profile/presentation/lawyer_work_screen.dart';
 import '../../features/profile/presentation/citizen_history_screen.dart';
 import '../../features/lawyer_application/presentation/lawyer_application_screen.dart';
+import '../../features/lawyer_application/presentation/lawyer_application_status_screen.dart';
 import '../../features/admin/presentation/admin_review_screen.dart';
 import '../../features/discovery/presentation/lawyer_directory_screen.dart';
 import '../../features/discovery/presentation/lawyer_portfolio_screen.dart';
@@ -147,6 +148,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) => NoTransitionPage(
           key: state.pageKey,
           child: const LawyerApplicationScreen(),
+        ),
+      ),
+      GoRoute(
+        // Opened from Profile & Settings, so it opens the same way.
+        path: lawyerApplicationStatusPath,
+        pageBuilder: (_, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: const LawyerApplicationStatusScreen(),
         ),
       ),
       GoRoute(
