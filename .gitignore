@@ -31,6 +31,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+# Old local build projects kept out of build/ (owner decision, round 2).
+/build_old/
 /coverage/
 
 # Symbolication related
