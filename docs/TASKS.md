@@ -955,9 +955,60 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Widget renders:** `build/design_audit/widget_check/screen_09/` (English and Urdu, light and dark: 4 PNGs), synthetic fakes only. Not captured on the phone. No action was sent to any backend.
 - **Not shown, no data:** the design's sample lawyer names, the "Report rules" block (three or more reports flag a lawyer), and the audit summary counts. The design's sample figures are not used.
 
-### 2026-12-22 Routing fixes: sign-in landing, rechecks and Profile from History (awaiting owner approval, not committed)
+### 2026-12-22 Full check
 
-- **Status:** Built after the reinstall device check; not committed. Owner decisions: start with the routing fixes; open Profile from the History tab.
+- **Scope:** owner-requested end-to-end check: baseline, fixes, design check against `design/haqsathi_design_reference_final.html` (its 25 phone frames, numbered S01 to S25 in page order) and a phone check. The phone's saved session was used, so no sign-in was needed. No hosted write was made and no form was submitted.
+- **Before (HEAD `50be00b`, tree clean):** `flutter analyze` No issues found. `flutter test` 294 passed, 1 skipped (the development pin check, which needs the ignored dart-define file), 0 failed. `dart format --output=none --set-exit-if-changed .` stopped with a path error inside generated output (`build/admin_synthetic_project/build/...`, a path too long for Windows) before it checked any source; run over the 144 tracked Dart files it reports 0 to change.
+- **After:** `flutter analyze` No issues found. `flutter test` 294 passed, 1 skipped, 0 failed. `dart format` on the changed files: 0 changed.
+- **Failures:** none at the baseline. One test was changed after a fix: `test/features/discovery/request_sent_navigation_test.dart` tapped the first "Send Request" text, which is now the new heading row, so the send never ran. The test now taps the button itself. The test was wrong to rely on the first match; the screen behaves the same.
+- **Commits:** `275011c` Send Request and Report Lawyer: branded top bar and heading row (with the test change); `4ec6da0` License Review: branded top bar and heading row; `eab4c16` Sign in: branded top bar; `206684d` Theme: design green as primary colour and design page backgrounds; then this entry.
+- **Theme colours (`206684d`):** `ColorScheme.fromSeed` gave a lighter green than haq-green, so default buttons and links did not match the palette. The primary colour is now #134E3A in light and #67C49E in dark, the HaqPalette values that approved screens already set by hand. Page backgrounds are haq-bg #F5F7F5 and haq-bgDark #0C1411. This changes default buttons on every screen. The design keeps its buttons #134E3A in dark mode too; dark uses #67C49E here to match the approved Profile Save button. Card surfaces still come from the seed (a light mint tint where the design has white cards) and were not changed.
+- **Quarantined:** none. See "Design check" below for the three screens with no frame, which were kept.
+- **Design match table:** "Match" means the frame's top bar, heading, layout and navigation, with only the differences approved in that screen's slice. Lawyer and admin rows rest on their slice renders and this session's code check, not on the phone.
+
+| Screen | Frame | Result | Reason |
+|---|---|---|---|
+| `rights/presentation/ask_rights_screen.dart` | S07, S22 | Match | Branded bar, Ask Rights heading, Rights tab; draft banner and Find a lawyer button as approved (Screens 1 and 13). |
+| `emergency/presentation/emergency_guide_screen.dart` | S08 | Match | Red Arrest Guide bar with the SOS pill, Emergency tab; steps as approved (Screen 2). |
+| `discovery/presentation/lawyer_directory_screen.dart` | S14, S15, S23, S24 (S09 replaced) | Partial | Bar, heading, city pill, Lawyers tab and location-off card match. No ratings, distance or category tiles (no data, approved). The filter sheet (S15) has no distance, rating, available-now or saved filters. Loading (S23) is a plain progress bar, not the S23 card. |
+| `discovery/presentation/lawyer_portfolio_screen.dart` | S17 | Match | Approved Screen 16 (`7a8521e`); no cases count or distance (no data). |
+| `discovery/presentation/consultation_request_screen.dart` | S18 | Partial | Bar and heading fixed. No lawyer card, matched-rights chips, phone-share switch or "What happens next"; purpose is a radio list; extra Back. |
+| `discovery/presentation/report_lawyer_screen.dart` | S20 | Partial | Bar and heading fixed. No lawyer card, "To Admin" pill or "What happens next"; extra Back. |
+| `discovery/presentation/request_sent_screen.dart` | S25 | Match | Approved Screen 11. |
+| `profile/presentation/citizen_history_screen.dart` | S10 | Partial | Bar, heading, My Profile link and History tab match. The body is a plain list (no case card, lawyer contact or upcoming dates) with an extra Lawyers button. |
+| `profile/presentation/citizen_profile_screen.dart` | S16 | Match | Approved Screen 10 and the routing fix (History tab). |
+| `account/presentation/consent_screen.dart` | S02 | Match | Branded bar and Privacy & Safety heading; the approved six paragraphs instead of the shield and toggles (Screen 15). |
+| `auth/presentation/authentication_screen.dart` | S01 | Partial | Top bar fixed. Google and Facebook only (no name, phone or code, as approved); the role choice sits under Create account with no Admin card; no "Why HaqSathi" list or terms line. |
+| `account/presentation/account_screen.dart` | none | No match, kept | See "Design check". |
+| `lawyer_application/presentation/lawyer_application_screen.dart` | none | No match, kept | See "Design check". |
+| `AppStartScreen` in `app/router/app_router.dart` | none | No match, kept | See "Design check". |
+| `lawyer_profile/presentation/lawyer_work_screen.dart` | S03, S04, S21 | Match | Approved Screens 6 and 12; availability, voice notes and fees not connected. |
+| `lawyer_profile/presentation/lawyer_profile_screen.dart` | S06 | Match | Approved Screen 4; it builds its own bottom bar with the same look as the shared one. |
+| `earnings/presentation/earnings_screen.dart` | S05 | Match | Approved Screen 5; charts left out (no data). |
+| `cases/presentation/new_case_screen.dart` | S19 | Match | Approved Screen 7. |
+| `admin/presentation/admin_overview_screen.dart` | S11 | Match | Approved Screen 8; figures not connected. |
+| `admin/presentation/admin_review_screen.dart` | S12 | Partial | Bar and heading fixed. Title "Lawyer verification" (design: "Verify Advocate"); no Pending pill, education, document link, checklist or recent decisions; extra Back and Sign out. |
+| `admin/presentation/admin_reports_screen.dart` | S13 | Match | Approved Screen 9. |
+
+- **Phone screenshots** (English, light, the owner's test citizen account): `build/design_audit/device_check/full_check/01_find_a_lawyer.png`, `02_ask_rights.png`, `03_emergency_guide.png`, `04_history.png`, `05_profile_settings.png`. Each shows the branded bar, the right selected tab and icons above labels; no cut-off text. Only navigation taps were used (Rights, Emergency, History tabs and the My Profile link). Account: no screenshot. No screen links to it and a signed-in citizen is never sent there (`50be00b`), so navigation taps cannot reach it.
+- **Widget renders:** `build/design_audit/widget_check/full_check/` (Send Request, Report Lawyer, License Review and Sign in; English and Urdu, light and dark; synthetic fakes). No cut-off text, Urdu included.
+- **Not verified on the phone:** lawyer and admin screens (citizen account); Send Request and Report Lawyer (the directory returns no lawyers for this account); Urdu and dark mode.
+- **Content note:** Ask Rights' loading state reuses S23's sentence "You can still read your rights while you wait", which reads oddly while the rights themselves are loading.
+
+### 2026-12-22 Design check
+
+- **Method:** every full-screen widget (the 20 `*_screen.dart` files under `lib/features`, plus `AppStartScreen` in `lib/app/router/app_router.dart`; `lib/app/widgets/entry_page.dart` is a shared page shell, not a screen) was matched to frames S01 to S25 and compared for colours (the HTML's haq-* tokens), text, top bar and heading row, and bottom navigation with its selected tab. The table is in "Full check" above.
+- **Moves to `quarantine/unmatched/`:** none. Three screens match no frame, but each is the only screen for a flow the app needs, so moving them would break sign-up and account handling rather than only the look. They are kept in place until the owner decides:
+  - `lib/features/account/presentation/account_screen.dart` (the Account page): the only screen for a failed account check, inactive or suspended accounts, and the sign-up choice confirmation. Only its Citizen and Lawyer choice relates to S01's role cards. Without it, a new sign-up and these accounts would have no screen.
+  - `lib/features/lawyer_application/presentation/lawyer_application_screen.dart`: the citizen's lawyer application (licence number, bar council, pending or rejected status). It is the applicant side of the fields S12 reviews and the only way to submit a licence.
+  - `AppStartScreen` in `lib/app/router/app_router.dart`: the launch and loading screen at `/`. It is not a separate file, and the router needs it.
+- **Fixed (presentation only, no behaviour change):** Send Request (S18) and Report Lawyer (S20): branded top bar and heading row with the existing titles. License Review (S12): branded top bar and heading row. Sign in (S01): branded top bar. Theme: primary colour and page backgrounds.
+- **Already correct:** all three bottom bars (citizen, lawyer, and the lawyer profile's own bar) are Material `NavigationBar`s with icons above labels. HaqPalette matches the HTML tokens in light and dark.
+- **Frames without a screen of their own:** S09 (GPS "Nearby Lawyers", replaced by S14 and S24 since location is not used), S15 (the directory's filter sheet), S21 to S25 (states inside the lawyer requests, Ask Rights, directory and request screens).
+
+### 2026-12-22 Routing fixes: sign-in landing, rechecks and Profile from History (committed as `50be00b`)
+
+- **Status:** Built after the reinstall device check; committed as `50be00b` after owner approval. Owner decisions: start with the routing fixes; open Profile from the History tab.
 - **Sign-in landing (device check failure 1):** while the account loads, the app now waits on the start screen (`/`) instead of `/account`. A fresh sign-in therefore opens the role landing (Citizen: Find a lawyer) instead of staying on the Account holding page. Account still shows a failed account check (error, Try again, Sign out) and restricted or unresolved accounts.
 - **Rechecks keep the screen:** returning to the app, and a change in the same session (a registration choice used or expired), now recheck the account without the loading state. The user stays on the current screen; the router moves them only if the new status no longer allows it. Try again on the lawyer application and on Profile, and the refresh after an application submit, work the same way, so the application then shows its pending status. `retry()` (Account Try again, consent) still reloads from the start.
 - **Registration choice:** after "Confirm and continue", a citizen-role account that chose Lawyer opens the lawyer application. Any other choice, and "Discard choice", opens the home screen the router picks. No role, application or hosted data is changed.
