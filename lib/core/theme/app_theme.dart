@@ -8,10 +8,18 @@ abstract final class AppTheme {
   static final ThemeData dark = _buildTheme(Brightness.dark);
 
   static ThemeData _buildTheme(Brightness brightness) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: forestGreen,
-      brightness: brightness,
-    ).copyWith(secondary: antiqueGold);
+    final light = brightness == Brightness.light;
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: forestGreen,
+          brightness: brightness,
+        ).copyWith(
+          secondary: antiqueGold,
+          // The design's green (haq-green, haq-greenDark), the same values as
+          // HaqPalette.green. The seed alone gives a lighter tone, so default
+          // buttons and links did not match the screens that set it by hand.
+          primary: light ? forestGreen : const Color(0xFF67C49E),
+        );
 
     return ThemeData(
       fontFamily: 'Inter',
@@ -19,9 +27,10 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       brightness: brightness,
       useMaterial3: true,
-      scaffoldBackgroundColor: brightness == Brightness.light
-          ? const Color(0xFFF7F8F6)
-          : const Color(0xFF101714),
+      // The design's page backgrounds (haq-bg, haq-bgDark).
+      scaffoldBackgroundColor: light
+          ? const Color(0xFFF5F7F5)
+          : const Color(0xFF0C1411),
     );
   }
 }
