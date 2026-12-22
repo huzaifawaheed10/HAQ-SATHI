@@ -36,13 +36,15 @@ LawyerApplication pendingApplication() => LawyerApplication(
   submittedAt: _submitted,
 );
 
-LawyerApplication rejectedApplication(String reason) => LawyerApplication(
-  status: ApplicationStatus.rejected,
-  license: 'SYNTHETIC-LICENSE-1',
-  barCouncil: 'SYNTHETIC BAR',
-  rejectionReason: reason,
-  submittedAt: _submitted,
-);
+LawyerApplication rejectedApplication(String reason, {DateTime? reviewedAt}) =>
+    LawyerApplication(
+      status: ApplicationStatus.rejected,
+      license: 'SYNTHETIC-LICENSE-1',
+      barCouncil: 'SYNTHETIC BAR',
+      rejectionReason: reason,
+      submittedAt: _submitted,
+      reviewedAt: reviewedAt,
+    );
 
 void main() {
   late FakeCitizenSession auth;
@@ -85,6 +87,8 @@ void main() {
     expect(find.text('Pending review'), findsOneWidget);
     expect(find.text('Submitted'), findsOneWidget);
     expect(find.text('2 Jan 2099'), findsOneWidget);
+    // Not reviewed yet: the server sends no review date, so none is shown.
+    expect(find.text('Reviewed'), findsNothing);
     expect(
       find.text('Your application is pending administrator review.'),
       findsOneWidget,
@@ -105,6 +109,8 @@ void main() {
 
     expect(find.text('Rejected'), findsOneWidget);
     expect(find.text('2 Jan 2099'), findsOneWidget);
+    // This response has an empty review date, so no review row is shown.
+    expect(find.text('Reviewed'), findsNothing);
     expect(find.text('Reason for rejection'), findsOneWidget);
     expect(find.text('Synthetic: the license is unclear.'), findsOneWidget);
     expect(
@@ -114,6 +120,28 @@ void main() {
     await tapText(tester, 'Correct your details');
     expect(find.text('STUB $lawyerApplicationPath'), findsOneWidget);
     expect(apps.submissions, 0);
+  });
+
+  testWidgets('the review date shows when the server sends one', (
+    tester,
+  ) async {
+    auth.status = citizenWith(LawyerApplicationStatus.rejected);
+    apps.current = rejectedApplication(
+      'Synthetic: the license is unclear.',
+      // Midday UTC, so the shown date is the same in every time zone.
+      reviewedAt: DateTime.utc(2099, 1, 5, 12),
+    );
+    await open(tester);
+
+    expect(find.text('Submitted'), findsOneWidget);
+    expect(find.text('2 Jan 2099'), findsOneWidget);
+    expect(find.text('Reviewed'), findsOneWidget);
+    expect(find.text('5 Jan 2099'), findsOneWidget);
+    // The review row comes after the submission row.
+    expect(
+      tester.getTopLeft(find.text('Reviewed')).dy,
+      greaterThan(tester.getTopLeft(find.text('Submitted')).dy),
+    );
   });
 
   testWidgets('a failed read offers a retry without private detail', (
@@ -135,7 +163,7 @@ void main() {
   });
 
   testWidgets(
-    'the status route opens in narrow Urdu dark mode with large text',
+    'a rejected applicant lands on the status in narrow Urdu dark mode',
     (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
@@ -149,7 +177,10 @@ void main() {
         tester.platformDispatcher.clearTextScaleFactorTestValue();
       });
       auth.status = citizenWith(LawyerApplicationStatus.rejected);
-      apps.current = rejectedApplication('Synthetic: the license is unclear.');
+      apps.current = rejectedApplication(
+        'Synthetic: the license is unclear.',
+        reviewedAt: DateTime.utc(2099, 1, 5, 12),
+      );
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -165,13 +196,19 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // The real router lets this citizen open the status page.
-      ProviderScope.containerOf(tester.element(find.byType(HaqSathiApp)))
-          .read(appRouterProvider)
-          .push(lawyerApplicationStatusPath);
-      await tester.pumpAndSettle();
+      // The real router opens the status as this applicant's home screen.
+      expect(
+        ProviderScope.containerOf(tester.element(find.byType(HaqSathiApp)))
+            .read(appRouterProvider)
+            .routerDelegate
+            .currentConfiguration
+            .uri
+            .path,
+        lawyerApplicationStatusPath,
+      );
 
       final chip = find.text('مسترد');
+      expect(find.text('جائزے کی تاریخ'), findsOneWidget);
       expect(chip, findsOneWidget);
       expect(Directionality.of(tester.element(chip)), TextDirection.rtl);
       expect(Theme.of(tester.element(chip)).brightness, Brightness.dark);
