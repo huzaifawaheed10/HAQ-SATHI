@@ -7,27 +7,73 @@ final citizenHistoryRepositoryProvider = Provider<CitizenHistoryRepository>(
   (ref) => CitizenHistoryRepository(ref.watch(supabaseClientProvider)),
 );
 
-class CitizenHistoryItem {
-  const CitizenHistoryItem(
-    this.title,
-    this.status, {
-    this.updates = const [],
+/// A question the citizen saved from Ask Rights.
+class SavedQuestion {
+  const SavedQuestion(
+    this.question, {
+    this.askedAt,
+    this.articleNos = const [],
+  });
+  final String question;
+  final DateTime? askedAt;
+
+  /// Constitution article numbers matched when the question was saved.
+  final List<String> articleNos;
+}
+
+/// A consultation request the citizen sent to a lawyer.
+class SentRequest {
+  const SentRequest(this.description, this.status, {this.purpose, this.sentAt});
+  final String description;
+
+  /// sent, accepted, declined or cancelled.
+  final String status;
+
+  /// emergency, legal_issue or consultation.
+  final String? purpose;
+  final DateTime? sentAt;
+}
+
+/// An update the lawyer chose to show the client.
+class CaseUpdate {
+  const CaseUpdate(this.body, {this.postedAt});
+  final String body;
+  final DateTime? postedAt;
+}
+
+/// A case a lawyer shared with the citizen.
+class SharedCase {
+  const SharedCase({
+    required this.title,
+    required this.court,
+    required this.stage,
+    required this.progressPercent,
     this.hearingAt,
+    this.updates = const [],
     this.withdrawn = false,
   });
   final String title;
-  final String status;
-  final List<String> updates;
-  final String? hearingAt;
+  final String court;
+
+  /// filed, hearing, evidence, arguments, judgment or closed.
+  final String stage;
+  final int progressPercent;
+  final DateTime? hearingAt;
+
+  /// Newest first.
+  final List<CaseUpdate> updates;
   final bool withdrawn;
 }
 
 class CitizenHistory {
   const CitizenHistory(this.questions, this.requests, this.cases);
-  final List<CitizenHistoryItem> questions;
-  final List<CitizenHistoryItem> requests;
-  final List<CitizenHistoryItem> cases;
+  final List<SavedQuestion> questions;
+  final List<SentRequest> requests;
+  final List<SharedCase> cases;
 }
+
+DateTime? _time(Object? value) =>
+    value is String ? DateTime.tryParse(value) : null;
 
 class CitizenHistoryRepository {
   CitizenHistoryRepository(this.client);
@@ -53,14 +99,14 @@ class CitizenHistoryRepository {
     final questions = await read(
       client
           .from('question_history')
-          .select('question')
+          .select('question,matched_article_nos,created_at')
           .eq('citizen_id', owner)
           .order('created_at', ascending: false),
     );
     final requests = await read(
       client
           .from('consultation_requests')
-          .select('description,status')
+          .select('description,status,purpose,created_at')
           .eq('citizen_id', owner)
           .order('created_at', ascending: false),
     );
@@ -73,7 +119,7 @@ class CitizenHistoryRepository {
           .eq('citizen_id', owner)
           .order('shared_at', ascending: false),
     );
-    final sharedCases = <CitizenHistoryItem>[];
+    final sharedCases = <SharedCase>[];
     for (final r in cases) {
       final updates = await read(
         client
@@ -84,26 +130,45 @@ class CitizenHistoryRepository {
             .order('posted_at', ascending: false),
       );
       sharedCases.add(
-        CitizenHistoryItem(
-          r['title'] as String,
-          '${r['court']} · ${r['stage']} · ${r['progress_percent']}%',
+        SharedCase(
+          title: r['title'] as String,
+          court: r['court'] as String,
+          stage: r['stage'] as String,
+          progressPercent: (r['progress_percent'] as num?)?.toInt() ?? 0,
+          hearingAt: _time(r['hearing_at']),
           updates: updates
-              .map((u) => '${u['posted_at']}\n${u['body']}')
+              .map(
+                (u) => CaseUpdate(
+                  u['body'] as String,
+                  postedAt: _time(u['posted_at']),
+                ),
+              )
               .toList(growable: false),
-          hearingAt: r['hearing_at'] as String?,
           withdrawn: r['withdrawn_at'] != null,
         ),
       );
     }
     return CitizenHistory(
       questions
-          .map((r) => CitizenHistoryItem(r['question'] as String, ''))
+          .map(
+            (r) => SavedQuestion(
+              r['question'] as String,
+              askedAt: _time(r['created_at']),
+              articleNos: [
+                for (final number
+                    in (r['matched_article_nos'] as List?) ?? const [])
+                  '$number',
+              ],
+            ),
+          )
           .toList(growable: false),
       requests
           .map(
-            (r) => CitizenHistoryItem(
+            (r) => SentRequest(
               r['description'] as String,
               r['status'] as String,
+              purpose: r['purpose'] as String?,
+              sentAt: _time(r['created_at']),
             ),
           )
           .toList(growable: false),
