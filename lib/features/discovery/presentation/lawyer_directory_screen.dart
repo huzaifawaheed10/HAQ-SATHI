@@ -204,8 +204,29 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
         ),
         const SizedBox(height: 12),
         if (state.isLoading) ...[
-          const LinearProgressIndicator(),
-          Text(text.directoryLoading),
+          // Design frame S23: placeholder lawyer cards and a note while the
+          // directory loads.
+          Text(
+            text.directoryLoading,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: HaqPalette.of(context).mute,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _Pulse(
+            child: Column(
+              children: [
+                for (var i = 0; i < 5; i++)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 10),
+                    child: _LawyerCardPlaceholder(),
+                  ),
+              ],
+            ),
+          ),
+          const _LoadingNote(),
         ] else if (state.hasError) ...[
           EntryCard(child: Text(text.directoryError)),
           OutlinedButton(
@@ -258,6 +279,119 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// A lawyer card's shape with no content (design frame S23).
+class _LawyerCardPlaceholder extends StatelessWidget {
+  const _LawyerCardPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final line = HaqPalette.of(context).line;
+    Widget bar(double widthFactor, double height) => FractionallySizedBox(
+      widthFactor: widthFactor,
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: line,
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+    );
+    return ExcludeSemantics(
+      child: EntryCard(
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: line,
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  bar(0.75, 10),
+                  const SizedBox(height: 8),
+                  bar(0.5, 8),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Fades [child] in and out, or holds it still when the system asks for
+/// reduced motion.
+class _Pulse extends StatefulWidget {
+  const _Pulse({required this.child});
+  final Widget child;
+
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
+  late final controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+    lowerBound: 0.5,
+    value: 1,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      controller
+        ..stop()
+        ..value = 1;
+    } else if (!controller.isAnimating) {
+      controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: controller, child: widget.child);
+}
+
+/// The frame's mint note under the placeholders.
+class _LoadingNote extends StatelessWidget {
+  const _LoadingNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = HaqPalette.of(context);
+    final ur = Localizations.localeOf(context).languageCode == 'ur';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: p.mint,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        ur
+            ? 'عموماً چند سیکنڈ لگتے ہیں۔ انتظار کے دوران آپ اپنے حقوق پڑھ سکتے ہیں۔'
+            : 'This usually takes a few seconds. You can still read your rights while you wait.',
+        style: TextStyle(color: p.green, fontWeight: FontWeight.w500),
+      ),
     );
   }
 }
