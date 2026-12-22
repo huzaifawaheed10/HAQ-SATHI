@@ -1,0 +1,96 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/entry_page.dart';
+import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
+import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../support/feature_test_harness.dart';
+import '../../support/profile_fakes.dart';
+
+class _Cases implements LawyerWorkRepository {
+  _Cases(this.items);
+
+  final List<LawyerWorkItem> items;
+
+  @override
+  SupabaseClient get client => throw UnimplementedError('Not used in tests');
+
+  @override
+  Future<void> decide(String owner, String requestId, bool accept) async {}
+
+  @override
+  Future<List<LawyerWorkItem>> load(
+    String owner, {
+    required bool cases,
+  }) async => items;
+}
+
+const _verifiedLawyer = AccountStatus(
+  role: AccountRole.lawyer,
+  isActive: true,
+  lawyerStatus: LawyerApplicationStatus.verified,
+  requiredConsentVersion: 'privacy-safety-v1',
+  hasCurrentConsent: true,
+);
+
+void main() {
+  late FakeCitizenSession auth;
+
+  setUp(() {
+    auth = FakeCitizenSession()..status = _verifiedLawyer;
+  });
+  tearDown(() => auth.events.close());
+
+  testWidgets('case cards and the lines below them are 12 px apart', (
+    tester,
+  ) async {
+    await pumpFeature(
+      tester,
+      screen: const LawyerWorkScreen(cases: true),
+      overrides: [
+        ...signedInOverrides(auth),
+        lawyerWorkRepositoryProvider.overrideWithValue(
+          _Cases(const [
+            LawyerWorkItem(
+              id: 'c1',
+              title: 'Synthetic case one',
+              status: 'filed',
+            ),
+            LawyerWorkItem(
+              id: 'c2',
+              title: 'Synthetic case two',
+              status: 'hearing',
+            ),
+          ]),
+        ),
+      ],
+    );
+
+    Rect card(String title) => tester.getRect(
+      find.ancestor(of: find.text(title), matching: find.byType(EntryCard)),
+    );
+    final first = card('Synthetic case one');
+    final second = card('Synthetic case two');
+    final hearings = tester.getRect(find.text('Upcoming hearings'));
+    // Each card has its own notes; the last one is under Upcoming hearings.
+    final hearingsNote = tester.getRect(find.text('Not connected yet').last);
+    final shared = tester.getRect(
+      find.text(
+        'Shared-case changes are unavailable until withdrawal is supported.',
+      ),
+    );
+    final newCase = tester.getRect(
+      find.widgetWithText(FilledButton, '+ New Case'),
+    );
+
+    expect(second.top - first.bottom, moreOrLessEquals(12, epsilon: 0.01));
+    expect(hearings.top - second.bottom, moreOrLessEquals(12, epsilon: 0.01));
+    expect(
+      shared.top - hearingsNote.bottom,
+      moreOrLessEquals(12, epsilon: 0.01),
+    );
+    expect(newCase.top - shared.bottom, moreOrLessEquals(12, epsilon: 0.01));
+  });
+}

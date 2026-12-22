@@ -246,12 +246,20 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       ),
   ];
 
+  /// Each block is followed by the 12 px gap this screen leaves below a card
+  /// (the Requests empty state), so the last gap sits above "+ New Case".
+  /// Upcoming hearings keeps its note directly below it.
   List<Widget> _caseSection(List<LawyerWorkItem> items, bool ur) => [
     if (items.isEmpty)
       Text(_pick(ur, 'No cases yet.', 'ابھی کوئی مقدمہ نہیں۔')),
     for (final item in items) _CaseCard(item: item),
-    Text(_pick(ur, 'Upcoming hearings', 'آنے والی سماعتیں')),
-    const HaqNotConnectedNote(),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(_pick(ur, 'Upcoming hearings', 'آنے والی سماعتیں')),
+        const HaqNotConnectedNote(),
+      ],
+    ),
     Text(
       _pick(
         ur,
@@ -259,7 +267,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
         'شیئر شدہ مقدمے میں تبدیلی فی الحال دستیاب نہیں۔',
       ),
     ),
-  ];
+  ].expand((block) => [block, const SizedBox(height: 12)]).toList();
 }
 
 /// Read-only identity from the lawyer's existing profile. Availability toggles are left out.
