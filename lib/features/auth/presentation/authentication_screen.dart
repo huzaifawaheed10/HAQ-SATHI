@@ -41,6 +41,8 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
     final abandoned = auth is AuthenticationProviderAbandoned;
     return EntryPage(
       title: text.appTitle,
+      // The design's sign-up frame (S01) has the wordmark and language pill.
+      brandedAppBar: true,
       children: [
         Text(
           text.signInTitle,
