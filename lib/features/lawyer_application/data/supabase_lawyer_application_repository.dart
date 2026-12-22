@@ -64,16 +64,19 @@ final class SupabaseLawyerApplicationRepository
     final license = row['submitted_license'];
     final council = row['bar_council'];
     final reason = row['rejection_reason'];
-    // The same RPC already returns the submission time; a value that is
-    // present but not a timestamp is malformed, like any other field.
+    // The same RPC already returns the submission and review times; a value
+    // that is present but not a timestamp is malformed, like any other field.
     final submitted = row['submitted_at'];
     final submittedAt = submitted is String
         ? DateTime.tryParse(submitted)
         : null;
+    final reviewed = row['reviewed_at'];
+    final reviewedAt = reviewed is String ? DateTime.tryParse(reviewed) : null;
     if (license is! String ||
         council is! String ||
         reason is! String? ||
         (submitted != null && submittedAt == null) ||
+        (reviewed != null && reviewedAt == null) ||
         (status == ApplicationStatus.rejected &&
             (reason == null || reason.trim().isEmpty)) ||
         (status == ApplicationStatus.pending && reason != null)) {
@@ -85,6 +88,7 @@ final class SupabaseLawyerApplicationRepository
       barCouncil: council,
       rejectionReason: reason,
       submittedAt: submittedAt,
+      reviewedAt: reviewedAt,
     );
   }
 

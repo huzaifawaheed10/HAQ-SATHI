@@ -89,6 +89,24 @@ void main() {
     ];
     await expectLater(repository.load('test-user'), throwsFormatException);
   });
+  test('the review time is read when the server sends one', () async {
+    Map<String, dynamic> rejected(Object? reviewedAt) => {
+      'status': 'rejected',
+      'submitted_license': 'test',
+      'bar_council': 'test',
+      'rejection_reason': 'Correct details',
+      'submitted_at': '2099-01-02T12:00:00+00:00',
+      'reviewed_at': reviewedAt,
+    };
+    response = [rejected('2099-01-05T08:30:00+00:00')];
+    final result = await repository.load('test-user');
+    expect(result?.reviewedAt, DateTime.utc(2099, 1, 5, 8, 30));
+    expect(result?.reviewedAt?.isUtc, isTrue);
+    response = [rejected(null)];
+    expect((await repository.load('test-user'))?.reviewedAt, isNull);
+    response = [rejected('not a time')];
+    await expectLater(repository.load('test-user'), throwsFormatException);
+  });
   test('multiple rows and malformed records fail closed', () async {
     response = [<String, Object?>{}, <String, Object?>{}];
     await expectLater(repository.load('test-user'), throwsFormatException);
