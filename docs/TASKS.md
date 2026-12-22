@@ -1,5 +1,49 @@
 # Implementation roadmap and progress
 
+## Remaining work
+
+Updated 2026-12-23. Items marked done are finished and committed, with the commit named; the others have not been started, unless their text says what part is done. Sizes are rough: **small** is one screen and app code only; **medium** is app work on backend functions that already exist, or one new database function; **large** is new backend storage or rules across several screens.
+
+### Build (not built yet)
+
+- **Voice notes (large).** FR-20's optional voice note on a case, a "Could have" in the PRD. Case cards show it as "Not connected yet". Voice-note storage is deferred by owner decision, so the storage and cost decision comes first; then a storage bucket with RLS, recording and playback.
+- **New Case saving (medium).** "+ New Case" checks the form but cannot save it: the app's only case repository (`NotConnectedLawyerCaseRepository`) answers every save with "Saving cases is not connected yet". The backend function `create_case` exists. Until this is built, no case can be created from the app, so case cards cannot be checked on the phone.
+- **Case updates (medium).** "Quick case update" and "Move to next stage" on case cards are "Not connected yet". The backend functions exist (`post_case_update`, `advance_case_stage`), and the citizen's History already shows updates marked visible to the client. Stage moves on a shared case wait for the case-sharing withdrawal rule ("Shared-case changes are unavailable until withdrawal is supported").
+- **Distance sorting (large).** FR-15, FR-31 and FR-33: sort and filter lawyers by distance from the device or a chosen city, using the city centre when a lawyer has no office pin. The owner's rules come first (source, fallback, radius, sorting, unknown distance). Citizen GPS must not be stored, and only four city names are source-checked, as provisional choices.
+- **Admin KPIs (medium).** Six of the seven "Not connected yet" figures on Admin Overview (open reports, verified lawyers, verified lawyers by city, questions asked, questions this week, requests by status) need a new admin-only database function. The seventh, "Most searched articles", has no data source because searches are not logged, so it needs a decision.
+- **Reports actions (medium).** Reports & Content (Screen 9) runs on a stub repository: the list is empty, and Suspend Lawyer and Dismiss show "This action is not connected yet". `admin_resolve_report` exists. The work is the admin report read, the action wiring and tests, plus one synthetic report in the dev project for a phone check (a hosted write that needs owner approval).
+- **Phone-share switch (owner decision, then medium).** Send Request and the lawyer's Accept keep phone sharing off, because the withdrawal rule is undecided. After the decision: the switch on both sides, the withdraw action (`withdraw_my_phone_sharing` exists) and showing the number after acceptance.
+
+### Fix
+
+- **Licence count plural: done, committed as `9aaceae`.** "1 application pending" and "N applications pending", from the ARB files in English and Urdu. Tests and the phone check are done (see "Small text fixes" below).
+- **Cases tab spacing: done, committed as `a488de0`.** A 12 px gap between each block and between case cards. Tests and the phone check are done (same entry).
+- **Requests tab card spacing: done, committed as `f021479`.** Request cards are 12 px apart, the same gap as the Cases tab, and the "Verified Advocate" card has a 12 px gap below it, so it no longer touches "No requests yet". Two widget tests fail without the change and pass with it (see "Requests tab spacing, offline and retry tests" below). In the phone test the gap below "Verified Advocate" measured 12 dp; the gap between request cards was not checked there, as the lawyer test account has no requests.
+- **Emergency guide contact error has no "Try again" button (small), not started.** When the saved emergency contact cannot be loaded, the guide says "Try again" but has no button for it. Found by the offline widget test; the screen was not changed.
+- **History's retry button says "Retry" (small), not started.** When History cannot load, its button reads "Retry", while the other screens' retry buttons use the app's shared `retry` string, "Try again". The Urdu, "دوبارہ کوشش کریں", is the same in both. History has its own English and Urdu text in `citizen_history_screen.dart`; the lawyer Requests and Cases screen (`lawyer_work_screen.dart`) also says "Retry". History's widget test taps "Retry", so the test changes with the fix. Found while adding that test; not changed.
+- **Urdu account header on Profile & Settings: done, committed as `06e8a07`.** In Urdu, "شہری" no longer runs into "گوگل کے ذریعے سائن ان" under it; English is unchanged. Tested and re-checked on the phone (see "Phone-test fixes" below).
+- **Screens jumping to home on a session refresh: done, committed as `06e8a07`.** Supabase's hourly token refresh sent the open screen to the start screen and then home; it was seen as the Profile & Settings theme-switch failure, but the theme was not the cause. The screen in use now stays (same entry).
+- **New Case Back closing the app: done, committed as `ce4cab4`.** New Case opens over Cases, so Back returns there. With any entry, Back and Cancel ask "Discard this case?" first (same entry).
+- **New Case bottom tabs leave without asking (small), not started.** With entries in the form, the tab bar still leaves New Case at once. Found while fixing Back; not changed.
+- **New Case keyboard opens again after the pickers (small), not started.** After the date picker closed, and again after the time picker, the keyboard opened on the last text field ("Court / place") and covered the date and time rows until it was closed. Seen in the phone test (`build/logs/phone_test_2026-12-22.md`, "Other observations"); not changed.
+- **Requests "Verified Advocate" card arrives late on a fresh start (small), not started.** Right after the app was reopened, "No requests yet" showed first; the card appeared above it a moment later and moved the list down once. Seen in the phone test (same report); not changed.
+- **Tab tap lost after reopening the app (size not known), not started.** A tap on the lawyer Profile tab about 4 s after the app was reopened left the screen on Requests; a second tap a few seconds later opened Profile. The cause is not known: the landing redirect at start-up may replace the tab change, or the tap may have come during the debug build's slow start-up. Seen once in the phone test (same report); not changed.
+- **Admin "Recent activity" shows the raw action name (small), not started.** An entry reads "lawyer application approve" rather than a sentence such as "Lawyer application approved". A fix needs English and Urdu text for each action name, and the Urdu needs review. Seen in the phone test (same report); not changed.
+- **Admin "Overview" segment label smaller in portrait (small), not started.** In portrait, "Overview" is shrunk to fit and drawn smaller than "Licenses", "Reports" and "Content"; in landscape all four are the same size. Seen in the phone test (same report); not changed.
+- **Draft legal content in every build: release blocker, not started.** `assets/content/articles_draft_UNREVIEWED.json` is bundled in every build, against AGENTS.md's rule that only approved legal content is bundled. The app reads it in debug builds only, but the file is inside every APK. It must be removed or gated before release.
+
+### Check (still open)
+
+- **Rejected application:** the status screen's rejected state and its "Reviewed" date. Needs a rejected application in the dev project, a hosted write for the owner to approve. Rejecting the owner's own pending application keeps that account a citizen; approving it would make it a lawyer.
+- **Plural for 2 or more:** the Licenses tab with two or more pending applications. Needs a second pending application (another test account submitting one, a hosted write).
+- **Case cards:** case cards and their 12 px gap on the phone. The lawyer test account has no cases, and "+ New Case" cannot save one yet (see "New Case saving" above). After that is built, adding a case is a hosted write for the owner to approve.
+- **Urdu:** the changed screens and the status screen in Urdu ("1 درخواست زیرِ جائزہ", the Cases tab right to left). The language is a setting stored on the phone; switch it back afterwards.
+- **Offline: widget tests done; phone check not done.** Widget tests cover the offline banner, Ask Rights with the bundled articles (list and search), the Emergency guide when the saved contact cannot be loaded, and the error and retry states of Find a lawyer, History and Ask Rights (see "Requests tab spacing, offline and retry tests" below). The app has not been run on the phone with no connection: turning the network off would drop the wireless debugging connection.
+- **Older Android:** Android 7 to 10 (API 24–29), which the build supports (minSdk 24), including the location listener used before Android 11. No such phone is connected, and no emulator image is installed.
+- **Urdu copy review:** not done; reviewed Urdu is a release gate. No review of the app's Urdu is recorded. All 251 Urdu strings added since the screen-by-screen rebuild are now listed as unreviewed: 63 in the slice notes and 188 in "Unreviewed Urdu: strings not listed before" below. The phone-test fixes added 3 more, listed in their entry.
+- **Legal review of the rights text:** needed before release. The Ask Rights articles and their English and Urdu summaries are unreviewed drafts, and so are the Emergency guide steps, which carry the same draft label.
+- **Live checks with several accounts:** not done. A citizen and a lawyer signed in at the same time (for example, a citizen's request reaching the lawyer), and admin actions seen by a citizen (for example, an approval or rejection reaching the applicant). These need hosted writes and a second device or session.
+
 ## Discovery design review (2026-12-20)
 
 - Reviewed the sole `design/` file. Frames 09, 14, 15 and 17 govern the
@@ -1057,6 +1101,299 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Not verified on the phone:** the rejected landing and the review row (a rejection needs an administrator's decision, which was not allowed here), and Urdu.
 - **Unreviewed Urdu (my translation):** "جائزے کی تاریخ" (Reviewed).
 - **Commits:** `67a66f3` review date data, `3297767` landing, `08f75a1` review date on the status screen; this entry is the fourth. Each area was staged on its own, with `git diff --cached --stat` shown first. Not pushed.
+
+### 2026-12-22 Small text fixes: licence count plural and Cases tab spacing
+
+- **Scope:** owner's request: two small text fixes, with no behaviour change and no other screen changed. Committed later as `9aaceae` (licence count) and `a488de0` (Cases tab spacing); not pushed.
+- **Licence count (admin Licenses tab):** "1 applications pending" now reads "1 application pending"; other counts read "N applications pending". The text comes from a new plural string, `adminApplicationsPending`, in `lib/l10n/app_en.arb` and `app_ur.arb`, in the same `=1`/`other` form as the existing year strings. `flutter gen-l10n` regenerated `lib/l10n/generated/`, which gained only this string. The Urdu plural ("درخواستیں زیرِ جائزہ") is the screen's earlier text, moved unchanged. The loading text is unchanged.
+- **Cases tab spacing:** each block on the Cases tab ("No cases yet." or each case card, Upcoming hearings with its "Not connected yet" note, and the shared-case note) is now followed by a 12 px gap. That is the gap this screen leaves below the Requests empty-state card and the app's usual gap between cards, so the last gap sits above "+ New Case". Case cards touched each other before and are now 12 px apart. The Requests tab is unchanged: its request cards, and its "Verified Advocate" and "No requests yet" cards, still touch.
+- **Tests (2 new, 1 changed):** new `test/features/lawyer_profile/lawyer_cases_tab_test.dart`: with two case cards, the gaps between the cards, from the second card to Upcoming hearings, from its note to the shared-case note, and from there to "+ New Case" are each 12 px. A new plural test in `admin_overview_screen_test.dart` covers 1 and 2, in English and Urdu. The Licenses link test there expected the old "1 applications pending" and now expects "1 application pending". Before the fix, the spacing test measured 0 px between the cards and both licence tests failed.
+- **Verification:** `dart format` on the 7 changed and new Dart files: 2 changed (new lines), then 0. `flutter analyze`: No issues found. `flutter test -j 8`: 329 passed, 1 skipped (the development pin check), 0 failed.
+- **Phone:** debug APK built with the local config file and installed with `adb install -r`. Google's account chooser was used by position only, as in the role check. Gestures were taps, apart from two scroll swipes on Profile & Settings to reach the owner's Sign out and two in the chooser to reach the admin entry. Admin test account, Licenses tab: "1 application pending" (`build/design_audit/device_check/small_fixes/admin_licenses.png`). Lawyer test account, Cases tab with no cases: "No cases yet.", Upcoming hearings with its note, the shared-case note and "+ New Case", each 12 dp apart (`small_fixes/lawyer_cases.png`). Nothing was approved, rejected, accepted, declined, marked paid or submitted. The owner account was signed back in afterwards and opened on its status screen.
+- **Not verified on the phone:** two or more pending applications (the plural), case cards (this lawyer has no cases) and Urdu; these are covered by widget tests only.
+- **Unreviewed Urdu (my translation):** "1 درخواست زیرِ جائزہ" (1 application pending), the singular of the existing "درخواستیں زیرِ جائزہ".
+
+### 2026-12-22 Requests tab spacing, offline and retry tests
+
+- **Scope:** owner's request: the Requests tab spacing, offline and error checks with widget tests only, and a check of the Urdu list. No other screen was changed. Not installed on the phone in this slice. Committed later as `f021479` (Requests spacing and its tests) and `0149d0b` (the offline and retry tests); not pushed.
+- **Requests tab spacing (`lawyer_work_screen.dart`):** request cards are now 12 px apart, the same gap as on the Cases tab, and the "Verified Advocate" card has a 12 px gap below it, so it no longer touches "No requests yet". The gap is part of the card, so there is no extra space when the card is hidden; when there are requests, it also sits between the card and the filter buttons. Unchanged: the filter buttons still touch the first request card, the last card still touches the counts line, and the lines below it have no gaps. The Cases tab is unchanged.
+- **Tests (5 new):**
+  - `test/features/lawyer_profile/lawyer_requests_tab_test.dart` (new file, 2 tests): "Verified Advocate" to "No requests yet" is 12 px; two request cards are 12 px apart, and so are the card and the filter buttons. Before the change both tests failed, measuring 0.0 px; after it, both pass.
+  - Offline Ask Rights with the bundled draft articles, not a fake (`ask_rights_offline_state_test.dart`): the offline banner and the articles show, and searching "magistrate" keeps article 10 and hides article 9.
+  - Offline Emergency guide, with the saved-contact load failing as it does with no network (`emergency_guide_screen_test.dart`): the steps, "Keep a record", both helplines and the danger note still show; the contact error shows and the SMS button is hidden.
+  - History error and retry (`citizen_history_screen_test.dart`): a failing load shows "Unable to load history."; "Retry" loads once more and shows the case.
+  - Already covered, so no test was added: Find a lawyer ("failure and retry show an empty state without private error details" in `lawyer_directory_widget_test.dart`) and Ask Rights ("error offers retry that reloads the content" in `ask_rights_screen_test.dart`). The offline banner copy, the hidden Find a lawyer entry and the Urdu offline copy were already tested in `ask_rights_offline_state_test.dart`.
+- **Found, not changed:** the Emergency guide's contact error ("Your emergency contact could not be loaded. Try again.") has no Try again button, and the guide does not read the connection state. History's retry button says "Retry", not "Try again".
+- **Verification:** `dart format` on the 5 changed and new Dart files: 1 changed. `flutter analyze`: No issues found. `flutter test -j 8`: 334 passed, 1 skipped (the development pin check), 0 failed. Debug APK built with `flutter build apk --debug --dart-define-from-file=supabase.local.json`; its SHA-256 is `fbcd353735ff9934132aa4ba4ca3047f54d9a99e625495a3c6b756e0b38e13c9`, saved in `build/logs/requests_spacing.txt`. The APK was not installed.
+- **Not verified on the phone:** the Requests spacing and the offline behaviour. The phone's network was left on, because the wireless debugging connection depends on it.
+- **Unreviewed Urdu:** no new Urdu text.
+
+### 2026-12-22 Phone-test fixes: Urdu account header, session refresh, New Case Back
+
+- **Scope:** owner's request: fix the three failures of the phone test (C11, C14, L7) one at a time, test each, and re-test them on the phone. Committed later as `06e8a07` (C11 and C14) and `ce4cab4` (L7); not pushed. Full report: `build/logs/phone_fix_2026-12-22.md`.
+- **C11, Urdu account header (Profile & Settings):**
+  - **Cause:** the two lines under the title ("شہری" over "گوگل کے ذریعے سائن ان") used the theme's fixed line heights, 24 and 16 px. NotoNastaliqUrdu needs 2.5 times its font size, so in Urdu the lines collided.
+  - **Fix:** in Urdu both lines use a line height of 2.5 (`AppTheme.urduLineHeight`); English keeps the theme's heights. Only the screen's own account block (`_Identity`) changed.
+  - **Shared header:** the branded header strip the other screens share (`EntryScreenHeader`) sets no line height and was not changed. In Urdu on the phone, Find a lawyer, Ask Rights, Emergency Guide and Admin Overview show no overlap.
+- **C14, theme switch jumping to home:**
+  - **Cause:** the theme was not the cause; the router is built once and the theme does not rebuild it. Any Supabase auth event, including the hourly token refresh, set the sign-in state back to "starting". The account was then loaded again, the router sent the open screen to the start screen while it loaded, and then to home. On the phone, a refresh happened to land on a theme switch.
+  - **Fix (`authentication_controller.dart`):** a refresh for the user already signed in keeps the signed-in state while it is handled, and the account is rechecked in place. A new sign-in, another user, sign-out and expiry still start afresh.
+- **L7, New Case Back:**
+  - **Cause:** "+ New Case" used `context.go`, so New Case was the only page and Back closed the app.
+  - **Fix:**
+    - "+ New Case" now uses `context.push`, so Back returns to Cases.
+    - On New Case, Back and Cancel leave an empty form at once. With any entry (text, case type, date, time, reminder or Free), they ask "Discard this case?" with "Keep editing" and "Discard", and only Discard leaves.
+    - A saved case returns to Cases, which reloads its list.
+    - With nothing under New Case, leaving opens Cases instead of closing the app.
+  - **Changed with it:** Cancel used to leave at once; it now asks too.
+- **Tests (11 new):**
+  - `session_refresh_test.dart` (new file, 3): a refresh for the signed-in user never passes through "starting"; another user and a new sign-in still do.
+  - `citizen_profile_screen_test.dart` (3):
+    - The Urdu lines are at least the font's height (read from the bundled font) and do not overlap, and English keeps its heights.
+    - Switching Dark mode keeps Profile & Settings open, checked frame by frame.
+    - A session refresh, with a 300 ms account read, keeps Profile & Settings open and rechecks the account once.
+  - `new_case_screen_test.dart` (5, the whole app as a verified lawyer, New Case opened from Cases):
+    - Empty-form Back returns to the same Cases screen without closing the app.
+    - With an entry, Back asks, and Keep editing keeps the text.
+    - With an entry, Discard returns to Cases.
+    - Cancel asks too.
+    - A saved case returns to Cases and reloads the list.
+  - `profile_fakes.dart`: the fake session counts account reads and can delay them.
+  - **Without the fixes, 8 of the 11 fail:**
+    - The Urdu test measured 24.0 px (it needs at least 40).
+    - The same-user refresh tests saw "starting" and the start screen (`/`).
+    - With the old `context.go`, all 5 New Case tests failed.
+  - **The other 3 pass either way:** they check that the fix does not go too far. Another user and a new sign-in still start afresh, and the theme switch was never the cause.
+- **Verification:**
+  - `dart format` on the 9 changed and new Dart files: 2 changed, then 0.
+  - `flutter analyze`: No issues found.
+  - `flutter test -j 8`: 345 passed, 1 skipped (the development config check), 0 failed.
+  - Debug APK built with `flutter build apk --debug --dart-define-from-file=supabase.local.json`: SHA-256 `f56123c29e828d60a7dfe35577e7ce554ff5c2a7fbb807b27b16eca0935bddbf`. Installed with `adb install -r`; the installed copy has the same hash.
+- **Phone (23:09–23:27):** the three test accounts were picked in Google's chooser by position only. Screenshots are in `build/logs/phone_shots/` (`f1_*`, `f2_*`, `f3_*`).
+  - **Owner account, C11:** in Urdu, the account lines no longer overlap; English is unchanged.
+  - **Owner account, C14:** 6 Dark mode switches; Profile & Settings stayed each time.
+  - **Admin test account:** Admin Overview's header in Urdu.
+  - **Lawyer test account, L7:**
+    - Empty-form Back returned to Cases.
+    - With text typed, Back asked; Keep editing kept the text; Discard returned to Cases.
+    - Cancel with a case type chosen asked too.
+    - Nothing was saved, approved, rejected or submitted.
+  - **Logs:** no crash, and no Flutter error.
+  - **At the end:** the owner account is signed in on its "Pending review" status screen, still a Citizen, in English with dark mode on.
+- **Not verified on the phone:** a token refresh, which cannot be triggered on demand (covered by the tests), and saving a case (not connected).
+- **Found, not changed:** the bottom tabs on New Case leave without asking, even with entries.
+- **Unreviewed Urdu (my translations):** "یہ مقدمہ ترک کریں؟" (Discard this case?), "ترمیم جاری رکھیں" (Keep editing), "ترک کریں" (Discard).
+
+### 2026-12-22 Unreviewed Urdu: strings not listed before
+
+- **What was checked:** every Urdu string in the app code (inline text in `lib/` and `lib/l10n/app_ur.arb`, without the generated files) that is new since commit `f97f573`, the last commit before the screen-by-screen rebuild. No review of the app's Urdu is recorded. The per-slice "Unreviewed Urdu" notes start with that rebuild, so it is the baseline. The 264 Urdu strings already in the app at `f97f573` come under the release gate for reviewed Urdu and are not listed one by one.
+- **Result:** 251 Urdu strings are new since then. 63 were already quoted in the slice notes in this file. The other 188 were not quoted, or only inside a longer phrase; some notes name them only as a group, for example "the S18 and S20 steps". They are listed below and are all unreviewed. Nothing was translated or changed: each string is copied from the code, with the English beside it. Placeholders are shown as `{name}`. A string that differs from an older one only by its end punctuation is not counted as new.
+- **Not in this list:** the Urdu summaries in `assets/content/articles_draft_UNREVIEWED.json` (see "Legal review of the rights text" under Remaining work) and the city names in `android/app/src/main/assets/geonames_pk_reviewed_aliases.json`.
+- **The 188 strings, by screen:**
+
+- **Ask Rights (Screen 1)** (`lib/features/rights/presentation/ask_rights_screen.dart`), 16:
+  - "حقوق لوڈ نہیں ہو سکے" ("Rights could not be loaded")
+  - "ابھی کوئی آرٹیکل نہیں" ("No articles yet")
+  - "حقوق کا مواد ابھی دستیاب نہیں۔" ("Rights content is not available yet.")
+  - "کوئی آرٹیکل نہیں ملا" ("No article matches")
+  - "مختصر لفظ لکھیں، جیسے "گرفتاری" یا "police"۔" ("Try a shorter word, such as "arrest" or "police".")
+  - "تلاش صاف کریں" ("Clear search")
+  - "حقوق پوچھیں" ("Ask Rights")
+  - "بتائیں کیا ہوا، یا آرٹیکل تلاش کریں۔" ("Describe what happened, or search an article.")
+  - "ایمرجنسی: پولیس نے کسی کو روکا یا گرفتار کیا" ("Emergency: police stopped or arrested someone")
+  - "ایمرجنسی گائیڈ کھولیں →" ("Open the emergency guide →")
+  - "صورتحال یا آرٹیکل تلاش کریں" ("Search situation or article")
+  - "آرٹیکل نمبر کے مطابق دیکھیں" ("Browse by article")
+  - "خلاصے قانونی جائزے سے پہلے کے مسودے ہیں۔ انہیں قانونی مشورہ نہ سمجھیں۔" ("These summaries are drafts, not legal advice.")
+  - "عموماً چند سیکنڈ لگتے ہیں۔" ("This usually takes a few seconds.")
+  - "اہم الفاظ" ("Keywords")
+  - "بند کریں" ("Close")
+- **Emergency Guide (Screen 2)** (`lib/features/emergency/presentation/emergency_guide_screen.dart`), 13:
+  - "ایس ایم ایس ایپ نہیں کھل سکی۔" ("The SMS app could not be opened.")
+  - "ایمرجنسی گائیڈ" ("Emergency Guide")
+  - "خاندان کو الرٹ" ("Family alert")
+  - "ایمرجنسی رابطہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔" ("Your emergency contact could not be loaded. Try again.")
+  - "پہلے پروفائل میں ایمرجنسی رابطہ شامل کریں۔" ("Add an emergency contact in your profile first.")
+  - "ایمرجنسی رابطہ" ("Emergency contact")
+  - "SMS کھولیں" ("Open Pre-Filled SMS")
+  - "لوکیشن لنک شامل نہیں۔" ("Location link not included.")
+  - "قانونی امداد کی ہیلپ لائنز" ("Legal aid helplines")
+  - "یہ نمبر ابھی سرکاری طور پر تصدیق شدہ نہیں ہیں۔" ("These numbers are not yet verified against official sources.")
+  - "وزارت انسانی حقوق: 1099" ("Ministry of Human Rights: 1099")
+  - "پولیس مددگار: 15" ("Police Madadgar: 15")
+  - "اگر خطرہ ہو تو پہلے مدد بلائیں۔" ("If you are in danger, call for help first.")
+- **Find a lawyer (Screen 3)** (`lib/features/discovery/presentation/lawyer_directory_screen.dart`), 1:
+  - "عموماً چند سیکنڈ لگتے ہیں۔ انتظار کے دوران آپ اپنے حقوق پڑھ سکتے ہیں۔" ("This usually takes a few seconds. You can still read your rights while you wait.")
+- **Earnings (Screen 5)** (`lib/features/earnings/presentation/earnings_screen.dart`), 22:
+  - "ادائیگی درج کریں؟" ("Mark this fee as paid?")
+  - "{_pkr(entry.amount)} وصول ہونے کے طور پر درج ہوگا۔" ("{_pkr(entry.amount)} will be recorded as received.")
+  - "ادائیگی درج کریں" ("Mark Paid")
+  - "ادائیگی درج نہیں ہو سکی۔ دوبارہ کوشش کریں۔" ("Payment could not be recorded. Try again.")
+  - "آمدنی لوڈ ہو رہی ہے…" ("Loading earnings…")
+  - "آمدنی ابھی منسلک نہیں" ("Earnings are not connected yet")
+  - "فیس درج کرنے کی سروس منسلک ہونے کے بعد یہاں رقم دکھائی دے گی۔" ("Money you record for cases will appear here once the earnings service is connected.")
+  - "آمدنی لوڈ نہیں ہو سکی" ("Earnings could not be loaded")
+  - "ابھی کوئی فیس نہیں" ("No fees yet")
+  - "مقدمات میں فیس درج کریں تو رقم یہاں دکھائی دے گی۔" ("Fees you add to cases appear here.")
+  - "موصول رقم" ("Money received")
+  - "باقی رقم" ("Still to receive")
+  - "مکمل مقدمات" ("Completed cases")
+  - "مفت (پرو بونو)" ("Free (Pro Bono)")
+  - "باقی ادائیگیاں" ("Pending")
+  - "کوئی باقی ادائیگی نہیں۔" ("No pending payments.")
+  - "ادا شدہ" ("Paid")
+  - "ابھی کوئی ادائیگی درج نہیں۔" ("No payments recorded yet.")
+  - "مفت مقدمات" ("Free cases")
+  - "کل وقت" ("All time")
+  - "اس مہینے" ("This month")
+  - "HaqSathi ادائیگیاں وصول نہیں کرتا۔ یہ صرف آپ کی درج شدہ فیس دکھاتا ہے۔" ("HaqSathi does not process payments. It shows only the fees you enter.")
+- **Lawyer Requests and Cases (Screen 6)** (`lib/features/lawyer_profile/presentation/lawyer_work_screen.dart`), 20:
+  - "دائر" ("Filed"; also in `lib/features/profile/presentation/citizen_history_screen.dart`)
+  - "شہادت" ("Evidence"; also in `lib/features/profile/presentation/citizen_history_screen.dart`)
+  - "دلائل" ("Arguments"; also in `lib/features/profile/presentation/citizen_history_screen.dart`)
+  - "فیصلہ" ("Judgment"; also in `lib/features/profile/presentation/citizen_history_screen.dart`)
+  - "بند" ("Closed"; also in `lib/features/profile/presentation/citizen_history_screen.dart`)
+  - "+ نیا مقدمہ" ("+ New Case")
+  - "قبول ({accepted})" ("Accepted ({accepted})")
+  - "اس فہرست میں کوئی درخواست نہیں۔" ("No requests in this list.")
+  - "{sent} نئی · {accepted} قبول · {declined} مسترد" ("{sent} New · {accepted} Accepted · {declined} Declined")
+  - "درخواست کھولیں تاکہ صورتِ حال اور شہری کے ملائے گئے آرٹیکل دیکھ سکیں۔" ("Open a request to see the situation and the articles the citizen matched.")
+  - "ابھی کوئی مقدمہ نہیں۔" ("No cases yet.")
+  - "تصدیق شدہ وکیل" ("Verified Advocate")
+  - "آرٹیکل {article}" ("Art. {article}")
+  - "مرحلہ: {stage} ({position} از {_stageOrder.length})" ("Stage: {stage} ({position} of {_stageOrder.length})")
+  - "مرحلے کی بنیاد پر پیش رفت: {(position * 100 / _stageOrder.length).round()}%" ("Stage-based progress: {(position * 100 / _stageOrder.length).round()}%")
+  - "موکل کے ساتھ شیئر ہے۔ تبدیلیاں ابھی دستیاب نہیں۔" ("Shared with the client. Changes are not available yet.")
+  - "اگلے مرحلے میں لے جائیں" ("Move to next stage")
+  - "فوری مقدمہ اپڈیٹ" ("Quick case update")
+  - "صوتی نوٹ" ("Voice note")
+  - "فیس اور ادائیگی" ("Fee and payment")
+- **New Case (Screen 7)** (`lib/features/cases/presentation/new_case_screen.dart`), 46:
+  - "فوجداری" ("Criminal")
+  - "خاندانی" ("Family")
+  - "جائیداد" ("Property")
+  - "لیبر" ("Labour")
+  - "دیوانی" ("Civil")
+  - "مقدمے کا عنوان لکھیں۔" ("Enter the case title.")
+  - "موکل کا نام لکھیں۔" ("Enter the client name.")
+  - "مقدمے کی قسم چنیں۔" ("Choose a case type.")
+  - "عدالت یا مقام لکھیں۔" ("Enter the court or place.")
+  - "اگلی سماعت کی تاریخ چنیں۔" ("Choose the next hearing date.")
+  - "سماعت کا وقت چنیں۔" ("Choose the hearing time.")
+  - "فیس لکھیں۔" ("Enter the fee.")
+  - "نوٹس لکھیں۔" ("Enter notes.")
+  - "عنوان {caseTitleMaxLength} حروف سے کم رکھیں۔" ("Keep the title under {caseTitleMaxLength} characters.")
+  - "عدالت {caseCourtMaxLength} حروف سے کم رکھیں۔" ("Keep the court under {caseCourtMaxLength} characters.")
+  - "نام {caseClientNameMaxLength} حروف سے کم رکھیں۔" ("Keep the name under {caseClientNameMaxLength} characters.")
+  - "نوٹس {caseNotesMaxLength} حروف سے کم رکھیں۔" ("Keep notes under {caseNotesMaxLength} characters.")
+  - "آج کے بعد کی تاریخ اور وقت چنیں۔" ("Choose a date and time that has not passed.")
+  - "فیس صرف ہندسوں میں لکھیں۔" ("Enter the fee as whole rupees.")
+  - "غیر ادا شدہ مقدمے کی فیس صفر سے زیادہ ہونی چاہیے۔" ("An unpaid case needs a fee above zero.")
+  - "مقدمہ محفوظ کرنا ابھی منسلک نہیں ہے۔ آپ کا فارم محفوظ ہے۔" ("Saving cases is not connected yet. Your entries are kept on this screen.")
+  - "مقدمہ محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔" ("The case could not be saved. Try again.")
+  - "تاریخ چنیں" ("Choose a date")
+  - "وقت چنیں" ("Choose a time")
+  - "نیا مقدمہ" ("New Case")
+  - "مقدمے کا عنوان" ("Case title")
+  - "موکل کا نام" ("Client name")
+  - "عدالت / مقام" ("Court / place")
+  - "مقدمے کی قسم" ("Case type")
+  - "اگلی سماعت کی تاریخ" ("Next hearing date")
+  - "تاریخ منتخب کریں" ("Pick date")
+  - "سماعت کا وقت" ("Hearing time")
+  - "وقت منتخب کریں" ("Pick time")
+  - "یاد دہانی" ("Remind me" / "Reminder"; also in `lib/features/lawyer_profile/presentation/lawyer_work_screen.dart`)
+  - "کوئی نہیں" ("None")
+  - "ایک دن پہلے" ("1 day before")
+  - "ادائیگی" ("Payment")
+  - "غیر ادا شدہ" ("Unpaid")
+  - "فیس (روپے)" ("Fee (Rs.)")
+  - "نجی نوٹس (صرف آپ دیکھ سکتے ہیں)" ("Private notes (only you can see)")
+  - "موکل کو اطلاع دیں" ("Notify client")
+  - "موکل کے لیے صوتی نوٹ" ("Voice note for the client")
+  - "صرف مطلع کیا گیا موکل عنوان، تاریخ، عدالت، مرحلہ، شیئر شدہ اپڈیٹس اور صوتی نوٹ دیکھ سکے گا۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔" ("Only the notified client will see the title, date, court, stage, shared updates and voice note. Private notes and fees stay with you.")
+  - "مقدمہ محفوظ کریں" ("Save Case")
+  - "فارم میں غلطیاں ہیں" ("Fix the highlighted fields")
+  - "نشان زدہ خانے درست کریں، پھر محفوظ کریں۔" ("Correct the highlighted fields, then save again.")
+- **Admin Overview (Screen 8)** (`lib/features/admin/presentation/admin_overview_screen.dart`), 11:
+  - "جائزہ" ("Overview")
+  - "لائسنس" ("Licenses")
+  - "رپورٹس" ("Reports")
+  - "مواد" ("Content")
+  - "زیرِ جائزہ وکلا" ("Lawyers pending")
+  - "لوڈ نہیں ہو سکا" ("Could not load")
+  - "لائسنس کی تصدیق" ("Licence verification")
+  - "لائسنس جائزہ کھولیں" ("Open licence review")
+  - "رپورٹس کی سروس ابھی منسلک نہیں۔" ("The reports service is not connected yet.")
+  - "رپورٹس کھولیں" ("Open reports")
+  - "مواد کا جائزہ ابھی منسلک نہیں۔" ("Content review is not connected yet.")
+- **Reports and Content (Screen 9)** (`lib/features/admin/presentation/admin_reports_screen.dart`), 24:
+  - "رپورٹس اور مواد" ("Reports & Content")
+  - "رپورٹس ابھی منسلک نہیں" ("Reports are not connected yet")
+  - "رپورٹس کی سروس منسلک ہونے کے بعد یہاں دکھائی دیں گی۔" ("Reports will appear here once the moderation service is connected.")
+  - "رپورٹس لوڈ نہیں ہو سکیں" ("Reports could not be loaded")
+  - "کوئی رپورٹ نہیں" ("No reports")
+  - "ابھی کوئی رپورٹ جمع نہیں ہوئی۔" ("No reports have been submitted.")
+  - "مضمون کے خلاصے کا جائزہ" ("Article summary audit")
+  - "ہیلپ لائنز" ("Helplines")
+  - "ہر کارروائی سرور آڈٹ لاگ میں لکھی جاتی ہے۔" ("Every action is added to the audit log.")
+  - "کوئی کھلی رپورٹ نہیں۔" ("No open reports.")
+  - "ابھی کوئی بند رپورٹ نہیں۔" ("No closed reports.")
+  - "کھلی" ("Open")
+  - "کارروائی ہوئی" ("Action taken")
+  - "خارج" ("Dismissed")
+  - "وکیل معطل کریں؟" ("Suspend this lawyer?")
+  - "یہ رپورٹ خارج کریں؟" ("Dismiss this report?")
+  - "اس وکیل کو معطل کیا جائے گا۔" ("This lawyer will be suspended.")
+  - "یہ رپورٹ بند ہو جائے گی۔" ("This report will be closed without action.")
+  - "منسوخ" ("Cancel" / "Cancelled"; also in `lib/features/cases/presentation/new_case_screen.dart`, `lib/features/earnings/presentation/earnings_screen.dart`, `lib/features/lawyer_profile/presentation/lawyer_work_screen.dart`, `lib/features/profile/presentation/citizen_history_screen.dart`)
+  - "وکیل معطل کریں" ("Suspend Lawyer")
+  - "خارج کریں" ("Dismiss")
+  - "یہ کارروائی ابھی منسلک نہیں ہے۔" ("This action is not connected yet."; also in `lib/features/earnings/presentation/earnings_screen.dart`)
+  - "کارروائی مکمل نہیں ہو سکی۔ دوبارہ کوشش کریں۔" ("The action could not be completed. Try again.")
+  - "ہر کارروائی آڈٹ لاگ میں شامل ہوتی ہے۔" ("Every action is added to the audit log.")
+- **Request Sent (Screen 11)** (`lib/features/discovery/presentation/request_sent_screen.dart`), 9:
+  - "ایمرجنسی" ("Emergency")
+  - "{name} اسے دیکھیں گے۔ آپ ہسٹری میں اس کی حیثیت دیکھ سکیں گے۔" ("{name} will review it. You will see the status in History.")
+  - "آپ کا فون نمبر" ("Your phone number")
+  - "قبولیت تک پوشیدہ" ("Hidden until accepted")
+  - "وکیل درخواست کا جائزہ لیں گے۔" ("The lawyer reviews your request.")
+  - "اگر وہ قبول کریں تو آپ انہیں فون کر سکتے ہیں۔" ("If they accept, you can call them.")
+  - "آپ واٹس ایپ یا ای میل کے ذریعے دستاویزات شیئر کر سکتے ہیں۔" ("You can share documents through WhatsApp or email.")
+  - "ہسٹری میں دیکھیں" ("View in History")
+  - "وکلا پر واپس جائیں" ("Back to lawyers")
+- **Shared states: offline banner, location off, draft label (Screens 12 to 14)** (`lib/app/widgets/feedback_states.dart`), 7:
+  - "آپ آف لائن ہیں۔ وکیل تلاش کرنے کے لیے انٹرنیٹ چاہیے۔" ("You are offline. Lawyer search needs internet.")
+  - "لوکیشن بند ہے" ("Location is off")
+  - "وکلا دیکھنے کے لیے شہر منتخب کریں۔ اس ورژن میں لوکیشن استعمال نہیں ہوتی، اور آپ کی لوکیشن کبھی محفوظ نہیں ہوتی۔" ("Choose a city to see lawyers. Location is not used in this version, and your location is never saved.")
+  - "لوکیشن آن کریں" ("Turn on location")
+  - "ابھی منسلک نہیں ہے" ("Not connected yet" / "Opening settings is not connected yet.")
+  - "شہر کے ساتھ جاری رکھیں" ("Continue with city")
+  - "مسودہ، ابھی قانونی جائزہ نہیں ہوا" ("Draft, not yet legally reviewed")
+- **Sign in (S01)** (`lib/features/auth/presentation/authentication_screen.dart`), 3:
+  - "آئینی حقوق کے آرٹیکل اردو اور انگریزی میں پڑھیں" ("Read constitutional rights articles in Urdu and English")
+  - "پولیس کے روکنے یا گرفتاری پر ہنگامی رہنمائی، اور ہنگامی رابطہ نمبر پر ایس ایم ایس الرٹ" ("Emergency guide for police stops and arrests, with an SMS alert to your emergency contact")
+  - "شہر کے لحاظ سے تصدیق شدہ وکلا، بشمول مفت مقدمات قبول کرنے والے وکلا" ("Verified lawyers by city, including lawyers who accept free cases")
+- **History (S10)** (`lib/features/profile/presentation/citizen_history_screen.dart`), 7:
+  - "مقدمے کی پیش رفت" ("Case progress")
+  - "درخواست" ("Request")
+  - "کال، واٹس ایپ اور پی ڈی ایف یا ایف آئی آر شیئر کرنا" ("Call, WhatsApp and share a PDF or FIR")
+  - "آرٹیکل {number}" ("Art. {number}")
+  - "حق ساتھی آپ کی دستاویزات محفوظ نہیں کرتا۔ انہیں اپنے پاس رکھیں اور ایپ سے باہر اپنے وکیل کو دیں۔" ("HaqSathi does not store your documents. Keep them with you and share them with your lawyer outside the app.")
+  - "حقوق پوچھیں میں نیا سوال کریں" ("Ask a new question in Ask Rights")
+  - "وکلاء ٹیب میں دوسرا وکیل تلاش کریں" ("Find another lawyer in the Lawyers tab")
+- **Send Request (S18)** (`lib/features/discovery/presentation/consultation_request_screen.dart`), 5:
+  - "اگر وکیل قبول کرے تو میرا فون نمبر شیئر کریں" ("Share my phone number if the lawyer accepts")
+  - "آگے کیا ہوگا" ("What happens next"; also in `lib/features/discovery/presentation/report_lawyer_screen.dart`, `lib/features/discovery/presentation/request_sent_screen.dart`)
+  - "وکیل کو آپ کی درخواست مل جاتی ہے۔" ("The lawyer receives your request.")
+  - "اگر وکیل قبول کر لے تو تاریخچہ میں درخواست قبول شدہ دکھائی دے گی۔" ("If they accept, the request shows as accepted in History.")
+  - "وکیل کو کال کرنا، دستاویزات شیئر کرنا اور مزید تفصیل بھیجنا" ("Calling the lawyer, sharing documents and sending more details")
+- **Report Lawyer (S20)** (`lib/features/discovery/presentation/report_lawyer_screen.dart`), 3:
+  - "منتظم آپ کی شکایت کا جائزہ لیتا ہے۔" ("The admin reviews your report.")
+  - "منتظم شکایت خارج کر سکتا ہے یا وکیل کو معطل کر سکتا ہے۔" ("The admin can dismiss it or suspend the lawyer.")
+  - "سنگین یا بار بار کی شکایات کو نمایاں کرنا" ("Flagging serious or repeated reports")
+- **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
+  - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
 
 ### 2026-12-22 Routing fixes: sign-in landing, rechecks and Profile from History (committed as `50be00b`)
 
