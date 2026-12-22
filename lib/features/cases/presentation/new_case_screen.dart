@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -148,6 +150,61 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     }
   }
 
+  /// Whether anything has been typed or chosen, so leaving would lose it.
+  bool get _hasEntries =>
+      [
+        _title,
+        _clientName,
+        _court,
+        _fee,
+        _notes,
+      ].any((field) => field.text.trim().isNotEmpty) ||
+      _type != null ||
+      _hearingDate != null ||
+      _hearingTime != null ||
+      _reminderMinutes != null ||
+      _payment != CasePayment.unpaid;
+
+  /// Back and Cancel. An empty form closes at once; otherwise the lawyer is
+  /// asked first, and only Discard closes it.
+  Future<void> _leave() async {
+    if (_busy) return;
+    if (_hasEntries && !await _confirmDiscard()) return;
+    if (mounted) _returnToCases();
+  }
+
+  Future<bool> _confirmDiscard() async {
+    final ur = isUrduContext(context);
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(ur ? 'یہ مقدمہ ترک کریں؟' : 'Discard this case?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(ur ? 'ترمیم جاری رکھیں' : 'Keep editing'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(ur ? 'ترک کریں' : 'Discard'),
+          ),
+        ],
+      ),
+    );
+    return discard ?? false;
+  }
+
+  /// Back to Cases, which opened this screen and is told whether a case was
+  /// saved. With nothing under this screen, Cases is opened instead, so Back
+  /// never closes the app.
+  void _returnToCases({bool saved = false}) {
+    if (context.canPop()) {
+      context.pop(saved);
+    } else {
+      context.go(lawyerCasesPath);
+    }
+  }
+
   Future<void> _save() async {
     final ur = isUrduContext(context);
     final errors = validateNewCase(
@@ -190,7 +247,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           .read(lawyerCaseRepositoryProvider)
           .create(auth.identity.userId, draft);
       if (!mounted) return;
-      context.go(lawyerCasesPath);
+      _returnToCases(saved: true);
     } on CaseNotConnected {
       if (mounted) {
         setState(() {
@@ -228,231 +285,241 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
         _errors[field] == null ? null : _errorText(_errors[field]!, field, ur);
 
     final title = ur ? 'نیا مقدمہ' : 'New Case';
-    return EntryPage(
-      title: title,
-      compactHeader: true,
-      brandedAppBar: true,
-      showBackButton: false,
-      header: EntryScreenHeader.neutral(
+    // Back is handled by _leave, so entries are never dropped without asking.
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_leave());
+      },
+      child: EntryPage(
         title: title,
-        pill: ur ? 'وکیل' : 'Lawyer',
-      ),
-      bottomNavigationBar: LawyerNavigation(selectedIndex: 1, ur: ur),
-      children: [
-        TextField(
-          controller: _title,
-          maxLength: caseTitleMaxLength,
-          decoration: InputDecoration(
-            labelText: ur ? 'مقدمے کا عنوان' : 'Case title',
-            errorText: err(CaseField.title),
-            border: const OutlineInputBorder(),
-          ),
-          onChanged: (_) => _clearError(CaseField.title),
+        compactHeader: true,
+        brandedAppBar: true,
+        showBackButton: false,
+        header: EntryScreenHeader.neutral(
+          title: title,
+          pill: ur ? 'وکیل' : 'Lawyer',
         ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _clientName,
-          maxLength: caseClientNameMaxLength,
-          decoration: InputDecoration(
-            labelText: ur ? 'موکل کا نام' : 'Client name',
-            errorText: err(CaseField.clientName),
-            border: const OutlineInputBorder(),
-          ),
-          onChanged: (_) => _clearError(CaseField.clientName),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _court,
-          maxLength: caseCourtMaxLength,
-          decoration: InputDecoration(
-            labelText: ur ? 'عدالت / مقام' : 'Court / place',
-            errorText: err(CaseField.court),
-            border: const OutlineInputBorder(),
-          ),
-          onChanged: (_) => _clearError(CaseField.court),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          ur ? 'مقدمے کی قسم' : 'Case type',
-          style: theme.textTheme.labelLarge,
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final type in CaseType.values)
-              ChoiceChip(
-                label: Text(_typeLabel(type, ur)),
-                selected: _type == type,
-                onSelected: (_) => setState(() {
-                  _type = type;
-                  _errors = Map.of(_errors)..remove(CaseField.caseType);
-                }),
-              ),
-          ],
-        ),
-        if (err(CaseField.caseType) != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              err(CaseField.caseType)!,
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-          ),
-        const SizedBox(height: 12),
-        InputDecorator(
-          decoration: InputDecoration(
-            labelText: ur ? 'اگلی سماعت کی تاریخ' : 'Next hearing date',
-            errorText: err(CaseField.hearingDate),
-            border: const OutlineInputBorder(),
-          ),
-          child: Row(
-            children: [
-              Expanded(child: Text(dateText)),
-              TextButton(
-                onPressed: _pickDate,
-                child: Text(ur ? 'تاریخ منتخب کریں' : 'Pick date'),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        InputDecorator(
-          decoration: InputDecoration(
-            labelText: ur ? 'سماعت کا وقت' : 'Hearing time',
-            errorText: err(CaseField.hearingTime),
-            border: const OutlineInputBorder(),
-          ),
-          child: Row(
-            children: [
-              Expanded(child: Text(timeText)),
-              TextButton(
-                onPressed: _pickTime,
-                child: Text(ur ? 'وقت منتخب کریں' : 'Pick time'),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<int?>(
-          initialValue: _reminderMinutes,
-          decoration: InputDecoration(
-            labelText: ur ? 'یاد دہانی' : 'Remind me',
-            border: const OutlineInputBorder(),
-          ),
-          items: [
-            DropdownMenuItem<int?>(
-              value: null,
-              child: Text(ur ? 'کوئی نہیں' : 'None'),
-            ),
-            DropdownMenuItem<int?>(
-              value: caseReminderOneDayBefore,
-              child: Text(ur ? 'ایک دن پہلے' : '1 day before'),
-            ),
-          ],
-          onChanged: (value) => setState(() => _reminderMinutes = value),
-        ),
-        const SizedBox(height: 12),
-        Text(ur ? 'ادائیگی' : 'Payment', style: theme.textTheme.labelLarge),
-        const SizedBox(height: 6),
-        SegmentedButton<CasePayment>(
-          segments: [
-            ButtonSegment(
-              value: CasePayment.unpaid,
-              label: Text(ur ? 'غیر ادا شدہ' : 'Unpaid'),
-            ),
-            ButtonSegment(
-              value: CasePayment.free,
-              label: Text(ur ? 'مفت' : 'Free'),
-            ),
-          ],
-          selected: {_payment},
-          onSelectionChanged: (selection) => setState(() {
-            _payment = selection.first;
-            _errors = Map.of(_errors)..remove(CaseField.fee);
-          }),
-        ),
-        if (_payment == CasePayment.unpaid) ...[
-          const SizedBox(height: 12),
+        bottomNavigationBar: LawyerNavigation(selectedIndex: 1, ur: ur),
+        children: [
           TextField(
-            controller: _fee,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            controller: _title,
+            maxLength: caseTitleMaxLength,
             decoration: InputDecoration(
-              labelText: ur ? 'فیس (روپے)' : 'Fee (Rs.)',
-              errorText: err(CaseField.fee),
+              labelText: ur ? 'مقدمے کا عنوان' : 'Case title',
+              errorText: err(CaseField.title),
               border: const OutlineInputBorder(),
             ),
-            onChanged: (_) => _clearError(CaseField.fee),
+            onChanged: (_) => _clearError(CaseField.title),
           ),
-        ],
-        const SizedBox(height: 12),
-        TextField(
-          controller: _notes,
-          minLines: 3,
-          maxLines: 6,
-          maxLength: caseNotesMaxLength,
-          decoration: InputDecoration(
-            labelText: ur
-                ? 'نجی نوٹس (صرف آپ دیکھ سکتے ہیں)'
-                : 'Private notes (only you can see)',
-            errorText: err(CaseField.notes),
-            border: const OutlineInputBorder(),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _clientName,
+            maxLength: caseClientNameMaxLength,
+            decoration: InputDecoration(
+              labelText: ur ? 'موکل کا نام' : 'Client name',
+              errorText: err(CaseField.clientName),
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (_) => _clearError(CaseField.clientName),
           ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: Text(ur ? 'موکل کو اطلاع دیں' : 'Notify client')),
-            const Switch(value: false, onChanged: null),
-          ],
-        ),
-        const HaqNotConnectedNote(),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
+          const SizedBox(height: 12),
+          TextField(
+            controller: _court,
+            maxLength: caseCourtMaxLength,
+            decoration: InputDecoration(
+              labelText: ur ? 'عدالت / مقام' : 'Court / place',
+              errorText: err(CaseField.court),
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (_) => _clearError(CaseField.court),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            ur ? 'مقدمے کی قسم' : 'Case type',
+            style: theme.textTheme.labelLarge,
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final type in CaseType.values)
+                ChoiceChip(
+                  label: Text(_typeLabel(type, ur)),
+                  selected: _type == type,
+                  onSelected: (_) => setState(() {
+                    _type = type;
+                    _errors = Map.of(_errors)..remove(CaseField.caseType);
+                  }),
+                ),
+            ],
+          ),
+          if (err(CaseField.caseType) != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
               child: Text(
-                ur ? 'موکل کے لیے صوتی نوٹ' : 'Voice note for the client',
+                err(CaseField.caseType)!,
+                style: TextStyle(color: theme.colorScheme.error),
               ),
             ),
-          ],
-        ),
-        const HaqNotConnectedNote(),
-        if (_notifyClientOn) ...[
-          const SizedBox(height: 8),
-          Text(
-            ur
-                ? 'صرف مطلع کیا گیا موکل عنوان، تاریخ، عدالت، مرحلہ، شیئر شدہ اپڈیٹس اور صوتی نوٹ دیکھ سکے گا۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔'
-                : 'Only the notified client will see the title, date, court, stage, shared updates and voice note. Private notes and fees stay with you.',
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
-        if (_saveMessage != null) ...[
           const SizedBox(height: 12),
-          Text(_saveMessage!, style: TextStyle(color: theme.colorScheme.error)),
-        ],
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _busy ? null : _save,
-          child: Text(ur ? 'مقدمہ محفوظ کریں' : 'Save Case'),
-        ),
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: _busy ? null : () => context.go(lawyerCasesPath),
-          child: Text(ur ? 'منسوخ' : 'Cancel'),
-        ),
-        if (_busy) const LinearProgressIndicator(),
-        if (_errors.isNotEmpty && _saveMessage == null)
-          HaqEmptyState(
-            icon: Icons.edit_note,
-            title: ur ? 'فارم میں غلطیاں ہیں' : 'Fix the highlighted fields',
-            body: ur
-                ? 'نشان زدہ خانے درست کریں، پھر محفوظ کریں۔'
-                : 'Correct the highlighted fields, then save again.',
+          InputDecorator(
+            decoration: InputDecoration(
+              labelText: ur ? 'اگلی سماعت کی تاریخ' : 'Next hearing date',
+              errorText: err(CaseField.hearingDate),
+              border: const OutlineInputBorder(),
+            ),
+            child: Row(
+              children: [
+                Expanded(child: Text(dateText)),
+                TextButton(
+                  onPressed: _pickDate,
+                  child: Text(ur ? 'تاریخ منتخب کریں' : 'Pick date'),
+                ),
+              ],
+            ),
           ),
-      ],
+          const SizedBox(height: 12),
+          InputDecorator(
+            decoration: InputDecoration(
+              labelText: ur ? 'سماعت کا وقت' : 'Hearing time',
+              errorText: err(CaseField.hearingTime),
+              border: const OutlineInputBorder(),
+            ),
+            child: Row(
+              children: [
+                Expanded(child: Text(timeText)),
+                TextButton(
+                  onPressed: _pickTime,
+                  child: Text(ur ? 'وقت منتخب کریں' : 'Pick time'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<int?>(
+            initialValue: _reminderMinutes,
+            decoration: InputDecoration(
+              labelText: ur ? 'یاد دہانی' : 'Remind me',
+              border: const OutlineInputBorder(),
+            ),
+            items: [
+              DropdownMenuItem<int?>(
+                value: null,
+                child: Text(ur ? 'کوئی نہیں' : 'None'),
+              ),
+              DropdownMenuItem<int?>(
+                value: caseReminderOneDayBefore,
+                child: Text(ur ? 'ایک دن پہلے' : '1 day before'),
+              ),
+            ],
+            onChanged: (value) => setState(() => _reminderMinutes = value),
+          ),
+          const SizedBox(height: 12),
+          Text(ur ? 'ادائیگی' : 'Payment', style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          SegmentedButton<CasePayment>(
+            segments: [
+              ButtonSegment(
+                value: CasePayment.unpaid,
+                label: Text(ur ? 'غیر ادا شدہ' : 'Unpaid'),
+              ),
+              ButtonSegment(
+                value: CasePayment.free,
+                label: Text(ur ? 'مفت' : 'Free'),
+              ),
+            ],
+            selected: {_payment},
+            onSelectionChanged: (selection) => setState(() {
+              _payment = selection.first;
+              _errors = Map.of(_errors)..remove(CaseField.fee);
+            }),
+          ),
+          if (_payment == CasePayment.unpaid) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _fee,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(
+                labelText: ur ? 'فیس (روپے)' : 'Fee (Rs.)',
+                errorText: err(CaseField.fee),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) => _clearError(CaseField.fee),
+            ),
+          ],
+          const SizedBox(height: 12),
+          TextField(
+            controller: _notes,
+            minLines: 3,
+            maxLines: 6,
+            maxLength: caseNotesMaxLength,
+            decoration: InputDecoration(
+              labelText: ur
+                  ? 'نجی نوٹس (صرف آپ دیکھ سکتے ہیں)'
+                  : 'Private notes (only you can see)',
+              errorText: err(CaseField.notes),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: Text(ur ? 'موکل کو اطلاع دیں' : 'Notify client')),
+              const Switch(value: false, onChanged: null),
+            ],
+          ),
+          const HaqNotConnectedNote(),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  ur ? 'موکل کے لیے صوتی نوٹ' : 'Voice note for the client',
+                ),
+              ),
+            ],
+          ),
+          const HaqNotConnectedNote(),
+          if (_notifyClientOn) ...[
+            const SizedBox(height: 8),
+            Text(
+              ur
+                  ? 'صرف مطلع کیا گیا موکل عنوان، تاریخ، عدالت، مرحلہ، شیئر شدہ اپڈیٹس اور صوتی نوٹ دیکھ سکے گا۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔'
+                  : 'Only the notified client will see the title, date, court, stage, shared updates and voice note. Private notes and fees stay with you.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+          if (_saveMessage != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              _saveMessage!,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ],
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: Text(ur ? 'مقدمہ محفوظ کریں' : 'Save Case'),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _busy ? null : _leave,
+            child: Text(ur ? 'منسوخ' : 'Cancel'),
+          ),
+          if (_busy) const LinearProgressIndicator(),
+          if (_errors.isNotEmpty && _saveMessage == null)
+            HaqEmptyState(
+              icon: Icons.edit_note,
+              title: ur ? 'فارم میں غلطیاں ہیں' : 'Fix the highlighted fields',
+              body: ur
+                  ? 'نشان زدہ خانے درست کریں، پھر محفوظ کریں۔'
+                  : 'Correct the highlighted fields, then save again.',
+            ),
+        ],
+      ),
     );
   }
 }

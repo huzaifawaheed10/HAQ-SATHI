@@ -129,7 +129,12 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
             ..._requestSection(items, owner, ur),
         if (widget.cases)
           FilledButton(
-            onPressed: () => context.go(lawyerNewCasePath),
+            // Opened over Cases, so Back returns here instead of closing the
+            // app. A saved case comes back as true and the list is reloaded.
+            onPressed: () async {
+              final saved = await context.push<bool>(lawyerNewCasePath);
+              if (saved == true && mounted) ref.invalidate(provider);
+            },
             child: Text(_pick(ur, '+ New Case', '+ نیا مقدمہ')),
           ),
         TextButton(

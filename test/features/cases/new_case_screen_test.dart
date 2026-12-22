@@ -1,10 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/haqsathi_app.dart';
+import 'package:haqsathi/app/router/app_router.dart';
+import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/cases/data/lawyer_case_repository.dart';
 import 'package:haqsathi/features/cases/domain/lawyer_case_draft.dart';
 import 'package:haqsathi/features/cases/presentation/new_case_screen.dart';
+import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
@@ -21,6 +29,32 @@ class FakeCases implements LawyerCaseRepository {
     await hold?.future;
   }
 }
+
+/// An empty case list that counts its loads, so a test can tell a return to
+/// the same Cases screen from a new one.
+class _CaseList implements LawyerWorkRepository {
+  int loads = 0;
+
+  @override
+  SupabaseClient get client => throw UnimplementedError('Not used in tests');
+
+  @override
+  Future<void> decide(String owner, String requestId, bool accept) async {}
+
+  @override
+  Future<List<LawyerWorkItem>> load(String owner, {required bool cases}) async {
+    if (cases) loads++;
+    return const [];
+  }
+}
+
+const _verifiedLawyer = AccountStatus(
+  role: AccountRole.lawyer,
+  isActive: true,
+  lawyerStatus: LawyerApplicationStatus.verified,
+  requiredConsentVersion: 'privacy-safety-v1',
+  hasCurrentConsent: true,
+);
 
 void main() {
   late FakeCitizenSession auth;
@@ -261,5 +295,153 @@ void main() {
       find.text('The case could not be saved. Try again.'),
       findsOneWidget,
     );
+  });
+
+  group('opened from Cases', () {
+    late _CaseList list;
+    late ProviderContainer container;
+    late List<String> platformCalls;
+
+    String location() => container
+        .read(appRouterProvider)
+        .routerDelegate
+        .currentConfiguration
+        .last
+        .matchedLocation;
+
+    /// The whole app, signed in as a verified lawyer, with New Case opened
+    /// from the button on Cases.
+    Future<void> openNewCase(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1080, 3200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      // SystemNavigator.pop on this channel is what closes the app.
+      platformCalls = [];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        platformCalls.add(call.method);
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      auth.status = _verifiedLawyer;
+      list = _CaseList();
+      container = ProviderContainer.test(
+        overrides: [
+          ...signedInOverrides(auth),
+          lawyerWorkRepositoryProvider.overrideWithValue(list),
+          lawyerCaseRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const HaqSathiApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      container.read(appRouterProvider).go(lawyerCasesPath);
+      await tester.pumpAndSettle();
+      expect(list.loads, 1);
+
+      await tapText(tester, '+ New Case');
+      await tester.pumpAndSettle();
+
+      expect(location(), lawyerNewCasePath);
+      expect(find.byType(NewCaseScreen), findsOneWidget);
+      // Cases stays underneath, so there is a page to go back to.
+      expect(container.read(appRouterProvider).canPop(), isTrue);
+    }
+
+    /// The phone's Back button or gesture.
+    Future<void> systemBack(WidgetTester tester) async {
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'flutter/navigation',
+        const JSONMethodCodec().encodeMethodCall(const MethodCall('popRoute')),
+        (_) {},
+      );
+      await tester.pumpAndSettle();
+    }
+
+    void expectSameCasesScreen() {
+      // The app stayed open, on the Cases screen that opened New Case rather
+      // than a new one.
+      expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+      expect(location(), lawyerCasesPath);
+      expect(find.byType(NewCaseScreen), findsNothing);
+      expect(find.text('Discard this case?'), findsNothing);
+      expect(list.loads, 1);
+    }
+
+    testWidgets('Back on an empty form returns to Cases', (tester) async {
+      await openNewCase(tester);
+
+      await systemBack(tester);
+
+      expectSameCasesScreen();
+    });
+
+    testWidgets('with an entry, Back asks first and Keep editing stays', (
+      tester,
+    ) async {
+      await openNewCase(tester);
+      await tester.enterText(field('Case title'), 'State vs Khan');
+
+      await systemBack(tester);
+
+      expect(find.text('Discard this case?'), findsOneWidget);
+      expect(find.text('Discard'), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Discard this case?'), findsNothing);
+      expect(location(), lawyerNewCasePath);
+      expect(find.text('State vs Khan'), findsOneWidget);
+      expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+    });
+
+    testWidgets('with an entry, Discard returns to Cases', (tester) async {
+      await openNewCase(tester);
+      await tester.enterText(field('Case title'), 'State vs Khan');
+
+      await systemBack(tester);
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+
+      expectSameCasesScreen();
+    });
+
+    testWidgets('Cancel asks the same question once something is chosen', (
+      tester,
+    ) async {
+      await openNewCase(tester);
+      await tapText(tester, 'Criminal');
+
+      await tapText(tester, 'Cancel');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Discard this case?'), findsOneWidget);
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expectSameCasesScreen();
+    });
+
+    testWidgets('a saved case returns to Cases and reloads the list', (
+      tester,
+    ) async {
+      await openNewCase(tester);
+      await fillValid(tester);
+
+      await save(tester);
+      await tester.pumpAndSettle();
+
+      expect(repo.created, hasLength(1));
+      expect(location(), lawyerCasesPath);
+      expect(find.text('Discard this case?'), findsNothing);
+      expect(list.loads, 2);
+      expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+    });
   });
 }
