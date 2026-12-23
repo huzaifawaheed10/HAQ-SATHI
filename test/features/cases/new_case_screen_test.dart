@@ -443,5 +443,55 @@ void main() {
       expect(list.loads, 2);
       expect(platformCalls, isNot(contains('SystemNavigator.pop')));
     });
+
+    testWidgets('on an empty form, a bottom tab leaves at once', (
+      tester,
+    ) async {
+      await openNewCase(tester);
+
+      await tester.tap(find.text('Requests'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Discard this case?'), findsNothing);
+      expect(location(), lawyerRequestsPath);
+      expect(find.byType(NewCaseScreen), findsNothing);
+    });
+
+    testWidgets('with an entry, a bottom tab asks and Keep editing stays', (
+      tester,
+    ) async {
+      await openNewCase(tester);
+      await tester.enterText(field('Case title'), 'State vs Khan');
+
+      await tester.tap(find.text('Requests'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Discard this case?'), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Discard this case?'), findsNothing);
+      expect(location(), lawyerNewCasePath);
+      expect(find.text('State vs Khan'), findsOneWidget);
+    });
+
+    testWidgets('with an entry, a bottom tab asks and Discard opens the tab', (
+      tester,
+    ) async {
+      await openNewCase(tester);
+      await tapText(tester, 'Criminal');
+
+      await tester.tap(find.text('Earnings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Discard this case?'), findsOneWidget);
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Discard this case?'), findsNothing);
+      expect(location(), lawyerEarningsPath);
+      expect(find.byType(NewCaseScreen), findsNothing);
+      expect(repo.created, isEmpty);
+    });
   });
 }

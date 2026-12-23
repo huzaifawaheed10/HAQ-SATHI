@@ -173,6 +173,13 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     if (mounted) _returnToCases();
   }
 
+  /// A bottom tab, with the same rule as Back: an empty form leaves at once,
+  /// otherwise only Discard leaves. Nothing leaves while a save is in flight.
+  Future<bool> _confirmTabLeave() async {
+    if (_busy) return false;
+    return !_hasEntries || await _confirmDiscard();
+  }
+
   Future<bool> _confirmDiscard() async {
     final ur = isUrduContext(context);
     final discard = await showDialog<bool>(
@@ -300,7 +307,11 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           title: title,
           pill: ur ? 'وکیل' : 'Lawyer',
         ),
-        bottomNavigationBar: LawyerNavigation(selectedIndex: 1, ur: ur),
+        bottomNavigationBar: LawyerNavigation(
+          selectedIndex: 1,
+          ur: ur,
+          confirmLeave: _confirmTabLeave,
+        ),
         children: [
           TextField(
             controller: _title,
