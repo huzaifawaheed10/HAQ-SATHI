@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -65,6 +66,53 @@ void main() {
 
     expect(find.text('Unable to load. Please try again.'), findsNothing);
     expect(find.text('No cases yet.'), findsOneWidget);
+  });
+
+  testWidgets('the hearing date reads in one piece in both languages', (
+    tester,
+  ) async {
+    final work = _Cases([
+      LawyerWorkItem(
+        id: 'c1',
+        title: 'Synthetic case',
+        status: 'filed',
+        hearingAt: DateTime(2026, 12, 28, 10),
+      ),
+    ]);
+    for (final (locale, label) in [('en', 'Hearing: '), ('ur', 'سماعت: ')]) {
+      await pumpFeature(
+        tester,
+        screen: const LawyerWorkScreen(cases: true),
+        locale: Locale(locale),
+        overrides: [
+          ...signedInOverrides(auth),
+          lawyerWorkRepositoryProvider.overrideWithValue(work),
+        ],
+      );
+
+      final line = tester.renderObject<RenderParagraph>(
+        find.textContaining(label),
+      );
+      final text = line.text.toPlainText();
+      double left(String part) {
+        final start = text.indexOf(part);
+        return line
+            .getBoxesForSelection(
+              TextSelection(
+                baseOffset: start,
+                extentOffset: start + part.length,
+              ),
+            )
+            .single
+            .left;
+      }
+
+      final drawn = [
+        for (final part in ['28', 'Dec', '2026', '10:00', 'AM']) left(part),
+      ];
+      expect(drawn, [...drawn]..sort(), reason: 'left to right in $locale');
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('case cards and the lines below them are 12 px apart', (
