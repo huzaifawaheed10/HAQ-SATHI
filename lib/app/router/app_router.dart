@@ -30,6 +30,7 @@ import '../../features/cases/presentation/new_case_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'route_access.dart';
 import 'office_location_lifecycle_gate.dart';
+import 'visited_screens.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final locationGate = ref.read(officeLocationLifecycleGateProvider);
@@ -168,7 +169,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 
+  // Screens opened over another one do not change this location.
+  void rememberScreen() {
+    final location = router.routerDelegate.currentConfiguration.uri;
+    ref
+        .read(visitedScreensProvider)
+        .opened(
+          location.toString(),
+          isHome:
+              location.path ==
+              homePath(
+                ref.read(accountResolutionProvider),
+                ref.read(authenticationControllerProvider),
+              ),
+        );
+  }
+
+  router.routerDelegate.addListener(rememberScreen);
+
   ref.onDispose(() {
+    router.routerDelegate.removeListener(rememberScreen);
     locationGate.onRelease = null;
     WidgetsBinding.instance.removeObserver(lifecycle);
     router.dispose();

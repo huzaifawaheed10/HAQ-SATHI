@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -186,6 +187,8 @@ class PrivateCaseActions extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      // A drag closes a sheet without asking, and the text would be lost.
+      enableDrag: false,
       builder: (_) => _CaseUpdateSheet(
         lawyerId: lawyerId,
         caseId: caseId,
@@ -666,9 +669,10 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
     final ur = isUrduContext(context);
     final theme = Theme.of(context);
     final tooLong = _text.text.trim().runes.length > caseUpdateMaxLength;
-    return PopScope<Object?>(
-      // An update on its way keeps the sheet open, so its answer is seen.
-      canPop: !_step.isWaiting,
+    return UnsavedEntries(
+      // A text that was sent is kept until the server has answered.
+      hasEntries: () => _step.isOpen && _text.text.trim().isNotEmpty,
+      busy: _step.isWaiting,
       child: SafeArea(
         child: SingleChildScrollView(
           // Room for the keyboard, so the button can be scrolled above it.
@@ -730,6 +734,15 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
                 FilledButton(
                   onPressed: _canPost ? _post : null,
                   child: Text(_pick(ur, 'Post Update', 'اپڈیٹ شامل کریں')),
+                ),
+              if (_step != ActionStep.overtaken)
+                TextButton(
+                  onPressed: _step.isWaiting
+                      ? null
+                      : () => LeaveScope.back(context),
+                  child: Text(
+                    MaterialLocalizations.of(context).closeButtonLabel,
+                  ),
                 ),
             ],
           ),

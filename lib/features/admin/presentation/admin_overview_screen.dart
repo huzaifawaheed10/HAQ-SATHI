@@ -68,6 +68,13 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
     ]);
   }
 
+  /// Opens a screen over this one, so that Back returns to the same tab. An
+  /// action taken there changes the figures here.
+  Future<void> _open(String path) async {
+    await context.push(path);
+    if (mounted) await _refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
@@ -109,8 +116,15 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
               pending: pending,
               counts: counts,
             ),
-            _AdminTab.licenses => _LicensesTab(ur: ur, pending: pending),
-            _AdminTab.reports => _ReportsTab(ur: ur),
+            _AdminTab.licenses => _LicensesTab(
+              ur: ur,
+              pending: pending,
+              onOpen: () => _open(adminReviewPath),
+            ),
+            _AdminTab.reports => _ReportsTab(
+              ur: ur,
+              onOpen: () => _open(adminReportsPath),
+            ),
             _AdminTab.content => _ContentTab(ur: ur),
           },
         ],
@@ -400,9 +414,14 @@ class _NotConnectedKpi extends StatelessWidget {
 }
 
 class _LicensesTab extends StatelessWidget {
-  const _LicensesTab({required this.ur, required this.pending});
+  const _LicensesTab({
+    required this.ur,
+    required this.pending,
+    required this.onOpen,
+  });
   final bool ur;
   final AsyncValue<int> pending;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -430,7 +449,7 @@ class _LicensesTab extends StatelessWidget {
       ),
       const SizedBox(height: 12),
       FilledButton(
-        onPressed: () => context.go(adminReviewPath),
+        onPressed: onOpen,
         child: Text(ur ? 'لائسنس جائزہ کھولیں' : 'Open licence review'),
       ),
     ],
@@ -438,8 +457,9 @@ class _LicensesTab extends StatelessWidget {
 }
 
 class _ReportsTab extends StatelessWidget {
-  const _ReportsTab({required this.ur});
+  const _ReportsTab({required this.ur, required this.onOpen});
   final bool ur;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -454,7 +474,7 @@ class _ReportsTab extends StatelessWidget {
       ),
       const SizedBox(height: 12),
       FilledButton(
-        onPressed: () => context.go(adminReportsPath),
+        onPressed: onOpen,
         child: Text(ur ? 'رپورٹس کھولیں' : 'Open reports'),
       ),
     ],

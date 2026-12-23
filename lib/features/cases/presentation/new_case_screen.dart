@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +9,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
+import '../../../app/widgets/leave_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
@@ -179,48 +178,11 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       _reminderMinutes != null ||
       _payment != CasePayment.unpaid;
 
-  /// Back and Cancel. An empty form closes at once; otherwise the lawyer is
-  /// asked first, and only Discard closes it.
-  Future<void> _leave() async {
-    if (_busy) return;
-    if (_hasEntries && !await _confirmDiscard()) return;
-    if (mounted) _returnToCases();
-  }
-
-  /// A bottom tab, with the same rule as Back: an empty form leaves at once,
-  /// otherwise only Discard leaves. Nothing leaves while a save is in flight.
-  Future<bool> _confirmTabLeave() async {
-    if (_busy) return false;
-    return !_hasEntries || await _confirmDiscard();
-  }
-
-  Future<bool> _confirmDiscard() async {
-    final ur = isUrduContext(context);
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(ur ? 'یہ مقدمہ ترک کریں؟' : 'Discard this case?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(ur ? 'ترمیم جاری رکھیں' : 'Keep editing'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(ur ? 'ترک کریں' : 'Discard'),
-          ),
-        ],
-      ),
-    );
-    return discard ?? false;
-  }
-
-  /// Back to Cases, which opened this screen and is told whether a case was
-  /// saved. With nothing under this screen, Cases is opened instead, so Back
-  /// never closes the app.
-  void _returnToCases({bool saved = false}) {
+  /// Back to Cases after a save. Cases opened this screen and is told that a
+  /// case was saved. With nothing under this screen, Cases is opened instead.
+  void _returnToCases() {
     if (context.canPop()) {
-      context.pop(saved);
+      context.pop(true);
     } else {
       context.go(lawyerCasesPath);
     }
@@ -272,7 +234,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           _saveUnconfirmed && await repository.isSaved(lawyerId, draft);
       if (!alreadySaved) await repository.create(lawyerId, draft);
       if (!mounted) return;
-      _returnToCases(saved: true);
+      _returnToCases();
     } catch (error) {
       if (!mounted) return;
       final problem = error is CaseSaveFailure
@@ -311,12 +273,10 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
         _errors[field] == null ? null : _errorText(_errors[field]!, field, ur);
 
     final title = ur ? 'نیا مقدمہ' : 'New Case';
-    // Back is handled by _leave, so entries are never dropped without asking.
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_leave());
-      },
+    return UnsavedEntries(
+      hasEntries: () => _hasEntries,
+      busy: _busy,
+      question: ur ? 'یہ مقدمہ ترک کریں؟' : 'Discard this case?',
       child: EntryPage(
         title: title,
         compactHeader: true,
@@ -326,11 +286,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           title: title,
           pill: ur ? 'وکیل' : 'Lawyer',
         ),
-        bottomNavigationBar: LawyerNavigation(
-          selectedIndex: 1,
-          ur: ur,
-          confirmLeave: _confirmTabLeave,
-        ),
+        bottomNavigationBar: LawyerNavigation(selectedIndex: 1, ur: ur),
         children: [
           TextField(
             controller: _title,
@@ -538,7 +494,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: _busy ? null : _leave,
+            onPressed: _busy ? null : () => LeaveScope.back(context),
             child: Text(ur ? 'منسوخ' : 'Cancel'),
           ),
           if (_busy) const LinearProgressIndicator(),

@@ -9,6 +9,7 @@ import '../../../app/theme/app_text_size_controller.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/leave_scope.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/domain/account_status.dart';
@@ -38,70 +39,69 @@ class CitizenProfileScreen extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     final state = ref.watch(citizenProfileControllerProvider);
     final account = ref.watch(accountResolutionProvider);
-    final saving = state is ProfileReady && state.save == ProfileSave.saving;
-    // PopScope keeps the back button from leaving while a save is in progress.
-    return PopScope(
-      canPop: !saving,
-      child: EntryPage(
-        title: text.profileTitle,
-        brandedAppBar: true,
-        header: EntryScreenHeader.neutral(title: text.profileTitle, pill: null),
-        // Profile opens from the History tab, which the design keeps selected.
-        bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (state is ProfileLoading) ...[
-                const LinearProgressIndicator(),
-                const SizedBox(height: 16),
-                Text(text.profileLoading),
-              ] else if (state is ProfileUnavailable) ...[
-                if (state.detailsSaved) ...[
-                  Text(text.profilePartial),
-                  const SizedBox(height: 8),
-                ],
-                Text(switch (state.reason) {
-                  ProfileFailure.denied => text.profileAccessFailure,
-                  ProfileFailure.offline => text.authNetworkFailure,
-                  ProfileFailure.unavailable => text.profileLoadFailure,
-                }),
-                const SizedBox(height: 16),
-                OutlinedButton(
-                  onPressed: () {
-                    if (state.reason == ProfileFailure.denied) {
-                      ref
-                          .read(accountResolutionProvider.notifier)
-                          .refreshCurrentAccount();
-                    } else {
-                      ref.invalidate(citizenProfileControllerProvider);
-                    }
-                  },
-                  child: Text(text.retry),
-                ),
-              ] else if (state is ProfileReady) ...[
-                _ProfileForm(key: ObjectKey(account), ready: state),
+    return EntryPage(
+      title: text.profileTitle,
+      brandedAppBar: true,
+      header: EntryScreenHeader.neutral(title: text.profileTitle, pill: null),
+      // Profile opens from the History tab, which the design keeps selected.
+      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (state is ProfileLoading) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(text.profileLoading),
+            ] else if (state is ProfileUnavailable) ...[
+              if (state.detailsSaved) ...[
+                Text(text.profilePartial),
+                const SizedBox(height: 8),
               ],
-              const SizedBox(height: 12),
-              const _AppearanceSettings(),
-              const _LawyerApplicationLink(),
-              const SizedBox(height: 12),
-              Text(
-                text.profileStorageNote,
-                style: Theme.of(context).textTheme.bodySmall,
+              Text(switch (state.reason) {
+                ProfileFailure.denied => text.profileAccessFailure,
+                ProfileFailure.offline => text.authNetworkFailure,
+                ProfileFailure.unavailable => text.profileLoadFailure,
+              }),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () {
+                  if (state.reason == ProfileFailure.denied) {
+                    ref
+                        .read(accountResolutionProvider.notifier)
+                        .refreshCurrentAccount();
+                  } else {
+                    ref.invalidate(citizenProfileControllerProvider);
+                  }
+                },
+                child: Text(text.retry),
               ),
-              const SizedBox(height: 8),
-              const _DeleteQuestionHistory(),
-              TextButton(
-                onPressed: () => ref
-                    .read(authenticationControllerProvider.notifier)
-                    .signOut(),
-                child: Text(text.signOut),
-              ),
+            ] else if (state is ProfileReady) ...[
+              _ProfileForm(key: ObjectKey(account), ready: state),
             ],
-          ),
-        ],
-      ),
+            const SizedBox(height: 12),
+            const _AppearanceSettings(),
+            const _LawyerApplicationLink(),
+            const SizedBox(height: 12),
+            Text(
+              text.profileStorageNote,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            const _DeleteQuestionHistory(),
+            TextButton(
+              onPressed: () async {
+                if (await LeaveScope.confirm(context, signingOut: true)) {
+                  await ref
+                      .read(authenticationControllerProvider.notifier)
+                      .signOut();
+                }
+              },
+              child: Text(text.signOut),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -382,71 +382,77 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       ProfileSave.partial => text.profilePartial,
       _ => null,
     };
-    return Form(
-      key: _form,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Identity(profile: ready.profile),
-          const SizedBox(height: 12),
-          Text(text.profileOptional, style: theme.textTheme.bodySmall),
-          _field(text.profileName, _name),
-          _field(
-            text.profilePhone,
-            _phone,
-            phone: true,
-            helper: text.profilePhoneHelper,
-          ),
-          _field(text.profileCity, _city),
-          _field(text.profileEmergency, _emergency, phone: true, last: true),
-          const _FamilyAlertRow(),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: _mint(context),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              text.profilePrivacy,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: _green(context),
-                height: 1.5,
-              ),
-            ),
-          ),
-          if (message != null) ...[
+    return UnsavedEntries(
+      hasEntries: () =>
+          !ready.profile.sameDetails(_draft) ||
+          !ready.profile.sameContacts(_draft),
+      busy: saving,
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Identity(profile: ready.profile),
             const SizedBox(height: 12),
-            Semantics(
-              liveRegion: true,
+            Text(text.profileOptional, style: theme.textTheme.bodySmall),
+            _field(text.profileName, _name),
+            _field(
+              text.profilePhone,
+              _phone,
+              phone: true,
+              helper: text.profilePhoneHelper,
+            ),
+            _field(text.profileCity, _city),
+            _field(text.profileEmergency, _emergency, phone: true, last: true),
+            const _FamilyAlertRow(),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: _mint(context),
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Text(
-                message,
-                style: TextStyle(
-                  color: retry ? theme.colorScheme.error : _green(context),
+                text.profilePrivacy,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: _green(context),
+                  height: 1.5,
                 ),
               ),
             ),
-          ],
-          const SizedBox(height: 16),
-          if (saving) const LinearProgressIndicator(),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: HaqPalette.of(context).green,
-              minimumSize: const Size(0, 48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+            if (message != null) ...[
+              const SizedBox(height: 12),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  message,
+                  style: TextStyle(
+                    color: retry ? theme.colorScheme.error : _green(context),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            if (saving) const LinearProgressIndicator(),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: HaqPalette.of(context).green,
+                minimumSize: const Size(0, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: canSave ? _submit : null,
+              child: Text(
+                saving
+                    ? text.profileSaving
+                    : retry
+                    ? text.retry
+                    : text.profileSave,
               ),
             ),
-            onPressed: canSave ? _submit : null,
-            child: Text(
-              saving
-                  ? text.profileSaving
-                  : retry
-                  ? text.retry
-                  : text.profileSave,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

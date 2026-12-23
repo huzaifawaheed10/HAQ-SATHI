@@ -127,6 +127,35 @@ final class DesignFrame {
   }
 }
 
+/// Data for every screen at once, for tests that walk through the whole app.
+/// An override in [replacedBy] takes the place of the one for its provider.
+List<Override> appData({List<Override> replacedBy = const []}) {
+  final directory = _Directory(_lawyers);
+  final all = [
+    ..._directory(directory),
+    ..._rights(online: true),
+    ..._adminData(_figures),
+    citizenHistoryRepositoryProvider.overrideWithValue(_History()),
+    consultationRepositoryProvider.overrideWithValue(_Consultation()),
+    reportAttemptStoreProvider.overrideWithValue(_NoReportAttempt()),
+    lawyerApplicationRepositoryProvider.overrideWithValue(_Applications(null)),
+    lawyerWorkRepositoryProvider.overrideWithValue(_Work(_requests, _cases)),
+    lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
+    caseProgressRepositoryProvider.overrideWithValue(_Progress()),
+    earningsRepositoryProvider.overrideWithValue(_Earnings()),
+  ];
+  return [
+    for (final override in all)
+      if (!replacedBy.any((other) => _sameProvider(override, other))) override,
+    ...replacedBy,
+  ];
+}
+
+/// Riverpod refuses two overrides of one provider. An override names its
+/// provider first, then what takes its place.
+bool _sameProvider(Override a, Override b) =>
+    '$a'.split('.override').first == '$b'.split('.override').first;
+
 /// The app's own fonts. Without them every letter is a square, which is wider
 /// than any real one, so texts would wrap where they do not.
 Future<void> loadAppFonts() async {
@@ -154,7 +183,7 @@ final designFrames = <DesignFrame>[
   DesignFrame(
     'S03 Lawyer Requests',
     const LawyerWorkScreen(cases: false),
-    account: _lawyer,
+    account: verifiedLawyer,
     overrides: () => [
       lawyerWorkRepositoryProvider.overrideWithValue(_Work(_requests)),
       lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
@@ -163,7 +192,7 @@ final designFrames = <DesignFrame>[
   DesignFrame(
     'S04 Lawyer Cases',
     const LawyerWorkScreen(cases: true),
-    account: _lawyer,
+    account: verifiedLawyer,
     overrides: () => [
       lawyerWorkRepositoryProvider.overrideWithValue(_Work(_cases)),
       caseProgressRepositoryProvider.overrideWithValue(_Progress()),
@@ -172,7 +201,7 @@ final designFrames = <DesignFrame>[
   DesignFrame(
     'S05 Earnings',
     const EarningsScreen(),
-    account: _lawyer,
+    account: verifiedLawyer,
     overrides: () => [
       earningsRepositoryProvider.overrideWithValue(_Earnings()),
     ],
@@ -180,7 +209,7 @@ final designFrames = <DesignFrame>[
   DesignFrame(
     'S06 Lawyer Profile',
     const LawyerProfileScreen(),
-    account: _lawyer,
+    account: verifiedLawyer,
     overrides: () => [
       lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
     ],
@@ -216,25 +245,25 @@ final designFrames = <DesignFrame>[
   DesignFrame(
     'S11 Admin Overview',
     const AdminOverviewScreen(),
-    account: _admin,
+    account: administrator,
     overrides: () => _adminData(_figures),
   ),
   DesignFrame(
     'S11 Admin Overview without figures',
     const AdminOverviewScreen(),
-    account: _admin,
+    account: administrator,
     overrides: () => _adminData(null),
   ),
   DesignFrame(
     'S12 Licence Review',
     const AdminReviewScreen(),
-    account: _admin,
+    account: administrator,
     overrides: () => _adminData(null),
   ),
   DesignFrame(
     'S13 Reports and Content',
     const AdminReportsScreen(),
-    account: _admin,
+    account: administrator,
     overrides: () => _adminData(null),
   ),
   DesignFrame(
@@ -269,7 +298,7 @@ final designFrames = <DesignFrame>[
       consultationRepositoryProvider.overrideWithValue(_Consultation()),
     ],
   ),
-  const DesignFrame('S19 New Case', NewCaseScreen(), account: _lawyer),
+  const DesignFrame('S19 New Case', NewCaseScreen(), account: verifiedLawyer),
   DesignFrame(
     'S20 Report Lawyer',
     const ReportLawyerScreen(lawyerId: 'l1'),
@@ -281,7 +310,7 @@ final designFrames = <DesignFrame>[
   DesignFrame(
     'S21 Empty State',
     const LawyerWorkScreen(cases: false),
-    account: _lawyer,
+    account: verifiedLawyer,
     overrides: () => [
       lawyerWorkRepositoryProvider.overrideWithValue(_Work(const [])),
       lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
@@ -445,14 +474,15 @@ const _situation =
     'We need urgent advice about bail and where he is held.';
 final _now = DateTime.now();
 
-const _lawyer = AccountStatus(
+/// A verified lawyer and an administrator, both with current consent.
+const verifiedLawyer = AccountStatus(
   role: AccountRole.lawyer,
   isActive: true,
   lawyerStatus: LawyerApplicationStatus.verified,
   requiredConsentVersion: 'privacy-safety-v1',
   hasCurrentConsent: true,
 );
-const _admin = AccountStatus(
+const administrator = AccountStatus(
   role: AccountRole.admin,
   isActive: true,
   lawyerStatus: null,
@@ -522,14 +552,17 @@ final _cases = [
 ];
 
 class _Work implements LawyerWorkRepository {
-  _Work(this.items);
+  _Work(this.items, [this.cases]);
   final List<LawyerWorkItem> items;
+
+  /// Shown on Cases when it differs from [items].
+  final List<LawyerWorkItem>? cases;
 
   @override
   Future<List<LawyerWorkItem>> load(
     String owner, {
     required bool cases,
-  }) async => items;
+  }) async => cases ? this.cases ?? items : items;
 
   @override
   Never noSuchMethod(Invocation invocation) => throw UnimplementedError();

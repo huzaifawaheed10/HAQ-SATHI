@@ -7,6 +7,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -108,7 +109,9 @@ class AdminReviewScreen extends ConsumerWidget {
         TextButton(
           onPressed: state is AdminReviewReady && state.busy
               ? null
-              : () => context.go(adminOverviewPath),
+              : () => context.canPop()
+                    ? context.pop()
+                    : context.go(adminOverviewPath),
           child: Text(MaterialLocalizations.of(context).backButtonTooltip),
         ),
         TextButton(
@@ -189,34 +192,37 @@ class _RejectionDialogState extends State<_RejectionDialog> {
     final valid =
         controller.text.trim().isNotEmpty &&
         controller.text.trim().runes.length <= 1000;
-    return AlertDialog(
-      title: Text(text.adminReviewReject),
-      content: SingleChildScrollView(
-        child: TextField(
-          controller: controller,
-          onChanged: (_) => setState(() {}),
-          maxLength: 1000,
-          maxLines: 4,
-          decoration: InputDecoration(labelText: text.adminReviewReason),
-          enableIMEPersonalizedLearning: false,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.error,
-            foregroundColor: Theme.of(context).colorScheme.onError,
+    return UnsavedEntries(
+      hasEntries: () => controller.text.trim().isNotEmpty,
+      child: AlertDialog(
+        title: Text(text.adminReviewReject),
+        content: SingleChildScrollView(
+          child: TextField(
+            controller: controller,
+            onChanged: (_) => setState(() {}),
+            maxLength: 1000,
+            maxLines: 4,
+            decoration: InputDecoration(labelText: text.adminReviewReason),
+            enableIMEPersonalizedLearning: false,
           ),
-          onPressed: valid
-              ? () => Navigator.pop(context, controller.text.trim())
-              : null,
-          child: Text(text.adminReviewReject),
         ),
-      ],
+        actions: [
+          TextButton(
+            onPressed: () => LeaveScope.back(context),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: valid
+                ? () => Navigator.pop(context, controller.text.trim())
+                : null,
+            child: Text(text.adminReviewReject),
+          ),
+        ],
+      ),
     );
   }
 }

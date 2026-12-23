@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../locale/app_locale_controller.dart';
 import 'entry_header.dart';
+import 'leave_scope.dart';
 
 /// A scrollable, width-constrained form using the approved entry design colors.
 class EntryPage extends ConsumerWidget {
@@ -40,7 +41,7 @@ class EntryPage extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       children: children,
     );
-    return Scaffold(
+    final page = Scaffold(
       bottomNavigationBar: bottomNavigationBar,
       appBar: brandedAppBar
           ? _brandedAppBar(context, ref)
@@ -62,6 +63,7 @@ class EntryPage extends ConsumerWidget {
         ),
       ),
     );
+    return LeaveScope(child: page);
   }
 
   PreferredSizeWidget _brandedAppBar(BuildContext context, WidgetRef ref) {
