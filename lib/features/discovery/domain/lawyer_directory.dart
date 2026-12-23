@@ -147,6 +147,38 @@ final class DirectoryPage {
   final bool hasMore;
 }
 
+String _cityKey(String? city) => city?.trim().toLowerCase() ?? '';
+
+/// Whether both are the same city, as written. Capital letters and spaces
+/// around it do not count, as in the city filter.
+bool sameCity(String? one, String? other) =>
+    _cityKey(one).isNotEmpty && _cityKey(one) == _cityKey(other);
+
+/// The ids of [lawyers] with those in [homeCity] first and those without a
+/// city last. Within each group they keep their order. No distance is used.
+List<String> homeCityFirst(
+  Iterable<({String id, String? city})> lawyers,
+  String homeCity,
+) {
+  final near = <String>[], elsewhere = <String>[], unknown = <String>[];
+  for (final (:id, :city) in lawyers) {
+    final group = _cityKey(city).isEmpty
+        ? unknown
+        : sameCity(city, homeCity)
+        ? near
+        : elsewhere;
+    group.add(id);
+  }
+  return [...near, ...elsewhere, ...unknown];
+}
+
 abstract interface class LawyerDirectoryRepository {
-  Future<DirectoryPage> search(String userId, DirectoryQuery query);
+  /// With a [homeCity], its lawyers come first, then those of other cities,
+  /// then those without a city. The order within each group, and the whole
+  /// order without a [homeCity], is by name.
+  Future<DirectoryPage> search(
+    String userId,
+    DirectoryQuery query, {
+    String? homeCity,
+  });
 }

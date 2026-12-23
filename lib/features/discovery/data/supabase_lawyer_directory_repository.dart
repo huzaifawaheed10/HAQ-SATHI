@@ -38,7 +38,11 @@ final class SupabaseLawyerDirectoryRepository
   }
 
   @override
-  Future<DirectoryPage> search(String userId, DirectoryQuery query) async {
+  Future<DirectoryPage> search(
+    String userId,
+    DirectoryQuery query, {
+    String? homeCity,
+  }) async {
     if (query.experienceMask < 0 ||
         query.experienceMask >= (1 << ExperienceRange.values.length) ||
         query.languageMask < 0 ||
@@ -56,17 +60,98 @@ final class SupabaseLawyerDirectoryRepository
     final categories = List<PracticeCategory>.unmodifiable(
       categoryRows.map(_category),
     );
-    final join = query.categoryId == null
-        ? 'lawyer_practice_areas'
-        : 'lawyer_practice_areas!inner';
+    final List<Map<String, dynamic>> rows;
+    final bool hasMore;
+    if (homeCity == null || homeCity.trim().isEmpty || query.city.isNotEmpty) {
+      final found = await _read(
+        userId,
+        _byName(_matching(userId, query, _cardColumns(query)))
+            .range(query.offset, query.offset + directoryPageSize),
+      );
+      rows = found.take(directoryPageSize).toList();
+      hasMore = found.length > directoryPageSize;
+    } else {
+      // The server cannot put one city first, so the order is worked out here
+      // from a short list of every match. Only the shown page is read in full.
+      final ids = homeCityFirst(await _cities(userId, query), homeCity);
+      final shown = ids.skip(query.offset).take(directoryPageSize).toList();
+      final found = shown.isEmpty
+          ? const <Map<String, dynamic>>[]
+          : await _read(
+              userId,
+              client
+                  .from('lawyer_public_profiles')
+                  .select(_cardColumns(initialDirectoryQuery))
+                  .eq('is_listed', true)
+                  .eq('available', true)
+                  .inFilter('user_id', shown),
+            );
+      final byId = {for (final row in found) row['user_id']: row};
+      rows = [for (final id in shown) ?byId[id]];
+      hasMore = ids.length > query.offset + directoryPageSize;
+    }
+    return DirectoryPage(
+      lawyers: List.unmodifiable(rows.map((row) => _lawyer(row, userId))),
+      categories: categories,
+      hasMore: hasMore,
+    );
+  }
+
+  /// A filter on a practice area needs an inner join with its table.
+  static String _areas(DirectoryQuery query) => query.categoryId == null
+      ? 'lawyer_practice_areas'
+      : 'lawyer_practice_areas!inner';
+
+  /// What a lawyer's card shows.
+  static String _cardColumns(DirectoryQuery query) =>
+      '$_summaryColumns,${_areas(query)}(practice_area_id,practice_areas(id,name_en,name_ur)),lawyer_languages(language_code)';
+
+  /// The most rows one answer of the server holds.
+  static const _answerSize = 1000;
+
+  /// The city of every lawyer that matches [query], in the order of names.
+  Future<List<({String id, String? city})>> _cities(
+    String userId,
+    DirectoryQuery query,
+  ) async {
+    final all = <({String id, String? city})>[];
+    while (true) {
+      final rows = await _read(
+        userId,
+        _byName(
+          _matching(
+            userId,
+            query,
+            'user_id,city,${_areas(query)}(practice_area_id)',
+          ),
+        ).range(all.length, all.length + _answerSize - 1),
+      );
+      for (final row in rows) {
+        all.add((id: row['user_id'] as String, city: row['city'] as String?));
+      }
+      if (rows.length < _answerSize) return all;
+    }
+  }
+
+  PostgrestTransformBuilder<List<Map<String, dynamic>>> _byName(
+    PostgrestFilterBuilder<List<Map<String, dynamic>>> request,
+  ) => request
+      .order('display_name', ascending: true)
+      .order('user_id', ascending: true);
+
+  /// The listed, available lawyers that match [query], with [columns] of each.
+  PostgrestFilterBuilder<List<Map<String, dynamic>>> _matching(
+    String userId,
+    DirectoryQuery query,
+    String columns,
+  ) {
+    // A join of its own, because the card shows all languages of a lawyer.
     final languageMatch = query.languageMask == 0
         ? ''
         : ',language_match:lawyer_languages!inner(language_code)';
     var request = client
         .from('lawyer_public_profiles')
-        .select(
-          '$_summaryColumns,$join(practice_area_id,practice_areas(id,name_en,name_ur)),lawyer_languages(language_code)$languageMatch',
-        )
+        .select('$columns$languageMatch')
         .eq('is_listed', true)
         .eq('available', true)
         .neq('user_id', userId);
@@ -107,20 +192,7 @@ final class SupabaseLawyerDirectoryRepository
           .toList();
       request = request.inFilter('language_match.language_code', codes);
     }
-    final rows = await _read(
-      userId,
-      request
-          .order('display_name', ascending: true)
-          .order('user_id', ascending: true)
-          .range(query.offset, query.offset + directoryPageSize),
-    );
-    return DirectoryPage(
-      lawyers: List.unmodifiable(
-        rows.take(directoryPageSize).map((row) => _lawyer(row, userId)),
-      ),
-      categories: categories,
-      hasMore: rows.length > directoryPageSize,
-    );
+    return request;
   }
 
   @override

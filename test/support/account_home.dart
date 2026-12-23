@@ -27,6 +27,9 @@ List<Override> landingOverrides() => [
 
 final class _EmptyDirectory implements LawyerDirectoryRepository {
   @override
-  Future<DirectoryPage> search(String userId, DirectoryQuery query) async =>
-      const DirectoryPage(lawyers: [], categories: [], hasMore: false);
+  Future<DirectoryPage> search(
+    String userId,
+    DirectoryQuery query, {
+    String? homeCity,
+  }) async => const DirectoryPage(lawyers: [], categories: [], hasMore: false);
 }

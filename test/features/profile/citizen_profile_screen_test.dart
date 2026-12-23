@@ -105,8 +105,9 @@ void main() {
   testWidgets(
     'shows loading, safe errors, explicit retry and a genuinely empty profile',
     (tester) async {
-      profiles.pendingLoad = Completer<CitizenProfile>();
+      // Only this load hangs: the landing page waits for the profile's city.
       await start(tester);
+      profiles.pendingLoad = Completer<CitizenProfile>();
       await tap(tester, 'My Profile', settle: false);
       await tester.pump();
       expect(find.text('Loading your profile…'), findsOneWidget);
