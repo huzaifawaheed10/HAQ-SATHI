@@ -61,8 +61,20 @@ final class CaseUpdate {
   final Set<String> earlier;
 }
 
-/// The two quick actions on a private case. They are offered for private cases
-/// only: a stage move on a shared case also reaches its client.
+/// An update the server holds.
+final class SavedCaseUpdate {
+  const SavedCaseUpdate({required this.body, required this.postedAt});
+
+  final String body;
+  final DateTime postedAt;
+}
+
+/// The most updates that are read for the list of a case.
+const listedCaseUpdates = 100;
+
+/// The two quick actions on a private case, and its saved updates. They are
+/// offered for private cases only: a stage move on a shared case also reaches
+/// its client.
 abstract interface class CaseProgressRepository {
   /// Moves the case from [from] to the next stage. Throws [CaseActionFailure].
   Future<void> moveToNextStage(String lawyerId, String caseId, CaseStage from);
@@ -82,4 +94,8 @@ abstract interface class CaseProgressRepository {
   /// Whether [update] was saved, read after an unconfirmed post. Throws
   /// [CaseActionFailure] when it cannot tell.
   Future<bool> isPosted(String lawyerId, CaseUpdate update);
+
+  /// The newest [listedCaseUpdates] updates of the case, newest first. Throws
+  /// [CaseActionFailure] when they cannot be read.
+  Future<List<SavedCaseUpdate>> savedUpdates(String lawyerId, String caseId);
 }

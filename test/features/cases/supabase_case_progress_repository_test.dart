@@ -392,6 +392,85 @@ void main() {
     });
   });
 
+  group('savedUpdates', () {
+    const saved = {'body': _text, 'posted_at': '2026-12-23T12:52:00+00:00'};
+
+    Future<List<SavedCaseUpdate>> read() =>
+        repository.savedUpdates('owner', 'case-1');
+
+    test('reads the newest updates of that case', () async {
+      answers[_updatesPath] = json([
+        saved,
+        {'body': 'Earlier text', 'posted_at': '2026-12-22T09:00:00.12+00:00'},
+      ]);
+
+      final updates = await read();
+
+      expect(
+        [for (final update in updates) update.body],
+        [_text, 'Earlier text'],
+      );
+      expect(updates.first.postedAt, DateTime.utc(2026, 12, 23, 12, 52));
+      final request = sent.single;
+      expect(request.method, 'GET');
+      expect(request.path, _updatesPath);
+      expect(request.auth, 'Bearer synthetic');
+      expect(request.query, {
+        'select': 'body,posted_at',
+        'case_id': 'eq.case-1',
+        'order': 'posted_at.desc.nullslast',
+        'limit': '100',
+      });
+    });
+
+    test('no updates counts only while the case can be read', () async {
+      answers[_updatesPath] = json(const <Object>[]);
+      answers[_casesPath] = stage('closed');
+      expect(await read(), isEmpty);
+
+      // A lawyer who has lost access gets no updates and no error either.
+      for (final answer in [json(const <Object>[]), badGateway]) {
+        answers[_casesPath] = answer;
+
+        await expectLater(read(), _fails(CaseActionProblem.unconfirmed));
+      }
+    });
+
+    test('one unreadable update fails the list', () async {
+      for (final unreadable in [
+        {...saved, 'posted_at': null},
+        {...saved, 'posted_at': 'yesterday'},
+        {...saved, 'body': null},
+      ]) {
+        answers[_updatesPath] = json([saved, unreadable]);
+
+        await expectLater(
+          read(),
+          _fails(CaseActionProblem.unconfirmed),
+          reason: '$unreadable',
+        );
+      }
+    });
+
+    test('fails when the updates do not load', () async {
+      for (final answer in [badGateway, dropped, refusal(403, '42501')]) {
+        answers[_updatesPath] = answer;
+
+        await expectLater(read(), _fails(CaseActionProblem.unconfirmed));
+      }
+      expect(sent, hasLength(3));
+    });
+
+    test('an answer after the account has changed is dropped', () async {
+      answers[_updatesPath] = (request) async {
+        await signIn(client, 'someone-else');
+        await reply(request, 200, [saved]);
+      };
+
+      await expectLater(read(), _fails(CaseActionProblem.unconfirmed));
+    });
+  });
+
   test('without a matching session nothing is sent', () async {
     final signedOut = SupabaseCaseProgressRepository(
       await localClient(signedIn: false),
@@ -420,6 +499,10 @@ void main() {
         repo.isPosted(lawyerId, _update),
         _fails(CaseActionProblem.unconfirmed),
       );
+      await expectLater(
+        repo.savedUpdates(lawyerId, 'case-1'),
+        _fails(CaseActionProblem.unconfirmed),
+      );
     }
 
     expect(sent, isEmpty);
@@ -435,6 +518,12 @@ void main() {
           () => repository.prepareUpdate('owner', 'case-1', _text),
           () => repository.postUpdate('owner', _update),
           () => repository.isPosted('owner', _update),
+          () {
+            answers[_updatesPath] = json([
+              {'body': _text, 'posted_at': 'Synthetic date'},
+            ]);
+            return repository.savedUpdates('owner', 'case-1');
+          },
         ]) {
           try {
             await call();
@@ -448,7 +537,7 @@ void main() {
       ),
     );
 
-    expect(failures, hasLength(3));
+    expect(failures, hasLength(4));
     expect(printed, isEmpty);
     for (final text in [
       ...failures.map((error) => '$error'),

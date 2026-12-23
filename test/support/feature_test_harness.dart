@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -95,6 +96,19 @@ Future<void> pumpFeature(
     await tester.pump();
   }
   await settle(tester);
+}
+
+/// How far from the left edge of [text] its [part] is drawn. Mixed reading
+/// directions can draw text in another order than it is stored in.
+double drawnLeft(WidgetTester tester, Finder text, String part) {
+  final paragraph = tester.renderObject<RenderParagraph>(text);
+  final start = paragraph.text.toPlainText().indexOf(part);
+  return paragraph
+      .getBoxesForSelection(
+        TextSelection(baseOffset: start, extentOffset: start + part.length),
+      )
+      .single
+      .left;
 }
 
 /// Pumps a fixed number of frames. Loading indicators animate forever, so
