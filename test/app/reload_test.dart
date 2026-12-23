@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
@@ -9,10 +7,6 @@ import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_overview_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
-import 'package:haqsathi/features/admin/domain/admin_activity.dart';
-import 'package:haqsathi/features/admin/domain/admin_overview.dart';
-import 'package:haqsathi/features/admin/domain/admin_review.dart';
-import 'package:haqsathi/features/admin/domain/report_moderation.dart';
 import 'package:haqsathi/features/admin/presentation/admin_activity_list.dart';
 import 'package:haqsathi/features/admin/presentation/admin_overview_screen.dart';
 import 'package:haqsathi/features/admin/presentation/admin_reports_screen.dart';
@@ -22,59 +16,26 @@ import 'package:haqsathi/features/earnings/domain/earnings.dart';
 import 'package:haqsathi/features/earnings/presentation/earnings_screen.dart';
 import 'package:haqsathi/features/emergency/presentation/emergency_guide_screen.dart';
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
-import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
 import 'package:haqsathi/features/lawyer_application/presentation/lawyer_application_controller.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
-import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_profile_controller.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
-import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_history_screen.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_profile_controller.dart';
 
 import '../support/design_frames.dart';
 import '../support/feature_test_harness.dart';
 import '../support/profile_fakes.dart';
-
-/// Counts what a screen reads. The answer is still on its way.
-mixin _Counting {
-  int reads = 0;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    reads++;
-    return Completer<Never>().future;
-  }
-}
-
-class _Profiles with _Counting implements CitizenProfileRepository {}
-
-class _Applications with _Counting implements LawyerApplicationRepository {}
-
-class _History with _Counting implements CitizenHistoryRepository {}
-
-class _LawyerProfiles with _Counting implements LawyerProfileRepository {}
-
-class _Work with _Counting implements LawyerWorkRepository {}
-
-class _Earnings with _Counting implements EarningsRepository {}
-
-class _Reviews with _Counting implements AdminReviewRepository {}
-
-class _Counts with _Counting implements AdminOverviewRepository {}
-
-class _Activity with _Counting implements AdminActivityRepository {}
-
-class _Reports with _Counting implements ReportModerationRepository {}
+import '../support/silent_server.dart';
 
 typedef _Data = (
   String name,
   AccountStatus account,
   ProviderListenable<Object?> data,
-  (_Counting, Override) Function() server,
+  (SilentServer, Override) Function() server,
 );
 
 final _data = <_Data>[
@@ -83,7 +44,7 @@ final _data = <_Data>[
     eligibleCitizen,
     citizenProfileControllerProvider,
     () {
-      final server = _Profiles();
+      final server = SilentProfiles();
       return (
         server,
         citizenProfileRepositoryProvider.overrideWithValue(server),
@@ -95,7 +56,7 @@ final _data = <_Data>[
     eligibleCitizen,
     emergencyContactProvider,
     () {
-      final server = _Profiles();
+      final server = SilentProfiles();
       return (
         server,
         citizenProfileRepositoryProvider.overrideWithValue(server),
@@ -107,7 +68,7 @@ final _data = <_Data>[
     eligibleCitizen,
     lawyerApplicationControllerProvider,
     () {
-      final server = _Applications();
+      final server = SilentApplications();
       return (
         server,
         lawyerApplicationRepositoryProvider.overrideWithValue(server),
@@ -119,7 +80,7 @@ final _data = <_Data>[
     eligibleCitizen,
     citizenHistoryProvider('first'),
     () {
-      final server = _History();
+      final server = SilentHistory();
       return (
         server,
         citizenHistoryRepositoryProvider.overrideWithValue(server),
@@ -131,7 +92,7 @@ final _data = <_Data>[
     verifiedLawyer,
     lawyerProfileControllerProvider,
     () {
-      final server = _LawyerProfiles();
+      final server = SilentLawyerProfiles();
       return (
         server,
         lawyerProfileRepositoryProvider.overrideWithValue(server),
@@ -143,7 +104,7 @@ final _data = <_Data>[
     verifiedLawyer,
     lawyerWorkProvider((owner: 'first', cases: true)),
     () {
-      final server = _Work();
+      final server = SilentWork();
       return (server, lawyerWorkRepositoryProvider.overrideWithValue(server));
     },
   ),
@@ -152,7 +113,7 @@ final _data = <_Data>[
     verifiedLawyer,
     earningsSummaryProvider(EarningsPeriod.allTime),
     () {
-      final server = _Earnings();
+      final server = SilentEarnings();
       return (server, earningsRepositoryProvider.overrideWithValue(server));
     },
   ),
@@ -161,7 +122,7 @@ final _data = <_Data>[
     administrator,
     adminReviewControllerProvider,
     () {
-      final server = _Reviews();
+      final server = SilentReviews();
       return (server, adminReviewRepositoryProvider.overrideWithValue(server));
     },
   ),
@@ -170,7 +131,7 @@ final _data = <_Data>[
     administrator,
     pendingLawyerCountProvider,
     () {
-      final server = _Reviews();
+      final server = SilentReviews();
       return (server, adminReviewRepositoryProvider.overrideWithValue(server));
     },
   ),
@@ -179,7 +140,7 @@ final _data = <_Data>[
     administrator,
     overviewCountsProvider,
     () {
-      final server = _Counts();
+      final server = SilentFigures();
       return (
         server,
         adminOverviewRepositoryProvider.overrideWithValue(server),
@@ -191,7 +152,7 @@ final _data = <_Data>[
     administrator,
     recentActivityProvider,
     () {
-      final server = _Activity();
+      final server = SilentActivity();
       return (
         server,
         adminActivityRepositoryProvider.overrideWithValue(server),
@@ -203,7 +164,7 @@ final _data = <_Data>[
     administrator,
     adminReportsProvider,
     () {
-      final server = _Reports();
+      final server = SilentReports();
       return (
         server,
         reportModerationRepositoryProvider.overrideWithValue(server),

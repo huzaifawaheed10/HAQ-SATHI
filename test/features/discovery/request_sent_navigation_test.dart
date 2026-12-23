@@ -24,13 +24,14 @@ class FakeConsultation implements ConsultationRepository {
   Future<bool> reconcile(String owner, String lawyer) async => false;
 
   @override
-  Future<void> submit(
+  Future<RequestOutcome> submit(
     String owner,
     String lawyer,
     String purpose,
     String description,
   ) async {
     submitted.add((owner, lawyer, purpose, description));
+    return RequestOutcome.sent;
   }
 }
 

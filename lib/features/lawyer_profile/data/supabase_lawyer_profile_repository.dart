@@ -153,7 +153,7 @@ final class SupabaseLawyerProfileRepository implements LawyerProfileRepository {
       officeHours: hours,
       phone: phone,
       emergencyPhone: emergency,
-      hasOfficePin: pin != null,
+      officePinSharedAt: pin,
       education: education,
       caseHighlights: highlights,
       languages: languageRows

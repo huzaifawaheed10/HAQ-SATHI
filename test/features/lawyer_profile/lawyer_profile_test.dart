@@ -46,7 +46,7 @@ class FakeLawyerProfile implements LawyerProfileRepository {
     officeHours: null,
     phone: '12345',
     emergencyPhone: '67890',
-    hasOfficePin: false,
+    officePinSharedAt: null,
     languages: ['en'],
     courts: [],
     practiceAreaIds: [],
@@ -120,7 +120,7 @@ class PinnedLawyerProfile extends FakeLawyerProfile {
     officeHours: null,
     phone: null,
     emergencyPhone: null,
-    hasOfficePin: true,
+    officePinSharedAt: '2026-12-01T09:00:00Z',
     languages: [],
     courts: [],
     practiceAreaIds: [],
@@ -170,7 +170,7 @@ class HighlightedLawyerProfile extends FakeLawyerProfile {
     officeHours: '09:00–15:00',
     phone: null,
     emergencyPhone: null,
-    hasOfficePin: false,
+    officePinSharedAt: null,
     languages: ['en'],
     courts: [],
     practiceAreaIds: [],
@@ -217,7 +217,7 @@ Future<void> pumpLawyerProfile(
 
 void main() {
   testWidgets(
-    'uncertain contact update preserves the other number and reports unconfirmed',
+    'a contact update that failed keeps the other number and says so',
     (tester) async {
       tester.view.physicalSize = const Size(900, 4000);
       tester.view.devicePixelRatio = 1;
@@ -262,9 +262,7 @@ void main() {
       expect(repo.contactPhone, '123456');
       expect(repo.contactEmergency, '67890');
       expect(
-        find.text(
-          'Save could not be confirmed. Reload to check before retrying.',
-        ),
+        find.text('Not everything was saved. Your text is kept. Save again.'),
         findsOneWidget,
       );
     },
@@ -374,7 +372,7 @@ void main() {
       expect(repo.pinCalls, 0);
     },
   );
-  testWidgets('relationship failure reports unconfirmed save', (tester) async {
+  testWidgets('a save that failed halfway is not called saved', (tester) async {
     tester.view.physicalSize = const Size(900, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -409,14 +407,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Quetta');
     await tester.ensureVisible(find.text('Save profile changes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save profile changes'));
     await tester.pumpAndSettle();
     expect(
-      find.text(
-        'Save could not be confirmed. Reload to check before retrying.',
-      ),
+      find.text('Not everything was saved. Your text is kept. Save again.'),
       findsOneWidget,
     );
     expect(repo.contactPhone, isNull);
@@ -555,7 +552,7 @@ void main() {
       officeHours: '09:00–15:00',
       phone: profile.phone,
       emergencyPhone: profile.emergencyPhone,
-      hasOfficePin: profile.hasOfficePin,
+      officePinSharedAt: profile.officePinSharedAt,
       languages: profile.languages,
       courts: profile.courts,
       practiceAreaIds: profile.practiceAreaIds,

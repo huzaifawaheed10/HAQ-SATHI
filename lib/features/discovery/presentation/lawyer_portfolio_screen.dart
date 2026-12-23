@@ -2,20 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show Bidi, NumberFormat;
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../core/platform/external_app.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/lawyer_directory.dart';
 import 'lawyer_directory_provider.dart';
 import 'discovery_style.dart';
-
-final officeDirectionsProvider = Provider<Future<bool> Function(Uri)>(
-  (ref) =>
-      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
-);
 
 /// Passes the lawyer's public display name to the request screen as plain text.
 String _lawyerQuery(String? name) {
@@ -221,9 +216,7 @@ class _PortfolioDetails extends ConsumerWidget {
                 onPressed: () async {
                   bool opened = false;
                   try {
-                    opened = await ref.read(officeDirectionsProvider)(
-                      directions,
-                    );
+                    opened = await ref.read(externalAppProvider)(directions);
                   } catch (_) {
                     /* External handler unavailable. */
                   }

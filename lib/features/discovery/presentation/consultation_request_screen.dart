@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../data/consultation_repository.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
@@ -48,50 +50,133 @@ class _RequestForm extends ConsumerStatefulWidget {
   ConsumerState<_RequestForm> createState() => _RequestFormState();
 }
 
+/// What stands in the way of a request, and what to do next.
+enum _RequestProblem {
+  /// Whether an earlier request arrived could not be checked.
+  earlierUnknown,
+  refused,
+  unconfirmed,
+
+  /// The request of an earlier try had arrived, with another text.
+  earlierArrived,
+}
+
 class _RequestFormState extends ConsumerState<_RequestForm> {
   final description = TextEditingController();
   String? purpose;
-  bool loading = true,
-      busy = false,
-      sent = false,
-      uncertain = false,
-      storageFailure = false;
+  bool loading = true, busy = false, sent = false;
+  _RequestProblem? problem;
   @override
   void initState() {
     super.initState();
     _restore();
   }
 
+  /// Checks whether an earlier request that had no answer arrived. One that
+  /// did not leaves the form free; its key still goes with the next one, so
+  /// it cannot arrive twice.
   Future<void> _restore() async {
+    final server = ref.read(consultationRepositoryProvider);
+    var found = false;
+    _RequestProblem? next;
     try {
-      final marker = await ref
-          .read(consultationRepositoryProvider)
-          .attempt(widget.owner, widget.lawyerId);
-      if (!mounted) return;
-      if (marker != null) {
-        final found = await ref
-            .read(consultationRepositoryProvider)
-            .reconcile(widget.owner, widget.lawyerId);
-        if (!mounted) return;
-        setState(() {
-          loading = false;
-          sent = found;
-          uncertain = !found;
-        });
-      } else {
-        setState(() {
-          loading = false;
-        });
+      final earlier = await server.attempt(widget.owner, widget.lawyerId);
+      if (earlier != null) {
+        found = await server.reconcile(widget.owner, widget.lawyerId);
       }
     } catch (_) {
-      if (mounted) {
-        setState(() {
-          loading = false;
-          uncertain = true;
-          storageFailure = true;
-        });
-      }
+      next = _RequestProblem.earlierUnknown;
     }
+    if (!mounted) return;
+    setState(() {
+      loading = false;
+      sent = found;
+      problem = next;
+    });
+  }
+
+  void _checkAgain() {
+    setState(() {
+      loading = true;
+      problem = null;
+    });
+    _restore();
+  }
+
+  Future<void> _send() async {
+    final ur = isUrduContext(context);
+    final text = description.text.trim();
+    if (text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ur ? 'تفصیل درج کریں۔' : 'Enter a description.'),
+        ),
+      );
+      return;
+    }
+    setState(() {
+      busy = true;
+      problem = null;
+    });
+    final router = GoRouter.of(context);
+    _RequestProblem? next;
+    try {
+      final outcome = await ref
+          .read(consultationRepositoryProvider)
+          .submit(widget.owner, widget.lawyerId, purpose!, text);
+      if (outcome == RequestOutcome.earlierArrived) {
+        next = _RequestProblem.earlierArrived;
+      }
+    } on RequestRefused {
+      next = _RequestProblem.refused;
+    } catch (_) {
+      next = _RequestProblem.unconfirmed;
+    }
+    if (!mounted || ref.read(directoryOwnerProvider) != widget.owner) return;
+    setState(() {
+      busy = false;
+      sent = next == null;
+      problem = next;
+    });
+    if (next != null) return;
+    // The inline "Request sent" text stays as the fallback.
+    router.go(
+      Uri(
+        path: citizenRequestSentPath,
+        queryParameters: {
+          'purpose': purpose!,
+          if (widget.lawyerName != null) 'lawyer': widget.lawyerName!,
+        },
+      ).toString(),
+    );
+  }
+
+  Widget _notice(_RequestProblem problem) {
+    final ur = isUrduContext(context);
+    return HaqActionNotice(
+      message: switch (problem) {
+        _RequestProblem.earlierUnknown =>
+          ur
+              ? 'معلوم نہیں ہو سکا کہ آپ کی پچھلی درخواست پہنچی یا نہیں۔ کنکشن دیکھیں اور دوبارہ کوشش کریں۔'
+              : 'Could not check whether your earlier request arrived. Check your connection and try again.',
+        _RequestProblem.refused =>
+          ur
+              ? 'درخواست نہیں بھیجی گئی۔ ممکن ہے یہ وکیل ابھی درخواستیں نہ لے رہے ہوں۔ آپ کی تحریر موجود ہے۔'
+              : 'Not sent. This lawyer may not be taking requests right now. Your text is kept.',
+        _RequestProblem.unconfirmed =>
+          ur
+              ? 'تصدیق نہیں ہو سکی کہ آپ کی درخواست بھیجی گئی۔ آپ کی تحریر موجود ہے۔ کنکشن دیکھیں اور دوبارہ بھیجیں۔ درخواست دو بار نہیں پہنچے گی۔'
+              : 'Could not confirm that your request was sent. Your text is kept. Check your connection and send it again. It cannot arrive twice.',
+        _RequestProblem.earlierArrived =>
+          ur
+              ? 'آپ کی پہلی درخواست پہنچ چکی تھی۔ وکیل کو وہی تحریر نظر آتی ہے جو آپ نے پہلے بھیجی تھی۔ یہ تحریر نہیں بھیجی گئی۔'
+              : 'Your first request had already arrived. The lawyer sees the text you sent first. This text was not sent.',
+      },
+      actionLabel: problem == _RequestProblem.earlierUnknown
+          ? AppLocalizations.of(context).retry
+          : null,
+      onAction: _checkAgain,
+    );
   }
 
   @override
@@ -104,7 +189,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   Widget build(BuildContext context) {
     final ur = Localizations.localeOf(context).languageCode == 'ur';
     String t(String a, String b) => ur ? b : a;
-    final locked = loading || busy || sent || storageFailure;
+    final locked =
+        loading ||
+        busy ||
+        sent ||
+        problem == _RequestProblem.earlierUnknown ||
+        problem == _RequestProblem.earlierArrived;
     final title = t('Send Request', 'درخواست بھیجیں');
     return UnsavedEntries(
       hasEntries: () =>
@@ -181,74 +271,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           const SizedBox(height: 8),
           if (loading || busy) const LinearProgressIndicator(),
           if (sent) Text(t('Request sent.', 'درخواست بھیج دی گئی۔')),
-          if (uncertain)
-            Text(
-              t(
-                'The earlier request is unconfirmed. To retry, enter the same purpose and description. A different request cannot reuse that attempt.',
-                'پچھلی درخواست کی تصدیق نہیں ہوئی۔ دوبارہ کوشش کے لیے وہی مقصد اور تفصیل درج کریں۔',
-              ),
-            ),
-          if (storageFailure)
-            Text(
-              t(
-                'The attempt could not be checked. Return later and check history.',
-                'درخواست کی جانچ نہیں ہو سکی۔ بعد میں تاریخ دیکھیں۔',
-              ),
-            ),
+          if (problem case final problem?) ...[
+            _notice(problem),
+            const SizedBox(height: 12),
+          ],
           FilledButton(
-            onPressed: locked || purpose == null
-                ? null
-                : () async {
-                    final text = description.text.trim();
-                    if (text.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            t('Enter a description.', 'تفصیل درج کریں۔'),
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-                    setState(() => busy = true);
-                    final router = GoRouter.of(context);
-                    try {
-                      await ref
-                          .read(consultationRepositoryProvider)
-                          .submit(
-                            widget.owner,
-                            widget.lawyerId,
-                            purpose!,
-                            text,
-                          );
-                      if (!mounted) return;
-                      if (ref.read(directoryOwnerProvider) == widget.owner) {
-                        setState(() {
-                          busy = false;
-                          sent = true;
-                        });
-                        // The inline "Request sent" text stays as the fallback.
-                        router.go(
-                          Uri(
-                            path: citizenRequestSentPath,
-                            queryParameters: {
-                              'purpose': purpose!,
-                              if (widget.lawyerName != null)
-                                'lawyer': widget.lawyerName!,
-                            },
-                          ).toString(),
-                        );
-                      }
-                    } catch (_) {
-                      if (mounted &&
-                          ref.read(directoryOwnerProvider) == widget.owner) {
-                        setState(() {
-                          busy = false;
-                          uncertain = true;
-                        });
-                      }
-                    }
-                  },
+            onPressed: locked || purpose == null ? null : _send,
             child: Text(t('Send Request', 'درخواست بھیجیں')),
           ),
           const SizedBox(height: 12),

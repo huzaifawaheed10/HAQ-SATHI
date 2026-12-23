@@ -251,6 +251,61 @@ void main() {
     expect(find.text('Not connected yet'), findsOneWidget);
   });
 
+  const figuresFailed =
+      'Some figures could not be loaded. Check your connection and try again.';
+
+  testWidgets('figures that failed to load can be loaded again', (
+    tester,
+  ) async {
+    licenses.error = overview.error = StateError('network');
+    await start(tester);
+    expect(find.text(figuresFailed), findsOneWidget);
+
+    licenses
+      ..error = null
+      ..items = [_application('a')];
+    overview
+      ..error = null
+      ..figures = _figures;
+    await tapText(tester, 'Try again');
+
+    expect(find.text(figuresFailed), findsNothing);
+    expect(find.text('Could not load'), findsNothing);
+    expect(card(tester, 'Lawyers pending'), ['Lawyers pending', '1']);
+    expect(card(tester, 'Open reports'), ['Open reports', '7']);
+  });
+
+  testWidgets('the licences to review can be counted again', (tester) async {
+    licenses.error = StateError('network');
+    await start(tester);
+    await tapText(tester, 'Licenses');
+    expect(find.text(figuresFailed), findsOneWidget);
+
+    licenses
+      ..error = null
+      ..items = [_application('a')];
+    await tapText(tester, 'Try again');
+
+    expect(find.text(figuresFailed), findsNothing);
+    expect(find.text('Could not load'), findsNothing);
+  });
+
+  testWidgets('a figure that loads again shows progress, not its failure', (
+    tester,
+  ) async {
+    licenses.error = StateError('network');
+    await start(tester);
+
+    licenses
+      ..error = null
+      ..hold = Completer<List<PendingApplication>>();
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+
+    expect(find.text('Could not load'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+  });
+
   testWidgets('pulling down reads the figures again', (tester) async {
     await start(tester);
     expect(overview.loads, 1);
@@ -421,6 +476,22 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('No recent activity.'), findsNothing);
+  });
+
+  testWidgets('an activity log that failed to load can be loaded again', (
+    tester,
+  ) async {
+    activity.error = StateError('network');
+    await start(tester);
+    expect(find.text(figuresFailed), findsNothing);
+
+    activity
+      ..error = null
+      ..events = [_event('1', 'lawyer_suspended')];
+    await tapText(tester, 'Try again');
+
+    expect(find.text('Suspended a lawyer'), findsOneWidget);
+    expect(find.text('Activity could not be loaded. Try again.'), findsNothing);
   });
 
   testWidgets('the Reports segment links to Reports', (tester) async {

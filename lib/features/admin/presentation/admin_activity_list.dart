@@ -6,6 +6,7 @@ import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_admin_activity_repository.dart';
 import '../domain/admin_activity.dart';
 
@@ -50,13 +51,15 @@ class AdminActivityList extends ConsumerWidget {
     final theme = Theme.of(context);
     final activity = ref.watch(recentActivityProvider);
     return activity.when(
+      // After a failure the next try shows progress.
+      skipLoadingOnRefresh: !activity.hasError,
       loading: () => const LinearProgressIndicator(),
-      error: (_, _) => EntryCard(
-        child: Text(
-          ur
-              ? 'سرگرمی لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔'
-              : 'Activity could not be loaded. Try again.',
-        ),
+      error: (_, _) => HaqActionNotice(
+        message: ur
+            ? 'سرگرمی لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔'
+            : 'Activity could not be loaded. Try again.',
+        actionLabel: AppLocalizations.of(context).retry,
+        onAction: () => ref.invalidate(recentActivityProvider),
       ),
       data: (events) {
         if (events.isEmpty) {

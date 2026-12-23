@@ -25,7 +25,7 @@ class _NoConsultation implements ConsultationRepository {
   Future<bool> reconcile(String owner, String lawyer) async => false;
 
   @override
-  Future<void> submit(
+  Future<RequestOutcome> submit(
     String owner,
     String lawyer,
     String purpose,

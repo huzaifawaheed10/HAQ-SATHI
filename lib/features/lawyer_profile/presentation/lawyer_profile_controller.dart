@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/route_access.dart';
@@ -28,7 +29,16 @@ final class LawyerProfileReady extends LawyerProfileState {
   final LawyerProfileMessage? message;
 }
 
-enum LawyerProfileMessage { saved, unconfirmed }
+enum LawyerProfileMessage {
+  saved,
+
+  /// The server does not hold everything that was sent.
+  notSaved,
+  pinNotChanged,
+
+  /// What the server holds could not be read, so it has to be checked.
+  unconfirmed,
+}
 
 final lawyerProfileControllerProvider =
     NotifierProvider.autoDispose<LawyerProfileController, LawyerProfileState>(
@@ -36,6 +46,10 @@ final lawyerProfileControllerProvider =
     );
 
 final class LawyerProfileController extends Notifier<LawyerProfileState> {
+  /// Whether a profile holds what was last sent, and what to say if not.
+  ({bool Function(LawyerProfile profile) isHeld, LawyerProfileMessage ifNot})?
+  _sent;
+
   @override
   LawyerProfileState build() {
     final owner = ref.watch(lawyerOwnerProvider);
@@ -93,7 +107,27 @@ final class LawyerProfileController extends Notifier<LawyerProfileState> {
     );
     if (owner == null || !identical(state, original) || original.busy) return;
     state = LawyerProfileReady(original.profile, busy: true);
+    _sent = (
+      ifNot: LawyerProfileMessage.notSaved,
+      isHeld: (profile) =>
+          profile.city == city &&
+          profile.bio == bio &&
+          profile.officeAddress == officeAddress &&
+          profile.officeHours == officeHours &&
+          profile.education == education &&
+          profile.caseHighlights == caseHighlights &&
+          profile.experienceYears == years &&
+          profile.consultationFeePaisa == feePaisa &&
+          profile.available == available &&
+          profile.acceptsProBono == proBono &&
+          profile.phone == phone &&
+          profile.emergencyPhone == emergencyPhone &&
+          setEquals(profile.languages.toSet(), languages.toSet()) &&
+          setEquals(profile.courts.toSet(), courts.toSet()) &&
+          setEquals(profile.practiceAreaIds.toSet(), practiceAreaIds.toSet()),
+    );
     final repo = scope.read(lawyerProfileRepositoryProvider);
+    var confirmed = false;
     try {
       await repo.updateProfile(
         owner,
@@ -131,19 +165,55 @@ final class LawyerProfileController extends Notifier<LawyerProfileState> {
               : current.emergencyPhone,
         );
       }
+      confirmed = true;
+    } catch (_) {
+      // Each step is saved on its own, so what arrived is read below.
+    }
+    await _read(scope, owner, original.profile, confirmed: confirmed);
+  }
+
+  /// Reads what the server holds after a change. The next save needs it, and
+  /// after a change without a clear answer it tells what arrived. The form
+  /// stays on the screen, so what was typed is kept.
+  Future<void> _read(
+    Ref scope,
+    String owner,
+    LawyerProfile shown, {
+    required bool confirmed,
+  }) async {
+    if (!_current(scope, owner)) return;
+    final sent = _sent!;
+    try {
+      final profile = await scope
+          .read(lawyerProfileRepositoryProvider)
+          .load(owner);
       if (!_current(scope, owner)) return;
-      final result = await repo.load(owner);
-      if (_current(scope, owner)) {
-        state = LawyerProfileReady(result, message: LawyerProfileMessage.saved);
-      }
+      state = LawyerProfileReady(
+        profile,
+        message: confirmed || sent.isHeld(profile)
+            ? LawyerProfileMessage.saved
+            : sent.ifNot,
+      );
     } catch (_) {
       if (_current(scope, owner)) {
         state = LawyerProfileReady(
-          original.profile,
+          shown,
           message: LawyerProfileMessage.unconfirmed,
         );
       }
     }
+  }
+
+  /// Checks a change that could not be confirmed.
+  Future<void> checkAgain(LawyerProfileReady shown) async {
+    final scope = ref;
+    final owner = lawyerProfileOwner(
+      scope.read(accountResolutionProvider),
+      scope.read(authenticationControllerProvider),
+    );
+    if (owner == null || !identical(state, shown) || _sent == null) return;
+    state = LawyerProfileReady(shown.profile, busy: true);
+    await _read(scope, owner, shown.profile, confirmed: false);
   }
 
   Future<void> setPin(
@@ -159,29 +229,25 @@ final class LawyerProfileController extends Notifier<LawyerProfileState> {
     );
     if (owner == null || !identical(state, original) || original.busy) return;
     state = LawyerProfileReady(original.profile, busy: true);
+    _sent = (
+      ifNot: LawyerProfileMessage.pinNotChanged,
+      isHeld: (profile) =>
+          profile.officePinSharedAt != original.profile.officePinSharedAt,
+    );
+    var confirmed = false;
     try {
-      final repo = scope.read(lawyerProfileRepositoryProvider);
-      await repo.setOfficePin(
-        owner,
-        share: share,
-        latitude: latitude,
-        longitude: longitude,
-      );
-      if (!_current(scope, owner)) return;
-      final profile = await repo.load(owner);
-      if (_current(scope, owner)) {
-        state = LawyerProfileReady(
-          profile,
-          message: LawyerProfileMessage.saved,
-        );
-      }
+      await scope
+          .read(lawyerProfileRepositoryProvider)
+          .setOfficePin(
+            owner,
+            share: share,
+            latitude: latitude,
+            longitude: longitude,
+          );
+      confirmed = true;
     } catch (_) {
-      if (_current(scope, owner)) {
-        state = LawyerProfileReady(
-          original.profile,
-          message: LawyerProfileMessage.unconfirmed,
-        );
-      }
+      // Whether it arrived is read below.
     }
+    await _read(scope, owner, original.profile, confirmed: confirmed);
   }
 }

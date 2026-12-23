@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/platform/external_app.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discovery/presentation/discovery_style.dart';
@@ -47,6 +47,17 @@ class EmergencyGuideScreen extends ConsumerStatefulWidget {
 
 class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
   String? _smsError;
+  String? _callError;
+
+  /// Whether another app opened the link. An app that is missing or fails is
+  /// said on the screen, never passed over.
+  Future<bool> _open(Uri uri) async {
+    try {
+      return await ref.read(externalAppProvider)(uri);
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<void> _sendFamilyAlert(String phone) async {
     final ur = isUrduContext(context);
@@ -59,7 +70,7 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
       path: phone,
       query: 'body=${Uri.encodeQueryComponent(message)}',
     );
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final opened = await _open(uri);
     if (!opened && mounted) {
       setState(() {
         _smsError = ur
@@ -70,7 +81,16 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
   }
 
   Future<void> _call(String number) async {
-    await launchUrl(Uri(scheme: 'tel', path: number));
+    final ur = isUrduContext(context);
+    setState(() => _callError = null);
+    final opened = await _open(Uri(scheme: 'tel', path: number));
+    if (!opened && mounted) {
+      setState(() {
+        _callError = ur
+            ? 'فون ایپ نہیں کھل سکی۔ $number خود ڈائل کریں۔'
+            : 'The phone app could not be opened. Dial $number yourself.';
+      });
+    }
   }
 
   @override
@@ -231,6 +251,10 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
                 onPressed: () => _call('15'),
                 child: Text(ur ? 'پولیس مددگار: 15' : 'Police Madadgar: 15'),
               ),
+              if (_callError case final error?) ...[
+                const SizedBox(height: 8),
+                HaqActionNotice(message: error),
+              ],
             ],
           ),
         ),

@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../data/report_repository.dart';
 import 'discovery_style.dart';
@@ -38,13 +39,17 @@ class _ReportForm extends ConsumerStatefulWidget {
 class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
   final details = TextEditingController();
   int? reason;
-  bool busy = false;
   bool finished = false;
-  bool uncertain = false;
   bool confirming = false;
   bool loading = true;
   bool storageFailure = false;
   bool denied = false;
+  ActionStep step = ActionStep.ready;
+
+  /// How many reports about this lawyer there were before this one.
+  int _before = 0;
+
+  static const _unconfirmed = 'unconfirmed';
 
   @override
   void initState() {
@@ -52,24 +57,137 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     _restore();
   }
 
+  /// A report that had no answer is checked before another one can be sent.
   Future<void> _restore() async {
+    final String? saved;
     try {
-      final saved = await ref
+      saved = await ref
           .read(reportAttemptStoreProvider)
           .read(widget.owner, widget.lawyerId);
-      if (!mounted) return;
-      setState(() {
-        finished = saved == 'sent';
-        uncertain = saved != null && saved != 'sent';
-        loading = false;
-      });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         loading = false;
         storageFailure = true;
       });
+      return;
     }
+    if (!mounted) return;
+    if (saved != null && saved != 'sent') {
+      _before = int.tryParse(saved.split(':').last) ?? 0;
+      step = ActionStep.unconfirmed;
+      await _check();
+      if (!mounted) return;
+    }
+    setState(() {
+      loading = false;
+      if (saved == 'sent') finished = true;
+    });
+  }
+
+  /// Reads whether the report arrived. The server holds one more than before
+  /// if it did.
+  Future<void> _check() async {
+    if (!step.mustCheck) return;
+    setState(() => step = ActionStep.checking);
+    final attempts = ref.read(reportAttemptStoreProvider);
+    var next = ActionStep.checkFailed;
+    var arrived = false;
+    try {
+      final now = await ref
+          .read(reportRepositoryProvider)
+          .count(widget.owner, widget.lawyerId);
+      arrived = now > _before;
+      if (arrived) {
+        await attempts.write(widget.owner, widget.lawyerId, 'sent');
+      } else {
+        await attempts.remove(widget.owner, widget.lawyerId);
+      }
+      next = arrived ? ActionStep.ready : ActionStep.checkedNotDone;
+    } catch (_) {
+      // No answer: sending stays blocked.
+    }
+    if (!mounted) return;
+    setState(() {
+      step = next;
+      if (arrived) finished = true;
+    });
+  }
+
+  Future<void> _send(String chosen) async {
+    final owner = widget.owner;
+    final attempts = ref.read(reportAttemptStoreProvider);
+    final server = ref.read(reportRepositoryProvider);
+    setState(() {
+      step = ActionStep.sending;
+      denied = false;
+    });
+    var next = ActionStep.notDone;
+    var arrived = false, notAllowed = false;
+    try {
+      _before = await server.count(owner, widget.lawyerId);
+      await attempts.write(owner, widget.lawyerId, '$_unconfirmed:$_before');
+      if (!mounted || ref.read(directoryOwnerProvider) != owner) return;
+      // From here on it may arrive without an answer.
+      next = ActionStep.unconfirmed;
+      final text = details.text.trim();
+      await server.submit(
+        owner,
+        widget.lawyerId,
+        chosen,
+        text.isEmpty ? null : text,
+      );
+      arrived = true;
+      next = ActionStep.ready;
+      await attempts.write(owner, widget.lawyerId, 'sent');
+    } on ReportRefused catch (refusal) {
+      next = ActionStep.notDone;
+      notAllowed = refusal.notAllowed;
+      try {
+        await attempts.remove(owner, widget.lawyerId);
+      } catch (_) {
+        // The next visit checks it and finds that nothing arrived.
+      }
+    } catch (_) {
+      // Not sent, or without an answer: [next] says which.
+    }
+    if (!mounted || ref.read(directoryOwnerProvider) != owner) return;
+    setState(() {
+      step = next;
+      finished = arrived;
+      denied = notAllowed;
+    });
+  }
+
+  Widget? _notice() {
+    final ur = isUrduContext(context);
+    final message = switch (step) {
+      ActionStep.ready || ActionStep.sending || ActionStep.overtaken => null,
+      ActionStep.notDone when denied => null,
+      ActionStep.notDone =>
+        ur
+            ? 'شکایت نہیں بھیجی گئی۔ آپ کی تحریر موجود ہے۔ دوبارہ کوشش کریں۔'
+            : 'Not sent. Your text is kept. Try again.',
+      ActionStep.unconfirmed || ActionStep.checking =>
+        ur
+            ? 'تصدیق نہیں ہو سکی۔ ممکن ہے شکایت بھیجی جا چکی ہو۔ دوبارہ بھیجنے سے پہلے شکایت چیک کریں۔'
+            : 'Could not confirm. The report may have been sent. Check it before you send it again.',
+      ActionStep.checkFailed =>
+        ur
+            ? 'اب بھی تصدیق نہیں ہو سکی۔ کنکشن دیکھیں، پھر شکایت دوبارہ چیک کریں۔'
+            : 'Still could not confirm. Check your connection, then check the report again.',
+      ActionStep.checkedNotDone =>
+        ur
+            ? 'شکایت نہیں بھیجی گئی۔ یہ منتظم تک نہیں پہنچی، اس لیے آپ دوبارہ بھیج سکتے ہیں۔'
+            : 'Not sent. The report did not arrive, so you can send it again.',
+    };
+    if (message == null) return null;
+    final canCheck = step.mustCheck || step == ActionStep.checking;
+    return HaqActionNotice(
+      message: message,
+      actionLabel: canCheck ? (ur ? 'شکایت چیک کریں' : 'Check report') : null,
+      onAction: step.mustCheck ? _check : null,
+    );
   }
 
   @override
@@ -92,16 +210,17 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
       t('Fake or wrong information', 'غلط یا جعلی معلومات'),
       t('Other', 'دیگر'),
     ];
-    final reasonLocked =
-        loading || storageFailure || busy || finished || uncertain;
+    final locked = loading || storageFailure || finished || !step.isOpen;
+    final waiting = step.isWaiting;
+    final notice = loading ? null : _notice();
     final title = t('Report Lawyer', 'وکیل کی شکایت');
     return UnsavedEntries(
       // A report that was sent, or may have been, is kept as such.
       hasEntries: () =>
           !finished &&
-          !uncertain &&
+          !step.mustCheck &&
           (reason != null || details.text.trim().isNotEmpty),
-      busy: busy,
+      busy: step == ActionStep.sending,
       child: EntryPage(
         title: title,
         compactHeader: true,
@@ -130,10 +249,10 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
           RadioGroup<int>(
             groupValue: reason,
             onChanged: (v) {
-              if (!reasonLocked) setState(() => reason = v);
+              if (!locked) setState(() => reason = v);
             },
             child: AbsorbPointer(
-              absorbing: reasonLocked,
+              absorbing: locked,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -145,8 +264,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
           ),
           TextField(
             controller: details,
-            enabled:
-                !loading && !storageFailure && !busy && !finished && !uncertain,
+            enabled: !locked,
             maxLength: 4000,
             minLines: 3,
             maxLines: 6,
@@ -165,7 +283,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
             ),
           ),
           const SizedBox(height: 8),
-          if (busy) const LinearProgressIndicator(),
+          if (waiting) const LinearProgressIndicator(),
           if (finished) Text(t('Report sent.', 'شکایت بھیج دی گئی۔')),
           if (denied)
             Text(
@@ -174,22 +292,13 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
                 'آپ کو یہ شکایت بھیجنے کی اجازت نہیں۔',
               ),
             ),
-          if (uncertain)
-            Text(
-              t(
-                'Submission could not be confirmed. Do not submit it again until its status is checked.',
-                'شکایت بھیجنے کی تصدیق نہیں ہو سکی۔ حیثیت معلوم ہونے تک دوبارہ نہ بھیجیں۔',
-              ),
-            ),
+          if (notice != null) ...[
+            const SizedBox(height: 8),
+            notice,
+            const SizedBox(height: 12),
+          ],
           FilledButton(
-            onPressed:
-                reason == null ||
-                    loading ||
-                    storageFailure ||
-                    busy ||
-                    finished ||
-                    uncertain ||
-                    confirming
+            onPressed: reason == null || locked || confirming
                 ? null
                 : () async {
                     setState(() => confirming = true);
@@ -218,55 +327,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
                         ref.read(directoryOwnerProvider) != owner) {
                       return;
                     }
-                    setState(() => busy = true);
-                    try {
-                      await ref
-                          .read(reportAttemptStoreProvider)
-                          .write(owner, widget.lawyerId, 'unconfirmed');
-                      if (!mounted ||
-                          ref.read(directoryOwnerProvider) != owner) {
-                        return;
-                      }
-                      final text = details.text.trim();
-                      await ref
-                          .read(reportRepositoryProvider)
-                          .submit(
-                            owner,
-                            widget.lawyerId,
-                            choices[reason!],
-                            text.isEmpty ? null : text,
-                          );
-                      await ref
-                          .read(reportAttemptStoreProvider)
-                          .write(owner, widget.lawyerId, 'sent');
-                      if (!mounted ||
-                          ref.read(directoryOwnerProvider) != owner) {
-                        return;
-                      }
-                      setState(() {
-                        busy = false;
-                        finished = true;
-                      });
-                    } on PostgrestException catch (error) {
-                      if (!mounted ||
-                          ref.read(directoryOwnerProvider) != owner) {
-                        return;
-                      }
-                      setState(() {
-                        busy = false;
-                        uncertain = true;
-                        denied = error.code == '42501';
-                      });
-                    } catch (_) {
-                      if (!mounted ||
-                          ref.read(directoryOwnerProvider) != owner) {
-                        return;
-                      }
-                      setState(() {
-                        busy = false;
-                        uncertain = true;
-                      });
-                    }
+                    await _send(choices[reason!]);
                   },
             child: Text(t('Send to Admin', 'منتظم کو بھیجیں')),
           ),

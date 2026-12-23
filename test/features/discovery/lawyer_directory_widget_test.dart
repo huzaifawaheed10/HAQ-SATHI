@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
-import 'package:haqsathi/features/discovery/presentation/lawyer_portfolio_screen.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,7 +103,7 @@ void main() {
           citizenProfileRepositoryProvider.overrideWithValue(
             profiles ?? FakeProfiles(),
           ),
-          officeDirectionsProvider.overrideWithValue((uri) async {
+          externalAppProvider.overrideWithValue((uri) async {
             directions.add(uri);
             return false;
           }),

@@ -9,6 +9,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/router/office_location_lifecycle_gate.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -480,12 +481,6 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                 isPhone: true,
               ),
               const SizedBox(height: 8),
-              if (ready.message == LawyerProfileMessage.unconfirmed)
-                OutlinedButton(
-                  onPressed: () =>
-                      ref.invalidate(lawyerProfileControllerProvider),
-                  child: Text(t('Reload profile', 'پروفائل دوبارہ لوڈ کریں')),
-                ),
               FilledButton(
                 onPressed:
                     ready.busy ||
@@ -582,15 +577,34 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
             ],
             const SizedBox(height: 16),
             if (ready.busy) const LinearProgressIndicator(),
-            if (ready.message != null)
-              Text(
-                ready.message == LawyerProfileMessage.saved
-                    ? t('Changes saved.', 'تبدیلیاں محفوظ ہو گئیں۔')
-                    : t(
-                        'Save could not be confirmed. Reload to check before retrying.',
-                        'محفوظ ہونے کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش سے پہلے معلومات چیک کریں۔',
-                      ),
+            switch (ready.message) {
+              null => const SizedBox.shrink(),
+              LawyerProfileMessage.saved => Text(
+                t('Changes saved.', 'تبدیلیاں محفوظ ہو گئیں۔'),
               ),
+              LawyerProfileMessage.notSaved => HaqActionNotice(
+                message: t(
+                  'Not everything was saved. Your text is kept. Save again.',
+                  'تمام تبدیلیاں محفوظ نہیں ہوئیں۔ آپ کی تحریر موجود ہے۔ دوبارہ محفوظ کریں۔',
+                ),
+              ),
+              LawyerProfileMessage.pinNotChanged => HaqActionNotice(
+                message: t(
+                  'The office location was not changed. Try again.',
+                  'دفتر کا مقام تبدیل نہیں ہوا۔ دوبارہ کوشش کریں۔',
+                ),
+              ),
+              LawyerProfileMessage.unconfirmed => HaqActionNotice(
+                message: t(
+                  'Could not confirm that everything was saved. Check your connection, then check again.',
+                  'تصدیق نہیں ہو سکی کہ سب کچھ محفوظ ہوا۔ کنکشن دیکھیں، پھر دوبارہ چیک کریں۔',
+                ),
+                actionLabel: t('Check again', 'دوبارہ چیک کریں'),
+                onAction: () => ref
+                    .read(lawyerProfileControllerProvider.notifier)
+                    .checkAgain(ready),
+              ),
+            },
           ],
         ),
       ),

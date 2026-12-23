@@ -35,6 +35,13 @@ final adminReviewControllerProvider =
 
 final class AdminReviewController extends Notifier<AdminReviewState> {
   int _generation = 0;
+
+  /// The reasons of rejections that were not confirmed, by application. Kept
+  /// for the next try only, never stored.
+  final _reasons = <String, String>{};
+
+  String? unsentReason(PendingApplication item) => _reasons[item.id];
+
   String? _owner() => adminReviewOwner(
     ref.read(accountResolutionProvider),
     ref.read(authenticationControllerProvider),
@@ -89,11 +96,13 @@ final class AdminReviewController extends Notifier<AdminReviewState> {
     }
     final generation = ++_generation;
     state = AdminReviewReady(snapshot.items, busy: true);
+    if (!approve) _reasons[item.id] = trimmed!;
     try {
       await ref
           .read(adminReviewRepositoryProvider)
           .decide(owner, item, approve: approve, reason: trimmed);
       if (!_current(owner, generation)) return;
+      _reasons.remove(item.id);
       state = const AdminReviewLoading();
       await _load(owner, generation);
     } catch (_) {

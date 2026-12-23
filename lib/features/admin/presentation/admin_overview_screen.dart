@@ -103,6 +103,20 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
                 setState(() => _tab = selection.first),
           ),
           const SizedBox(height: 16),
+          if (switch (_tab) {
+            _AdminTab.overview => _failed(pending) || _failed(counts),
+            _AdminTab.licenses => _failed(pending),
+            _AdminTab.reports || _AdminTab.content => false,
+          }) ...[
+            HaqActionNotice(
+              message: ur
+                  ? 'کچھ اعداد لوڈ نہیں ہو سکے۔ کنکشن دیکھیں اور دوبارہ کوشش کریں۔'
+                  : 'Some figures could not be loaded. Check your connection and try again.',
+              actionLabel: AppLocalizations.of(context).retry,
+              onAction: _refresh,
+            ),
+            const SizedBox(height: 16),
+          ],
           switch (_tab) {
             _AdminTab.overview => _OverviewTab(
               ur: ur,
@@ -125,6 +139,9 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
     );
   }
 }
+
+bool _failed(AsyncValue<Object?> figure) =>
+    figure.hasError && !figure.isLoading;
 
 class _OverviewTab extends StatelessWidget {
   const _OverviewTab({
@@ -251,6 +268,8 @@ class _FigureCard<T extends Object> extends StatelessWidget {
           Text(label, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           value.when(
+            // After a failure the next try shows progress.
+            skipLoadingOnRefresh: !value.hasError,
             loading: () => const SizedBox(
               height: 28,
               width: 28,

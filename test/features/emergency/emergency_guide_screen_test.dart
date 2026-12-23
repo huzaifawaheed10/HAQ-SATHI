@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
+import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/features/emergency/presentation/emergency_guide_screen.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
@@ -21,14 +22,77 @@ void main() {
   });
   tearDown(() => auth.events.close());
 
-  Future<void> start(WidgetTester tester) => pumpFeature(
+  Future<void> start(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+    Future<bool> Function(Uri uri)? open,
+  }) => pumpFeature(
     tester,
     screen: const EmergencyGuideScreen(),
+    locale: locale,
     overrides: [
       ...signedInOverrides(auth),
       citizenProfileRepositoryProvider.overrideWithValue(profiles),
+      if (open != null) externalAppProvider.overrideWithValue(open),
     ],
   );
+
+  group('a helpline', () {
+    testWidgets('opens the phone app with its number', (tester) async {
+      final opened = <Uri>[];
+      await start(
+        tester,
+        open: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      );
+      await tapText(tester, 'Police Madadgar: 15');
+
+      expect(opened, [Uri(scheme: 'tel', path: '15')]);
+      expect(find.textContaining('could not be opened'), findsNothing);
+    });
+
+    testWidgets('says so when no phone app opens', (tester) async {
+      var works = false;
+      await start(tester, open: (_) async => works);
+      await tapText(tester, 'Police Madadgar: 15');
+
+      const failed = 'The phone app could not be opened. Dial 15 yourself.';
+      expect(find.text(failed), findsOneWidget);
+
+      works = true;
+      await tapText(tester, 'Police Madadgar: 15');
+      expect(find.text(failed), findsNothing);
+    });
+
+    testWidgets('says so when opening the phone app fails', (tester) async {
+      await start(tester, open: (_) async => throw StateError('no app'));
+      await tapText(tester, 'Ministry of Human Rights: 1099');
+
+      expect(
+        find.text('The phone app could not be opened. Dial 1099 yourself.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says so in Urdu', (tester) async {
+      await start(tester, locale: const Locale('ur'), open: (_) async => false);
+      await tapText(tester, 'پولیس مددگار: 15');
+
+      expect(
+        find.text('فون ایپ نہیں کھل سکی۔ 15 خود ڈائل کریں۔'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('an SMS app that fails to open is said', (tester) async {
+    await start(tester, open: (_) async => throw StateError('no app'));
+    await tapText(tester, 'Open Pre-Filled SMS');
+
+    expect(find.text('The SMS app could not be opened.'), findsOneWidget);
+  });
 
   testWidgets('the steps appear once, with the draft banner and its note', (
     tester,

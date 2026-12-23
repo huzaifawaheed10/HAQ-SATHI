@@ -162,7 +162,11 @@ class AdminReviewScreen extends ConsumerWidget {
   ) async {
     final reason = await showDialog<String>(
       context: context,
-      builder: (_) => const _RejectionDialog(),
+      builder: (_) => _RejectionDialog(
+        reason: ref
+            .read(adminReviewControllerProvider.notifier)
+            .unsentReason(item),
+      ),
     );
     if (reason != null && context.mounted) {
       await ref
@@ -173,13 +177,16 @@ class AdminReviewScreen extends ConsumerWidget {
 }
 
 class _RejectionDialog extends StatefulWidget {
-  const _RejectionDialog();
+  const _RejectionDialog({required this.reason});
+
+  /// What was entered for a try that failed.
+  final String? reason;
   @override
   State<_RejectionDialog> createState() => _RejectionDialogState();
 }
 
 class _RejectionDialogState extends State<_RejectionDialog> {
-  final controller = TextEditingController();
+  late final controller = TextEditingController(text: widget.reason);
   @override
   void dispose() {
     controller.dispose();
