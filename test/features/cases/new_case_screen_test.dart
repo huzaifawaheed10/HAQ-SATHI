@@ -17,22 +17,40 @@ import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
+/// Saves in memory; never reaches Supabase.
 class FakeCases implements LawyerCaseRepository {
   Completer<void>? hold;
-  Object? error;
+
+  /// Thrown by the next saves, one each; later saves succeed.
+  final failures = <Object>[];
+
+  /// What isSaved answers, or what it throws when this is not a bool.
+  Object savedAnswer = false;
   final created = <NewCaseDraft>[];
+  final checked = <NewCaseDraft>[];
 
   @override
   Future<void> create(String lawyerId, NewCaseDraft draft) async {
-    if (error case final failure?) throw failure;
+    if (failures.isNotEmpty) throw failures.removeAt(0);
     created.add(draft);
     await hold?.future;
   }
+
+  @override
+  Future<bool> isSaved(String lawyerId, NewCaseDraft draft) async {
+    checked.add(draft);
+    final answer = savedAnswer;
+    if (answer is bool) return answer;
+    throw answer;
+  }
 }
 
-/// An empty case list that counts its loads, so a test can tell a return to
-/// the same Cases screen from a new one.
+/// The case list: the cases [saved] holds, as get_my_cases would return
+/// them. It counts its loads, so a test can tell a return to the same Cases
+/// screen from a new one.
 class _CaseList implements LawyerWorkRepository {
+  _CaseList(this.saved);
+  final FakeCases saved;
   int loads = 0;
 
   @override
@@ -43,10 +61,27 @@ class _CaseList implements LawyerWorkRepository {
 
   @override
   Future<List<LawyerWorkItem>> load(String owner, {required bool cases}) async {
-    if (cases) loads++;
-    return const [];
+    if (!cases) return const [];
+    loads++;
+    return [
+      for (final (index, draft) in saved.created.indexed)
+        LawyerWorkItem(
+          id: 'case-$index',
+          title: draft.title,
+          status: 'filed',
+          clientName: draft.clientName,
+          court: draft.court,
+          hearingAt: draft.hearingAt,
+        ),
+    ];
   }
 }
+
+const _notSaved = 'The case was not saved. Your entries are kept. Try again.';
+const _unconfirmed =
+    'The app could not confirm that the case was saved. Your entries are '
+    'kept. Check your connection and save again; the case will not be saved '
+    'twice.';
 
 /// Whether any text field has focus, which is what keeps the keyboard up.
 bool _textFieldFocused() => find
@@ -72,17 +107,14 @@ void main() {
   });
   tearDown(() => auth.events.close());
 
-  Future<void> start(WidgetTester tester, {bool connected = true}) =>
-      pumpFeature(
-        tester,
-        screen: const NewCaseScreen(),
-        overrides: [
-          ...signedInOverrides(auth),
-          lawyerCaseRepositoryProvider.overrideWithValue(
-            connected ? repo : const NotConnectedLawyerCaseRepository(),
-          ),
-        ],
-      );
+  Future<void> start(WidgetTester tester) => pumpFeature(
+    tester,
+    screen: const NewCaseScreen(),
+    overrides: [
+      ...signedInOverrides(auth),
+      lawyerCaseRepositoryProvider.overrideWithValue(repo),
+    ],
+  );
 
   /// The text field whose label is [label].
   Finder field(String label) =>
@@ -271,36 +303,108 @@ void main() {
     expect(find.text('STUB /lawyer/cases'), findsOneWidget);
   });
 
-  testWidgets('without a backend the form keeps entries and says why', (
+  testWidgets('a refused save says it was not saved and keeps the entries', (
     tester,
   ) async {
-    await start(tester, connected: false);
-    await fillValid(tester);
-
-    await save(tester);
-
-    expect(
-      find.text(
-        'Saving cases is not connected yet. Your entries are kept on this screen.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Hamza Tariq'), findsOneWidget);
-  });
-
-  testWidgets('a failed save reports that the case was not saved', (
-    tester,
-  ) async {
-    repo.error = StateError('network');
+    repo.failures.add(const CaseSaveFailure(CaseSaveProblem.notSaved));
     await start(tester);
     await fillValid(tester);
 
     await save(tester);
 
-    expect(
-      find.text('The case could not be saved. Try again.'),
-      findsOneWidget,
+    expect(find.text(_notSaved), findsOneWidget);
+    expect(find.text('STUB /lawyer/cases'), findsNothing);
+    expect(find.text('State vs Khan'), findsOneWidget);
+    expect(find.text('Hamza Tariq'), findsOneWidget);
+    expect(find.text('Peshawar District Court'), findsOneWidget);
+    expect(find.text('15000'), findsOneWidget);
+    // The Save button works again.
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Save Case'),
     );
+    expect(button.onPressed, isNotNull);
+
+    // Nothing was sent, so saving again does not look for the case first.
+    await save(tester);
+    expect(repo.checked, isEmpty);
+    expect(repo.created, hasLength(1));
+    expect(find.text('STUB /lawyer/cases'), findsOneWidget);
+  });
+
+  testWidgets('a save with no answer says so and keeps the entries', (
+    tester,
+  ) async {
+    repo.failures.add(const CaseSaveFailure(CaseSaveProblem.unconfirmed));
+    await start(tester);
+    await fillValid(tester);
+
+    await save(tester);
+
+    expect(find.text(_unconfirmed), findsOneWidget);
+    expect(find.text('STUB /lawyer/cases'), findsNothing);
+    expect(find.text('State vs Khan'), findsOneWidget);
+    expect(find.text('Hamza Tariq'), findsOneWidget);
+  });
+
+  testWidgets('an unexpected error is treated as a save with no answer', (
+    tester,
+  ) async {
+    repo.failures.add(StateError('network'));
+    await start(tester);
+    await fillValid(tester);
+
+    await save(tester);
+
+    expect(find.text(_unconfirmed), findsOneWidget);
+    expect(find.text('Hamza Tariq'), findsOneWidget);
+  });
+
+  testWidgets('after a save with no answer, a case found saved is not saved '
+      'twice', (tester) async {
+    repo.failures.add(const CaseSaveFailure(CaseSaveProblem.unconfirmed));
+    await start(tester);
+    await fillValid(tester);
+    await save(tester);
+    expect(find.text(_unconfirmed), findsOneWidget);
+
+    repo.savedAnswer = true;
+    await save(tester);
+
+    expect(repo.checked.single.title, 'State vs Khan');
+    expect(repo.created, isEmpty);
+    expect(find.text('STUB /lawyer/cases'), findsOneWidget);
+  });
+
+  testWidgets('after a save with no answer, a case not found is saved', (
+    tester,
+  ) async {
+    repo.failures.add(const CaseSaveFailure(CaseSaveProblem.unconfirmed));
+    await start(tester);
+    await fillValid(tester);
+    await save(tester);
+
+    await save(tester);
+
+    expect(repo.checked, hasLength(1));
+    expect(repo.created.single.title, 'State vs Khan');
+    expect(find.text('STUB /lawyer/cases'), findsOneWidget);
+  });
+
+  testWidgets('if the check itself gets no answer, nothing is saved', (
+    tester,
+  ) async {
+    repo.failures.add(const CaseSaveFailure(CaseSaveProblem.unconfirmed));
+    repo.savedAnswer = const CaseSaveFailure(CaseSaveProblem.unconfirmed);
+    await start(tester);
+    await fillValid(tester);
+    await save(tester);
+
+    await save(tester);
+
+    expect(repo.checked, hasLength(1));
+    expect(repo.created, isEmpty);
+    expect(find.text(_unconfirmed), findsOneWidget);
+    expect(find.text('Hamza Tariq'), findsOneWidget);
   });
 
   testWidgets('the keyboard does not come back after the date and time '
@@ -373,7 +477,7 @@ void main() {
         () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
       auth.status = _verifiedLawyer;
-      list = _CaseList();
+      list = _CaseList(repo);
       container = ProviderContainer.test(
         overrides: [
           ...signedInOverrides(auth),
@@ -474,10 +578,11 @@ void main() {
       expectSameCasesScreen();
     });
 
-    testWidgets('a saved case returns to Cases and reloads the list', (
+    testWidgets('a saved case returns to Cases with the new case listed', (
       tester,
     ) async {
       await openNewCase(tester);
+      expect(find.text('No cases yet.'), findsNothing);
       await fillValid(tester);
 
       await save(tester);
@@ -488,6 +593,30 @@ void main() {
       expect(find.text('Discard this case?'), findsNothing);
       expect(list.loads, 2);
       expect(platformCalls, isNot(contains('SystemNavigator.pop')));
+      // The reloaded list shows the new case's card.
+      expect(find.text('State vs Khan'), findsOneWidget);
+      expect(
+        find.text('Hamza Tariq · Peshawar District Court'),
+        findsOneWidget,
+      );
+      expect(find.text('Stage: Filed (1 of 6)'), findsOneWidget);
+      expect(find.text('No cases yet.'), findsNothing);
+    });
+
+    testWidgets('a failed save stays on New Case with the entries', (
+      tester,
+    ) async {
+      repo.failures.add(const CaseSaveFailure(CaseSaveProblem.notSaved));
+      await openNewCase(tester);
+      await fillValid(tester);
+
+      await save(tester);
+      await tester.pumpAndSettle();
+
+      expect(location(), lawyerNewCasePath);
+      expect(find.text(_notSaved), findsOneWidget);
+      expect(find.text('Hamza Tariq'), findsOneWidget);
+      expect(list.loads, 1);
     });
 
     testWidgets('on an empty form, a bottom tab leaves at once', (

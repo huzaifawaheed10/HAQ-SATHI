@@ -74,8 +74,8 @@ String _errorText(CaseFieldError error, CaseField field, bool ur) {
   };
 }
 
-/// S19 New Case (lawyer). Saving is not connected yet; the form still
-/// validates and reports the limitation instead of pretending to save.
+/// S19 New Case (lawyer). Saves a private case through create_case; Notify
+/// client and the voice note are not connected yet.
 class NewCaseScreen extends ConsumerStatefulWidget {
   const NewCaseScreen({super.key});
 
@@ -97,6 +97,10 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
   Map<CaseField, CaseFieldError> _errors = const {};
   bool _busy = false;
   String? _saveMessage;
+
+  /// Set once a save went out without an answer. The case may exist then, so
+  /// the next save looks for it before creating it again.
+  bool _saveUnconfirmed = false;
 
   @override
   void dispose() {
@@ -256,30 +260,35 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       notes: _notes.text.trim(),
     );
     setState(() => _busy = true);
+    final repository = ref.read(lawyerCaseRepositoryProvider);
+    final lawyerId = auth.identity.userId;
     try {
-      await ref
-          .read(lawyerCaseRepositoryProvider)
-          .create(auth.identity.userId, draft);
+      // After an unconfirmed save the case may already exist; it is looked
+      // for first, so saving again never creates it twice.
+      final alreadySaved =
+          _saveUnconfirmed && await repository.isSaved(lawyerId, draft);
+      if (!alreadySaved) await repository.create(lawyerId, draft);
       if (!mounted) return;
       _returnToCases(saved: true);
-    } on CaseNotConnected {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _saveMessage = ur
-              ? 'مقدمہ محفوظ کرنا ابھی منسلک نہیں ہے۔ آپ کا فارم محفوظ ہے۔'
-              : 'Saving cases is not connected yet. Your entries are kept on this screen.';
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _saveMessage = ur
-              ? 'مقدمہ محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔'
-              : 'The case could not be saved. Try again.';
-        });
-      }
+    } catch (error) {
+      if (!mounted) return;
+      final problem = error is CaseSaveFailure
+          ? error.problem
+          : CaseSaveProblem.unconfirmed;
+      setState(() {
+        _busy = false;
+        if (problem == CaseSaveProblem.unconfirmed) _saveUnconfirmed = true;
+        _saveMessage = switch (problem) {
+          CaseSaveProblem.notSaved =>
+            ur
+                ? 'مقدمہ محفوظ نہیں ہوا۔ آپ کی معلومات اسی اسکرین پر موجود ہیں۔ دوبارہ کوشش کریں۔'
+                : 'The case was not saved. Your entries are kept. Try again.',
+          CaseSaveProblem.unconfirmed =>
+            ur
+                ? 'ایپ تصدیق نہیں کر سکی کہ مقدمہ محفوظ ہوا۔ آپ کی معلومات اسی اسکرین پر موجود ہیں۔ کنکشن چیک کر کے دوبارہ محفوظ کریں؛ مقدمہ دو بار محفوظ نہیں ہوگا۔'
+                : 'The app could not confirm that the case was saved. Your entries are kept. Check your connection and save again; the case will not be saved twice.',
+        };
+      });
     }
   }
 
