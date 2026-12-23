@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/feedback_states.dart';
@@ -31,30 +33,17 @@ class _Requests implements LawyerWorkRepository {
 }
 
 /// A ready profile, so the Verified Advocate card is shown. Synthetic data.
+/// A test can hold the load, as a slow network would, or make it fail.
 class _Profile implements LawyerProfileRepository {
+  Completer<void>? hold;
+  Object? error;
+
   @override
-  Future<LawyerProfile> load(String owner) async => const LawyerProfile(
-    displayName: 'Synthetic Lawyer',
-    verifiedLicense: 'TEST-1',
-    barCouncil: 'Synthetic Council',
-    available: true,
-    acceptsProBono: false,
-    experienceYears: 3,
-    consultationFeePaisa: 10000,
-    city: 'Synthetic City',
-    bio: null,
-    officeAddress: null,
-    officeHours: null,
-    phone: '12345',
-    emergencyPhone: '67890',
-    hasOfficePin: false,
-    languages: ['en'],
-    courts: [],
-    practiceAreaIds: [],
-    practiceAreas: [],
-    education: null,
-    caseHighlights: null,
-  );
+  Future<LawyerProfile> load(String owner) async {
+    await hold?.future;
+    if (error case final failure?) throw failure;
+    return _syntheticProfile;
+  }
 
   @override
   Future<void> updateProfile(
@@ -96,6 +85,29 @@ class _Profile implements LawyerProfileRepository {
   }) async {}
 }
 
+const _syntheticProfile = LawyerProfile(
+  displayName: 'Synthetic Lawyer',
+  verifiedLicense: 'TEST-1',
+  barCouncil: 'Synthetic Council',
+  available: true,
+  acceptsProBono: false,
+  experienceYears: 3,
+  consultationFeePaisa: 10000,
+  city: 'Synthetic City',
+  bio: null,
+  officeAddress: null,
+  officeHours: null,
+  phone: '12345',
+  emergencyPhone: '67890',
+  hasOfficePin: false,
+  languages: ['en'],
+  courts: [],
+  practiceAreaIds: [],
+  practiceAreas: [],
+  education: null,
+  caseHighlights: null,
+);
+
 const _verifiedLawyer = AccountStatus(
   role: AccountRole.lawyer,
   isActive: true,
@@ -106,9 +118,11 @@ const _verifiedLawyer = AccountStatus(
 
 void main() {
   late FakeCitizenSession auth;
+  late _Profile profile;
 
   setUp(() {
     auth = FakeCitizenSession()..status = _verifiedLawyer;
+    profile = _Profile();
   });
   tearDown(() => auth.events.close());
 
@@ -121,7 +135,7 @@ void main() {
     overrides: [
       ...signedInOverrides(auth),
       lawyerWorkRepositoryProvider.overrideWithValue(_Requests(items)),
-      lawyerProfileRepositoryProvider.overrideWithValue(_Profile()),
+      lawyerProfileRepositoryProvider.overrideWithValue(profile),
     ],
   );
 
@@ -170,5 +184,58 @@ void main() {
     expect(second.top - first.bottom, moreOrLessEquals(12, epsilon: 0.01));
     // The Verified Advocate card keeps the same gap above the filter.
     expect(filter.top - identity.bottom, moreOrLessEquals(12, epsilon: 0.01));
+  });
+
+  testWidgets('the list waits for the Verified Advocate card, so the card '
+      'never pushes it down', (tester) async {
+    // The list is loaded; the profile behind the card is still on its way.
+    profile.hold = Completer<void>();
+    await start(tester, items: const []);
+
+    expect(find.text('No requests yet'), findsNothing);
+    expect(find.text('Verified Advocate'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    profile.hold!.complete();
+    await settle(tester);
+
+    // Both arrive together, the card above the list.
+    final identity = card(tester, 'Verified Advocate');
+    final empty = tester.getRect(find.byType(HaqEmptyState));
+    expect(empty.top - identity.bottom, moreOrLessEquals(12, epsilon: 0.01));
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('when the profile cannot load, the list shows without the card', (
+    tester,
+  ) async {
+    profile.error = StateError('network');
+    await start(tester, items: const []);
+
+    expect(find.text('Verified Advocate'), findsNothing);
+    expect(find.text('No requests yet'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('a profile source that fails at once does not hold the list', (
+    tester,
+  ) async {
+    // The failure comes while the profile state is first built, before any
+    // request; it must still end the wait.
+    await pumpFeature(
+      tester,
+      screen: const LawyerWorkScreen(cases: false),
+      overrides: [
+        ...signedInOverrides(auth),
+        lawyerWorkRepositoryProvider.overrideWithValue(_Requests(const [])),
+        lawyerProfileRepositoryProvider.overrideWith(
+          (ref) => throw StateError('no client'),
+        ),
+      ],
+    );
+
+    expect(find.text('Verified Advocate'), findsNothing);
+    expect(find.text('No requests yet'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 }

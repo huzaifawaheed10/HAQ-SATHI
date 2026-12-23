@@ -447,7 +447,18 @@ void main() {
         child: const HaqSathiApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    // The lawyer lands on Requests, whose list waits behind a progress bar
+    // for the held profile load, so it never settles; pump to the landing.
+    String location() => container
+        .read(appRouterProvider)
+        .routerDelegate
+        .currentConfiguration
+        .last
+        .matchedLocation;
+    for (var i = 0; i < 50 && location() != lawyerRequestsPath; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(location(), lawyerRequestsPath);
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pump();

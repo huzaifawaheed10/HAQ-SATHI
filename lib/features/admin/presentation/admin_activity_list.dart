@@ -20,6 +20,22 @@ final recentActivityProvider = FutureProvider.autoDispose<List<AuditEvent>>((
   return ref.read(adminActivityRepositoryProvider).recent(auth.identity.userId);
 }, retry: (_, _) => null);
 
+/// The audit actions the server writes, said as the design's activity log
+/// says them ("Approved …"). The rows carry no names, so a label says only
+/// what was done. An action not listed here keeps its raw name, with spaces.
+String _actionLabel(String action, bool ur) => switch (action) {
+  'lawyer_application_approve' =>
+    ur ? 'وکیل کی ایک درخواست منظور کی' : 'Approved a lawyer application',
+  'lawyer_application_reject' =>
+    ur ? 'وکیل کی ایک درخواست مسترد کی' : 'Rejected a lawyer application',
+  'lawyer_suspended' => ur ? 'ایک وکیل کو معطل کیا' : 'Suspended a lawyer',
+  'lawyer_reinstated' => ur ? 'ایک وکیل کو بحال کیا' : 'Reinstated a lawyer',
+  'report_dismissed' => ur ? 'ایک رپورٹ خارج کی' : 'Dismissed a report',
+  'report_resolved_action_taken' =>
+    ur ? 'ایک رپورٹ پر کارروائی کی' : 'Took action on a report',
+  _ => action.replaceAll('_', ' '),
+};
+
 /// Read-only list of recent audit rows. Empty and error states are shown as
 /// they are; no rows are invented.
 class AdminActivityList extends ConsumerWidget {
@@ -35,18 +51,14 @@ class AdminActivityList extends ConsumerWidget {
       error: (_, _) => EntryCard(
         child: Text(
           ur
-              ? 'Ã˜Â³Ã˜Â±ÃšÂ¯Ã˜Â±Ã™â€¦Ã›Å’ Ã™â€žÃ™Ë†ÃšË† Ã™â€ Ã›ÂÃ›Å’ÃšÂº Ã›ÂÃ™Ë† Ã˜Â³ÃšÂ©Ã›Å’Ã›â€ Ã˜Â¯Ã™Ë†Ã˜Â¨Ã˜Â§Ã˜Â±Ã›Â ÃšÂ©Ã™Ë†Ã˜Â´Ã˜Â´ ÃšÂ©Ã˜Â±Ã›Å’ÃšÂºÃ›â€'
+              ? 'سرگرمی لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔'
               : 'Activity could not be loaded. Try again.',
         ),
       ),
       data: (events) {
         if (events.isEmpty) {
           return EntryCard(
-            child: Text(
-              ur
-                  ? 'Ã˜Â§Ã˜Â¨ÃšÂ¾Ã›Å’ ÃšÂ©Ã™Ë†Ã˜Â¦Ã›Å’ Ã˜Â³Ã˜Â±ÃšÂ¯Ã˜Â±Ã™â€¦Ã›Å’ Ã™â€ Ã›ÂÃ›Å’ÃšÂºÃ›â€'
-                  : 'No recent activity.',
-            ),
+            child: Text(ur ? 'ابھی کوئی سرگرمی نہیں۔' : 'No recent activity.'),
           );
         }
         return Column(
@@ -58,7 +70,7 @@ class AdminActivityList extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      event.action.replaceAll('_', ' '),
+                      _actionLabel(event.action, ur),
                       style: theme.textTheme.titleSmall,
                     ),
                     Text(

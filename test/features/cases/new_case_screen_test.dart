@@ -48,6 +48,12 @@ class _CaseList implements LawyerWorkRepository {
   }
 }
 
+/// Whether any text field has focus, which is what keeps the keyboard up.
+bool _textFieldFocused() => find
+    .byWidgetPredicate((w) => w is EditableText && w.focusNode.hasFocus)
+    .evaluate()
+    .isNotEmpty;
+
 const _verifiedLawyer = AccountStatus(
   role: AccountRole.lawyer,
   isActive: true,
@@ -295,6 +301,46 @@ void main() {
       find.text('The case could not be saved. Try again.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the keyboard does not come back after the date and time '
+      'pickers', (tester) async {
+    await start(tester);
+    await tester.tap(field('Court / place'));
+    await tester.pump();
+    expect(_textFieldFocused(), isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await pickNextMonthDate(tester);
+
+    expect(_textFieldFocused(), isFalse, reason: 'after the date picker');
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    await tester.tap(field('Court / place'));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await pickTime(tester);
+
+    expect(_textFieldFocused(), isFalse, reason: 'after the time picker');
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('the keyboard does not come back after the reminder menu', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.tap(field('Court / place'));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tapText(tester, 'None');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 day before').last);
+    await tester.pumpAndSettle();
+
+    expect(_textFieldFocused(), isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 
   group('opened from Cases', () {

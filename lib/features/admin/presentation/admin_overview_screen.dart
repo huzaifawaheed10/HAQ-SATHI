@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +54,12 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
     final ur = isUrduContext(context);
     final pending = ref.watch(pendingLawyerCountProvider);
     final title = ur ? 'ایڈمن کنسول' : 'Admin Console';
+    final tabLabels = {
+      _AdminTab.overview: ur ? 'جائزہ' : 'Overview',
+      _AdminTab.licenses: ur ? 'لائسنس' : 'Licenses',
+      _AdminTab.reports: ur ? 'رپورٹس' : 'Reports',
+      _AdminTab.content: ur ? 'مواد' : 'Content',
+    };
 
     return RefreshIndicator(
       onRefresh: _refresh,
@@ -64,22 +72,11 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
           SegmentedButton<_AdminTab>(
             showSelectedIcon: false,
             segments: [
-              ButtonSegment(
-                value: _AdminTab.overview,
-                label: _SegmentLabel(ur ? 'جائزہ' : 'Overview'),
-              ),
-              ButtonSegment(
-                value: _AdminTab.licenses,
-                label: _SegmentLabel(ur ? 'لائسنس' : 'Licenses'),
-              ),
-              ButtonSegment(
-                value: _AdminTab.reports,
-                label: _SegmentLabel(ur ? 'رپورٹس' : 'Reports'),
-              ),
-              ButtonSegment(
-                value: _AdminTab.content,
-                label: _SegmentLabel(ur ? 'مواد' : 'Content'),
-              ),
+              for (final MapEntry(key: tab, value: label) in tabLabels.entries)
+                ButtonSegment(
+                  value: tab,
+                  label: _SegmentLabel(label, all: tabLabels.values),
+                ),
             ],
             selected: {_tab},
             onSelectionChanged: (selection) =>
@@ -199,20 +196,51 @@ class _KpiCard extends StatelessWidget {
   }
 }
 
-/// A figure the design shows but no backend source exists for yet.
 /// Keeps a segment label on one line. It shrinks to fit rather than breaking
-/// a word across lines.
+/// a word across lines. Each label is laid out as wide as the widest of
+/// [all], so on a narrow screen every label shrinks by the same amount and
+/// the four keep one text size, as in the design.
 class _SegmentLabel extends StatelessWidget {
-  const _SegmentLabel(this.text);
+  const _SegmentLabel(this.text, {required this.all});
   final String text;
+  final Iterable<String> all;
 
   @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Text(text, softWrap: false, maxLines: 1),
-  );
+  Widget build(BuildContext context) {
+    // The style Text itself would use here, so the widths match its own.
+    var style = DefaultTextStyle.of(context).style;
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final locale = Localizations.maybeLocaleOf(context);
+    var widest = 0.0;
+    for (final label in all) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style, locale: locale),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+        locale: locale,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: widest.ceilToDouble(),
+        child: Text(
+          text,
+          softWrap: false,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
 }
 
+/// A figure the design shows but no backend source exists for yet.
 class _NotConnectedKpi extends StatelessWidget {
   const _NotConnectedKpi({required this.label});
   final String label;
