@@ -504,7 +504,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               },
               decoration: InputDecoration(
                 helperText: helper,
-                helperMaxLines: 2,
+                helperMaxLines: 4,
                 errorMaxLines: 8,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,

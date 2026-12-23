@@ -764,13 +764,13 @@ abstract class AppLocalizations {
   /// No description provided for @profilePhoneHelper.
   ///
   /// In en, this message translates to:
-  /// **'Shared with a lawyer only after they accept.'**
+  /// **'A lawyer can see it only after accepting your request, and only if you share it.'**
   String get profilePhoneHelper;
 
   /// No description provided for @profileStorageNote.
   ///
   /// In en, this message translates to:
-  /// **'Stored: your questions and lawyer requests. Not stored: your location.'**
+  /// **'Stored: your profile, requests and reports. Not stored: your questions and your location.'**
   String get profileStorageNote;
 
   /// No description provided for @profileGoogle.

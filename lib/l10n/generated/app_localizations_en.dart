@@ -397,11 +397,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePhoneHelper =>
-      'Shared with a lawyer only after they accept.';
+      'A lawyer can see it only after accepting your request, and only if you share it.';
 
   @override
   String get profileStorageNote =>
-      'Stored: your questions and lawyer requests. Not stored: your location.';
+      'Stored: your profile, requests and reports. Not stored: your questions and your location.';
 
   @override
   String get profileGoogle => 'Google account';
