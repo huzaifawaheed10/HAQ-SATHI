@@ -14,6 +14,52 @@ class _NoReportAttempt extends ReportAttemptStore {
   Future<String?> read(String owner, String lawyer) async => null;
 }
 
+/// Answers each step as the test says. Nothing is sent.
+class _Reports implements ReportRepository {
+  int held = 0;
+  Object? countError;
+
+  /// What each try brings: null when it arrives, or an error.
+  final tries = <Object?>[];
+
+  /// Whether a try without an answer arrived all the same.
+  bool arrives = false;
+  final texts = <String?>[];
+
+  @override
+  Future<int> count(String owner, String lawyer) async {
+    if (countError case final error?) throw error;
+    return held;
+  }
+
+  @override
+  Future<void> submit(
+    String owner,
+    String lawyer,
+    String reason,
+    String? details,
+  ) async {
+    texts.add(details);
+    final problem = tries.removeAt(0);
+    if (problem == null || arrives) held++;
+    if (problem != null) throw problem;
+  }
+}
+
+class _Attempts extends ReportAttemptStore {
+  String? saved;
+
+  @override
+  Future<String?> read(String owner, String lawyer) async => saved;
+
+  @override
+  Future<void> write(String owner, String lawyer, String state) async =>
+      saved = state;
+
+  @override
+  Future<void> remove(String owner, String lawyer) async => saved = null;
+}
+
 void main() {
   late FakeCitizenSession auth;
   setUp(() => auth = FakeCitizenSession());
@@ -48,4 +94,175 @@ void main() {
       );
     },
   );
+
+  group('when sending goes wrong,', () {
+    late _Reports server;
+    late _Attempts attempts;
+    setUp(() {
+      server = _Reports();
+      attempts = _Attempts();
+    });
+
+    Future<void> open(WidgetTester tester, {Locale? locale}) => pumpFeature(
+      tester,
+      locale: locale ?? const Locale('en'),
+      screen: const ReportLawyerScreen(lawyerId: 'L1'),
+      overrides: [
+        ...signedInOverrides(auth),
+        reportAttemptStoreProvider.overrideWithValue(attempts),
+        reportRepositoryProvider.overrideWithValue(server),
+        lawyerPortfolioRepositoryProvider.overrideWithValue(FakePortfolio()),
+      ],
+    );
+
+    Finder sendButton() => find.widgetWithText(FilledButton, 'Send to Admin');
+    bool canSend(WidgetTester tester) =>
+        tester.widget<FilledButton>(sendButton()).onPressed != null;
+
+    Future<void> send(WidgetTester tester, {String? text}) async {
+      if (text != null) {
+        await tapText(tester, 'Other');
+        await tester.enterText(find.byType(TextField), text);
+        await settle(tester);
+      }
+      await tester.ensureVisible(sendButton());
+      await tester.tap(sendButton());
+      await settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    void expectNothingSent() {
+      expect(find.textContaining('Not sent.'), findsOneWidget);
+      expect(find.text('Report sent.'), findsNothing);
+      expect(find.widgetWithText(TextField, 'Asked for more'), findsOneWidget);
+    }
+
+    testWidgets('no connection: nothing was sent, and the text stays', (
+      tester,
+    ) async {
+      server.countError = StateError('offline');
+      await open(tester);
+      await send(tester, text: 'Asked for more');
+      expectNothingSent();
+      expect(server.texts, isEmpty);
+      expect(attempts.saved, isNull);
+
+      server
+        ..countError = null
+        ..tries.add(null);
+      await send(tester);
+      expect(find.text('Report sent.'), findsOneWidget);
+      expect(server.texts, ['Asked for more']);
+    });
+
+    testWidgets('a refusal: nothing was sent, and it can be sent again', (
+      tester,
+    ) async {
+      server.tries.addAll([const ReportRefused(notAllowed: false), null]);
+      await open(tester);
+      await send(tester, text: 'Asked for more');
+      expectNothingSent();
+      expect(attempts.saved, isNull);
+
+      await send(tester);
+      expect(find.text('Report sent.'), findsOneWidget);
+    });
+
+    testWidgets('a citizen who may not report is told so', (tester) async {
+      server.tries.add(const ReportRefused(notAllowed: true));
+      await open(tester);
+      await send(tester, text: 'Asked for more');
+      expect(
+        find.text('You are not authorized to submit this report.'),
+        findsOneWidget,
+      );
+      expect(find.text('Report sent.'), findsNothing);
+    });
+
+    testWidgets('no answer, but it arrived: the check finds it', (
+      tester,
+    ) async {
+      server
+        ..arrives = true
+        ..tries.add(StateError('no answer'));
+      await open(tester);
+      await send(tester, text: 'Asked for more');
+      expect(find.textContaining('Could not confirm.'), findsOneWidget);
+      expect(find.text('Report sent.'), findsNothing);
+      expect(canSend(tester), isFalse);
+
+      await tapText(tester, 'Check report');
+      expect(find.text('Report sent.'), findsOneWidget);
+      expect(attempts.saved, 'sent');
+      expect(server.texts, hasLength(1));
+    });
+
+    testWidgets('no answer and it did not arrive: it can be sent again', (
+      tester,
+    ) async {
+      server
+        ..held = 2
+        ..tries.addAll([StateError('no answer'), null]);
+      await open(tester);
+      await send(tester, text: 'Asked for more');
+      server.countError = StateError('offline');
+      await tapText(tester, 'Check report');
+      expect(find.textContaining('Still could not confirm.'), findsOneWidget);
+      expect(canSend(tester), isFalse);
+
+      server.countError = null;
+      await tapText(tester, 'Check report');
+      expectNothingSent();
+      expect(canSend(tester), isTrue);
+      await send(tester);
+      expect(find.text('Report sent.'), findsOneWidget);
+      expect(server.texts, ['Asked for more', 'Asked for more']);
+    });
+
+    testWidgets('an unconfirmed report is checked when the form opens', (
+      tester,
+    ) async {
+      attempts.saved = 'unconfirmed:1';
+      server.held = 2;
+      await open(tester);
+      expect(find.text('Report sent.'), findsOneWidget);
+      expect(attempts.saved, 'sent');
+    });
+
+    testWidgets('one that never arrived leaves the form free', (tester) async {
+      attempts.saved = 'unconfirmed:1';
+      server
+        ..held = 1
+        ..tries.add(null);
+      await open(tester);
+      expect(find.text('Report sent.'), findsNothing);
+      expect(attempts.saved, isNull);
+      await send(tester, text: 'Asked for more');
+      expect(find.text('Report sent.'), findsOneWidget);
+    });
+
+    testWidgets('one that cannot be checked yet offers to check again', (
+      tester,
+    ) async {
+      attempts.saved = 'unconfirmed:0';
+      server
+        ..held = 1
+        ..countError = StateError('offline');
+      await open(tester);
+      expect(find.textContaining('could not confirm.'), findsOneWidget);
+      server.countError = null;
+      await tapText(tester, 'Check report');
+      expect(find.text('Report sent.'), findsOneWidget);
+    });
+
+    testWidgets('the texts are in Urdu in the Urdu app', (tester) async {
+      attempts.saved = 'unconfirmed:0';
+      server.countError = StateError('offline');
+      await open(tester, locale: const Locale('ur'));
+      expect(find.textContaining('اب بھی تصدیق نہیں ہو سکی۔'), findsOneWidget);
+      expect(find.text('شکایت چیک کریں'), findsOneWidget);
+    });
+  });
 }

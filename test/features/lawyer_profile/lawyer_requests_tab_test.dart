@@ -103,7 +103,7 @@ const _syntheticProfile = LawyerProfile(
   officeHours: null,
   phone: '12345',
   emergencyPhone: '67890',
-  hasOfficePin: false,
+  officePinSharedAt: null,
   languages: ['en'],
   courts: [],
   practiceAreaIds: [],

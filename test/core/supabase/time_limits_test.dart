@@ -16,6 +16,7 @@ import 'package:haqsathi/features/cases/data/case_progress_repository.dart';
 import 'package:haqsathi/features/cases/data/lawyer_case_repository.dart';
 import 'package:haqsathi/features/cases/domain/case_progress.dart';
 import 'package:haqsathi/features/cases/domain/lawyer_case_draft.dart';
+import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
 import 'package:haqsathi/features/discovery/data/report_repository.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
@@ -113,7 +114,7 @@ const _lawyer = LawyerProfile(
   officeHours: null,
   phone: null,
   emergencyPhone: null,
-  hasOfficePin: false,
+  officePinSharedAt: null,
   languages: [],
   courts: [],
   practiceAreaIds: [],
@@ -121,6 +122,18 @@ const _lawyer = LawyerProfile(
   education: null,
   caseHighlights: null,
 );
+
+/// The key of an earlier request, or none.
+final class _Attempt extends RequestAttemptStore {
+  _Attempt(this.key);
+  final String? key;
+
+  @override
+  Future<String?> read(String owner, String lawyer) async => key;
+
+  @override
+  Future<void> write(String owner, String lawyer, String key) async {}
+}
 
 /// Every call the app makes to the server.
 final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
@@ -132,7 +145,17 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
           .search(_user, initialDirectoryQuery, homeCity: 'Peshawar'),
   'a portfolio': (c) =>
       SupabaseLawyerDirectoryRepository(c).loadPortfolio(_user, 'l1'),
+  'a request': (c) => ConsultationRepository(
+    c,
+    attempts: _Attempt(null),
+  ).submit(_user, 'l1', 'question', 'x'),
+  'the check of an earlier request': (c) => ConsultationRepository(
+    c,
+    attempts: _Attempt('00000000-0000-4000-8000-000000000001'),
+  ).reconcile(_user, 'l1'),
   'a report': (c) => SupabaseReportRepository(c).submit(_user, 'l1', 'x', null),
+  'the reports sent before': (c) =>
+      SupabaseReportRepository(c).count(_user, 'l1'),
   'the history': (c) => CitizenHistoryRepository(c).load(_user),
   'deleting the questions': (c) =>
       SupabaseQuestionHistoryRepository(c).deleteForCitizen(_user),

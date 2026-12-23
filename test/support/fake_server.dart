@@ -122,16 +122,22 @@ class _Consultations extends _Part implements ConsultationRepository {
   Future<String?> attempt(String owner, String lawyer) async => null;
 
   @override
-  Future<void> submit(
+  Future<RequestOutcome> submit(
     String owner,
     String lawyer,
     String purpose,
     String description,
-  ) async => server.requests.add(FakeRequest(purpose, description));
+  ) async {
+    server.requests.add(FakeRequest(purpose, description));
+    return RequestOutcome.sent;
+  }
 }
 
 final class _Reports extends _Part implements ReportRepository {
   _Reports(super.server);
+
+  @override
+  Future<int> count(String owner, String lawyer) async => server.reports.length;
 
   @override
   Future<void> submit(

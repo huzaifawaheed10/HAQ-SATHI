@@ -14,7 +14,7 @@ final class LawyerProfile {
     required this.officeHours,
     required this.phone,
     required this.emergencyPhone,
-    required this.hasOfficePin,
+    required this.officePinSharedAt,
     required this.languages,
     required this.courts,
     required this.practiceAreaIds,
@@ -36,7 +36,12 @@ final class LawyerProfile {
   final String? officeHours;
   final String? phone;
   final String? emergencyPhone;
-  final bool hasOfficePin;
+
+  /// When the office location was last shared, as the server says it, or null
+  /// while it is not shared.
+  final String? officePinSharedAt;
+  bool get hasOfficePin => officePinSharedAt != null;
+
   final List<String> languages;
   final List<String> courts;
   final List<int> practiceAreaIds;

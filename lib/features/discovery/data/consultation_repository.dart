@@ -4,20 +4,48 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/supabase/server_refusal.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 
 final consultationRepositoryProvider = Provider<ConsultationRepository>(
   (ref) => ConsultationRepository(ref.watch(supabaseClientProvider)),
 );
 
-class ConsultationRepository {
-  ConsultationRepository(this.client);
-  final SupabaseClient client;
+/// What the server holds after a request was sent.
+enum RequestOutcome {
+  /// This request.
+  sent,
 
-  String _marker(String owner, String lawyer) =>
-      'request.attempt.$owner.$lawyer';
+  /// The request of an earlier try that had no answer, with another text.
+  /// This one was not sent.
+  earlierArrived,
+}
+
+/// The server refused the request, so nothing was sent.
+final class RequestRefused implements Exception {
+  const RequestRefused();
+}
+
+/// Keeps the key of a request until the server confirmed it, so that a
+/// second try cannot arrive twice. Never keeps its text.
+class RequestAttemptStore {
+  String _name(String owner, String lawyer) => 'request.attempt.$owner.$lawyer';
+  Future<String?> read(String owner, String lawyer) =>
+      SharedPreferencesAsync().getString(_name(owner, lawyer));
+  Future<void> write(String owner, String lawyer, String key) =>
+      SharedPreferencesAsync().setString(_name(owner, lawyer), key);
+  Future<void> remove(String owner, String lawyer) =>
+      SharedPreferencesAsync().remove(_name(owner, lawyer));
+}
+
+class ConsultationRepository {
+  ConsultationRepository(this.client, {RequestAttemptStore? attempts})
+    : _attempts = attempts ?? RequestAttemptStore();
+  final SupabaseClient client;
+  final RequestAttemptStore _attempts;
+
   Future<String?> attempt(String owner, String lawyer) =>
-      SharedPreferencesAsync().getString(_marker(owner, lawyer));
+      _attempts.read(owner, lawyer);
 
   /// An exact key match is authoritative. A missing row can still be in flight.
   Future<bool> reconcile(String owner, String lawyer) async {
@@ -25,12 +53,10 @@ class ConsultationRepository {
     if (session == null || session.isExpired || session.user.id != owner) {
       throw StateError('Session unavailable');
     }
-    final store = SharedPreferencesAsync();
-    final marker = _marker(owner, lawyer);
-    final key = await store.getString(marker);
+    final key = await _attempts.read(owner, lawyer);
     if (key == null) return false;
     if (key == 'sent') {
-      await store.remove(marker);
+      await _attempts.remove(owner, lawyer);
       return true;
     }
     final row = await client
@@ -48,7 +74,7 @@ class ConsultationRepository {
     if (row['lawyer_id'] != lawyer || row['id'] is! String) {
       throw StateError('Attempt mismatch');
     }
-    await store.remove(marker);
+    await _attempts.remove(owner, lawyer);
     return true;
   }
 
@@ -61,7 +87,9 @@ class ConsultationRepository {
     return '${s.substring(0, 8)}-${s.substring(8, 12)}-${s.substring(12, 16)}-${s.substring(16, 20)}-${s.substring(20)}';
   }
 
-  Future<void> submit(
+  /// Throws [RequestRefused] when nothing was sent. After any other error the
+  /// request may have arrived; sending it again cannot make a second one.
+  Future<RequestOutcome> submit(
     String owner,
     String lawyer,
     String purpose,
@@ -71,34 +99,45 @@ class ConsultationRepository {
     if (session == null || session.isExpired || session.user.id != owner) {
       throw StateError('Session unavailable');
     }
-    final store = SharedPreferencesAsync();
-    final marker = _marker(owner, lawyer);
-    final existing = await store.getString(marker);
+    final existing = await _attempts.read(owner, lawyer);
     if (existing == 'sent') throw StateError('Confirm previous request first');
     final key = existing ?? _newKey();
-    if (existing == null) await store.setString(marker, key);
+    if (existing == null) await _attempts.write(owner, lawyer, key);
     if (client.auth.currentSession?.user.id != owner) {
       throw StateError('Session changed');
     }
-    final result = await client
-        .rpc<dynamic>(
-          'submit_consultation_request',
-          params: {
-            'p_lawyer_id': lawyer,
-            'p_purpose': purpose,
-            'p_description': description,
-            'p_citizen_shares_phone': false,
-            'p_idempotency_key': key,
-            'p_article_numbers': <String>[],
-          },
-        )
-        .setHeader('Authorization', 'Bearer ${session.accessToken}')
-        .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
+    final Object? result;
+    try {
+      result = await client
+          .rpc<dynamic>(
+            'submit_consultation_request',
+            params: {
+              'p_lawyer_id': lawyer,
+              'p_purpose': purpose,
+              'p_description': description,
+              'p_citizen_shares_phone': false,
+              'p_idempotency_key': key,
+              'p_article_numbers': <String>[],
+            },
+          )
+          .setHeader('Authorization', 'Bearer ${session.accessToken}')
+          .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
+    } on PostgrestException catch (error) {
+      if (!serverRefused(error)) rethrow;
+      // The server also refuses the key of an earlier try when that one had
+      // arrived with another text.
+      if (existing != null && await reconcile(owner, lawyer)) {
+        return RequestOutcome.earlierArrived;
+      }
+      await _attempts.remove(owner, lawyer);
+      throw const RequestRefused();
+    }
     if (result is! String ||
         result.isEmpty ||
         client.auth.currentSession?.user.id != owner) {
       throw StateError('Request unconfirmed');
     }
-    await store.remove(marker);
+    await _attempts.remove(owner, lawyer);
+    return RequestOutcome.sent;
   }
 }

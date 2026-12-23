@@ -706,7 +706,7 @@ class _LawyerProfile implements LawyerProfileRepository {
     officeHours: 'Mon-Fri, 10 AM to 5 PM',
     phone: '0300-0000000',
     emergencyPhone: '0300-0000001',
-    hasOfficePin: true,
+    officePinSharedAt: '2026-12-01T09:00:00Z',
     languages: ['en', 'ur'],
     courts: ['District Court Peshawar', 'Peshawar High Court'],
     practiceAreaIds: [1, 2],

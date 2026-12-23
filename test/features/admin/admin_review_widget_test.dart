@@ -148,4 +148,72 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls, 1);
   });
+
+  testWidgets('a rejection that failed keeps its reason for the next try', (
+    tester,
+  ) async {
+    final auth = FakeCitizenSession()
+      ..status = const AccountStatus(
+        role: AccountRole.admin,
+        isActive: true,
+        lawyerStatus: null,
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: true,
+      );
+    final repo = FakeReview();
+    addTearDown(() => auth.events.close());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(auth),
+          accountStatusRepositoryProvider.overrideWithValue(auth),
+          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+          adminReviewRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: const HaqSathiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openAccountHome(tester);
+    await tester.tap(find.text('Lawyer verification'));
+    await tester.pumpAndSettle();
+
+    Future<void> openRejection() async {
+      await tester.ensureVisible(find.text('Reject with reason'));
+      await tester.tap(find.text('Reject with reason'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> reject() async {
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Reject with reason').last,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await openRejection();
+    await tester.enterText(find.byType(TextField), 'Synthetic reason');
+    await tester.pump();
+    repo.fail = true;
+    await reject();
+    expect(find.textContaining('could not be confirmed'), findsOneWidget);
+
+    repo.fail = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    await openRejection();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Synthetic reason',
+    );
+    await reject();
+    expect(repo.calls, 2);
+
+    // Once it is done, the reason is not offered again.
+    await openRejection();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+  });
 }
