@@ -1431,6 +1431,14 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
   - The server cannot put one city first, so the app reads a short list (id and city) of every match, orders it, and reads the shown page in full. That is one more small read per page, and only with a city.
   - The list waits for the profile, so its order does not change after it has appeared. If the profile cannot be loaded, the order is by name.
   - Cities are compared as written, apart from capital letters and spaces around them. "پشاور" and "Peshawar" count as two cities.
+- **When things go wrong (Part 5):** every screen that loads or saves was checked with slow internet, no internet, a server error and an ended session.
+  - A connection attempt ends after 15 seconds (`lib/core/network/request_limit.dart`). The SDK's own limit counts only once it is connected.
+  - Coming back without internet, a session that runs out while offline, and a renewed session keep the screen and the typed text. Only a server that refuses the account or ended the session ends access.
+  - After a failed save the app says what the server holds: not sent, saved in part, or not confirmed with a way to check. Send Request cannot arrive twice, and Report Lawyer no longer stays locked.
+  - All 15 screens that load data show progress, a message and "Try again" (`test/app/failed_loads_test.dart`).
+  - The Emergency Guide says so when no phone or SMS app opens.
+- **Security and privacy (Part 6):** the migrations, the app and the Android settings were reviewed. The findings are in the owner's local report. Changed in the app: private fields tell the keyboard not to learn from them, no build takes part in backups or phone-to-phone copies, and an error from the SDK no longer ends the session on the screen.
+- **Documents (Part 7):** `README.md` rewritten for someone new to the project, `docs/release_checklist.md` (what must happen before a release) and `docs/decisions.md` (voice notes, withdrawing a shared case, "Most searched articles", lifting a suspension, each with options and a recommendation; nothing of it is built). `docs/review/urdu_review.csv` now holds all 627 Urdu texts.
 <!-- parts -->
 - **Unreviewed Urdu (my translations):**
   - درج کی ہوئی معلومات ترک کریں؟
@@ -1448,6 +1456,21 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
   - آپ کے شیئر کرنے تک پوشیدہ
   - اگر وہ قبول کریں تو آپ دونوں اپنا اپنا فون نمبر شیئر کر سکتے ہیں۔
   - {شہر} کے وکلا پہلے دکھائے جاتے ہیں۔
+  - کچھ اعداد لوڈ نہیں ہو سکے۔ کنکشن دیکھیں اور دوبارہ کوشش کریں۔
+  - معلوم نہیں ہو سکا کہ آپ کی پچھلی درخواست پہنچی یا نہیں۔ کنکشن دیکھیں اور دوبارہ کوشش کریں۔
+  - درخواست نہیں بھیجی گئی۔ ممکن ہے یہ وکیل ابھی درخواستیں نہ لے رہے ہوں۔ آپ کی تحریر موجود ہے۔
+  - تصدیق نہیں ہو سکی کہ آپ کی درخواست بھیجی گئی۔ آپ کی تحریر موجود ہے۔ کنکشن دیکھیں اور دوبارہ بھیجیں۔ درخواست دو بار نہیں پہنچے گی۔
+  - آپ کی پہلی درخواست پہنچ چکی تھی۔ وکیل کو وہی تحریر نظر آتی ہے جو آپ نے پہلے بھیجی تھی۔ یہ تحریر نہیں بھیجی گئی۔
+  - شکایت نہیں بھیجی گئی۔ آپ کی تحریر موجود ہے۔ دوبارہ کوشش کریں۔
+  - تصدیق نہیں ہو سکی۔ ممکن ہے شکایت بھیجی جا چکی ہو۔ دوبارہ بھیجنے سے پہلے شکایت چیک کریں۔
+  - اب بھی تصدیق نہیں ہو سکی۔ کنکشن دیکھیں، پھر شکایت دوبارہ چیک کریں۔
+  - شکایت نہیں بھیجی گئی۔ یہ منتظم تک نہیں پہنچی، اس لیے آپ دوبارہ بھیج سکتے ہیں۔
+  - شکایت چیک کریں
+  - فون ایپ نہیں کھل سکی۔ {نمبر} خود ڈائل کریں۔
+  - تمام تبدیلیاں محفوظ نہیں ہوئیں۔ آپ کی تحریر موجود ہے۔ دوبارہ محفوظ کریں۔
+  - دفتر کا مقام تبدیل نہیں ہوا۔ دوبارہ کوشش کریں۔
+  - تصدیق نہیں ہو سکی کہ سب کچھ محفوظ ہوا۔ کنکشن دیکھیں، پھر دوبارہ چیک کریں۔
+  - دوبارہ چیک کریں
 <!-- urdu -->
 
 ### 2026-12-23 Away job: lawyer fees, admin figures, design check, review sheets (committed as `e28fd32`, `44f7484`, `2976570`, `7eefa68`, `2cf9578` and `75b57d6`)
