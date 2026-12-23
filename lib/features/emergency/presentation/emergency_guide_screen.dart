@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../../discovery/presentation/discovery_style.dart';
@@ -137,8 +138,19 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
               const SizedBox(height: 8),
               contact.when(
                 loading: () => const LinearProgressIndicator(),
-                error: (_, _) => Text(
-                  ur ? 'ایمرجنسی رابطہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔' : 'Your emergency contact could not be loaded. Try again.',
+                error: (_, _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      ur ? 'ایمرجنسی رابطہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔' : 'Your emergency contact could not be loaded. Try again.',
+                    ),
+                    const SizedBox(height: 8),
+                    // Loads the saved contact again, as the message asks.
+                    OutlinedButton(
+                      onPressed: () => ref.invalidate(emergencyContactProvider),
+                      child: Text(AppLocalizations.of(context).retry),
+                    ),
+                  ],
                 ),
                 data: (phone) => phone == null
                     ? Text(

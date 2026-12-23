@@ -68,6 +68,25 @@ void main() {
       find.text('Your emergency contact could not be loaded. Try again.'),
       findsOneWidget,
     );
+    expect(find.widgetWithText(OutlinedButton, 'Try again'), findsOneWidget);
+  });
+
+  testWidgets('Try again loads the saved contact once more', (tester) async {
+    profiles.loadError = StateError('network');
+    await start(tester);
+    final failedLoads = profiles.loads.length;
+    expect(failedLoads, greaterThan(0));
+
+    profiles.loadError = null;
+    await tapText(tester, 'Try again');
+
+    expect(profiles.loads.length, failedLoads + 1);
+    expect(find.text('Emergency contact: 000-222'), findsOneWidget);
+    expect(
+      find.text('Your emergency contact could not be loaded. Try again.'),
+      findsNothing,
+    );
+    expect(find.text('Try again'), findsNothing);
   });
 
   testWidgets('offline, the steps and helplines still show', (tester) async {
