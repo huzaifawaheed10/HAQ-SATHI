@@ -16,6 +16,7 @@ class EntryPage extends ConsumerWidget {
     this.brandedAppBar = false,
     this.header,
     this.showBackButton = true,
+    this.backInside,
   });
   final String title;
   final List<Widget> children;
@@ -34,6 +35,9 @@ class EntryPage extends ConsumerWidget {
   /// Set to false on a screen reached by push that the design shows as a tab
   /// root (no back arrow). Only the branded top bar uses it.
   final bool showBackButton;
+
+  /// See [LeaveScope.backInside].
+  final VoidCallback? backInside;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,7 +67,7 @@ class EntryPage extends ConsumerWidget {
         ),
       ),
     );
-    return LeaveScope(child: page);
+    return LeaveScope(backInside: backInside, child: page);
   }
 
   PreferredSizeWidget _brandedAppBar(BuildContext context, WidgetRef ref) {

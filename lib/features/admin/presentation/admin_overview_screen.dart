@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
+import '../../../app/router/visited_screens.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
@@ -49,6 +50,22 @@ class AdminOverviewScreen extends ConsumerStatefulWidget {
 class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
   _AdminTab _tab = _AdminTab.overview;
 
+  /// The tabs opened in place of each other. Back goes through them, as it
+  /// does through the bottom tabs of the other accounts.
+  final _visited = VisitedScreens();
+
+  void _show(_AdminTab tab) {
+    _visited.opened(tab.name, isHome: tab == _AdminTab.overview);
+    setState(() => _tab = tab);
+  }
+
+  void _showTabBefore() {
+    final before = _visited.leave();
+    setState(
+      () => _tab = _AdminTab.values.asNameMap()[before] ?? _AdminTab.overview,
+    );
+  }
+
   Future<void> _refresh() async {
     ref.invalidate(pendingLawyerCountProvider);
     ref.invalidate(recentActivityProvider);
@@ -88,6 +105,7 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
         compactHeader: true,
         brandedAppBar: true,
         header: EntryScreenHeader.neutral(title: title, pill: null),
+        backInside: _tab == _AdminTab.overview ? null : _showTabBefore,
         children: [
           SegmentedButton<_AdminTab>(
             showSelectedIcon: false,
@@ -99,8 +117,7 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
                 ),
             ],
             selected: {_tab},
-            onSelectionChanged: (selection) =>
-                setState(() => _tab = selection.first),
+            onSelectionChanged: (selection) => _show(selection.first),
           ),
           const SizedBox(height: 16),
           if (switch (_tab) {

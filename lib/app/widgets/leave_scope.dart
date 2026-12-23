@@ -17,7 +17,11 @@ final _openFormsProvider = Provider((ref) => <_UnsavedEntriesState>{});
 /// closes; a screen opened in place of another one, as a bottom tab does,
 /// opens that one again. Only the home screen closes the app.
 class LeaveScope extends ConsumerWidget {
-  const LeaveScope({super.key, required this.child});
+  const LeaveScope({super.key, this.backInside, required this.child});
+
+  /// Goes back inside this screen, from one of its own tabs to the tab
+  /// before. Null while there is nothing to go back to inside it.
+  final VoidCallback? backInside;
   final Widget child;
 
   /// Does what the Back button of the phone does.
@@ -101,11 +105,15 @@ class LeaveScope extends ConsumerWidget {
       ),
     );
     return PopScope<Object?>(
-      canPop: !opensAnother,
+      canPop: !opensAnother && backInside == null,
       onPopInvokedWithResult: (didPop, _) {
         // A form on this screen asks first, and then goes back itself.
-        if (didPop || !opensAnother || _formOn(context) != null) return;
-        _goBack(context);
+        if (didPop || _formOn(context) != null) return;
+        if (backInside case final inside?) {
+          inside();
+        } else if (opensAnother) {
+          _goBack(context);
+        }
       },
       child: child,
     );
