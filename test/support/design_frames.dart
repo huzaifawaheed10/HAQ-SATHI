@@ -845,7 +845,11 @@ class _Directory
   final List<DirectoryLawyer>? lawyers;
 
   @override
-  Future<DirectoryPage> search(String userId, DirectoryQuery query) {
+  Future<DirectoryPage> search(
+    String userId,
+    DirectoryQuery query, {
+    String? homeCity,
+  }) {
     if (lawyers case final lawyers?) {
       return Future.value(
         DirectoryPage(

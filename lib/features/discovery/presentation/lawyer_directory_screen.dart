@@ -9,6 +9,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/router/route_access.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../profile/presentation/citizen_profile_controller.dart';
 import '../domain/lawyer_directory.dart';
@@ -266,6 +267,15 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
             text.directoryAvailable,
             style: Theme.of(context).textTheme.titleMedium,
           ),
+          if (hasHomeCity &&
+              query.city.isEmpty &&
+              page.lawyers.any((lawyer) => sameCity(lawyer.city, homeCity)))
+            Text(
+              ur
+                  ? '${isolated(homeCity)} کے وکلا پہلے دکھائے جاتے ہیں۔'
+                  : 'Lawyers in ${isolated(homeCity)} appear first.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           if (page.lawyers.isEmpty) ...[
             const SizedBox(height: 8),
             EntryCard(child: Text(text.directoryEmpty)),

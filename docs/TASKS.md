@@ -16,7 +16,7 @@ Updated 2026-12-23. Items marked done are finished and committed, with the commi
 - **Questions asked in Ask Rights are never saved (owner decision, then small).** FR-10 says each question and its matched articles is saved to the history. The app only reads and deletes `question_history`; nothing writes to it. So "My saved questions" in History stays empty, and the admin figure "Questions asked" would show 0.
 - **Hearing reminders and the hearing banner (FR-22; owner decision, then medium).** A local notification needs a new package.
 - **Admin content and helplines (FR-39, large).** No function edits an article summary or a helpline, so the Content tab and those parts of Reports & Content say "Not connected yet".
-- **Distance sorting (large).** FR-15, FR-31 and FR-33: sort and filter lawyers by distance from the device or a chosen city, using the city centre when a lawyer has no office pin. The owner's rules come first (source, fallback, radius, sorting, unknown distance). Citizen GPS must not be stored, and only four city names are source-checked, as provisional choices.
+- **Distance sorting: replaced by city-first sorting (owner decision, 2026-12-23), done (see "Night job" below).** No GPS, no location permission and no distances. The distance filter of FR-31 and the city-centre fallback of FR-33 are therefore not built. The offline city list in the filter sheet stays a preview without effect.
 - **Admin KPIs (medium): app side done, committed as `44f7484`; the database function is a draft.** Six of the seven "Not connected yet" figures on Admin Overview (open reports, verified lawyers, verified lawyers by city, questions asked, questions this week, requests by status) need a new admin-only database function. Its SQL and its database tests are drafts in `supabase/drafts/`. They are not applied, and the tests have not been run, because no local database is set up. Until the function exists on the server, the screen keeps saying "Not connected yet". The seventh figure, "Most searched articles", has no data source because searches are not logged, so it needs a decision.
 - **Admin Reports: done, committed as `fb85b16` (round 3).** Reports & Content loads the real reports, and Dismiss and Suspend Lawyer call `admin_resolve_report`, each with a reason of 1 to 1000 characters and a confirmation. On the phone, one test report was opened and dismissed (see "Round 3" below). Suspend Lawyer is tested with fakes only (see "Reports with data" under Check).
 - **Reinstate a suspended lawyer (medium, found in round 3).** `admin_reinstate_lawyer` exists, but no screen calls it. Until one does, a suspension made in the app can only be undone in the database, and the Suspend confirmation says so.
@@ -1427,6 +1427,10 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
   - The screen says that the other person may have saved the number. The number is hidden while it is checked again, and it is checked when the app comes back to the front.
   - Send Request and Request Sent no longer say that acceptance shows the number or allows a call.
   - An accepted request without a case has no end yet, so sharing on it ends only when its owner switches it off. That is a question for the owner.
+- **City-first sorting (Part 4, replaces distance sorting):** with a city in the citizen's profile, Find a lawyer shows the lawyers of that city first, then the others, then those without a city, each group by name as before. "Lawyers in … appear first." says so. Without a city nothing changes. No location, permission or distance is used.
+  - The server cannot put one city first, so the app reads a short list (id and city) of every match, orders it, and reads the shown page in full. That is one more small read per page, and only with a city.
+  - The list waits for the profile, so its order does not change after it has appeared. If the profile cannot be loaded, the order is by name.
+  - Cities are compared as written, apart from capital letters and spaces around them. "پشاور" and "Peshawar" count as two cities.
 <!-- parts -->
 - **Unreviewed Urdu (my translations):**
   - درج کی ہوئی معلومات ترک کریں؟
@@ -1443,6 +1447,7 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
   - یہ پوشیدہ رہے گا، جب تک وکیل کے قبول کرنے کے بعد آپ خود اسے شیئر نہ کریں۔
   - آپ کے شیئر کرنے تک پوشیدہ
   - اگر وہ قبول کریں تو آپ دونوں اپنا اپنا فون نمبر شیئر کر سکتے ہیں۔
+  - {شہر} کے وکلا پہلے دکھائے جاتے ہیں۔
 <!-- urdu -->
 
 ### 2026-12-23 Away job: lawyer fees, admin figures, design check, review sheets (committed as `e28fd32`, `44f7484`, `2976570`, `7eefa68`, `2cf9578` and `75b57d6`)

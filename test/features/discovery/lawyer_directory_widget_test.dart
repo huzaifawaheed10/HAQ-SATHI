@@ -62,7 +62,11 @@ class FakeDirectory
 
   final calls = <({String owner, DirectoryQuery query})>[];
   @override
-  Future<DirectoryPage> search(String userId, DirectoryQuery query) async {
+  Future<DirectoryPage> search(
+    String userId,
+    DirectoryQuery query, {
+    String? homeCity,
+  }) async {
     calls.add((owner: userId, query: query));
     if (fail) throw StateError('private');
     if (delayed != null) return delayed!.future;

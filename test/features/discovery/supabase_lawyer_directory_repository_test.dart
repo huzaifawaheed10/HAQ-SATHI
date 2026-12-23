@@ -20,6 +20,9 @@ void main() {
   late SupabaseLawyerDirectoryRepository repo;
   late List<Map<String, dynamic>> rows;
   late List<Uri> requests;
+
+  /// Can set [rows] for a request before it is answered.
+  void Function(HttpRequest request)? before;
   final category = {'id': 1, 'name_en': 'Family', 'name_ur': 'خاندانی'};
   Map<String, dynamic> row(String id) => {
     'user_id': id,
@@ -41,10 +44,12 @@ void main() {
   setUp(() async {
     rows = [row('other')];
     requests = [];
+    before = null;
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       requests.add(request.uri);
       expect(request.method, 'GET');
+      if (!request.uri.path.endsWith('/practice_areas')) before?.call(request);
       request.response.headers.contentType = ContentType.json;
       request.response.write(
         jsonEncode(
@@ -189,6 +194,167 @@ void main() {
     );
     expect(requests, isEmpty);
   });
+
+  group('with a home city', () {
+    late List<({String id, String? city})> all;
+
+    /// Answers like the database: the short list of every match, then the
+    /// full rows of the ids that were asked for, in an order of its own.
+    void serve(HttpRequest request) {
+      final query = request.uri.queryParameters;
+      final ids = query['user_id'] ?? '';
+      if (ids.startsWith('in.')) {
+        rows = [
+          for (final item in all.reversed)
+            if (ids.contains('"${item.id}"'))
+              row(item.id)..['city'] = item.city,
+        ];
+      } else {
+        final offset = int.parse(query['offset'] ?? '0');
+        final limit = int.parse(query['limit']!);
+        rows = [
+          for (final item in all.skip(offset).take(limit))
+            {'user_id': item.id, 'city': item.city},
+        ];
+      }
+    }
+
+    setUp(() => before = serve);
+
+    test('its lawyers come first and those without a city last', () async {
+      all = [
+        (id: 'none', city: null),
+        (id: 'a', city: 'Lahore'),
+        (id: 'b', city: ' peshawar '),
+        (id: 'blank', city: '  '),
+        (id: 'c', city: 'Karachi'),
+        (id: 'd', city: 'Peshawar'),
+      ];
+
+      final page = await repo.search(
+        'test-user',
+        initialDirectoryQuery,
+        homeCity: 'Peshawar',
+      );
+
+      expect(
+        [for (final lawyer in page.lawyers) lawyer.id],
+        ['b', 'd', 'a', 'c', 'none', 'blank'],
+      );
+      expect(page.hasMore, isFalse);
+      // The short list keeps the order there was before.
+      final list = requests[1].queryParameters;
+      expect(list['order'], 'display_name.asc.nullslast,user_id.asc.nullslast');
+      expect(list['select'], isNot(contains('display_name')));
+      final details = requests[2].queryParameters;
+      expect(details['is_listed'], 'eq.true');
+      expect(details['available'], 'eq.true');
+      expect(requests, hasLength(3));
+    });
+
+    test('every page follows that order', () async {
+      all = [
+        for (var i = 0; i < 30; i++)
+          (id: 'far-${'$i'.padLeft(2, '0')}', city: 'Lahore'),
+        for (var i = 0; i < 15; i++)
+          (id: 'home-${'$i'.padLeft(2, '0')}', city: 'Peshawar'),
+      ];
+      final seen = <String>[];
+      for (final offset in [0, 20, 40]) {
+        final page = await repo.search('test-user', (
+          name: '',
+          city: '',
+          categoryId: null,
+          maximumFeePaisa: null,
+          experienceMask: 0,
+          languageMask: 0,
+          freeOnly: false,
+          offset: offset,
+        ), homeCity: 'Peshawar');
+        seen.addAll(page.lawyers.map((lawyer) => lawyer.id));
+        expect(page.hasMore, offset < 40);
+      }
+      expect(seen, [
+        for (final item in all.skip(30)) item.id,
+        for (final item in all.take(30)) item.id,
+      ]);
+    });
+
+    test('the filters hold, and the short list has no upper limit', () async {
+      all = [
+        for (var i = 0; i < 1000; i++) (id: 'far-$i', city: 'Lahore'),
+        (id: 'home', city: 'Peshawar'),
+      ];
+      final page = await repo.search('test-user', (
+        name: 'Syn',
+        city: '',
+        categoryId: 1,
+        maximumFeePaisa: 150000,
+        experienceMask: ExperienceRange.twentyPlus.bit,
+        languageMask: DirectoryLanguage.urdu.bit,
+        freeOnly: true,
+        offset: 0,
+      ), homeCity: 'Peshawar');
+
+      expect(page.lawyers.first.id, 'home');
+      expect(page.hasMore, isTrue);
+      for (final request in requests.sublist(1, 3)) {
+        final query = request.queryParameters;
+        expect(query['is_listed'], 'eq.true');
+        expect(query['available'], 'eq.true');
+        expect(query['user_id'], 'neq.test-user');
+        expect(query['display_name'], 'ilike.%Syn%');
+        expect(query['lawyer_practice_areas.practice_area_id'], 'eq.1');
+        expect(query['consultation_fee_paisa'], 'lte.150000');
+        expect(query['accepts_pro_bono'], 'eq.true');
+        expect(query['or'], '(experience_years.gte.20)');
+        expect(query['language_match.language_code'], 'in.("ur")');
+        expect(query['select'], contains('lawyer_practice_areas!inner'));
+        expect(query['select'], contains('lawyer_languages!inner'));
+      }
+    });
+
+    test('nobody found needs no second read', () async {
+      all = [];
+      final page = await repo.search(
+        'test-user',
+        initialDirectoryQuery,
+        homeCity: 'Peshawar',
+      );
+      expect(page.lawyers, isEmpty);
+      expect(page.hasMore, isFalse);
+      expect(requests, hasLength(2));
+    });
+  });
+
+  test(
+    'without a home city, or with a city filter, one read is enough',
+    () async {
+      for (final (home, city) in [
+        (null, ''),
+        ('  ', ''),
+        ('Peshawar', 'Lahore'),
+      ]) {
+        requests.clear();
+        await repo.search('test-user', (
+          name: '',
+          city: city,
+          categoryId: null,
+          maximumFeePaisa: null,
+          experienceMask: 0,
+          languageMask: 0,
+          freeOnly: false,
+          offset: 0,
+        ), homeCity: home);
+        expect(requests, hasLength(2), reason: '$home, $city');
+        expect(
+          requests.last.queryParameters['order'],
+          'display_name.asc.nullslast,user_id.asc.nullslast',
+        );
+        expect(requests.last.queryParameters['limit'], '21');
+      }
+    },
+  );
 
   test('lookahead indicates another page without exposing extra row', () async {
     rows = List.generate(21, (index) => row('other-$index'));
