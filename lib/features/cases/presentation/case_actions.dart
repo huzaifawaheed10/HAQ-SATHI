@@ -1,0 +1,576 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/widgets/action_step.dart';
+import '../../../app/widgets/feedback_states.dart';
+import '../../auth/presentation/authentication_controller.dart';
+import '../../auth/presentation/authentication_state.dart';
+import '../data/case_progress_repository.dart';
+import '../domain/case_progress.dart';
+
+String _pick(bool ur, String en, String urdu) => ur ? urdu : en;
+
+String caseStageLabel(CaseStage stage, bool ur) => switch (stage) {
+  CaseStage.filed => _pick(ur, 'Filed', 'دائر'),
+  CaseStage.hearing => _pick(ur, 'Hearing', 'سماعت'),
+  CaseStage.evidence => _pick(ur, 'Evidence', 'شہادت'),
+  CaseStage.arguments => _pick(ur, 'Arguments', 'دلائل'),
+  CaseStage.judgment => _pick(ur, 'Judgment', 'فیصلہ'),
+  CaseStage.closed => _pick(ur, 'Closed', 'بند'),
+};
+
+final unconfirmedCaseUpdatesProvider =
+    NotifierProvider<UnconfirmedCaseUpdates, Map<String, CaseUpdate>>(
+      UnconfirmedCaseUpdates.new,
+    );
+
+/// Updates that were sent and not confirmed, by case id. They outlive the
+/// sheet and the screen, so that leaving does not skip the check.
+final class UnconfirmedCaseUpdates extends Notifier<Map<String, CaseUpdate>> {
+  /// Whose updates these are.
+  String? _lawyerId;
+
+  @override
+  Map<String, CaseUpdate> build() {
+    ref.listen(authenticationControllerProvider, (_, auth) {
+      final ended = switch (auth) {
+        AuthenticationUnauthenticated() => true,
+        AuthenticationAuthenticated(:final identity) =>
+          identity.userId != _lawyerId,
+        // A weak connection can interrupt the session for a moment. That is
+        // also when an update goes unconfirmed, so they are kept.
+        _ => false,
+      };
+      if (ended) state = const {};
+    });
+    return const {};
+  }
+
+  void add(String lawyerId, CaseUpdate update) {
+    _lawyerId = lawyerId;
+    state = {...state, update.caseId: update};
+  }
+
+  void remove(String caseId) => state = {...state}..remove(caseId);
+}
+
+/// The two quick actions on the card of a private case. [onChanged] runs when
+/// the list may no longer show what the server holds.
+class PrivateCaseActions extends StatelessWidget {
+  const PrivateCaseActions({
+    super.key,
+    required this.lawyerId,
+    required this.caseId,
+    required this.title,
+    required this.stage,
+    required this.onChanged,
+  });
+
+  final String lawyerId;
+  final String caseId;
+  final String title;
+  final CaseStage stage;
+  final VoidCallback onChanged;
+
+  void _askToMove(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => _MoveStageDialog(
+        lawyerId: lawyerId,
+        caseId: caseId,
+        title: title,
+        from: stage,
+        onChanged: onChanged,
+      ),
+    );
+  }
+
+  void _writeUpdate(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _CaseUpdateSheet(
+        lawyerId: lawyerId,
+        caseId: caseId,
+        title: title,
+        onChanged: onChanged,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final next = stage.next;
+    if (next == null) {
+      return Text(
+        _pick(
+          ur,
+          'This case is closed, so no more updates can be added.',
+          'یہ مقدمہ بند ہے، اس لیے مزید اپڈیٹ شامل نہیں کی جا سکتی۔',
+        ),
+      );
+    }
+    final nextLabel = caseStageLabel(next, ur);
+    return Wrap(
+      spacing: 8,
+      children: [
+        FilledButton.tonal(
+          onPressed: () => _askToMove(context),
+          child: Text(
+            _pick(
+              ur,
+              'Move to next stage: $nextLabel',
+              'اگلے مرحلے میں لے جائیں: $nextLabel',
+            ),
+          ),
+        ),
+        OutlinedButton(
+          onPressed: () => _writeUpdate(context),
+          child: Text(_pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ')),
+        ),
+      ],
+    );
+  }
+}
+
+/// Where an action stands after it failed with [error].
+ActionStep _stepAfter(Object error) => switch (error) {
+  CaseActionFailure(problem: CaseActionProblem.notDone) => ActionStep.notDone,
+  CaseActionFailure(problem: CaseActionProblem.outdated) =>
+    ActionStep.overtaken,
+  _ => ActionStep.unconfirmed,
+};
+
+/// [message] for the current step, with the check that an unconfirmed action
+/// needs before another try.
+class _CaseNotice extends StatelessWidget {
+  const _CaseNotice({
+    required this.message,
+    required this.step,
+    required this.onCheck,
+  });
+  final String message;
+  final ActionStep step;
+  final VoidCallback onCheck;
+
+  @override
+  Widget build(BuildContext context) {
+    final offersCheck = step.mustCheck || step == ActionStep.checking;
+    return HaqActionNotice(
+      message: message,
+      actionLabel: offersCheck
+          ? _pick(isUrduContext(context), 'Check case', 'مقدمہ چیک کریں')
+          : null,
+      onAction: step.mustCheck ? onCheck : null,
+    );
+  }
+}
+
+String _checkFailedText(bool ur) => _pick(
+  ur,
+  'Still could not confirm. Check your connection, then check the case again.',
+  'اب بھی تصدیق نہیں ہو سکی۔ کنکشن دیکھیں، پھر مقدمہ دوبارہ چیک کریں۔',
+);
+
+String _backToCases(bool ur) =>
+    _pick(ur, 'Back to cases', 'مقدمات پر واپس جائیں');
+
+/// Asks before the stage moves, because it cannot be moved back. It closes
+/// with a success message only when the server has confirmed the move.
+class _MoveStageDialog extends ConsumerStatefulWidget {
+  const _MoveStageDialog({
+    required this.lawyerId,
+    required this.caseId,
+    required this.title,
+    required this.from,
+    required this.onChanged,
+  });
+  final String lawyerId;
+  final String caseId;
+  final String title;
+  final CaseStage from;
+  final VoidCallback onChanged;
+
+  @override
+  ConsumerState<_MoveStageDialog> createState() => _MoveStageDialogState();
+}
+
+class _MoveStageDialogState extends ConsumerState<_MoveStageDialog> {
+  ActionStep _step = ActionStep.ready;
+
+  Future<void> _move() async {
+    if (!_step.isOpen) return;
+    setState(() => _step = ActionStep.sending);
+    try {
+      await ref
+          .read(caseProgressRepositoryProvider)
+          .moveToNextStage(widget.lawyerId, widget.caseId, widget.from);
+      if (mounted) _finish();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _step = _stepAfter(error));
+      if (_step == ActionStep.overtaken) widget.onChanged();
+    }
+  }
+
+  /// Reads the case after an unconfirmed move, before another try.
+  Future<void> _check() async {
+    if (!_step.mustCheck) return;
+    setState(() => _step = ActionStep.checking);
+    CaseStage? stage;
+    try {
+      stage = await ref
+          .read(caseProgressRepositoryProvider)
+          .stageOf(widget.lawyerId, widget.caseId);
+    } catch (_) {
+      // No answer: moving stays blocked.
+    }
+    if (!mounted) return;
+    if (stage == null) {
+      setState(() => _step = ActionStep.checkFailed);
+    } else if (stage == widget.from.next) {
+      _finish();
+    } else if (stage == widget.from) {
+      setState(() => _step = ActionStep.checkedNotDone);
+    } else {
+      setState(() => _step = ActionStep.overtaken);
+      widget.onChanged();
+    }
+  }
+
+  void _finish() {
+    final ur = isUrduContext(context);
+    final next = widget.from.next!;
+    final stage = caseStageLabel(next, ur);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          next == CaseStage.closed
+              ? _pick(ur, 'Case closed.', 'مقدمہ بند کر دیا گیا۔')
+              : _pick(
+                  ur,
+                  'Case moved to $stage.',
+                  'مقدمہ "$stage" کے مرحلے میں چلا گیا۔',
+                ),
+        ),
+      ),
+    );
+    widget.onChanged();
+    Navigator.pop(context);
+  }
+
+  String? _message(bool ur, String from) => switch (_step) {
+    ActionStep.ready || ActionStep.sending => null,
+    ActionStep.notDone => _pick(
+      ur,
+      'Not done. The stage was not changed. Try again.',
+      'کارروائی نہیں ہوئی۔ مرحلہ تبدیل نہیں ہوا۔ دوبارہ کوشش کریں۔',
+    ),
+    ActionStep.unconfirmed || ActionStep.checking => _pick(
+      ur,
+      'Could not confirm. The case may have moved. Check it before you try again.',
+      'تصدیق نہیں ہو سکی۔ ممکن ہے مقدمہ اگلے مرحلے میں جا چکا ہو۔ دوبارہ کوشش سے پہلے مقدمہ چیک کریں۔',
+    ),
+    ActionStep.checkFailed => _checkFailedText(ur),
+    ActionStep.checkedNotDone => _pick(
+      ur,
+      'Not done. The case is still at $from, so you can try again.',
+      'کارروائی نہیں ہوئی۔ مقدمہ ابھی "$from" کے مرحلے پر ہے، اس لیے آپ دوبارہ کوشش کر سکتے ہیں۔',
+    ),
+    ActionStep.overtaken => _pick(
+      ur,
+      'Not done. This case has changed since the list was loaded. Go back to see its current stage.',
+      'کارروائی نہیں ہوئی۔ فہرست لوڈ ہونے کے بعد یہ مقدمہ بدل چکا ہے۔ موجودہ مرحلہ دیکھنے کے لیے واپس جائیں۔',
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final next = widget.from.next!;
+    final closes = next == CaseStage.closed;
+    final from = caseStageLabel(widget.from, ur);
+    final to = caseStageLabel(next, ur);
+    return PopScope<Object?>(
+      // A move on its way keeps the question open, so its answer is seen.
+      canPop: !_step.isWaiting,
+      onPopInvokedWithResult: (didPop, _) {
+        // Leaving without a check: the reloaded list shows the real stage.
+        if (didPop && _step.mustCheck) widget.onChanged();
+      },
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(
+          closes
+              ? _pick(ur, 'Close this case?', 'یہ مقدمہ بند کریں؟')
+              : _pick(ur, 'Move to next stage?', 'اگلے مرحلے میں لے جائیں؟'),
+        ),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              _pick(
+                ur,
+                'This case moves from $from to $to. A stage cannot be moved back.',
+                'یہ مقدمہ "$from" سے "$to" کے مرحلے میں چلا جائے گا۔ مرحلہ واپس نہیں کیا جا سکتا۔',
+              ),
+            ),
+            if (closes)
+              Text(
+                _pick(
+                  ur,
+                  'Closing marks the case as done, and no more updates can be added.',
+                  'بند کرنے سے مقدمہ مکمل شمار ہوگا اور مزید اپڈیٹ شامل نہیں کی جا سکے گی۔',
+                ),
+              ),
+            if (_step.isWaiting) const LinearProgressIndicator(),
+            if (_message(ur, from) case final message?)
+              _CaseNotice(message: message, step: _step, onCheck: _check),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _step.isWaiting ? null : () => Navigator.pop(context),
+            child: Text(
+              _step.mustCheck || _step == ActionStep.overtaken
+                  ? _backToCases(ur)
+                  : _pick(ur, 'Cancel', 'منسوخ'),
+            ),
+          ),
+          if (_step != ActionStep.overtaken)
+            FilledButton(
+              onPressed: _step.isOpen ? _move : null,
+              child: Text(
+                closes
+                    ? _pick(ur, 'Close case', 'مقدمہ بند کریں')
+                    : _pick(ur, 'Move', 'منتقل کریں'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Writes one update. It closes with a success message only when the server
+/// has confirmed it, and opens with the last one while that is unconfirmed.
+class _CaseUpdateSheet extends ConsumerStatefulWidget {
+  const _CaseUpdateSheet({
+    required this.lawyerId,
+    required this.caseId,
+    required this.title,
+    required this.onChanged,
+  });
+  final String lawyerId;
+  final String caseId;
+  final String title;
+  final VoidCallback onChanged;
+
+  @override
+  ConsumerState<_CaseUpdateSheet> createState() => _CaseUpdateSheetState();
+}
+
+class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
+  late final TextEditingController _text;
+  ActionStep _step = ActionStep.ready;
+
+  /// The update last sent, which a check looks for.
+  CaseUpdate? _sent;
+
+  @override
+  void initState() {
+    super.initState();
+    _sent = ref.read(unconfirmedCaseUpdatesProvider)[widget.caseId];
+    if (_sent != null) _step = ActionStep.unconfirmed;
+    _text = TextEditingController(text: _sent?.body);
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  bool get _canPost => _step.isOpen && isValidCaseUpdate(_text.text);
+
+  Future<void> _post() async {
+    if (!_canPost) return;
+    // Puts the keyboard away, so that the answer can be seen.
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _step = ActionStep.sending);
+    final repository = ref.read(caseProgressRepositoryProvider);
+    final unconfirmed = ref.read(unconfirmedCaseUpdatesProvider.notifier);
+    final CaseUpdate update;
+    try {
+      update = await repository.prepareUpdate(
+        widget.lawyerId,
+        widget.caseId,
+        _text.text,
+      );
+    } catch (_) {
+      // Nothing was sent.
+      if (mounted) setState(() => _step = ActionStep.notDone);
+      return;
+    }
+    if (!mounted) return;
+    _sent = update;
+    // Kept until the server has answered, however this sheet is left.
+    unconfirmed.add(widget.lawyerId, update);
+    try {
+      await repository.postUpdate(widget.lawyerId, update);
+      unconfirmed.remove(update.caseId);
+      if (mounted) _finish();
+    } catch (error) {
+      final step = _stepAfter(error);
+      if (step != ActionStep.unconfirmed) unconfirmed.remove(update.caseId);
+      if (!mounted) return;
+      setState(() => _step = step);
+      if (step == ActionStep.overtaken) widget.onChanged();
+    }
+  }
+
+  /// Looks for the update after an unconfirmed post, before another try.
+  Future<void> _check() async {
+    final update = _sent;
+    if (update == null || !_step.mustCheck) return;
+    setState(() => _step = ActionStep.checking);
+    final unconfirmed = ref.read(unconfirmedCaseUpdatesProvider.notifier);
+    bool? posted;
+    try {
+      posted = await ref
+          .read(caseProgressRepositoryProvider)
+          .isPosted(widget.lawyerId, update);
+      unconfirmed.remove(update.caseId);
+    } catch (_) {
+      // No answer: posting stays blocked.
+    }
+    if (!mounted) return;
+    switch (posted) {
+      case true:
+        _finish();
+      case false:
+        setState(() => _step = ActionStep.checkedNotDone);
+      case null:
+        setState(() => _step = ActionStep.checkFailed);
+    }
+  }
+
+  void _finish() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _pick(isUrduContext(context), 'Update saved.', 'اپڈیٹ محفوظ ہو گئی۔'),
+        ),
+      ),
+    );
+    widget.onChanged();
+    Navigator.pop(context);
+  }
+
+  String? _message(bool ur) => switch (_step) {
+    ActionStep.ready || ActionStep.sending => null,
+    ActionStep.notDone => _pick(
+      ur,
+      'Not done. The update was not saved, and your text is kept. Try again.',
+      'کارروائی نہیں ہوئی۔ اپڈیٹ محفوظ نہیں ہوئی اور آپ کا متن موجود ہے۔ دوبارہ کوشش کریں۔',
+    ),
+    ActionStep.unconfirmed || ActionStep.checking => _pick(
+      ur,
+      'Could not confirm. The update may have been saved. Check the case before you post it again.',
+      'تصدیق نہیں ہو سکی۔ ممکن ہے اپڈیٹ محفوظ ہو چکی ہو۔ دوبارہ شامل کرنے سے پہلے مقدمہ چیک کریں۔',
+    ),
+    ActionStep.checkFailed => _checkFailedText(ur),
+    ActionStep.checkedNotDone => _pick(
+      ur,
+      'Not done. The update was not saved, so you can post it again.',
+      'کارروائی نہیں ہوئی۔ اپڈیٹ محفوظ نہیں ہوئی، اس لیے آپ اسے دوبارہ شامل کر سکتے ہیں۔',
+    ),
+    ActionStep.overtaken => _pick(
+      ur,
+      'Not done. This case is closed now, so no update can be added.',
+      'کارروائی نہیں ہوئی۔ یہ مقدمہ اب بند ہے، اس لیے اپڈیٹ شامل نہیں ہو سکتی۔',
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final theme = Theme.of(context);
+    final tooLong = _text.text.trim().runes.length > caseUpdateMaxLength;
+    return PopScope<Object?>(
+      // An update on its way keeps the sheet open, so its answer is seen.
+      canPop: !_step.isWaiting,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          // Room for the keyboard, so the button can be scrolled above it.
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            20 + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Text(
+                _pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ'),
+                style: theme.textTheme.titleMedium,
+              ),
+              Text(widget.title),
+              Text(
+                _pick(
+                  ur,
+                  'Only you can see this. The case is not shared with a client.',
+                  'یہ صرف آپ دیکھ سکتے ہیں۔ یہ مقدمہ کسی موکل کے ساتھ شیئر نہیں ہے۔',
+                ),
+                style: theme.textTheme.bodySmall,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: TextField(
+                  controller: _text,
+                  readOnly: !_step.isOpen,
+                  minLines: 3,
+                  maxLines: 6,
+                  maxLength: caseUpdateMaxLength,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: _pick(ur, 'Update', 'اپڈیٹ'),
+                    errorText: tooLong
+                        ? _pick(
+                            ur,
+                            'Keep the update within $caseUpdateMaxLength characters.',
+                            'اپڈیٹ $caseUpdateMaxLength حروف کے اندر رکھیں۔',
+                          )
+                        : null,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              if (_step.isWaiting) const LinearProgressIndicator(),
+              if (_message(ur) case final message?)
+                _CaseNotice(message: message, step: _step, onCheck: _check),
+              if (_step == ActionStep.overtaken)
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(_backToCases(ur)),
+                )
+              else
+                FilledButton(
+                  onPressed: _canPost ? _post : null,
+                  child: Text(_pick(ur, 'Post Update', 'اپڈیٹ شامل کریں')),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

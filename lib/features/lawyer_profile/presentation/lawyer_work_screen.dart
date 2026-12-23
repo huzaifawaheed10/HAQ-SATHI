@@ -13,6 +13,8 @@ import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
+import '../../cases/domain/case_progress.dart';
+import '../../cases/presentation/case_actions.dart';
 import '../data/lawyer_work_repository.dart';
 import 'lawyer_profile_controller.dart';
 
@@ -31,15 +33,6 @@ final lawyerWorkProvider = FutureProvider.autoDispose
 /// Request filters. The names match the consultation_requests status values.
 enum _RequestFilter { sent, accepted, declined }
 
-const _stageOrder = [
-  'filed',
-  'hearing',
-  'evidence',
-  'arguments',
-  'judgment',
-  'closed',
-];
-
 String _pick(bool ur, String en, String urdu) => ur ? urdu : en;
 
 String _purposeLabel(bool ur, String raw) => switch (raw) {
@@ -54,16 +47,6 @@ String _requestStatusLabel(bool ur, String raw) => switch (raw) {
   'accepted' => _pick(ur, 'Accepted', 'قبول شدہ'),
   'declined' => _pick(ur, 'Declined', 'مسترد'),
   'cancelled' => _pick(ur, 'Cancelled', 'منسوخ'),
-  _ => raw,
-};
-
-String _stageLabel(bool ur, String raw) => switch (raw) {
-  'filed' => _pick(ur, 'Filed', 'دائر'),
-  'hearing' => _pick(ur, 'Hearing', 'سماعت'),
-  'evidence' => _pick(ur, 'Evidence', 'شہادت'),
-  'arguments' => _pick(ur, 'Arguments', 'دلائل'),
-  'judgment' => _pick(ur, 'Judgment', 'فیصلہ'),
-  'closed' => _pick(ur, 'Closed', 'بند'),
   _ => raw,
 };
 
@@ -134,7 +117,14 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
         ],
         if (loaded)
           if (widget.cases)
-            ..._caseSection(items, ur)
+            ..._caseSection(
+              items,
+              owner,
+              ur,
+              onChanged: () {
+                if (mounted) ref.invalidate(provider);
+              },
+            )
           else
             ..._requestSection(items, owner, ur),
         if (widget.cases)
@@ -270,10 +260,16 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
   /// Each block is followed by the 12 px gap this screen leaves below a card
   /// (the Requests empty state), so the last gap sits above "+ New Case".
   /// Upcoming hearings keeps its note directly below it.
-  List<Widget> _caseSection(List<LawyerWorkItem> items, bool ur) => [
+  List<Widget> _caseSection(
+    List<LawyerWorkItem> items,
+    String owner,
+    bool ur, {
+    required VoidCallback onChanged,
+  }) => [
     if (items.isEmpty)
       Text(_pick(ur, 'No cases yet.', 'ابھی کوئی مقدمہ نہیں۔')),
-    for (final item in items) _CaseCard(item: item),
+    for (final item in items)
+      _CaseCard(item: item, owner: owner, onChanged: onChanged),
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -426,16 +422,23 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
 }
 
 class _CaseCard extends StatelessWidget {
-  const _CaseCard({required this.item});
+  const _CaseCard({
+    required this.item,
+    required this.owner,
+    required this.onChanged,
+  });
   final LawyerWorkItem item;
+  final String owner;
+  final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
     final theme = Theme.of(context);
-    final stageIndex = _stageOrder.indexOf(item.status);
-    final position = stageIndex < 0 ? null : stageIndex + 1;
-    final stage = _stageLabel(ur, item.status);
+    final stage = CaseStage.parse(item.status);
+    final stageCount = CaseStage.values.length;
+    final position = stage == null ? null : stage.index + 1;
+    final stageLabel = stage == null ? item.status : caseStageLabel(stage, ur);
     final details = [
       if (item.clientName != null) item.clientName!,
       if (item.court != null) item.court!,
@@ -448,23 +451,31 @@ class _CaseCard extends StatelessWidget {
           Text(item.title, style: theme.textTheme.titleMedium),
           if (details.isNotEmpty) Text(details.join(' · ')),
           if (hearing != null)
-            Text(_pick(ur, 'Hearing: ', 'سماعت: ') + _dateLabel(hearing)),
-          Text(
-            position == null
-                ? _pick(ur, 'Stage: $stage', 'مرحلہ: $stage')
-                : _pick(
-                    ur,
-                    'Stage: $stage ($position of ${_stageOrder.length})',
-                    'مرحلہ: $stage ($position از ${_stageOrder.length})',
-                  ),
-          ),
-          if (position != null) ...[
-            LinearProgressIndicator(value: position / _stageOrder.length),
             Text(
               _pick(
                 ur,
-                'Stage-based progress: ${(position * 100 / _stageOrder.length).round()}%',
-                'مرحلے کی بنیاد پر پیش رفت: ${(position * 100 / _stageOrder.length).round()}%',
+                'Hearing: ${_dateLabel(hearing)}',
+                // The isolate keeps the English date in one piece. Without
+                // it, Urdu draws the day on the other side of the month.
+                'سماعت: \u2066${_dateLabel(hearing)}\u2069',
+              ),
+            ),
+          Text(
+            position == null
+                ? _pick(ur, 'Stage: $stageLabel', 'مرحلہ: $stageLabel')
+                : _pick(
+                    ur,
+                    'Stage: $stageLabel ($position of $stageCount)',
+                    'مرحلہ: $stageLabel ($position از $stageCount)',
+                  ),
+          ),
+          if (position != null) ...[
+            LinearProgressIndicator(value: position / stageCount),
+            Text(
+              _pick(
+                ur,
+                'Stage-based progress: ${(position * 100 / stageCount).round()}%',
+                'مرحلے کی بنیاد پر پیش رفت: ${(position * 100 / stageCount).round()}%',
               ),
             ),
           ],
@@ -476,12 +487,24 @@ class _CaseCard extends StatelessWidget {
                 'موکل کے ساتھ شیئر ہے۔ تبدیلیاں ابھی دستیاب نہیں۔',
               ),
             ),
-          _NotConnectedRow(
-            label: _pick(ur, 'Move to next stage', 'اگلے مرحلے میں لے جائیں'),
-          ),
-          _NotConnectedRow(
-            label: _pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ'),
-          ),
+          // A stage move on a shared case also reaches its client, so shared
+          // cases keep both actions switched off.
+          if (stage != null && !item.hasShare)
+            PrivateCaseActions(
+              lawyerId: owner,
+              caseId: item.id,
+              title: item.title,
+              stage: stage,
+              onChanged: onChanged,
+            )
+          else ...[
+            _NotConnectedRow(
+              label: _pick(ur, 'Move to next stage', 'اگلے مرحلے میں لے جائیں'),
+            ),
+            _NotConnectedRow(
+              label: _pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ'),
+            ),
+          ],
           _NotConnectedRow(label: _pick(ur, 'Voice note', 'صوتی نوٹ')),
           _NotConnectedRow(
             label: _pick(ur, 'Fee and payment', 'فیس اور ادائیگی'),
