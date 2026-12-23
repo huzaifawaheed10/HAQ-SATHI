@@ -123,11 +123,29 @@ Map<CaseField, CaseFieldError> validateNewCase({
   return errors;
 }
 
-/// Raised when the case-creation backend does not exist yet.
-final class CaseNotConnected implements Exception {
-  const CaseNotConnected();
+/// Why a new case did not go through, so the form can say what to do next.
+enum CaseSaveProblem {
+  /// The server refused the case, or it was never sent. Nothing was saved.
+  notSaved,
+
+  /// The case was sent but no answer came back, so it may have been saved.
+  unconfirmed,
+}
+
+final class CaseSaveFailure implements Exception {
+  const CaseSaveFailure(this.problem);
+  final CaseSaveProblem problem;
+
+  @override
+  String toString() => 'CaseSaveFailure(${problem.name})';
 }
 
 abstract interface class LawyerCaseRepository {
+  /// Saves [draft] as a new case for [lawyerId]. Throws [CaseSaveFailure].
   Future<void> create(String lawyerId, NewCaseDraft draft);
+
+  /// Whether a case with exactly these details is already saved. The form
+  /// asks after an unconfirmed save, so saving again cannot create the case
+  /// twice. Throws [CaseSaveFailure] when it cannot tell.
+  Future<bool> isSaved(String lawyerId, NewCaseDraft draft);
 }
