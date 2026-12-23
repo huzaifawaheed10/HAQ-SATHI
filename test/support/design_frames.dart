@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
+import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/account/presentation/account_screen.dart';
 import 'package:haqsathi/features/account/presentation/consent_screen.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
@@ -23,7 +25,13 @@ import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_screen.dart';
+import 'package:haqsathi/features/cases/data/case_progress_repository.dart';
 import 'package:haqsathi/features/cases/domain/case_fee.dart';
+import 'package:haqsathi/features/cases/domain/case_progress.dart'
+    hide CaseUpdate;
+import 'package:haqsathi/features/cases/domain/case_progress.dart'
+    as progress
+    show CaseUpdate;
 import 'package:haqsathi/features/cases/presentation/new_case_screen.dart';
 import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
 import 'package:haqsathi/features/discovery/data/report_repository.dart';
@@ -38,6 +46,10 @@ import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
 import 'package:haqsathi/features/earnings/domain/earnings.dart';
 import 'package:haqsathi/features/earnings/presentation/earnings_screen.dart';
 import 'package:haqsathi/features/emergency/presentation/emergency_guide_screen.dart';
+import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
+import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
+import 'package:haqsathi/features/lawyer_application/presentation/lawyer_application_screen.dart';
+import 'package:haqsathi/features/lawyer_application/presentation/lawyer_application_status_screen.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
@@ -66,10 +78,15 @@ final class DesignFrame {
     this.account = eligibleCitizen,
     this.overrides = _none,
     this.open,
+    this.fromMaterial = false,
   });
 
   /// Its number and name in docs/PRD.md, section 11.
   final String name;
+
+  /// Drawn by Material itself, such as its calendar, so its gaps and its tap
+  /// targets are not the app's.
+  final bool fromMaterial;
   final Widget screen;
 
   /// Who is signed in; null shows the screen signed out.
@@ -149,6 +166,7 @@ final designFrames = <DesignFrame>[
     account: _lawyer,
     overrides: () => [
       lawyerWorkRepositoryProvider.overrideWithValue(_Work(_cases)),
+      caseProgressRepositoryProvider.overrideWithValue(_Progress()),
     ],
   ),
   DesignFrame(
@@ -290,6 +308,137 @@ final designFrames = <DesignFrame>[
   ),
 ];
 
+/// What the app shows besides the frames: what opens over them, and screens of
+/// its own. The design has no picture of these.
+final otherViews = <DesignFrame>[
+  _over('S04', 'stage move, not confirmed', [
+    _press('Move to next stage', 'اگلے مرحلے میں'),
+    _pressLast(FilledButton),
+  ]),
+  _over('S04', 'quick update, not confirmed', [
+    _press('Quick case update', 'فوری مقدمہ اپڈیٹ'),
+    _type('Bring a copy of the FIR'),
+    _pressLast(FilledButton),
+  ]),
+  _over('S04', 'saved updates', [_press('View updates', 'اپڈیٹس دیکھیں')]),
+  _over('S04', 'mark paid, not confirmed', [
+    _press('Mark Paid', 'ادائیگی درج کریں'),
+    _pressLast(FilledButton),
+  ]),
+  _over('S06', 'edit form', [_press('Edit profile', 'پروفائل میں ترمیم')]),
+  _over('S06', 'stop sharing the office pin', [
+    _press('Edit profile', 'پروفائل میں ترمیم'),
+    _press('Stop sharing office pin', 'دفتر کا مقام شیئر کرنا بند کریں'),
+  ]),
+  _over('S07', 'article', [_press('Synthetic title about arrest')]),
+  _over('S12', 'approve', [_pressLast(FilledButton)]),
+  _over('S12', 'reject', [_pressLast(OutlinedButton)]),
+  _over('S13', 'report', [_press('Fee dispute')]),
+  _over('S13', 'suspend', [
+    _press('Fee dispute'),
+    _type('Synthetic reason for a layout check'),
+    _press('Suspend Lawyer', 'وکیل معطل کریں'),
+  ]),
+  _over('S16', 'delete questions', [
+    _press('Delete question history', 'سوالات کی تاریخ حذف کریں'),
+  ]),
+  _over('S19', 'date', [_pickDate], fromMaterial: true),
+  _over('S19', 'year', [
+    _pickDate,
+    _pressIcon(Icons.arrow_drop_down),
+  ], fromMaterial: true),
+  _over('S19', 'typed date, not valid', [
+    _pickDate,
+    _pressIcon(Icons.edit_outlined),
+    _type('99'),
+    _pressLast(TextButton),
+  ], fromMaterial: true),
+  _over('S19', 'time', [_pickTime], fromMaterial: true),
+  _over('S19', 'typed time, not valid', [
+    _pickTime,
+    _pressIcon(Icons.keyboard_outlined),
+    _type('99'),
+    _pressLast(TextButton),
+  ], fromMaterial: true),
+  _over('S19', 'discard', [_type('99'), _pressLast(TextButton)]),
+  _over('S20', 'send', [
+    _pressLast(RadioListTile<int>),
+    _pressLast(FilledButton),
+  ]),
+  const DesignFrame('Start', AppStartScreen()),
+  const DesignFrame('Account', AccountScreen()),
+  _application('Lawyer application form', const LawyerApplicationScreen()),
+  _application(
+    'Lawyer application, sent',
+    const LawyerApplicationScreen(),
+    _sentApplication(ApplicationStatus.pending),
+  ),
+  _application(
+    'Lawyer application, not loaded',
+    const LawyerApplicationScreen(),
+    _sentApplication(ApplicationStatus.pending),
+    eligibleCitizen,
+  ),
+  _application(
+    'Lawyer application status',
+    const LawyerApplicationStatusScreen(),
+    _sentApplication(ApplicationStatus.rejected),
+  ),
+];
+
+typedef _Step = Future<void> Function(WidgetTester tester);
+
+/// The screen of frame [number] after [steps] on it.
+DesignFrame _over(
+  String number,
+  String what,
+  List<_Step> steps, {
+  bool fromMaterial = false,
+}) {
+  final frame = designFrames.firstWhere(
+    (frame) => frame.name.startsWith(number),
+  );
+  return DesignFrame(
+    '$number $what',
+    frame.screen,
+    account: frame.account,
+    overrides: frame.overrides,
+    fromMaterial: fromMaterial,
+    open: (tester) async {
+      await frame.open?.call(tester);
+      for (final step in steps) {
+        await step(tester);
+        // Long enough for a dialog or a sheet to open.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+    },
+  );
+}
+
+_Step _tap(Finder Function() target) => (tester) async {
+  await tester.ensureVisible(target());
+  await tester.pump();
+  await tester.tap(target());
+};
+
+/// Presses the first text that has [en] in it, or [ur] in the Urdu app.
+_Step _press(String en, [String? ur]) =>
+    _tap(() => find.textContaining(RegExp(ur == null ? en : '$en|$ur')).first);
+
+_Step _pressIcon(IconData icon) => _tap(() => find.byIcon(icon).last);
+
+_Step _pressLast(Type button) => _tap(
+  () => find.byWidgetPredicate((widget) => widget.runtimeType == button).last,
+);
+
+/// Types into the last field, which is the one in what opened last.
+_Step _type(String text) =>
+    (tester) => tester.enterText(find.byType(TextField).last, text);
+
+final _pickDate = _press('Pick date', 'تاریخ منتخب کریں');
+final _pickTime = _press('Pick time', 'وقت منتخب کریں');
+
 const _lawyerName = 'Adv. Synthetic Mahmood Khan';
 const _situation =
     'Police detained my brother without showing a warrant. '
@@ -381,6 +530,88 @@ class _Work implements LawyerWorkRepository {
     String owner, {
     required bool cases,
   }) async => items;
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+/// Reads the saved updates and leaves every action unconfirmed.
+class _Progress implements CaseProgressRepository {
+  @override
+  Future<List<SavedCaseUpdate>> savedUpdates(
+    String lawyerId,
+    String caseId,
+  ) async => [
+    SavedCaseUpdate(
+      body: 'Adjourned. Bring a copy of the FIR.',
+      postedAt: _now.subtract(const Duration(days: 2)),
+    ),
+    SavedCaseUpdate(
+      body: 'گواہوں کی فہرست جمع کرا دی گئی۔',
+      postedAt: _now.subtract(const Duration(days: 6)),
+    ),
+  ];
+
+  @override
+  Future<progress.CaseUpdate> prepareUpdate(
+    String lawyerId,
+    String caseId,
+    String body,
+  ) async => progress.CaseUpdate(caseId: caseId, body: body, earlier: const {});
+
+  @override
+  Never noSuchMethod(Invocation invocation) =>
+      throw const CaseActionFailure(CaseActionProblem.unconfirmed);
+}
+
+LawyerApplication _sentApplication(ApplicationStatus status) =>
+    LawyerApplication(
+      status: status,
+      license: '2018-1123',
+      barCouncil: 'Khyber Pakhtunkhwa Bar Council',
+      submittedAt: _now.subtract(const Duration(days: 3)),
+      reviewedAt: status == ApplicationStatus.rejected ? _now : null,
+      rejectionReason: status == ApplicationStatus.rejected
+          ? 'Licence 2018-1123 is not on the roll of the council.'
+          : null,
+    );
+
+/// A screen of the lawyer application. Without [application] none was sent;
+/// an [account] that does not agree with it cannot load it.
+DesignFrame _application(
+  String name,
+  Widget screen, [
+  LawyerApplication? application,
+  AccountStatus? account,
+]) => DesignFrame(
+  name,
+  screen,
+  account:
+      account ??
+      AccountStatus(
+        role: AccountRole.citizen,
+        isActive: true,
+        lawyerStatus: switch (application?.status) {
+          ApplicationStatus.pending => LawyerApplicationStatus.pending,
+          ApplicationStatus.rejected => LawyerApplicationStatus.rejected,
+          null => null,
+        },
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: true,
+      ),
+  overrides: () => [
+    lawyerApplicationRepositoryProvider.overrideWithValue(
+      _Applications(application),
+    ),
+  ],
+);
+
+class _Applications implements LawyerApplicationRepository {
+  _Applications(this.application);
+  final LawyerApplication? application;
+
+  @override
+  Future<LawyerApplication?> load(String userId) async => application;
 
   @override
   Never noSuchMethod(Invocation invocation) => throw UnimplementedError();

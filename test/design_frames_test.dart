@@ -10,11 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import 'support/design_frames.dart';
 import 'support/feature_test_harness.dart';
 
-/// Every screen of the design on a small phone, in both languages.
+/// Every screen of the design on a small phone, in both languages, and what
+/// the app shows besides.
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final frame in designFrames) {
+  for (final frame in [...designFrames, ...otherViews]) {
     group(frame.name, () {
       for (final language in ['en', 'ur']) {
         for (final dark in [false, true]) {
@@ -48,10 +49,12 @@ void main() {
                 isEmpty,
                 reason: 'cut off at $reason',
               );
+              expect(_low(tester), isEmpty, reason: 'too low at $reason');
             }
           });
         }
 
+        if (frame.fromMaterial) continue;
         testWidgets('is easy to tap and has room in $language', (tester) async {
           final semantics = tester.ensureSemantics();
           await frame.pump(tester, locale: Locale(language));
@@ -164,6 +167,20 @@ void main() {
     }
   });
 
+  for (final language in ['en', 'ur']) {
+    testWidgets('each summary of an article keeps its own direction in '
+        '$language', (tester) async {
+      await otherViews
+          .firstWhere((view) => view.name == 'S07 article')
+          .pump(tester, locale: Locale(language));
+      TextDirection of(String words) => tester
+          .renderObject<RenderParagraph>(find.textContaining(words).last)
+          .textDirection;
+      expect(of('It is not legal text.'), TextDirection.ltr);
+      expect(of('یہ قانونی متن نہیں۔'), TextDirection.rtl);
+    });
+  }
+
   testWidgets('the offline notice can be read in dark mode', (tester) async {
     await show(tester, 'S22', dark: true);
     final notice = find.descendant(
@@ -268,6 +285,17 @@ void main() {
 Iterable<RenderParagraph> _paragraphs(WidgetTester tester) =>
     tester.renderObjectList<RenderParagraph>(find.byType(RichText));
 
+/// Numbers and English letters whose line is higher than the box they are in.
+/// They stand too low in it, or lose their feet. Urdu is left out: its lines
+/// are higher than what is drawn in them.
+List<String> _low(WidgetTester tester) => [
+  for (final text in _paragraphs(tester))
+    if (text.text.toPlainText() case final words
+        when words.contains(RegExp(r'^[ -~]+$')) &&
+            text.textSize.height > text.size.height + 1)
+      words,
+];
+
 enum _Kind { text, box, button, chip }
 
 final class _Item {
@@ -336,9 +364,14 @@ List<String> _crowded(WidgetTester tester) {
     element.visitChildren((child) => visit(child, parent));
   }
 
-  // A sheet covers the page under it.
-  final sheet = find.byType(BottomSheet).evaluate();
-  visit((sheet.isEmpty ? find.byType(Scaffold).evaluate() : sheet).first, null);
+  // A dialog covers what is under it, and so does a sheet.
+  visit(
+    [
+      for (final view in [Dialog, BottomSheet, Scaffold])
+        ...find.byType(view).evaluate(),
+    ].first,
+    null,
+  );
 
   return [
     for (final above in items)

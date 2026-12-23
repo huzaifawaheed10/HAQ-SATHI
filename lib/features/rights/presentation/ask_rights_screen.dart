@@ -328,9 +328,18 @@ class _ArticleSheet extends StatelessWidget {
                 style: theme.textTheme.titleLarge,
               ),
               const SizedBox(height: 12),
-              Text(article.simpleEn, style: theme.textTheme.bodyLarge),
+              // Each language in its own direction, as in the design.
+              Text(
+                article.simpleEn,
+                style: theme.textTheme.bodyLarge,
+                textDirection: TextDirection.ltr,
+              ),
               const SizedBox(height: 12),
-              Text(article.simpleUr, style: theme.textTheme.bodyLarge),
+              Text(
+                article.simpleUr,
+                style: theme.textTheme.bodyLarge,
+                textDirection: TextDirection.rtl,
+              ),
               const SizedBox(height: 16),
               Text(
                 ur ? 'اہم الفاظ' : 'Keywords',
