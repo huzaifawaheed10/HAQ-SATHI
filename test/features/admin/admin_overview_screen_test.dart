@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/feedback_states.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
 import 'package:haqsathi/features/admin/domain/admin_activity.dart';
@@ -270,13 +271,36 @@ void main() {
     await start(tester);
 
     await tapText(tester, 'Reports');
-    expect(
-      find.text('The reports service is not connected yet.'),
-      findsOneWidget,
-    );
     await tapText(tester, 'Open reports');
 
     expect(find.text('STUB /admin/reports'), findsOneWidget);
+  });
+
+  testWidgets('the Reports segment says what the reports screen does', (
+    tester,
+  ) async {
+    for (final (locale, tab, text) in [
+      (
+        'en',
+        'Reports',
+        'See reports from citizens. You can dismiss a report or suspend the '
+            'lawyer.',
+      ),
+      (
+        'ur',
+        'رپورٹس',
+        'شہریوں کی رپورٹس دیکھیں۔ آپ رپورٹ خارج کر سکتے ہیں یا وکیل کو معطل '
+            'کر سکتے ہیں۔',
+      ),
+    ]) {
+      await start(tester, locale: Locale(locale));
+      await tapText(tester, tab);
+
+      expect(find.text(text), findsOneWidget);
+      // Reports are connected, so nothing on this tab says otherwise.
+      expect(find.byType(HaqNotConnectedNote), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('the Licenses segment links to licence review', (tester) async {

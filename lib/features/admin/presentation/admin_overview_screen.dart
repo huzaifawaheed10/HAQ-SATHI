@@ -306,17 +306,10 @@ class _ReportsTab extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       EntryCard(
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                ur
-                    ? 'رپورٹس کی سروس ابھی منسلک نہیں۔'
-                    : 'The reports service is not connected yet.',
-              ),
-            ),
-            const HaqNotConnectedNote(),
-          ],
+        child: Text(
+          ur
+              ? 'شہریوں کی رپورٹس دیکھیں۔ آپ رپورٹ خارج کر سکتے ہیں یا وکیل کو معطل کر سکتے ہیں۔'
+              : 'See reports from citizens. You can dismiss a report or suspend the lawyer.',
         ),
       ),
       const SizedBox(height: 12),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/supabase/server_refusal.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 import '../domain/lawyer_case_draft.dart';
 
@@ -24,14 +25,6 @@ final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
       return null;
     }
     return session;
-  }
-
-  /// A database or PostgREST error code means the server answered and the
-  /// function did not commit. A gateway status, a lost connection or a
-  /// timeout leaves the outcome unknown.
-  static bool _refused(PostgrestException error) {
-    final code = error.code ?? '';
-    return RegExp(r'^[0-9A-Z]{5}$').hasMatch(code) || code.startsWith('PGRST');
   }
 
   static Map<String, Object?> _params(NewCaseDraft draft) => {
@@ -61,7 +54,7 @@ final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
           .retry(enabled: false, requestTimeout: _timeout);
     } on PostgrestException catch (error) {
       throw CaseSaveFailure(
-        _refused(error)
+        serverRefused(error)
             ? CaseSaveProblem.notSaved
             : CaseSaveProblem.unconfirmed,
       );
