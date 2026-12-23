@@ -65,6 +65,19 @@ void main() {
       });
     }
 
+    testWidgets('$name: the phone passes Back on, except on the home tab', (
+      tester,
+    ) async {
+      final app = await pumpApp(tester, account: account);
+      expect(app.getsBack, isFalse);
+      for (final screen in others) {
+        await app.go(screen);
+        expect(app.getsBack, isTrue, reason: screen);
+        await app.go(home);
+        expect(app.getsBack, isFalse, reason: 'home after $screen');
+      }
+    });
+
     testWidgets('$name: Back on the home tab closes the app', (tester) async {
       final app = await pumpApp(tester, account: account);
       await app.back();
@@ -119,8 +132,10 @@ void main() {
     final app = await pumpApp(tester);
     for (final last in ['request', 'report']) {
       await app.go('$lawyerDirectoryPath/l1/$last');
+      expect(app.getsBack, isTrue);
       await app.back();
       expect(app.path, '$lawyerDirectoryPath/l1');
+      expect(app.getsBack, isTrue);
       await app.back();
       expect(app.path, lawyerDirectoryPath);
     }
