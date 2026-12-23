@@ -45,7 +45,14 @@ final class LawyerProfile {
   final List<String> languages;
   final List<String> courts;
   final List<int> practiceAreaIds;
+
+  /// Every practice area there is to choose from.
   final List<LawyerPracticeArea> practiceAreas;
+
+  /// Those that this lawyer has chosen.
+  Iterable<LawyerPracticeArea> get chosenPracticeAreas =>
+      practiceAreas.where((area) => practiceAreaIds.contains(area.id));
+
   final String? education;
   final String? caseHighlights;
 }

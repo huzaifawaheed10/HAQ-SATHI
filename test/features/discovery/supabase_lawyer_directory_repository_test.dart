@@ -6,6 +6,8 @@ import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repos
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/requested_order.dart';
+
 void main() {
   test('fee filter converts whole rupees in English and Urdu digits', () {
     expect(directoryFeePaisa('0'), 0);
@@ -24,6 +26,9 @@ void main() {
   /// Can set [rows] for a request before it is answered.
   void Function(HttpRequest request)? before;
   final category = {'id': 1, 'name_en': 'Family', 'name_ur': 'خاندانی'};
+
+  /// Every practice area, as the table holds them.
+  late List<Map<String, dynamic>> areas;
   Map<String, dynamic> row(String id) => {
     'user_id': id,
     'display_name': 'Synthetic',
@@ -43,6 +48,7 @@ void main() {
 
   setUp(() async {
     rows = [row('other')];
+    areas = [category];
     requests = [];
     before = null;
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -53,7 +59,9 @@ void main() {
       request.response.headers.contentType = ContentType.json;
       request.response.write(
         jsonEncode(
-          request.uri.path.endsWith('/practice_areas') ? [category] : rows,
+          request.uri.path.endsWith('/practice_areas')
+              ? inRequestedOrder(request.uri, areas)
+              : rows,
         ),
       );
       await request.response.close();
@@ -104,6 +112,26 @@ void main() {
     expect(query['select'], isNot(contains('phone')));
     expect(query['offset'], '20');
     expect(query['limit'], '21');
+  });
+
+  test('practice areas run from A to Z by their English names', () async {
+    areas = [
+      {'id': 1, 'name_en': 'Family', 'name_ur': 'خاندانی'},
+      {'id': 2, 'name_en': 'Tax', 'name_ur': 'ٹیکس'},
+      {'id': 3, 'name_en': 'Bail', 'name_ur': 'ضمانت'},
+    ];
+    rows.single['lawyer_practice_areas'] = [
+      for (final area in areas)
+        {'practice_area_id': area['id'], 'practice_areas': area},
+    ];
+
+    final page = await repo.search('test-user', initialDirectoryQuery);
+
+    const aToZ = ['Bail', 'Family', 'Tax'];
+    expect([for (final area in page.categories) area.nameEn], aToZ);
+    expect([
+      for (final area in page.lawyers.single.categories) area.nameEn,
+    ], aToZ);
   });
 
   test(

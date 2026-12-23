@@ -86,7 +86,8 @@ final class SupabaseLawyerProfileRepository implements LawyerProfileRepository {
       client
           .from('practice_areas')
           .select('id,name_en,name_ur')
-          .eq('is_active', true),
+          .eq('is_active', true)
+          .order('name_en', ascending: true),
     );
     if (row == null ||
         row['user_id'] != owner ||
