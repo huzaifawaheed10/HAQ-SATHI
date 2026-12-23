@@ -491,6 +491,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                 const SizedBox(height: 16),
                 if (_open)
                   TextField(
+                    enableIMEPersonalizedLearning: false,
                     controller: _reason,
                     enabled: _step.isOpen,
                     minLines: 2,

@@ -293,6 +293,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
       padding: const EdgeInsets.only(top: 12),
       child: TextFormField(
         controller: controller,
+        enableIMEPersonalizedLearning: !isPhone,
         enabled: !ready.busy && !requestingLocation,
         decoration: InputDecoration(
           labelText: label,

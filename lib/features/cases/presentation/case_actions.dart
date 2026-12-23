@@ -703,6 +703,7 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: TextField(
+                  enableIMEPersonalizedLearning: false,
                   controller: _text,
                   readOnly: !_step.isOpen,
                   minLines: 3,

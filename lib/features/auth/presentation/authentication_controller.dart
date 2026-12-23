@@ -39,6 +39,10 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
       _onEvent,
       onError: (Object error, StackTrace stackTrace) {
         if (!ref.mounted) return;
+        // The SDK reports a renewal that found no internet here, and what a
+        // sign-in link says, which any app or web page can open. Neither ends
+        // a session; one that the server ended comes as an event.
+        if (state is AuthenticationAuthenticated) return;
         final revision = ++_revision;
         _operation = null;
         _expiryTimer?.cancel();

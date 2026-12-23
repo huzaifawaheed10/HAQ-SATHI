@@ -289,6 +289,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
         bottomNavigationBar: LawyerNavigation(selectedIndex: 1, ur: ur),
         children: [
           TextField(
+            enableIMEPersonalizedLearning: false,
             controller: _title,
             maxLength: caseTitleMaxLength,
             decoration: InputDecoration(
@@ -300,6 +301,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           ),
           const SizedBox(height: 12),
           TextField(
+            enableIMEPersonalizedLearning: false,
             controller: _clientName,
             maxLength: caseClientNameMaxLength,
             decoration: InputDecoration(
@@ -311,6 +313,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           ),
           const SizedBox(height: 12),
           TextField(
+            enableIMEPersonalizedLearning: false,
             controller: _court,
             maxLength: caseCourtMaxLength,
             decoration: InputDecoration(
@@ -425,6 +428,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           if (_payment == CasePayment.unpaid) ...[
             const SizedBox(height: 12),
             TextField(
+              enableIMEPersonalizedLearning: false,
               controller: _fee,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -438,6 +442,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           ],
           const SizedBox(height: 12),
           TextField(
+            enableIMEPersonalizedLearning: false,
             controller: _notes,
             minLines: 3,
             maxLines: 6,

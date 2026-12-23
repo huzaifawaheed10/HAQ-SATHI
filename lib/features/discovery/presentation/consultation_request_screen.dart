@@ -238,6 +238,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             ),
           ),
           TextField(
+            enableIMEPersonalizedLearning: false,
             controller: description,
             enabled: !locked,
             maxLength: 2000,
