@@ -156,6 +156,103 @@ void main() {
     expect(find.text('reinstate lawyer'), findsOneWidget);
   });
 
+  group('activity labels', () {
+    // Every action the server writes to the audit log.
+    final events = [
+      _event('e1', 'lawyer_application_approve'),
+      _event('e2', 'lawyer_application_reject'),
+      _event('e3', 'lawyer_suspended', reason: 'Fee dispute'),
+      _event('e4', 'lawyer_reinstated'),
+      _event('e5', 'report_dismissed'),
+      _event('e6', 'report_resolved_action_taken'),
+    ];
+
+    testWidgets('each server action is said in words', (tester) async {
+      activity.events = events;
+      await start(tester);
+
+      for (final label in const [
+        'Approved a lawyer application',
+        'Rejected a lawyer application',
+        'Suspended a lawyer',
+        'Reinstated a lawyer',
+        'Dismissed a report',
+        'Took action on a report',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.text('lawyer application approve'), findsNothing);
+      expect(find.text('report resolved action taken'), findsNothing);
+      expect(find.text('Fee dispute'), findsOneWidget);
+    });
+
+    testWidgets('in Urdu, each server action is said in Urdu', (tester) async {
+      activity.events = events;
+      await start(tester, locale: const Locale('ur'));
+
+      for (final label in const [
+        'وکیل کی ایک درخواست منظور کی',
+        'وکیل کی ایک درخواست مسترد کی',
+        'ایک وکیل کو معطل کیا',
+        'ایک وکیل کو بحال کیا',
+        'ایک رپورٹ خارج کی',
+        'ایک رپورٹ پر کارروائی کی',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+    });
+
+    testWidgets('in Urdu, the empty and error messages read as Urdu', (
+      tester,
+    ) async {
+      await start(tester, locale: const Locale('ur'));
+      expect(find.text('ابھی کوئی سرگرمی نہیں۔'), findsOneWidget);
+
+      activity.error = StateError('network');
+      await tester.pumpWidget(const SizedBox());
+      await start(tester, locale: const Locale('ur'));
+      expect(
+        find.text('سرگرمی لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('the four tab labels keep one text size on a phone screen', (
+    tester,
+  ) async {
+    for (final (locale, labels) in const [
+      ('en', ['Overview', 'Licenses', 'Reports', 'Content']),
+      ('ur', ['جائزہ', 'لائسنس', 'رپورٹس', 'مواد']),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await start(tester, locale: Locale(locale));
+      // The test phone: 720 x 1650 pixels at density 2, so the four
+      // segments are too narrow for their labels.
+      tester.view.physicalSize = const Size(720, 1650);
+      tester.view.devicePixelRatio = 2;
+      await tester.pump();
+
+      final segments = find.byWidgetPredicate((w) => w is SegmentedButton);
+      final heights = [
+        for (final label in labels)
+          tester
+              .getRect(
+                find.descendant(of: segments, matching: find.text(label)),
+              )
+              .height,
+      ];
+      for (final (index, height) in heights.indexed) {
+        expect(
+          height,
+          moreOrLessEquals(heights.first, epsilon: 0.01),
+          reason: '${labels[index]} in $locale',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('an activity failure shows the error state, not rows', (
     tester,
   ) async {

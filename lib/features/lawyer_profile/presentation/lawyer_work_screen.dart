@@ -94,7 +94,14 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       widget.cases ? 'Cases' : 'Requests',
       widget.cases ? 'مقدمات' : 'درخواستیں',
     );
-    final loaded = items != null && !state.isLoading && !state.hasError;
+    // On Requests the identity card sits above the list and loads the
+    // profile, which takes longer than the list. The list waits for it, so
+    // the card never appears late and pushes the list down.
+    final identityLoading =
+        !widget.cases &&
+        ref.watch(lawyerProfileControllerProvider) is LawyerProfileLoading;
+    final waiting = state.isLoading || identityLoading;
+    final loaded = items != null && !waiting && !state.hasError;
 
     return EntryPage(
       title: title,
@@ -108,8 +115,8 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       ),
       children: [
         if (!widget.cases) const _IdentityCard(),
-        if (state.isLoading) const LinearProgressIndicator(),
-        if (state.hasError) ...[
+        if (waiting) const LinearProgressIndicator(),
+        if (!waiting && state.hasError) ...[
           Text(
             _pick(
               ur,

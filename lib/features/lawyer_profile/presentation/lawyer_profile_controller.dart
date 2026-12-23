@@ -57,6 +57,11 @@ final class LawyerProfileController extends Notifier<LawyerProfileState> {
           owner;
 
   Future<void> _load(Ref scope, String owner) async {
+    // Starts once build has returned Loading. A failure that comes at once,
+    // such as a repository that cannot be made, would otherwise be set
+    // during build and then replaced by Loading, which never ends; the
+    // Requests list waits for this state, so it would never show.
+    await Future<void>.value();
     try {
       final profile = await scope
           .read(lawyerProfileRepositoryProvider)

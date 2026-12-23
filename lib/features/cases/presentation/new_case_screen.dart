@@ -121,7 +121,13 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     }
   }
 
+  /// Takes focus off the text fields before a picker opens. When a picker
+  /// closes, Flutter gives focus back to the last focused field, which
+  /// reopened the keyboard over the date and time rows.
+  void _dropTextFocus() => FocusManager.instance.primaryFocus?.unfocus();
+
   Future<void> _pickDate() async {
+    _dropTextFocus();
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
@@ -138,6 +144,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
   }
 
   Future<void> _pickTime() async {
+    _dropTextFocus();
     final picked = await showTimePicker(
       context: context,
       initialTime: _hearingTime ?? TimeOfDay.now(),
