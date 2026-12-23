@@ -27,12 +27,10 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 
 ## 3. Database
 
-- [ ] A local database runs, and all tests in `supabase/tests/` pass on it.
-- [ ] The drafts are tested there, turned into migrations, and applied in this order:
-  1. `supabase/drafts/admin_overview_counts.sql`
-  2. `supabase/drafts/phone_sharing.sql`. The first request in `core_rls_workflows_test.sql` has to change with it; the draft says how.
-  3. The third draft, which the owner keeps outside Git.
-- [ ] `practice_areas` is filled, in English and Urdu. It is empty now, so lawyers cannot choose any.
+- [ ] The last run of [Database tests](../.github/workflows/database-tests.yml) on GitHub passed, for the version to be released.
+- [ ] Every file in `supabase/migrations/` is applied to the project for real users.
+- [ ] The draft that the owner keeps outside Git is tested and applied.
+- [ ] `practice_areas` is filled in the project for real users, in English and Urdu. The development project has 12 areas, but no migration adds them.
 - [ ] The first administrator is set by hand, and has accepted the consent text.
 - [ ] No test accounts or test cases are in the database for real users.
 - [ ] Backups are on, and restoring one has been tried.
