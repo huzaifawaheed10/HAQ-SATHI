@@ -215,6 +215,51 @@ class HaqDraftBanner extends StatelessWidget {
   }
 }
 
+/// Says what happened to an action that did not go through, next to the control
+/// that sent it. A screen reader announces it when it appears. With an
+/// [actionLabel] and no [onAction], the button shows as disabled.
+class HaqActionNotice extends StatelessWidget {
+  const HaqActionNotice({
+    super.key,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.errorContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              message,
+              style: TextStyle(color: colors.onErrorContainer),
+            ),
+          ),
+          if (actionLabel case final label?) ...[
+            const SizedBox(height: 8),
+            FilledButton(onPressed: onAction, child: Text(label)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// Shown beside any control whose backend call does not exist yet.
 class HaqNotConnectedNote extends StatelessWidget {
   const HaqNotConnectedNote({super.key});
