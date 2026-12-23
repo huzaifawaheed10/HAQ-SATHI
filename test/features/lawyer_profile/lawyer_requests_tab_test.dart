@@ -18,6 +18,7 @@ class _Requests implements LawyerWorkRepository {
   _Requests(this.items);
 
   final List<LawyerWorkItem> items;
+  Object? error;
 
   @override
   SupabaseClient get client => throw UnimplementedError('Not used in tests');
@@ -26,10 +27,10 @@ class _Requests implements LawyerWorkRepository {
   Future<void> decide(String owner, String requestId, bool accept) async {}
 
   @override
-  Future<List<LawyerWorkItem>> load(
-    String owner, {
-    required bool cases,
-  }) async => items;
+  Future<List<LawyerWorkItem>> load(String owner, {required bool cases}) async {
+    if (error case final failure?) throw failure;
+    return items;
+  }
 }
 
 /// A ready profile, so the Verified Advocate card is shown. Synthetic data.
@@ -119,6 +120,7 @@ const _verifiedLawyer = AccountStatus(
 void main() {
   late FakeCitizenSession auth;
   late _Profile profile;
+  late _Requests work;
 
   setUp(() {
     auth = FakeCitizenSession()..status = _verifiedLawyer;
@@ -129,15 +131,21 @@ void main() {
   Future<void> start(
     WidgetTester tester, {
     required List<LawyerWorkItem> items,
-  }) => pumpFeature(
-    tester,
-    screen: const LawyerWorkScreen(cases: false),
-    overrides: [
-      ...signedInOverrides(auth),
-      lawyerWorkRepositoryProvider.overrideWithValue(_Requests(items)),
-      lawyerProfileRepositoryProvider.overrideWithValue(profile),
-    ],
-  );
+    Object? error,
+    Locale locale = const Locale('en'),
+  }) {
+    work = _Requests(items)..error = error;
+    return pumpFeature(
+      tester,
+      screen: const LawyerWorkScreen(cases: false),
+      locale: locale,
+      overrides: [
+        ...signedInOverrides(auth),
+        lawyerWorkRepositoryProvider.overrideWithValue(work),
+        lawyerProfileRepositoryProvider.overrideWithValue(profile),
+      ],
+    );
+  }
 
   Rect card(WidgetTester tester, String text) => tester.getRect(
     find.ancestor(of: find.text(text), matching: find.byType(EntryCard)),
@@ -184,6 +192,60 @@ void main() {
     expect(second.top - first.bottom, moreOrLessEquals(12, epsilon: 0.01));
     // The Verified Advocate card keeps the same gap above the filter.
     expect(filter.top - identity.bottom, moreOrLessEquals(12, epsilon: 0.01));
+  });
+
+  testWidgets('a list that cannot load offers Try again, which loads it', (
+    tester,
+  ) async {
+    await start(tester, items: const [], error: StateError('network'));
+
+    expect(find.text('Unable to load. Please try again.'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+
+    work.error = null;
+    await tapText(tester, 'Try again');
+
+    expect(find.text('Unable to load. Please try again.'), findsNothing);
+    expect(find.text('No requests yet'), findsOneWidget);
+  });
+
+  testWidgets('the three filter labels keep one text size on a phone screen', (
+    tester,
+  ) async {
+    const requests = [
+      LawyerWorkItem(id: 'r1', title: 'emergency', status: 'sent'),
+      LawyerWorkItem(id: 'r2', title: 'emergency', status: 'accepted'),
+    ];
+    for (final (locale, labels) in const [
+      ('en', ['New (1)', 'Accepted (1)', 'Declined (0)']),
+      ('ur', ['نیا (1)', 'قبول (1)', 'مسترد (0)']),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await start(tester, items: requests, locale: Locale(locale));
+      // The test phone: 720 x 1650 pixels at density 2, so the three
+      // segments are too narrow for their labels.
+      tester.view.physicalSize = const Size(720, 1650);
+      tester.view.devicePixelRatio = 2;
+      await tester.pump();
+
+      final segments = find.byWidgetPredicate((w) => w is SegmentedButton);
+      final heights = [
+        for (final label in labels)
+          tester
+              .getRect(
+                find.descendant(of: segments, matching: find.text(label)),
+              )
+              .height,
+      ];
+      for (final (index, height) in heights.indexed) {
+        expect(
+          height,
+          moreOrLessEquals(heights.first, epsilon: 0.01),
+          reason: '${labels[index]} in $locale',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('the list waits for the Verified Advocate card, so the card '

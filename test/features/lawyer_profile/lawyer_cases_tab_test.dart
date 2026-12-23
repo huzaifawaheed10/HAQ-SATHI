@@ -13,6 +13,7 @@ class _Cases implements LawyerWorkRepository {
   _Cases(this.items);
 
   final List<LawyerWorkItem> items;
+  Object? error;
 
   @override
   SupabaseClient get client => throw UnimplementedError('Not used in tests');
@@ -21,10 +22,10 @@ class _Cases implements LawyerWorkRepository {
   Future<void> decide(String owner, String requestId, bool accept) async {}
 
   @override
-  Future<List<LawyerWorkItem>> load(
-    String owner, {
-    required bool cases,
-  }) async => items;
+  Future<List<LawyerWorkItem>> load(String owner, {required bool cases}) async {
+    if (error case final failure?) throw failure;
+    return items;
+  }
 }
 
 const _verifiedLawyer = AccountStatus(
@@ -42,6 +43,29 @@ void main() {
     auth = FakeCitizenSession()..status = _verifiedLawyer;
   });
   tearDown(() => auth.events.close());
+
+  testWidgets('a list that cannot load offers Try again, which loads it', (
+    tester,
+  ) async {
+    final work = _Cases(const [])..error = StateError('network');
+    await pumpFeature(
+      tester,
+      screen: const LawyerWorkScreen(cases: true),
+      overrides: [
+        ...signedInOverrides(auth),
+        lawyerWorkRepositoryProvider.overrideWithValue(work),
+      ],
+    );
+
+    expect(find.text('Unable to load. Please try again.'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+
+    work.error = null;
+    await tapText(tester, 'Try again');
+
+    expect(find.text('Unable to load. Please try again.'), findsNothing);
+    expect(find.text('No cases yet.'), findsOneWidget);
+  });
 
   testWidgets('case cards and the lines below them are 12 px apart', (
     tester,
