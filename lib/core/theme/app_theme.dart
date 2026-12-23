@@ -23,6 +23,31 @@ abstract final class AppTheme {
   static final ThemeData light = _buildTheme(Brightness.light);
   static final ThemeData dark = _buildTheme(Brightness.dark);
 
+  /// Wraps Material's date or time picker, for the `builder` of its dialog.
+  /// The parts of a picker have fixed heights, made for Material's own line
+  /// heights: the higher Urdu lines do not fit into them.
+  static Widget picker(BuildContext context, Widget? child) {
+    final theme = Theme.of(context).brightness == Brightness.light
+        ? light
+        : dark;
+    return Theme(
+      data: theme.copyWith(
+        typography: Typography.material2021(
+          platform: defaultTargetPlatform,
+          colorScheme: theme.colorScheme,
+        ),
+        // One size smaller than Material's, so that the chosen date also fits
+        // a narrow phone with large text.
+        datePickerTheme: DatePickerThemeData(
+          headerHeadlineStyle: Typography.englishLike2021.headlineMedium?.merge(
+            theme.textTheme.headlineMedium,
+          ),
+        ),
+      ),
+      child: child!,
+    );
+  }
+
   static ThemeData _buildTheme(Brightness brightness) {
     final light = brightness == Brightness.light;
     final colorScheme =

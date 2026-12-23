@@ -199,7 +199,7 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
               backgroundColor: Color(0xFFEA4335),
               child: Text(
                 'G',
-                style: TextStyle(color: Colors.white, fontSize: 12),
+                style: TextStyle(color: Colors.white, fontSize: 12, height: 1),
               ),
             ),
             label: Text(text.signInGoogle),
@@ -217,7 +217,7 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
               backgroundColor: Color(0xFF1877F2),
               child: Text(
                 'f',
-                style: TextStyle(color: Colors.white, fontSize: 12),
+                style: TextStyle(color: Colors.white, fontSize: 12, height: 1),
               ),
             ),
             label: Text(text.signInFacebook),

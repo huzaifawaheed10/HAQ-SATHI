@@ -3,29 +3,33 @@ import 'package:haqsathi/core/theme/app_theme.dart';
 import 'package:haqsathi/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The text styles a screen gets in [language].
-Future<TextTheme> _styles(
+/// The theme a screen gets in [language], or a picker that opens over it.
+Future<ThemeData> _themeIn(
   WidgetTester tester,
   String language,
-  ThemeData theme,
-) async {
-  late TextTheme styles;
+  ThemeData theme, {
+  bool picker = false,
+}) async {
+  late ThemeData found;
+  final reader = Builder(
+    builder: (context) {
+      found = Theme.of(context);
+      return const SizedBox();
+    },
+  );
   await tester.pumpWidget(
     MaterialApp(
       theme: theme,
       locale: Locale(language),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Builder(
-        builder: (context) {
-          styles = Theme.of(context).textTheme;
-          return const SizedBox();
-        },
-      ),
+      home: picker
+          ? Builder(builder: (context) => AppTheme.picker(context, reader))
+          : reader,
     ),
   );
   await tester.pumpAndSettle();
-  return styles;
+  return found;
 }
 
 void main() {
@@ -35,8 +39,8 @@ void main() {
   for (final theme in [AppTheme.light, AppTheme.dark]) {
     testWidgets('Urdu lines are twice as high as the letters '
         '(${theme.brightness.name})', (tester) async {
-      final urdu = await _styles(tester, 'ur', theme);
-      final english = await _styles(tester, 'en', theme);
+      final urdu = (await _themeIn(tester, 'ur', theme)).textTheme;
+      final english = (await _themeIn(tester, 'en', theme)).textTheme;
       for (final (style, usual) in [
         (urdu.titleLarge, english.titleLarge),
         (urdu.titleMedium, english.titleMedium),
@@ -52,6 +56,15 @@ void main() {
         expect(style.copyWith(height: usual!.height), usual);
         expect(usual.height, lessThanOrEqualTo(1.5));
       }
+    });
+
+    testWidgets('a picker keeps the colours and fonts of the app in Urdu, with '
+        'the usual lines (${theme.brightness.name})', (tester) async {
+      final picker = await _themeIn(tester, 'ur', theme, picker: true);
+      final english = await _themeIn(tester, 'en', theme);
+      expect(picker.colorScheme, theme.colorScheme);
+      expect(picker.textTheme.displayLarge, english.textTheme.displayLarge);
+      expect(picker.textTheme.bodyLarge, english.textTheme.bodyLarge);
     });
   }
 }

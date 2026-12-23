@@ -120,6 +120,8 @@ class StepNumber extends StatelessWidget {
         color: DiscoveryStyle.green(context),
         fontSize: 12,
         fontWeight: FontWeight.w700,
+        // The higher Urdu line would push the number out of the middle.
+        height: 1,
       ),
     ),
   );

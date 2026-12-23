@@ -11,6 +11,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../data/lawyer_case_repository.dart';
@@ -138,6 +139,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       initialDate: _hearingDate ?? now,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: DateTime(now.year + 5),
+      builder: AppTheme.picker,
     );
     if (picked != null && mounted) {
       setState(() {
@@ -152,6 +154,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _hearingTime ?? TimeOfDay.now(),
+      builder: AppTheme.picker,
     );
     if (picked != null && mounted) {
       setState(() {

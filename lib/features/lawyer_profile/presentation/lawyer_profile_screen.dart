@@ -376,9 +376,11 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                 controller: languages,
                 enabled: !ready.busy && !requestingLocation,
                 decoration: InputDecoration(
-                  labelText: t(
-                    'Language codes, separated by commas',
-                    'زبانوں کے کوڈ، کاما سے جدا کریں',
+                  label: FieldLabel(
+                    t(
+                      'Language codes, separated by commas',
+                      'زبانوں کے کوڈ، کاما سے جدا کریں',
+                    ),
                   ),
                   border: const OutlineInputBorder(),
                   errorMaxLines: 4,
@@ -437,6 +439,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
             ),
             const SizedBox(height: 12),
             Text(t('Practice areas', 'شعبہ ہائے قانون')),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               runSpacing: 4,
@@ -465,6 +468,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
               emergency,
               isPhone: true,
             ),
+            const SizedBox(height: 8),
             if (ready.message == LawyerProfileMessage.unconfirmed)
               OutlinedButton(
                 onPressed: () =>

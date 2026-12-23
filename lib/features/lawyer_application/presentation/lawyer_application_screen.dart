@@ -36,6 +36,7 @@ class LawyerApplicationScreen extends ConsumerWidget {
                     : text.applicationFailed,
               ),
             ),
+            const SizedBox(height: 8),
             OutlinedButton(
               onPressed: () => ref
                   .read(accountResolutionProvider.notifier)
