@@ -86,7 +86,12 @@ class EntryPage extends ConsumerWidget {
 
   PreferredSizeWidget _standardAppBar(BuildContext context, WidgetRef ref) =>
       AppBar(
-        titleSpacing: compactHeader ? 0 : null,
+        // Close to the back arrow, but not to the edge when there is none.
+        titleSpacing:
+            compactHeader &&
+                (ModalRoute.of(context)?.impliesAppBarDismissal ?? false)
+            ? 0
+            : null,
         actions: [
           TextButton(
             style: compactHeader

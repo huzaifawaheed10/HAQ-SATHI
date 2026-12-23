@@ -77,8 +77,21 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: light
           ? const Color(0xFFF5F7F5)
           : const Color(0xFF0C1411),
+      filledButtonTheme: const FilledButtonThemeData(style: _roomForLabel),
+      outlinedButtonTheme: const OutlinedButtonThemeData(style: _roomForLabel),
     );
   }
+
+  /// Material leaves no room above and below the label of a button, so a label
+  /// on two lines, or a large Urdu one, touched both edges. A label on one line
+  /// at the normal size leaves the button as high as it was.
+  static const _roomForLabel = ButtonStyle(foregroundBuilder: _padLabel);
+
+  static Widget _padLabel(
+    BuildContext context,
+    Set<WidgetState> states,
+    Widget? child,
+  ) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: child);
 
   static TextTheme _withHeight(TextTheme theme, double height) {
     TextStyle? set(TextStyle? style) => style?.copyWith(height: height);

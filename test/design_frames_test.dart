@@ -50,6 +50,7 @@ void main() {
                 reason: 'cut off at $reason',
               );
               expect(_low(tester), isEmpty, reason: 'too low at $reason');
+              expect(_tight(tester), isEmpty, reason: 'tight at $reason');
             }
           });
         }
@@ -64,6 +65,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 400));
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           expect(_crowded(tester), isEmpty);
+          expect(_atTheEdge(tester), isEmpty);
           expect(_uneven(tester), isEmpty);
           semantics.dispose();
         });
@@ -295,6 +297,43 @@ List<String> _low(WidgetTester tester) => [
             text.textSize.height > text.size.height + 1)
       words,
 ];
+
+/// Labels that touch the top or the bottom of their button, as a second line
+/// can. A text button has no edge to touch.
+List<String> _tight(WidgetTester tester) {
+  final tight = <String>[];
+  for (final button in find.bySubtype<ButtonStyleButton>().evaluate()) {
+    if (button.widget is TextButton) continue;
+    final parts = collectAllElementsFrom(button, skipOffstage: true).toList();
+    final shape = _rectOf(parts.firstWhere((part) => part.widget is Material));
+    for (final part in parts) {
+      if (part.widget case RichText(:final text) when !_isIcon(text)) {
+        final label = _rectOf(part);
+        if (label.top - shape.top < 4 || shape.bottom - label.bottom < 4) {
+          tight.add(text.toPlainText());
+        }
+      }
+    }
+  }
+  return tight;
+}
+
+/// Texts that start or end at the edge of the screen.
+List<String> _atTheEdge(WidgetTester tester) => [
+  for (final text in find.byType(RichText).evaluate())
+    if (_rectOf(text) case final words
+        when words.width > 0 && (words.left < 8 || words.right > 352))
+      (text.widget as RichText).text.toPlainText(),
+];
+
+/// Where [element] is drawn. The label of a field is drawn smaller than it is.
+Rect _rectOf(Element element) {
+  final box = element.renderObject! as RenderBox;
+  return MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+}
 
 enum _Kind { text, box, button, chip }
 
