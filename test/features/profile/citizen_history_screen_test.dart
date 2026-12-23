@@ -98,7 +98,7 @@ void main() {
     ],
   );
 
-  testWidgets('a failed load shows the error, and Retry loads again', (
+  testWidgets('a failed load shows the error, and Try again loads again', (
     tester,
   ) async {
     final repo = _FlakyHistory();
@@ -114,8 +114,10 @@ void main() {
     expect(find.text('Unable to load history.'), findsOneWidget);
     final failedLoads = repo.calls;
 
+    // The same label as the other screens' retry buttons.
+    expect(find.text('Retry'), findsNothing);
     repo.fail = false;
-    await tapText(tester, 'Retry');
+    await tapText(tester, 'Try again');
 
     expect(repo.calls, failedLoads + 1);
     expect(find.text('Unable to load history.'), findsNothing);
