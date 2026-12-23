@@ -23,6 +23,10 @@ final class RunningApp {
   /// How often the app asked Android to close it.
   int closed = 0;
 
+  /// Whether the phone passes Back on to the app. From Android 16 on it does
+  /// so only when the app asked for it, and otherwise closes the app itself.
+  bool? getsBack;
+
   ProviderContainer get container =>
       ProviderScope.containerOf(tester.element(find.byType(HaqSathiApp)));
 
@@ -101,6 +105,9 @@ Future<RunningApp> pumpApp(
     SystemChannels.platform,
     (call) async {
       if (call.method == 'SystemNavigator.pop') app.closed++;
+      if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+        app.getsBack = call.arguments as bool;
+      }
       return null;
     },
   );
@@ -110,6 +117,8 @@ Future<RunningApp> pumpApp(
       null,
     ),
   );
+  // As on the phone. Without it Flutter does not tell the phone about Back.
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
