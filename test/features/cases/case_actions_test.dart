@@ -10,6 +10,7 @@ import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
 import 'package:haqsathi/features/cases/data/case_progress_repository.dart';
+import 'package:haqsathi/features/cases/domain/case_fee.dart';
 import 'package:haqsathi/features/cases/domain/case_progress.dart';
 import 'package:haqsathi/features/cases/presentation/case_actions.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
@@ -45,9 +46,12 @@ class _Progress implements CaseProgressRepository {
   final moves = <(String lawyer, String id, CaseStage from)>[];
   final posts = <(String lawyer, String id, String body)>[];
 
+  final payments = <(String lawyer, String id)>[];
+
   /// What a check finds; null means the server could not be read.
   CaseStage? stageNow;
   bool? posted;
+  bool? paidNow;
   int checks = 0;
 
   /// The updates the server holds, newest first; null means that they cannot
@@ -101,6 +105,19 @@ class _Progress implements CaseProgressRepository {
   }
 
   @override
+  Future<void> markPaid(String lawyerId, String caseId) {
+    payments.add((lawyerId, caseId));
+    return _answer();
+  }
+
+  @override
+  Future<bool> isPaid(String lawyerId, String caseId) async {
+    checks++;
+    return paidNow ??
+        (throw const CaseActionFailure(CaseActionProblem.unconfirmed));
+  }
+
+  @override
   Future<List<SavedCaseUpdate>> savedUpdates(
     String lawyerId,
     String caseId,
@@ -120,12 +137,15 @@ const _verifiedLawyer = AccountStatus(
   hasCurrentConsent: true,
 );
 
-LawyerWorkItem _case(String stage, {bool shared = false}) => LawyerWorkItem(
-  id: shared ? 'c-shared' : 'c1',
-  title: shared ? 'Synthetic shared case' : 'Synthetic case',
-  status: stage,
-  hasShare: shared,
-);
+LawyerWorkItem _case(String stage, {bool shared = false, FeeStatus? fee}) =>
+    LawyerWorkItem(
+      id: shared ? 'c-shared' : 'c1',
+      title: shared ? 'Synthetic shared case' : 'Synthetic case',
+      status: stage,
+      hasShare: shared,
+      feePaisa: fee == null || fee == FeeStatus.free ? 0 : 500000,
+      feeStatus: fee,
+    );
 
 void main() {
   late FakeCitizenSession auth;
@@ -227,7 +247,7 @@ void main() {
     testWidgets('a shared case keeps its card and has nothing to press', (
       tester,
     ) async {
-      cases.items = [_case('filed', shared: true)];
+      cases.items = [_case('filed', shared: true, fee: FeeStatus.unpaid)];
       await start(tester);
 
       final card = find.ancestor(
@@ -276,8 +296,8 @@ void main() {
       );
       expect(enabled(tester, find.text('Quick case update')), isTrue);
       expect(enabled(tester, find.text('View updates')), isTrue);
-      // Voice note, fee, reminder and the hearings list are still not there.
-      expect(find.text('Not connected yet'), findsNWidgets(4));
+      // Voice note and reminder are still not there.
+      expect(find.text('Not connected yet'), findsNWidgets(2));
     });
 
     testWidgets('a closed private case can only be read', (tester) async {
@@ -450,6 +470,201 @@ void main() {
       await press(tester, inDialog('Back to cases'));
       expect(find.byType(AlertDialog), findsNothing);
       expect(cases.loads, 2);
+    });
+  });
+
+  group('fee', () {
+    setUp(() => cases.items = [_case('filed', fee: FeeStatus.unpaid)]);
+
+    /// Opens the payment question and confirms it.
+    Future<void> pay(WidgetTester tester) async {
+      await press(tester, find.text('Mark Paid'));
+      await press(tester, inDialog('Mark Paid'));
+    }
+
+    testWidgets('only an unpaid fee can be marked as paid', (tester) async {
+      for (final (stage, fee, line) in [
+        ('filed', FeeStatus.unpaid, 'Fee: Rs. 5,000 · Unpaid'),
+        // A client can pay after the case has ended.
+        ('closed', FeeStatus.unpaid, 'Fee: Rs. 5,000 · Unpaid'),
+        ('filed', FeeStatus.paid, 'Fee: Rs. 5,000 · Paid'),
+        ('filed', FeeStatus.free, 'Fee: Free'),
+      ]) {
+        cases.items = [_case(stage, fee: fee)];
+        await start(tester);
+
+        expect(find.text(line), findsOneWidget);
+        expect(
+          find.text('Mark Paid'),
+          fee == FeeStatus.unpaid ? findsOneWidget : findsNothing,
+          reason: line,
+        );
+        expect(find.text('Fee and payment'), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('it is recorded only after a confirmation of the amount', (
+      tester,
+    ) async {
+      await start(tester);
+      await pressTwice(tester, find.text('Mark Paid'));
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(inDialog('Mark this fee as paid?'), findsOneWidget);
+      expect(inDialog('Synthetic case'), findsOneWidget);
+      expect(
+        inDialog(
+          'Rs. 5,000 will be recorded as received. This cannot be undone.',
+        ),
+        findsOneWidget,
+      );
+      await pressTwice(tester, inDialog('Cancel'));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(EntryPage), findsOneWidget);
+      expect(progress.payments, isEmpty);
+      expect(cases.loads, 1);
+    });
+
+    testWidgets('success shows only once the server confirms', (tester) async {
+      progress.hold = Completer<void>();
+      await start(tester);
+      await press(tester, find.text('Mark Paid'));
+      await pressTwice(tester, inDialog('Mark Paid'));
+
+      expect(progress.payments, [('first', 'c1')]);
+      expect(find.text('Fee marked as paid.'), findsNothing);
+      expect(enabled(tester, inDialog('Cancel')), isFalse);
+      await tester.binding.handlePopRoute();
+      await tester.tapAt(const Offset(20, 20));
+      await transition(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(cases.loads, 1);
+
+      cases.items = [_case('filed', fee: FeeStatus.paid)];
+      progress.hold!.complete();
+      await transition(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Fee marked as paid.'), findsOneWidget);
+      expect(cases.loads, 2);
+      expect(find.text('Fee: Rs. 5,000 · Paid'), findsOneWidget);
+    });
+
+    testWidgets('a refusal says not done and can be tried again', (
+      tester,
+    ) async {
+      progress.problem = CaseActionProblem.notDone;
+      await start(tester);
+      await pay(tester);
+
+      expect(
+        find.text('Not done. The payment was not recorded. Try again.'),
+        findsOneWidget,
+      );
+      expect(cases.loads, 1);
+
+      progress.problem = null;
+      await press(tester, inDialog('Mark Paid'));
+      expect(progress.payments, hasLength(2));
+      expect(find.text('Fee marked as paid.'), findsOneWidget);
+    });
+
+    testWidgets('an unconfirmed payment has to be checked before another try', (
+      tester,
+    ) async {
+      progress.problem = CaseActionProblem.unconfirmed;
+      await start(tester);
+      await pay(tester);
+
+      expect(find.textContaining('Could not confirm.'), findsOneWidget);
+      expect(enabled(tester, inDialog('Mark Paid')), isFalse);
+
+      // The first check gets no answer: still blocked.
+      await press(tester, inDialog('Check case'));
+      expect(find.textContaining('Still could not confirm.'), findsOneWidget);
+      expect(enabled(tester, inDialog('Mark Paid')), isFalse);
+
+      progress.paidNow = false;
+      await press(tester, inDialog('Check case'));
+      expect(
+        find.text('Not done. The fee is still unpaid, so you can try again.'),
+        findsOneWidget,
+      );
+      expect(enabled(tester, inDialog('Mark Paid')), isTrue);
+      expect(progress.payments, hasLength(1));
+      expect(progress.checks, 2);
+    });
+
+    testWidgets('a check that finds the fee paid reports success', (
+      tester,
+    ) async {
+      progress
+        ..problem = CaseActionProblem.unconfirmed
+        ..paidNow = true;
+      await start(tester);
+      await pay(tester);
+      await press(tester, inDialog('Check case'));
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Fee marked as paid.'), findsOneWidget);
+      expect(progress.payments, hasLength(1));
+      expect(cases.loads, 2);
+    });
+
+    testWidgets('leaving an unconfirmed payment reloads the list', (
+      tester,
+    ) async {
+      progress.problem = CaseActionProblem.unconfirmed;
+      await start(tester);
+      await pay(tester);
+      await press(tester, inDialog('Close'));
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(cases.loads, 2);
+    });
+
+    testWidgets('a fee that was already paid is reloaded, not recorded', (
+      tester,
+    ) async {
+      progress.problem = CaseActionProblem.outdated;
+      await start(tester);
+      await pay(tester);
+
+      expect(
+        find.text('Not done. This fee was already marked as paid.'),
+        findsOneWidget,
+      );
+      expect(inDialog('Mark Paid'), findsNothing);
+      expect(cases.loads, 2);
+
+      await press(tester, inDialog('Close'));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(cases.loads, 2);
+    });
+
+    testWidgets('it reads in Urdu, with the amount in one piece', (
+      tester,
+    ) async {
+      progress.problem = CaseActionProblem.unconfirmed;
+      await start(tester, locale: const Locale('ur'));
+
+      final line = find.textContaining('فیس: ');
+      final drawn = [
+        for (final part in ['Rs.', '5,', '000']) drawnLeft(tester, line, part),
+      ];
+      expect(drawn, [...drawn]..sort());
+      // The status follows the amount, so in Urdu it is on its left.
+      expect(drawnLeft(tester, line, 'غیر ادا شدہ'), lessThan(drawn.first));
+
+      tester.view.physicalSize = const Size(720, 1650);
+      tester.view.devicePixelRatio = 2;
+      await tester.pump();
+
+      await press(tester, find.text('ادائیگی درج کریں'));
+      await press(tester, inDialog('ادائیگی درج کریں'));
+      expect(find.textContaining('تصدیق نہیں ہو سکی۔'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 

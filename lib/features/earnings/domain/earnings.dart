@@ -1,20 +1,33 @@
+import '../../cases/domain/case_fee.dart';
+
 enum EarningsPeriod { allTime, thisMonth }
 
-/// One fee the lawyer entered. Amounts are whole PKR.
+/// The fee the lawyer entered for one case.
 final class FeeEntry {
   const FeeEntry({
-    required this.id,
-    required this.clientLabel,
-    required this.amount,
-    required this.paid,
-    this.isFree = false,
+    required this.caseId,
+    required this.title,
+    required this.clientName,
+    required this.amountPaisa,
+    required this.status,
+    this.shared = false,
   });
 
-  final String id;
-  final String clientLabel;
-  final int amount;
-  final bool paid;
-  final bool isFree;
+  final String caseId;
+  final String title;
+  final String clientName;
+
+  /// 100 paisa are one rupee.
+  final int amountPaisa;
+  final FeeStatus status;
+
+  /// Whether the case was ever shared with a client. Changes to shared cases
+  /// are not available yet.
+  final bool shared;
+
+  bool get paid => status == FeeStatus.paid;
+  bool get isFree => status == FeeStatus.free;
+  bool get pending => status == FeeStatus.unpaid;
 }
 
 final class EarningsSummary {
@@ -22,20 +35,23 @@ final class EarningsSummary {
 
   final List<FeeEntry> entries;
 
-  int get received =>
-      entries.where((e) => e.paid).fold(0, (sum, e) => sum + e.amount);
-  int get stillToReceive => entries
-      .where((e) => !e.paid && !e.isFree)
-      .fold(0, (sum, e) => sum + e.amount);
+  static int _sum(Iterable<FeeEntry> fees) =>
+      fees.fold(0, (sum, fee) => sum + fee.amountPaisa);
+
+  int get receivedPaisa => _sum(entries.where((e) => e.paid));
+  int get stillToReceivePaisa => _sum(entries.where((e) => e.pending));
   int get completedCases => entries.where((e) => e.paid || e.isFree).length;
   int get totalCases => entries.length;
   int get freeCases => entries.where((e) => e.isFree).length;
 
   /// Unpaid, non-free fees: the same cases as the pending list.
-  int get pendingCases => entries.where((e) => !e.paid && !e.isFree).length;
+  int get pendingCases => entries.where((e) => e.pending).length;
 }
 
+/// The fees of the lawyer's cases. Figures come only from what the lawyer
+/// entered.
 abstract interface class EarningsRepository {
+  /// This month counts a payment by the day it was received and any other fee
+  /// by the day its case was added, in Pakistan's time.
   Future<EarningsSummary> summary(String lawyerId, EarningsPeriod period);
-  Future<void> markPaid(String lawyerId, FeeEntry entry);
 }

@@ -256,7 +256,6 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
 
   /// Each block is followed by the 12 px gap this screen leaves below a card
   /// (the Requests empty state), so the last gap sits above "+ New Case".
-  /// Upcoming hearings keeps its note directly below it.
   List<Widget> _caseSection(
     List<LawyerWorkItem> items,
     String owner,
@@ -267,13 +266,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       Text(_pick(ur, 'No cases yet.', 'ابھی کوئی مقدمہ نہیں۔')),
     for (final item in items)
       _CaseCard(item: item, owner: owner, onChanged: onChanged),
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(_pick(ur, 'Upcoming hearings', 'آنے والی سماعتیں')),
-        const HaqNotConnectedNote(),
-      ],
-    ),
+    _UpcomingHearings(items: items),
     Text(
       _pick(
         ur,
@@ -474,14 +467,7 @@ class _CaseCard extends StatelessWidget {
               ),
             ),
           ],
-          if (item.hasShare)
-            Text(
-              _pick(
-                ur,
-                'Shared with the client. Changes are not available yet.',
-                'موکل کے ساتھ شیئر ہے۔ تبدیلیاں ابھی دستیاب نہیں۔',
-              ),
-            ),
+          if (item.hasShare) Text(sharedCaseNote(ur)),
           // A stage move on a shared case also reaches its client, so shared
           // cases keep both actions switched off.
           if (stage != null && !item.hasShare)
@@ -490,6 +476,8 @@ class _CaseCard extends StatelessWidget {
               caseId: item.id,
               title: item.title,
               stage: stage,
+              feePaisa: item.feePaisa,
+              feeStatus: item.feeStatus,
               onChanged: onChanged,
             )
           else ...[
@@ -501,10 +489,65 @@ class _CaseCard extends StatelessWidget {
             ),
           ],
           _NotConnectedRow(label: _pick(ur, 'Voice note', 'صوتی نوٹ')),
-          _NotConnectedRow(
-            label: _pick(ur, 'Fee and payment', 'فیس اور ادائیگی'),
-          ),
+          // Beside its other actions on a private case.
+          if (item.hasShare)
+            _NotConnectedRow(
+              label: _pick(ur, 'Fee and payment', 'فیس اور ادائیگی'),
+            ),
           _NotConnectedRow(label: _pick(ur, 'Reminder', 'یاد دہانی')),
+        ],
+      ),
+    );
+  }
+}
+
+/// The hearings still to come in open cases, the soonest first. Shared cases
+/// are in it too: their dates are the lawyer's own.
+class _UpcomingHearings extends StatelessWidget {
+  const _UpcomingHearings({required this.items});
+  final List<LawyerWorkItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final theme = Theme.of(context);
+    final now = DateTime.now();
+    final hearings = [
+      for (final item in items)
+        if (item.hearingAt case final at?
+            when at.isAfter(now) &&
+                CaseStage.parse(item.status) != CaseStage.closed)
+          (at: at, title: item.title),
+    ]..sort((a, b) => a.at.compareTo(b.at));
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Text(
+            _pick(ur, 'Upcoming hearings', 'آنے والی سماعتیں'),
+            style: theme.textTheme.titleMedium,
+          ),
+          if (hearings.isEmpty)
+            Text(
+              _pick(ur, 'No upcoming hearings.', 'کوئی آنے والی سماعت نہیں۔'),
+            ),
+          for (final hearing in hearings)
+            // The title goes below its date when both do not fit on a line.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              children: [
+                Text(
+                  caseDateLabel(hearing.at, ur),
+                  style: TextStyle(color: HaqPalette.of(context).mute),
+                ),
+                Text(
+                  hearing.title,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
         ],
       ),
     );
