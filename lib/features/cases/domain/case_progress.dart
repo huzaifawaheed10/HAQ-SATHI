@@ -98,4 +98,12 @@ abstract interface class CaseProgressRepository {
   /// The newest [listedCaseUpdates] updates of the case, newest first. Throws
   /// [CaseActionFailure] when they cannot be read.
   Future<List<SavedCaseUpdate>> savedUpdates(String lawyerId, String caseId);
+
+  /// Records that the unpaid fee of the case was received. It cannot be taken
+  /// back. Throws [CaseActionFailure].
+  Future<void> markPaid(String lawyerId, String caseId);
+
+  /// Whether the server holds the fee as paid, read after an unconfirmed
+  /// [markPaid]. Throws [CaseActionFailure] when it cannot tell.
+  Future<bool> isPaid(String lawyerId, String caseId);
 }

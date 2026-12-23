@@ -3,14 +3,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/server_refusal.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
+import '../domain/case_fee.dart';
 import '../domain/case_progress.dart';
 
 final caseProgressRepositoryProvider = Provider<CaseProgressRepository>(
   (ref) => SupabaseCaseProgressRepository(ref.watch(supabaseClientProvider)),
 );
 
-/// Stage moves through advance_case_stage and updates through
-/// post_case_update. The text of an update is never logged, and never put in
+/// Stage moves through advance_case_stage, updates through post_case_update
+/// and payments through mark_case_paid. The text of an update is never logged, and never put in
 /// a URL, which servers do log.
 final class SupabaseCaseProgressRepository implements CaseProgressRepository {
   const SupabaseCaseProgressRepository(this.client);
@@ -51,14 +52,13 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
   }
 
   /// Calls [function] once. A refusal is [CaseActionProblem.outdated] when
-  /// [isOutdated] holds for the stage the case has now, and otherwise not
+  /// [isOutdated], which reads the case again, says so, and otherwise not
   /// done. Without a clear answer the action is unconfirmed.
   Future<Object?> _call(
     String lawyerId,
-    String caseId,
     String function,
     Map<String, Object?> params, {
-    required bool Function(CaseStage stage) isOutdated,
+    required Future<bool> Function() isOutdated,
   }) async {
     final session = _session(lawyerId);
     // Not sent, so nothing can have changed.
@@ -75,16 +75,14 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
       if (!serverRefused(error)) {
         throw const CaseActionFailure(CaseActionProblem.unconfirmed);
       }
-      CaseStage? stage;
+      var outdated = false;
       try {
-        stage = await stageOf(lawyerId, caseId);
+        outdated = await isOutdated();
       } on CaseActionFailure {
         // The refusal stands; only its reason stays unknown.
       }
       throw CaseActionFailure(
-        stage != null && isOutdated(stage)
-            ? CaseActionProblem.outdated
-            : CaseActionProblem.notDone,
+        outdated ? CaseActionProblem.outdated : CaseActionProblem.notDone,
       );
     } catch (_) {
       throw const CaseActionFailure(CaseActionProblem.unconfirmed);
@@ -103,30 +101,38 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
   ) async {
     final next = from.next;
     if (next == null) throw const CaseActionFailure(CaseActionProblem.notDone);
-    final stage = await _call(lawyerId, caseId, 'advance_case_stage', {
+    final stage = await _call(lawyerId, 'advance_case_stage', {
       'p_case_id': caseId,
       'p_next_stage': next.name,
-    }, isOutdated: (stage) => stage != from);
+    }, isOutdated: () async => await stageOf(lawyerId, caseId) != from);
     // The function answers with the stage it has set.
     if (stage != next.name) {
       throw const CaseActionFailure(CaseActionProblem.unconfirmed);
     }
   }
 
-  @override
-  Future<CaseStage> stageOf(String lawyerId, String caseId) async {
+  /// What the server holds in [column] of the case, or null when the case is
+  /// not there.
+  Future<Object?> _valueOf(
+    String lawyerId,
+    String caseId,
+    String column,
+  ) async {
     final rows = await _read(
       lawyerId,
       client
           .rpc<dynamic>('get_my_cases', params: const {}, get: true)
           .eq('case_id', caseId)
-          .select('stage'),
+          .select(column),
       problem: CaseActionProblem.unconfirmed,
     );
-    final stage = rows.isEmpty ? null : CaseStage.parse(rows.first['stage']);
-    return stage ??
-        (throw const CaseActionFailure(CaseActionProblem.unconfirmed));
+    return rows.isEmpty ? null : rows.first[column];
   }
+
+  @override
+  Future<CaseStage> stageOf(String lawyerId, String caseId) async =>
+      CaseStage.parse(await _valueOf(lawyerId, caseId, 'stage')) ??
+      (throw const CaseActionFailure(CaseActionProblem.unconfirmed));
 
   Future<List<Map<String, dynamic>>> _updates(
     String lawyerId,
@@ -166,11 +172,18 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
 
   @override
   Future<void> postUpdate(String lawyerId, CaseUpdate update) async {
-    final id = await _call(lawyerId, update.caseId, 'post_case_update', {
-      'p_case_id': update.caseId,
-      'p_body': update.body,
-      'p_visible_to_client': false,
-    }, isOutdated: (stage) => stage == CaseStage.closed);
+    final caseId = update.caseId;
+    final id = await _call(
+      lawyerId,
+      'post_case_update',
+      {
+        'p_case_id': caseId,
+        'p_body': update.body,
+        'p_visible_to_client': false,
+      },
+      isOutdated: () async =>
+          await stageOf(lawyerId, caseId) == CaseStage.closed,
+    );
     // The function answers with the new update's id.
     if (id is! String || id.isEmpty) {
       throw const CaseActionFailure(CaseActionProblem.unconfirmed);
@@ -218,5 +231,24 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
       // Without the cause, which could hold the text of an update.
       throw const CaseActionFailure(CaseActionProblem.unconfirmed);
     }
+  }
+
+  @override
+  Future<void> markPaid(String lawyerId, String caseId) async {
+    final paidAt = await _call(lawyerId, 'mark_case_paid', {
+      'p_case_id': caseId,
+    }, isOutdated: () => isPaid(lawyerId, caseId));
+    // The function answers with the time it has recorded.
+    if (paidAt is! String || DateTime.tryParse(paidAt) == null) {
+      throw const CaseActionFailure(CaseActionProblem.unconfirmed);
+    }
+  }
+
+  @override
+  Future<bool> isPaid(String lawyerId, String caseId) async {
+    final status =
+        FeeStatus.parse(await _valueOf(lawyerId, caseId, 'payment_status')) ??
+        (throw const CaseActionFailure(CaseActionProblem.unconfirmed));
+    return status == FeeStatus.paid;
   }
 }

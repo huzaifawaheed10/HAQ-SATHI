@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_header.dart';
@@ -8,6 +7,8 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
+import '../../cases/domain/case_fee.dart';
+import '../../cases/presentation/case_actions.dart';
 import '../data/earnings_repository.dart';
 import '../domain/earnings.dart';
 
@@ -15,14 +16,12 @@ final earningsSummaryProvider = FutureProvider.autoDispose
     .family<EarningsSummary, EarningsPeriod>((ref, period) async {
       final auth = ref.watch(authenticationControllerProvider);
       if (auth is! AuthenticationAuthenticated) {
-        throw const EarningsNotConnected();
+        throw StateError('Session unavailable');
       }
       return ref
           .read(earningsRepositoryProvider)
           .summary(auth.identity.userId, period);
     }, retry: (_, _) => null);
-
-String _pkr(int amount) => 'Rs. ${NumberFormat('#,##0', 'en').format(amount)}';
 
 /// S05 Earnings (lawyer). Figures come only from fees the lawyer enters.
 class EarningsScreen extends ConsumerStatefulWidget {
@@ -35,59 +34,20 @@ class EarningsScreen extends ConsumerStatefulWidget {
 class _EarningsScreenState extends ConsumerState<EarningsScreen> {
   EarningsPeriod _period = EarningsPeriod.allTime;
 
-  Future<void> _markPaid(FeeEntry entry) async {
-    final ur = isUrduContext(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(ur ? 'ادائیگی درج کریں؟' : 'Mark this fee as paid?'),
-        content: Text(
-          ur
-              ? '${_pkr(entry.amount)} وصول ہونے کے طور پر درج ہوگا۔'
-              : '${_pkr(entry.amount)} will be recorded as received.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(ur ? 'منسوخ' : 'Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(ur ? 'ادائیگی درج کریں' : 'Mark Paid'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
+  void _markPaid(FeeEntry entry) {
     final auth = ref.read(authenticationControllerProvider);
     if (auth is! AuthenticationAuthenticated) return;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref
-          .read(earningsRepositoryProvider)
-          .markPaid(auth.identity.userId, entry);
-      ref.invalidate(earningsSummaryProvider);
-    } on EarningsNotConnected {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            ur
-                ? 'یہ کارروائی ابھی منسلک نہیں ہے۔'
-                : 'This action is not connected yet.',
-          ),
-        ),
-      );
-    } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            ur
-                ? 'ادائیگی درج نہیں ہو سکی۔ دوبارہ کوشش کریں۔'
-                : 'Payment could not be recorded. Try again.',
-          ),
-        ),
-      );
-    }
+    showMarkPaidDialog(
+      context,
+      ref,
+      lawyerId: auth.identity.userId,
+      caseId: entry.caseId,
+      title: entry.title,
+      feePaisa: entry.amountPaisa,
+      onChanged: () {
+        if (mounted) ref.invalidate(earningsSummaryProvider);
+      },
+    );
   }
 
   @override
@@ -108,26 +68,13 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
           ),
         ],
       ),
-      error: (error, _) {
-        if (error is EarningsNotConnected) {
-          return HaqEmptyState(
-            icon: Icons.bar_chart,
-            title: ur
-                ? 'آمدنی ابھی منسلک نہیں'
-                : 'Earnings are not connected yet',
-            body: ur
-                ? 'فیس درج کرنے کی سروس منسلک ہونے کے بعد یہاں رقم دکھائی دے گی۔'
-                : 'Money you record for cases will appear here once the earnings service is connected.',
-          );
-        }
-        return HaqEmptyState(
-          icon: Icons.error_outline,
-          title: ur ? 'آمدنی لوڈ نہیں ہو سکی' : 'Earnings could not be loaded',
-          body: ur ? 'دوبارہ کوشش کریں۔' : 'Try again.',
-          actionLabel: ur ? 'دوبارہ کوشش کریں' : 'Try again',
-          onAction: () => ref.invalidate(earningsSummaryProvider(_period)),
-        );
-      },
+      error: (_, _) => HaqEmptyState(
+        icon: Icons.error_outline,
+        title: ur ? 'آمدنی لوڈ نہیں ہو سکی' : 'Earnings could not be loaded',
+        body: ur ? 'دوبارہ کوشش کریں۔' : 'Try again.',
+        actionLabel: ur ? 'دوبارہ کوشش کریں' : 'Try again',
+        onAction: () => ref.invalidate(earningsSummaryProvider(_period)),
+      ),
       data: (data) {
         if (data.entries.isEmpty) {
           return HaqEmptyState(
@@ -139,9 +86,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
           );
         }
         final paid = data.entries.where((e) => e.paid).toList();
-        final pending = data.entries
-            .where((e) => !e.paid && !e.isFree)
-            .toList();
+        final pending = data.entries.where((e) => e.pending).toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -150,14 +95,14 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                 Expanded(
                   child: _StatTile(
                     label: ur ? 'موصول رقم' : 'Money received',
-                    value: _pkr(data.received),
+                    value: rupeesLabel(data.receivedPaisa),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _StatTile(
                     label: ur ? 'باقی رقم' : 'Still to receive',
-                    value: _pkr(data.stillToReceive),
+                    value: rupeesLabel(data.stillToReceivePaisa),
                   ),
                 ),
               ],
@@ -202,7 +147,11 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                 ),
               ),
             for (final entry in pending) ...[
-              _FeeRow(entry: entry, ur: ur, onMarkPaid: () => _markPaid(entry)),
+              _FeeRow(
+                entry: entry,
+                ur: ur,
+                onMarkPaid: entry.shared ? null : () => _markPaid(entry),
+              ),
               const SizedBox(height: 8),
             ],
             const SizedBox(height: 8),
@@ -376,20 +325,19 @@ class _FeeRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(entry.clientLabel, style: theme.textTheme.titleSmall),
-                if (!entry.isFree) Text(_pkr(entry.amount)),
+                Text(entry.clientName, style: theme.textTheme.titleSmall),
+                Text(entry.title),
+                if (!entry.isFree) Text(rupeesLabel(entry.amountPaisa)),
+                if (entry.pending && entry.shared)
+                  Text(sharedCaseNote(ur), style: theme.textTheme.bodySmall),
               ],
             ),
           ),
-          if (entry.isFree)
-            Text(ur ? 'مفت' : 'Free')
-          else if (onMarkPaid != null)
-            FilledButton(
-              onPressed: onMarkPaid,
-              child: Text(ur ? 'ادائیگی درج کریں' : 'Mark Paid'),
-            )
+          const SizedBox(width: 8),
+          if (onMarkPaid != null)
+            FilledButton(onPressed: onMarkPaid, child: Text(markPaidLabel(ur)))
           else
-            Text(ur ? 'ادا شدہ' : 'Paid'),
+            Text(feeStatusLabel(entry.status, ur)),
         ],
       ),
     );

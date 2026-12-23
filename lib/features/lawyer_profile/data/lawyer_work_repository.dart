@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_client_provider.dart';
+import '../../cases/domain/case_fee.dart';
 
 final lawyerWorkRepositoryProvider = Provider<LawyerWorkRepository>(
   (ref) => LawyerWorkRepository(ref.watch(supabaseClientProvider)),
@@ -19,6 +20,8 @@ class LawyerWorkItem {
     this.clientName,
     this.court,
     this.hearingAt,
+    this.feePaisa = 0,
+    this.feeStatus,
   });
   final String id;
   final String title;
@@ -32,6 +35,10 @@ class LawyerWorkItem {
   final String? clientName;
   final String? court;
   final DateTime? hearingAt;
+  final int feePaisa;
+
+  /// Null when the server sent a status this app does not know.
+  final FeeStatus? feeStatus;
 }
 
 class LawyerWorkRepository {
@@ -135,6 +142,8 @@ class LawyerWorkRepository {
           clientName: cases ? row['client_name'] as String? : null,
           court: cases ? row['court'] as String? : null,
           hearingAt: hearing == null ? null : DateTime.tryParse(hearing),
+          feePaisa: cases ? row['fee_amount_paisa'] as int : 0,
+          feeStatus: cases ? FeeStatus.parse(row['payment_status']) : null,
         ),
       );
     }

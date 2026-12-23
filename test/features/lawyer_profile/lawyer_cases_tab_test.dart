@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/cases/presentation/case_actions.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,9 +129,7 @@ void main() {
     );
     final first = card('Synthetic case one');
     final second = card('Synthetic case two');
-    final hearings = tester.getRect(find.text('Upcoming hearings'));
-    // Each card has its own notes; the last one is under Upcoming hearings.
-    final hearingsNote = tester.getRect(find.text('Not connected yet').last);
+    final hearings = card('Upcoming hearings');
     final shared = tester.getRect(
       find.text(
         'Shared-case changes are unavailable until withdrawal is supported.',
@@ -142,10 +141,75 @@ void main() {
 
     expect(second.top - first.bottom, moreOrLessEquals(12, epsilon: 0.01));
     expect(hearings.top - second.bottom, moreOrLessEquals(12, epsilon: 0.01));
-    expect(
-      shared.top - hearingsNote.bottom,
-      moreOrLessEquals(12, epsilon: 0.01),
-    );
+    expect(shared.top - hearings.bottom, moreOrLessEquals(12, epsilon: 0.01));
     expect(newCase.top - shared.bottom, moreOrLessEquals(12, epsilon: 0.01));
+  });
+
+  group('upcoming hearings', () {
+    final now = DateTime.now();
+    LawyerWorkItem hearing(
+      String title,
+      Duration fromNow, {
+      String stage = 'hearing',
+      bool shared = false,
+    }) => LawyerWorkItem(
+      id: title,
+      title: title,
+      status: stage,
+      hasShare: shared,
+      hearingAt: now.add(fromNow),
+    );
+
+    Future<void> start(WidgetTester tester, List<LawyerWorkItem> items) =>
+        pumpFeature(
+          tester,
+          screen: const LawyerWorkScreen(cases: true),
+          overrides: [
+            ...signedInOverrides(auth),
+            lawyerWorkRepositoryProvider.overrideWithValue(_Cases(items)),
+          ],
+        );
+
+    /// The texts of the hearings card, from top to bottom.
+    List<String?> shown(WidgetTester tester) => [
+      for (final text in tester.widgetList<Text>(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Upcoming hearings'),
+            matching: find.byType(EntryCard),
+          ),
+          matching: find.byType(Text),
+        ),
+      ))
+        text.data,
+    ];
+
+    testWidgets('lists what is still to come, the soonest first', (
+      tester,
+    ) async {
+      final later = hearing('Later', const Duration(days: 40));
+      final sooner = hearing('Sooner', const Duration(hours: 2), shared: true);
+      await start(tester, [
+        later,
+        hearing('Past', const Duration(minutes: -1)),
+        hearing('Ended', const Duration(days: 1), stage: 'closed'),
+        const LawyerWorkItem(id: 'n', title: 'No date', status: 'filed'),
+        sooner,
+      ]);
+
+      expect(shown(tester), [
+        'Upcoming hearings',
+        for (final item in [sooner, later]) ...[
+          caseDateLabel(item.hearingAt!, false),
+          item.title,
+        ],
+      ]);
+    });
+
+    testWidgets('says so when there are none', (tester) async {
+      await start(tester, [hearing('Past', const Duration(days: -1))]);
+
+      expect(shown(tester), ['Upcoming hearings', 'No upcoming hearings.']);
+    });
   });
 }

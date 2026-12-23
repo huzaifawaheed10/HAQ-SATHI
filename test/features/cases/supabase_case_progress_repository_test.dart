@@ -20,6 +20,7 @@ const _movePath = '/rest/v1/rpc/advance_case_stage';
 const _casesPath = '/rest/v1/rpc/get_my_cases';
 const _postPath = '/rest/v1/rpc/post_case_update';
 const _updatesPath = '/rest/v1/case_updates';
+const _paidPath = '/rest/v1/rpc/mark_case_paid';
 
 const _text = 'Synthetic update text';
 const _update = CaseUpdate(
@@ -471,6 +472,82 @@ void main() {
     });
   });
 
+  group('markPaid', () {
+    Future<void> pay() => repository.markPaid('owner', 'case-1');
+    Future<void> Function(HttpRequest) payment(String status) => json([
+      {'payment_status': status},
+    ]);
+
+    test('sends the case once and accepts the time it was recorded', () async {
+      answers[_paidPath] = json('2026-12-23T12:00:00.123+00:00');
+
+      await pay();
+
+      final request = sent.single;
+      expect(request.method, 'POST');
+      expect(request.auth, 'Bearer synthetic');
+      expect(jsonDecode(request.body), {'p_case_id': 'case-1'});
+    });
+
+    test('a refusal is not done while the fee is not paid', () async {
+      for (final (status, code) in const [(403, '42501'), (400, '55000')]) {
+        answers[_paidPath] = refusal(status, code);
+        for (final now in [payment('unpaid'), badGateway]) {
+          answers[_casesPath] = now;
+
+          await expectLater(pay(), _fails(CaseActionProblem.notDone));
+        }
+      }
+    });
+
+    test('a refusal because it is already paid is outdated', () async {
+      answers[_paidPath] = refusal(400, '55000');
+      answers[_casesPath] = payment('paid');
+
+      await expectLater(pay(), _fails(CaseActionProblem.outdated));
+    });
+
+    test('no clear answer leaves the payment unconfirmed', () async {
+      for (final answer in [badGateway, dropped, json(null), json('soon')]) {
+        answers[_paidPath] = answer;
+
+        await expectLater(pay(), _fails(CaseActionProblem.unconfirmed));
+      }
+      // Sent once each: a payment is never repeated on its own.
+      expect(sent, hasLength(4));
+
+      answers[_paidPath] = (request) async {
+        await signIn(client, 'someone-else');
+        await reply(request, 200, '2026-12-23T12:00:00+00:00');
+      };
+      await expectLater(pay(), _fails(CaseActionProblem.unconfirmed));
+    });
+
+    test('isPaid reads the payment of that case, or cannot tell', () async {
+      for (final (status, paid) in const [('paid', true), ('unpaid', false)]) {
+        answers[_casesPath] = payment(status);
+
+        expect(await repository.isPaid('owner', 'case-1'), paid);
+      }
+      expect(sent.first.query, {
+        'case_id': 'eq.case-1',
+        'select': 'payment_status',
+      });
+      for (final answer in [
+        json(const <Object>[]),
+        payment('refunded'),
+        badGateway,
+      ]) {
+        answers[_casesPath] = answer;
+
+        await expectLater(
+          repository.isPaid('owner', 'case-1'),
+          _fails(CaseActionProblem.unconfirmed),
+        );
+      }
+    });
+  });
+
   test('without a matching session nothing is sent', () async {
     final signedOut = SupabaseCaseProgressRepository(
       await localClient(signedIn: false),
@@ -501,6 +578,14 @@ void main() {
       );
       await expectLater(
         repo.savedUpdates(lawyerId, 'case-1'),
+        _fails(CaseActionProblem.unconfirmed),
+      );
+      await expectLater(
+        repo.markPaid(lawyerId, 'case-1'),
+        _fails(CaseActionProblem.notDone),
+      );
+      await expectLater(
+        repo.isPaid(lawyerId, 'case-1'),
         _fails(CaseActionProblem.unconfirmed),
       );
     }

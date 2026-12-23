@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
+import 'package:haqsathi/features/cases/data/case_progress_repository.dart';
+import 'package:haqsathi/features/cases/domain/case_fee.dart';
+import 'package:haqsathi/features/cases/domain/case_progress.dart';
 import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
 import 'package:haqsathi/features/earnings/domain/earnings.dart';
 import 'package:haqsathi/features/earnings/presentation/earnings_screen.dart';
@@ -15,7 +18,6 @@ class FakeEarnings implements EarningsRepository {
   Object? error;
   EarningsSummary summary_ = const EarningsSummary(entries: []);
   final periods = <EarningsPeriod>[];
-  final paid = <String>[];
 
   @override
   Future<EarningsSummary> summary(
@@ -26,69 +28,70 @@ class FakeEarnings implements EarningsRepository {
     if (error case final failure?) throw failure;
     return hold == null ? summary_ : hold!.future;
   }
+}
+
+/// Only the payment is used on this screen; the case tests cover its answers.
+class _Payments implements CaseProgressRepository {
+  final paid = <(String lawyer, String id)>[];
 
   @override
-  Future<void> markPaid(String lawyerId, FeeEntry entry) async {
-    paid.add(entry.id);
-  }
+  Future<void> markPaid(String lawyerId, String caseId) async =>
+      paid.add((lawyerId, caseId));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('Not used in tests');
 }
 
 const _received = FeeEntry(
-  id: 'f1',
-  clientLabel: 'Hamza Tariq',
-  amount: 45000,
-  paid: true,
+  caseId: 'c1',
+  title: 'Synthetic paid case',
+  clientName: 'Hamza Tariq',
+  amountPaisa: 4500000,
+  status: FeeStatus.paid,
 );
 const _owed = FeeEntry(
-  id: 'f2',
-  clientLabel: 'Sara Khan',
-  amount: 12000,
-  paid: false,
+  caseId: 'c2',
+  title: 'Synthetic unpaid case',
+  clientName: 'Sara Khan',
+  amountPaisa: 1200000,
+  status: FeeStatus.unpaid,
 );
 const _free = FeeEntry(
-  id: 'f3',
-  clientLabel: 'Pro bono client',
-  amount: 0,
-  paid: false,
-  isFree: true,
+  caseId: 'c3',
+  title: 'Synthetic free case',
+  clientName: 'Pro bono client',
+  amountPaisa: 0,
+  status: FeeStatus.free,
 );
 
 void main() {
   late FakeCitizenSession auth;
   late FakeEarnings repo;
+  late _Payments payments;
 
   setUp(() {
     auth = FakeCitizenSession();
     repo = FakeEarnings();
+    payments = _Payments();
   });
   tearDown(() => auth.events.close());
 
-  Future<void> start(WidgetTester tester, {bool connected = true}) =>
-      pumpFeature(
-        tester,
-        screen: const EarningsScreen(),
-        overrides: [
-          ...signedInOverrides(auth),
-          earningsRepositoryProvider.overrideWithValue(
-            connected ? repo : const NotConnectedEarningsRepository(),
-          ),
-        ],
-      );
+  Future<void> start(WidgetTester tester) => pumpFeature(
+    tester,
+    screen: const EarningsScreen(),
+    overrides: [
+      ...signedInOverrides(auth),
+      earningsRepositoryProvider.overrideWithValue(repo),
+      caseProgressRepositoryProvider.overrideWithValue(payments),
+    ],
+  );
 
   testWidgets('loading shows progress', (tester) async {
     repo.hold = Completer<EarningsSummary>();
     await start(tester);
 
     expect(find.text('Loading earnings…'), findsOneWidget);
-  });
-
-  testWidgets('without a backend the screen says earnings are not connected', (
-    tester,
-  ) async {
-    await start(tester, connected: false);
-
-    expect(find.text('Earnings are not connected yet'), findsOneWidget);
-    expect(find.text('Money received'), findsNothing);
   });
 
   testWidgets('a real failure offers a retry', (tester) async {
@@ -143,17 +146,86 @@ void main() {
     expect(repo.periods.last, EarningsPeriod.thisMonth);
   });
 
-  testWidgets('Mark Paid asks for confirmation then records the payment', (
+  testWidgets('Mark Paid asks first, then shows what the server holds', (
     tester,
   ) async {
     repo.summary_ = const EarningsSummary(entries: [_owed]);
     await start(tester);
 
     await tapText(tester, 'Mark Paid');
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Mark this fee as paid?'), findsOneWidget);
+    expect(
+      find.text(
+        'Rs. 12,000 will be recorded as received. This cannot be undone.',
+      ),
+      findsOneWidget,
+    );
+    expect(payments.paid, isEmpty);
+
+    repo.summary_ = const EarningsSummary(
+      entries: [
+        FeeEntry(
+          caseId: 'c2',
+          title: 'Synthetic unpaid case',
+          clientName: 'Sara Khan',
+          amountPaisa: 1200000,
+          status: FeeStatus.paid,
+        ),
+      ],
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Mark Paid').last);
     await settle(tester);
 
-    expect(repo.paid, ['f2']);
+    expect(payments.paid, [('first', 'c2')]);
+    expect(find.text('Fee marked as paid.'), findsOneWidget);
+    expect(repo.periods, hasLength(2));
+    expect(find.text('No pending payments.'), findsOneWidget);
+  });
+
+  testWidgets('a shared case counts, but its fee cannot be changed here', (
+    tester,
+  ) async {
+    repo.summary_ = const EarningsSummary(
+      entries: [
+        FeeEntry(
+          caseId: 'c4',
+          title: 'Synthetic shared case',
+          clientName: 'Sara Khan',
+          amountPaisa: 1200000,
+          status: FeeStatus.unpaid,
+          shared: true,
+        ),
+      ],
+    );
+    await start(tester);
+
+    // In the total and on its own row.
+    expect(find.text('Rs. 12,000'), findsNWidgets(2));
+    expect(
+      find.text('Shared with the client. Changes are not available yet.'),
+      findsOneWidget,
+    );
+    expect(find.text('Mark Paid'), findsNothing);
+  });
+
+  testWidgets('two cases of one client can be told apart', (tester) async {
+    repo.summary_ = const EarningsSummary(
+      entries: [
+        _owed,
+        FeeEntry(
+          caseId: 'c5',
+          title: 'Synthetic second case',
+          clientName: 'Sara Khan',
+          amountPaisa: 1200000,
+          status: FeeStatus.unpaid,
+        ),
+      ],
+    );
+    await start(tester);
+
+    expect(find.text('Sara Khan'), findsNWidgets(2));
+    expect(find.text('Synthetic unpaid case'), findsOneWidget);
+    expect(find.text('Synthetic second case'), findsOneWidget);
   });
 }

@@ -593,8 +593,8 @@ void main() {
       expect(find.text('Discard this case?'), findsNothing);
       expect(list.loads, 2);
       expect(platformCalls, isNot(contains('SystemNavigator.pop')));
-      // The reloaded list shows the new case's card.
-      expect(find.text('State vs Khan'), findsOneWidget);
+      // The reloaded list shows the new case's card and its hearing.
+      expect(find.text('State vs Khan'), findsNWidgets(2));
       expect(
         find.text('Hamza Tariq · Peshawar District Court'),
         findsOneWidget,
