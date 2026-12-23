@@ -37,6 +37,7 @@ class FakeDirectory
   bool fail = false;
   bool empty = false;
   List<DirectoryLawyer> results = [lawyer];
+  List<PracticeCategory> categories = const [category];
   DirectoryLawyer portfolioLawyer = lawyer;
   Completer<DirectoryPage>? delayed;
   bool portfolioMissing = false;
@@ -72,7 +73,7 @@ class FakeDirectory
     if (delayed != null) return delayed!.future;
     return DirectoryPage(
       lawyers: empty || userId == 'second' ? [] : results,
-      categories: const [category],
+      categories: categories,
       hasMore: !empty && query.offset == 0,
     );
   }
@@ -139,6 +140,31 @@ void main() {
     await tester.ensureVisible(target);
     await tester.pump();
   }
+
+  testWidgets('practice areas keep one order in English and in Urdu', (
+    tester,
+  ) async {
+    // By their Urdu names they would run the other way.
+    repo.categories = const [
+      PracticeCategory(id: 3, nameEn: 'Bail', nameUr: 'ضمانت'),
+      PracticeCategory(id: 1, nameEn: 'Family', nameUr: 'خاندانی'),
+      PracticeCategory(id: 2, nameEn: 'Tax', nameUr: 'ٹیکس'),
+    ];
+    List<String?> chips() => [
+      for (final chip in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)))
+        (chip.label as Text).data,
+    ];
+
+    await start(tester);
+    await open(tester);
+    await reveal(tester, find.text('Bail'));
+    expect(chips(), ['All categories', 'Bail', 'Family', 'Tax']);
+
+    await tester.tap(find.text('اردو').first);
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('ضمانت'));
+    expect(chips(), ['تمام شعبے', 'ضمانت', 'خاندانی', 'ٹیکس']);
+  });
 
   testWidgets('directory cards use singular and plural experience wording', (
     tester,

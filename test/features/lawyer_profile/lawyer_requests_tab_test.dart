@@ -42,11 +42,14 @@ class _Profile implements LawyerProfileRepository {
   Completer<void>? hold;
   Object? error;
 
+  /// The practice areas this lawyer has chosen.
+  List<int> chosen = const [];
+
   @override
   Future<LawyerProfile> load(String owner) async {
     await hold?.future;
     if (error case final failure?) throw failure;
-    return _syntheticProfile;
+    return _syntheticProfile(chosen);
   }
 
   @override
@@ -89,7 +92,7 @@ class _Profile implements LawyerProfileRepository {
   }) async {}
 }
 
-const _syntheticProfile = LawyerProfile(
+LawyerProfile _syntheticProfile(List<int> chosen) => LawyerProfile(
   displayName: 'Synthetic Lawyer',
   verifiedLicense: 'TEST-1',
   barCouncil: 'Synthetic Council',
@@ -104,10 +107,15 @@ const _syntheticProfile = LawyerProfile(
   phone: '12345',
   emergencyPhone: '67890',
   officePinSharedAt: null,
-  languages: ['en'],
-  courts: [],
-  practiceAreaIds: [],
-  practiceAreas: [],
+  languages: const ['en'],
+  courts: const [],
+  practiceAreaIds: chosen,
+  // Every area there is, as the server gives them.
+  practiceAreas: const [
+    LawyerPracticeArea(3, 'Bail', 'ضمانت'),
+    LawyerPracticeArea(1, 'Family', 'خاندانی'),
+    LawyerPracticeArea(2, 'Tax', 'ٹیکس'),
+  ],
   education: null,
   caseHighlights: null,
 );
@@ -168,6 +176,28 @@ void main() {
       expect(empty.top - identity.bottom, moreOrLessEquals(12, epsilon: 0.01));
     },
   );
+
+  for (final (locale, areas) in const [
+    ('en', 'Bail · Tax'),
+    ('ur', 'ضمانت · ٹیکس'),
+  ]) {
+    testWidgets('the card lists only the chosen practice areas ($locale)', (
+      tester,
+    ) async {
+      profile.chosen = const [2, 3];
+      await start(tester, items: const [], locale: Locale(locale));
+
+      expect(find.text('$areas · Synthetic City'), findsOneWidget);
+    });
+
+    testWidgets('the card lists no practice area if none is chosen ($locale)', (
+      tester,
+    ) async {
+      await start(tester, items: const [], locale: Locale(locale));
+
+      expect(find.text('Synthetic City'), findsOneWidget);
+    });
+  }
 
   testWidgets('request cards are 12 px apart', (tester) async {
     await start(

@@ -55,7 +55,7 @@ final class SupabaseLawyerDirectoryRepository
           .from('practice_areas')
           .select('id,name_en,name_ur')
           .eq('is_active', true)
-          .order('name_en'),
+          .order('name_en', ascending: true),
     );
     final categories = List<PracticeCategory>.unmodifiable(
       categoryRows.map(_category),
@@ -272,6 +272,7 @@ final class SupabaseLawyerDirectoryRepository
         categories.add(_category(category as Map<String, dynamic>));
       }
     }
+    categories.sort((a, b) => a.nameEn.compareTo(b.nameEn));
     final experience = row['experience_years'] as int;
     final fee = row['consultation_fee_paisa'] as int;
     if (experience < 0 || fee < 0) {

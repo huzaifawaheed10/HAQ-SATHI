@@ -286,7 +286,8 @@ class _IdentityCard extends ConsumerWidget {
     final ur = isUrduContext(context);
     final profile = state.profile;
     final areas = [
-      for (final area in profile.practiceAreas) ur ? area.urdu : area.english,
+      for (final area in profile.chosenPracticeAreas)
+        ur ? area.urdu : area.english,
     ];
     final details = [
       if (areas.isNotEmpty) areas.join(' · '),

@@ -50,9 +50,8 @@ class LawyerProfileSummary extends StatelessWidget {
     );
     final tags = [
       ...profile.courts,
-      for (final area in profile.practiceAreas)
-        if (profile.practiceAreaIds.contains(area.id))
-          ur ? area.urdu : area.english,
+      for (final area in profile.chosenPracticeAreas)
+        ur ? area.urdu : area.english,
     ];
     final amount = NumberFormat.decimalPattern(locale.toString())
         .format(profile.consultationFeePaisa / 100);
