@@ -55,6 +55,7 @@ import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_re
 import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_profile_screen.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
+import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
@@ -66,6 +67,7 @@ import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_oauth_attempt_store.dart';
+import 'fake_phone_sharing.dart';
 import 'feature_test_harness.dart';
 import 'profile_fakes.dart';
 
@@ -143,6 +145,7 @@ List<Override> appData({List<Override> replacedBy = const []}) {
     lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
     caseProgressRepositoryProvider.overrideWithValue(_Progress()),
     earningsRepositoryProvider.overrideWithValue(_Earnings()),
+    _phoneSharing(),
   ];
   return [
     for (final override in all)
@@ -240,6 +243,7 @@ final designFrames = <DesignFrame>[
     const CitizenHistoryScreen(),
     overrides: () => [
       citizenHistoryRepositoryProvider.overrideWithValue(_History()),
+      _phoneSharing(),
     ],
   ),
   DesignFrame(
@@ -340,6 +344,41 @@ final designFrames = <DesignFrame>[
 /// What the app shows besides the frames: what opens over them, and screens of
 /// its own. The design has no picture of these.
 final otherViews = <DesignFrame>[
+  DesignFrame(
+    'S03 accepted request',
+    const LawyerWorkScreen(cases: false),
+    account: verifiedLawyer,
+    overrides: () => [
+      lawyerWorkRepositoryProvider.overrideWithValue(
+        _Work(const [
+          LawyerWorkItem(id: 'r3', title: 'emergency', status: 'accepted'),
+        ]),
+      ),
+      lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
+      _phoneSharing(),
+    ],
+    open: _press(r'Accepted \(', r'قبول \('),
+  ),
+  DesignFrame(
+    'S10 no phone number saved',
+    const CitizenHistoryScreen(),
+    overrides: () => [
+      citizenHistoryRepositoryProvider.overrideWithValue(_History()),
+      phoneSharingRepositoryProvider.overrideWithValue(
+        FakePhoneSharing(hasPhone: false),
+      ),
+    ],
+  ),
+  DesignFrame(
+    'S10 phone sharing not loaded',
+    const CitizenHistoryScreen(),
+    overrides: () => [
+      citizenHistoryRepositoryProvider.overrideWithValue(_History()),
+      phoneSharingRepositoryProvider.overrideWithValue(
+        FakePhoneSharing()..onLoad = () async => throw StateError('offline'),
+      ),
+    ],
+  ),
   _over('S04', 'stage move, not confirmed', [
     _press('Move to next stage', 'اگلے مرحلے میں'),
     _pressLast(FilledButton),
@@ -857,6 +896,10 @@ class _NoReportAttempt extends ReportAttemptStore {
   Future<String?> read(String owner, String lawyer) async => null;
 }
 
+Override _phoneSharing() => phoneSharingRepositoryProvider.overrideWithValue(
+  FakePhoneSharing(otherPhone: '+00 000 000321'),
+);
+
 class _History implements CitizenHistoryRepository {
   @override
   Future<CitizenHistory> load(String owner) async => CitizenHistory(
@@ -871,12 +914,14 @@ class _History implements CitizenHistoryRepository {
       SentRequest(
         'Police detained my brother without a warrant.',
         'accepted',
+        id: 'r1',
         purpose: 'legal_issue',
         sentAt: _now.subtract(const Duration(days: 20)),
       ),
       SentRequest(
         'Advice about a rent deposit.',
         'sent',
+        id: 'r2',
         purpose: 'consultation',
         sentAt: _now.subtract(const Duration(days: 1)),
       ),

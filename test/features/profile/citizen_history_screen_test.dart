@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
+import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_history_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
+import '../../support/fake_phone_sharing.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -49,10 +51,16 @@ final _synthetic = CitizenHistory(
     SentRequest(
       'Synthetic accepted request',
       'accepted',
+      id: 'r1',
       purpose: 'legal_issue',
       sentAt: DateTime.utc(2099, 1, 3, 9),
     ),
-    const SentRequest('Synthetic sent request', 'sent', purpose: 'emergency'),
+    const SentRequest(
+      'Synthetic sent request',
+      'sent',
+      id: 'r2',
+      purpose: 'emergency',
+    ),
   ],
   [
     SharedCase(
@@ -88,6 +96,7 @@ void main() {
     WidgetTester tester,
     CitizenHistory history, {
     Locale locale = const Locale('en'),
+    FakePhoneSharing? sharing,
   }) => pumpFeature(
     tester,
     screen: const CitizenHistoryScreen(),
@@ -95,8 +104,21 @@ void main() {
     overrides: [
       ...signedInOverrides(auth),
       citizenHistoryRepositoryProvider.overrideWithValue(_History(history)),
+      phoneSharingRepositoryProvider.overrideWithValue(
+        sharing ?? FakePhoneSharing(connected: false),
+      ),
     ],
   );
+
+  testWidgets('only the accepted request offers phone sharing', (tester) async {
+    final sharing = FakePhoneSharing(otherPhone: '+000000323');
+    await open(tester, _synthetic, sharing: sharing);
+
+    expect(sharing.asked, ['first/r1']);
+    expect(find.textContaining('+000000323'), findsOneWidget);
+    await tapText(tester, 'Share my phone number with this lawyer');
+    expect(sharing.sent, [true]);
+  });
 
   testWidgets('a failed load shows the error, and Try again loads again', (
     tester,
@@ -155,8 +177,8 @@ void main() {
     expect(find.text('Sent'), findsOneWidget);
     expect(find.text('Request · Emergency'), findsOneWidget);
     // The lawyer's name on the case and both requests, plus contact actions
-    // on the accepted request, have no data or backend yet.
-    expect(find.text('Not connected yet'), findsNWidgets(4));
+    // and phone sharing on the accepted request, have no data or backend yet.
+    expect(find.text('Not connected yet'), findsNWidgets(5));
     expect(find.textContaining('Call, WhatsApp'), findsOneWidget);
     expect(find.text('Call Lawyer'), findsNothing);
   });
@@ -220,6 +242,6 @@ void main() {
     expect(find.text('سماعت · 20%'), findsOneWidget);
     expect(find.text('قبول شدہ'), findsOneWidget);
     expect(find.text('آرٹیکل 10'), findsOneWidget);
-    expect(find.text('ابھی منسلک نہیں ہے'), findsNWidgets(4));
+    expect(find.text('ابھی منسلک نہیں ہے'), findsNWidgets(5));
   });
 }

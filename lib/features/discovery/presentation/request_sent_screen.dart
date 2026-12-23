@@ -16,7 +16,8 @@ String _purposeLabel(String? purpose, bool ur) => switch (purpose) {
 };
 
 /// S25 Request Sent. Shown after a request is accepted by the server.
-/// The citizen's phone number stays hidden until the lawyer accepts.
+/// The citizen's phone number stays hidden until they share it themselves,
+/// which they can do in History once the lawyer accepts.
 class RequestSentScreen extends StatelessWidget {
   const RequestSentScreen({super.key, this.lawyerName, this.purpose});
 
@@ -76,7 +77,9 @@ class RequestSentScreen extends StatelessWidget {
               ),
               _SummaryRow(
                 label: ur ? 'آپ کا فون نمبر' : 'Your phone number',
-                value: ur ? 'قبولیت تک پوشیدہ' : 'Hidden until accepted',
+                value: ur
+                    ? 'آپ کے شیئر کرنے تک پوشیدہ'
+                    : 'Hidden until you share it',
               ),
             ],
           ),
@@ -96,8 +99,8 @@ class RequestSentScreen extends StatelessWidget {
         _Step(
           number: 2,
           text: ur
-              ? 'اگر وہ قبول کریں تو آپ انہیں فون کر سکتے ہیں۔'
-              : 'If they accept, you can call them.',
+              ? 'اگر وہ قبول کریں تو آپ دونوں اپنا اپنا فون نمبر شیئر کر سکتے ہیں۔'
+              : 'If they accept, each of you can choose to share a phone number.',
         ),
         _Step(
           number: 3,

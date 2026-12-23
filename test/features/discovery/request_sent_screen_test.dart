@@ -30,7 +30,16 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Legal issue'), findsOneWidget);
-    expect(find.text('Hidden until accepted'), findsOneWidget);
+    // Acceptance alone does not show it: each person decides for their own.
+    expect(find.text('Hidden until you share it'), findsOneWidget);
+    expect(find.textContaining('accepted'), findsNothing);
+    expect(
+      find.text(
+        'If they accept, each of you can choose to share a phone number.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('call them'), findsNothing);
     expect(find.text('What happens next'), findsOneWidget);
   });
 

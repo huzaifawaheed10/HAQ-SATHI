@@ -9,9 +9,11 @@ import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dar
 import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
+import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/fake_phone_sharing.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -122,10 +124,12 @@ void main() {
   late FakeCitizenSession auth;
   late _Profile profile;
   late _Requests work;
+  late FakePhoneSharing sharing;
 
   setUp(() {
     auth = FakeCitizenSession()..status = _verifiedLawyer;
     profile = _Profile();
+    sharing = FakePhoneSharing();
   });
   tearDown(() => auth.events.close());
 
@@ -144,6 +148,7 @@ void main() {
         ...signedInOverrides(auth),
         lawyerWorkRepositoryProvider.overrideWithValue(work),
         lawyerProfileRepositoryProvider.overrideWithValue(profile),
+        phoneSharingRepositoryProvider.overrideWithValue(sharing),
       ],
     );
   }
@@ -208,6 +213,24 @@ void main() {
 
     expect(find.text('Unable to load. Please try again.'), findsNothing);
     expect(find.text('No requests yet'), findsOneWidget);
+  });
+
+  testWidgets('an accepted request offers phone sharing, a new one does not', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      items: const [
+        LawyerWorkItem(id: 'r1', title: 'emergency', status: 'sent'),
+        LawyerWorkItem(id: 'r2', title: 'emergency', status: 'accepted'),
+      ],
+    );
+    expect(sharing.asked, isEmpty);
+
+    await tapText(tester, 'Accepted (1)');
+    expect(sharing.asked, ['first/r2']);
+    await tapText(tester, 'Share my phone number with this citizen');
+    expect(sharing.sent, [true]);
   });
 
   testWidgets('the three filter labels keep one text size on a phone screen', (

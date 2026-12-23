@@ -7,6 +7,7 @@ import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
+import 'package:material_ui/material_ui.dart' show SizedBox;
 
 import 'design_frames.dart';
 import 'feature_test_harness.dart';
@@ -65,8 +66,9 @@ Future<RunningApp> pumpApp(
   WidgetTester tester, {
   AccountStatus account = eligibleCitizen,
   List<Override> overrides = const [],
-  bool signedIn = true,
 }) async {
+  // Ends an app that this test started before.
+  await tester.pumpWidget(const SizedBox());
   // Tall, so that long lists build their lower content for the finders.
   tester.view.physicalSize = const Size(1080, 3200);
   tester.view.devicePixelRatio = 1.0;

@@ -20,7 +20,7 @@ Updated 2026-12-23. Items marked done are finished and committed, with the commi
 - **Admin KPIs (medium): app side done, committed as `44f7484`; the database function is a draft.** Six of the seven "Not connected yet" figures on Admin Overview (open reports, verified lawyers, verified lawyers by city, questions asked, questions this week, requests by status) need a new admin-only database function. Its SQL and its database tests are drafts in `supabase/drafts/`. They are not applied, and the tests have not been run, because no local database is set up. Until the function exists on the server, the screen keeps saying "Not connected yet". The seventh figure, "Most searched articles", has no data source because searches are not logged, so it needs a decision.
 - **Admin Reports: done, committed as `fb85b16` (round 3).** Reports & Content loads the real reports, and Dismiss and Suspend Lawyer call `admin_resolve_report`, each with a reason of 1 to 1000 characters and a confirmation. On the phone, one test report was opened and dismissed (see "Round 3" below). Suspend Lawyer is tested with fakes only (see "Reports with data" under Check).
 - **Reinstate a suspended lawyer (medium, found in round 3).** `admin_reinstate_lawyer` exists, but no screen calls it. Until one does, a suspension made in the app can only be undone in the database, and the Suspend confirmation says so.
-- **Phone-share switch (owner decision, then medium).** Send Request and the lawyer's Accept keep phone sharing off, because the withdrawal rule is undecided. After the decision: the switch on both sides, the withdraw action (`withdraw_my_phone_sharing` exists) and showing the number after acceptance.
+- **Phone sharing on an accepted request: app side done, server part waits for the owner.** Apply `supabase/drafts/phone_sharing.sql` as a migration, after its tests pass on a local database; the cards then stop saying "Not connected yet" (see "Night job" below). Still missing: a tap-to-call button (FR-18).
 
 ### Fix
 
@@ -1421,9 +1421,28 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
   - A form with something in it asks before Back, a bottom tab, Sign out or a tap outside drops it (`UnsavedEntries`): New Case, Send Request, Report Lawyer, both profiles, the lawyer application, a case update, and the admin's reason for a report or a rejection. The two sheets with a text field can no longer be dragged away, and have a Close button.
   - The admin's licence review and reports open over the overview, so Back returns to the same tab with new figures.
   - `test/app/journeys_test.dart` follows a citizen, a lawyer and an admin through the whole app with fakes. `back_navigation_test.dart` and `unsaved_entries_test.dart` hold the rules; 47 of their 58 tests failed before the change.
+- **Phone sharing (Part 3):** once a lawyer has accepted a request, each person can share their own phone number on it, for that request only. It is off until they switch it on. The switch is on the accepted card in the citizen's History and in the lawyer's Requests. What it shows always comes from the server: after a lost answer the app asks what is true, and claims nothing when it cannot.
+  - **Not connected yet:** the server cannot switch sharing on. The draft is `supabase/drafts/phone_sharing.sql`, with 36 database tests in `phone_sharing_test.sql`. They have not been run, as there is no local database here. Until it is applied, the card says "Not connected yet".
+  - The draft also switches both numbers off when every case made from the request is closed, and refuses a number on a request that is not accepted. Switching off uses `withdraw_my_phone_sharing`, which exists. Nothing writes a number to a log or the audit trail.
+  - The screen says that the other person may have saved the number. The number is hidden while it is checked again, and it is checked when the app comes back to the front.
+  - Send Request and Request Sent no longer say that acceptance shows the number or allows a call.
+  - An accepted request without a case has no end yet, so sharing on it ends only when its owner switches it off. That is a question for the owner.
 <!-- parts -->
 - **Unreviewed Urdu (my translations):**
   - درج کی ہوئی معلومات ترک کریں؟
+  - فون نمبر
+  - وکیل کا فون نمبر / شہری کا فون نمبر
+  - شیئر نہیں کیا گیا
+  - میرا فون نمبر اس وکیل کے ساتھ شیئر کریں / میرا فون نمبر اس شہری کے ساتھ شیئر کریں
+  - صرف یہی وکیل اسے دیکھ سکتا ہے، اور صرف اس درخواست کے لیے۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں، اور درخواست ختم ہونے پر یہ خود بند ہو جاتا ہے۔ ممکن ہے وکیل تب تک اسے محفوظ کر چکا ہو۔ (the same with شہری)
+  - پہلے اپنی پروفائل میں اپنا فون نمبر محفوظ کریں۔
+  - تبدیل نہیں ہوا۔ دوبارہ کوشش کریں۔
+  - یہ درخواست ختم ہو چکی ہے، اس لیے فون نمبر اب شیئر نہیں ہوتے۔
+  - فون نمبر کی شیئرنگ لوڈ نہیں ہو سکی۔
+  - تصدیق نہیں ہو سکی کہ آپ کا نمبر شیئر ہے یا نہیں۔
+  - یہ پوشیدہ رہے گا، جب تک وکیل کے قبول کرنے کے بعد آپ خود اسے شیئر نہ کریں۔
+  - آپ کے شیئر کرنے تک پوشیدہ
+  - اگر وہ قبول کریں تو آپ دونوں اپنا اپنا فون نمبر شیئر کر سکتے ہیں۔
 <!-- urdu -->
 
 ### 2026-12-23 Away job: lawyer fees, admin figures, design check, review sheets (committed as `e28fd32`, `44f7484`, `2976570`, `7eefa68`, `2cf9578` and `75b57d6`)

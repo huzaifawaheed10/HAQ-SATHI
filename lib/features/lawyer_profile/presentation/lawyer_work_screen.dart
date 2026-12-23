@@ -16,6 +16,7 @@ import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../cases/domain/case_progress.dart';
 import '../../cases/presentation/case_actions.dart';
+import '../../phone_sharing/presentation/phone_sharing_section.dart';
 import '../data/lawyer_work_repository.dart';
 import 'lawyer_profile_controller.dart';
 
@@ -413,6 +414,12 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                   child: Text(_pick(ur, 'Decline', 'انکار کریں')),
                 ),
               ],
+            )
+          else if (item.status == 'accepted')
+            PhoneSharingSection(
+              userId: widget.owner,
+              requestId: item.id,
+              withLawyer: false,
             ),
         ],
       ),

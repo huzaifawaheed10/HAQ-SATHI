@@ -18,6 +18,8 @@ import 'package:haqsathi/features/discovery/data/report_repository.dart';
 import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
 import 'package:haqsathi/features/earnings/domain/earnings.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
+import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
+import 'package:haqsathi/features/phone_sharing/domain/phone_sharing.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart'
     show
         CitizenHistory,
@@ -32,6 +34,9 @@ final class FakeRequest {
   final String purpose;
   final String text;
   String status = 'sent';
+
+  /// Who shares their own phone number on it.
+  final sharing = <AccountRole>{};
 }
 
 final class FakeCase {
@@ -45,8 +50,9 @@ final class FakeCase {
 /// Keeps what one screen saves and gives it to the next, so that a test can
 /// follow a whole journey. It stands for the database; nothing is sent.
 final class FakeServer {
-  /// Set once the app runs. Accepting the consent changes its account.
-  late final FakeCitizenSession session;
+  /// The app that is running. Set it once the app runs, for the steps that
+  /// depend on who is signed in: the consent and phone sharing.
+  late FakeCitizenSession session;
 
   /// The position in each list is the id.
   final requests = <FakeRequest>[];
@@ -68,6 +74,7 @@ final class FakeServer {
     adminReviewRepositoryProvider.overrideWithValue(_Review(this)),
     adminActivityRepositoryProvider.overrideWithValue(_Activity(this)),
     reportModerationRepositoryProvider.overrideWithValue(_Moderation(this)),
+    phoneSharingRepositoryProvider.overrideWithValue(_PhoneSharing(this)),
   ];
 
   void _log(String action, String target, String? reason) => audit.insert(
@@ -161,10 +168,11 @@ class _History extends _Part implements CitizenHistoryRepository {
 
   @override
   Future<CitizenHistory> load(String owner) async => CitizenHistory(const [], [
-    for (final request in server.requests.reversed)
+    for (final (id, request) in server.requests.indexed.toList().reversed)
       SentRequest(
         request.text,
         request.status,
+        id: '$id',
         purpose: request.purpose,
         sentAt: DateTime.now(),
       ),
@@ -208,6 +216,39 @@ class _Work extends _Part implements LawyerWorkRepository {
               createdAt: DateTime.now(),
             ),
         ];
+}
+
+class _PhoneSharing extends _Part implements PhoneSharingRepository {
+  _PhoneSharing(super.server);
+
+  static const _phones = {
+    AccountRole.citizen: '+000000321',
+    AccountRole.lawyer: '+000000323',
+  };
+
+  AccountRole get _me => server.session.status.role;
+  AccountRole get _other => _phones.keys.firstWhere((role) => role != _me);
+
+  @override
+  Future<PhoneSharing?> load(String userId, String requestId) async {
+    final request = server.requests[int.parse(requestId)];
+    return PhoneSharing(
+      canShare: request.status == 'accepted',
+      hasPhone: true,
+      sharesPhone: request.sharing.contains(_me),
+      otherPhone: request.sharing.contains(_other) ? _phones[_other] : null,
+    );
+  }
+
+  @override
+  Future<void> setSharing(
+    String userId,
+    String requestId, {
+    required bool share,
+  }) async {
+    final sharing = server.requests[int.parse(requestId)].sharing;
+    share ? sharing.add(_me) : sharing.remove(_me);
+  }
 }
 
 class _NewCases extends _Part implements LawyerCaseRepository {
