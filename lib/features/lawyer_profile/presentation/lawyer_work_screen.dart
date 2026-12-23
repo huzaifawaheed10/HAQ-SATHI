@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -8,6 +10,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../data/lawyer_work_repository.dart';
@@ -126,7 +129,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
           ),
           OutlinedButton(
             onPressed: () => ref.invalidate(provider),
-            child: Text(_pick(ur, 'Retry', 'دوبارہ کوشش کریں')),
+            child: Text(AppLocalizations.of(context).retry),
           ),
         ],
         if (loaded)
@@ -163,26 +166,29 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     final accepted = items.where((i) => i.status == 'accepted').length;
     final declined = items.where((i) => i.status == 'declined').length;
     final shown = items.where((i) => i.status == _filter.name).toList();
+    final filterLabels = {
+      _RequestFilter.sent: _pick(ur, 'New ($sent)', 'نیا ($sent)'),
+      _RequestFilter.accepted: _pick(
+        ur,
+        'Accepted ($accepted)',
+        'قبول ($accepted)',
+      ),
+      _RequestFilter.declined: _pick(
+        ur,
+        'Declined ($declined)',
+        'مسترد ($declined)',
+      ),
+    };
     return [
       SegmentedButton<_RequestFilter>(
         showSelectedIcon: false,
         segments: [
-          ButtonSegment(
-            value: _RequestFilter.sent,
-            label: _SegmentLabel(_pick(ur, 'New ($sent)', 'نیا ($sent)')),
-          ),
-          ButtonSegment(
-            value: _RequestFilter.accepted,
-            label: _SegmentLabel(
-              _pick(ur, 'Accepted ($accepted)', 'قبول ($accepted)'),
+          for (final MapEntry(key: filter, value: label)
+              in filterLabels.entries)
+            ButtonSegment(
+              value: filter,
+              label: _SegmentLabel(label, all: filterLabels.values),
             ),
-          ),
-          ButtonSegment(
-            value: _RequestFilter.declined,
-            label: _SegmentLabel(
-              _pick(ur, 'Declined ($declined)', 'مسترد ($declined)'),
-            ),
-          ),
         ],
         selected: {_filter},
         onSelectionChanged: (selection) =>
@@ -487,17 +493,47 @@ class _CaseCard extends StatelessWidget {
   }
 }
 
-/// Keeps a segment label on one line. It shrinks to fit rather than breaking
-/// a word across lines.
+/// Keeps a segment label on one line, shrinking it to fit. Every label is laid
+/// out as wide as the widest one in [all], as on the Admin tabs, so the labels
+/// shrink by the same amount and keep one text size.
 class _SegmentLabel extends StatelessWidget {
-  const _SegmentLabel(this.text);
+  const _SegmentLabel(this.text, {required this.all});
   final String text;
+  final Iterable<String> all;
 
   @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Text(text, softWrap: false, maxLines: 1),
-  );
+  Widget build(BuildContext context) {
+    // The style Text itself would use here, so the widths match its own.
+    var style = DefaultTextStyle.of(context).style;
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final locale = Localizations.maybeLocaleOf(context);
+    var widest = 0.0;
+    for (final label in all) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style, locale: locale),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+        locale: locale,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: widest.ceilToDouble(),
+        child: Text(
+          text,
+          softWrap: false,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
 }
 
 class _NotConnectedRow extends StatelessWidget {
