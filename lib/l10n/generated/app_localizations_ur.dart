@@ -384,11 +384,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get profilePhoneHelper =>
-      'صرف وکیل کے قبول کرنے کے بعد ہی ان کے ساتھ شیئر ہوگا۔';
+      'وکیل اسے درخواست قبول کرنے کے بعد بھی صرف تب دیکھ سکتا ہے جب آپ اسے شیئر کریں۔';
 
   @override
   String get profileStorageNote =>
-      'محفوظ: آپ کے سوالات اور وکیل کی درخواستیں۔ محفوظ نہیں: آپ کا مقام۔';
+      'محفوظ: آپ کی پروفائل، درخواستیں اور شکایات۔ محفوظ نہیں: آپ کے سوالات اور آپ کا مقام۔';
 
   @override
   String get profileGoogle => 'گوگل اکاؤنٹ';

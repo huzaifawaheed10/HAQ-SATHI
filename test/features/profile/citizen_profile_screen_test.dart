@@ -379,7 +379,7 @@ void main() {
       expect(find.text('Not connected yet'), findsOneWidget);
       expect(
         find.text(
-          'Stored: your questions and lawyer requests. Not stored: your location.',
+          'Stored: your profile, requests and reports. Not stored: your questions and your location.',
         ),
         findsOneWidget,
       );
@@ -389,8 +389,11 @@ void main() {
   testWidgets('phone field shows the helper line under it', (tester) async {
     await start(tester);
     await tap(tester, 'My Profile');
+    // Accepting alone shares nothing: the citizen switches sharing on.
     expect(
-      find.text('Shared with a lawyer only after they accept.'),
+      find.text(
+        'A lawyer can see it only after accepting your request, and only if you share it.',
+      ),
       findsOneWidget,
     );
   });
