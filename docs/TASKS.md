@@ -44,13 +44,15 @@ Updated 2026-12-23. Items marked done are finished and committed, with the commi
 - **Recent activity cards touch: done, committed as `2976570`.** The cards on Admin Overview and Reports & Content now have a gap. A test covers it.
 - **Urdu line height and reading order: done, committed as `2976570` and `2cf9578`.** Urdu lines had the English height, so letters ran into the next line and into borders. Numbers, dates and English sentences next to Urdu were drawn back to front, among them the emergency contact number. See "Away job" below.
 - **Buttons with a label on two lines: done, committed as `75b57d6`.** The label filled the button from edge to edge, as in "Approve and publish profile". Buttons now keep 6 dp above and below it.
-- **No practice areas to choose (found in the real-data phone test, not started).** The lawyer's profile editor shows the "Practice areas" heading with nothing under it, because the `practice_areas` table is empty in the dev project, and no migration adds any rows. It needs a list of areas in English and Urdu from the owner, then a hosted write.
+- **No practice areas to choose: done on the dev project (2026-12-23).** The owner's list of 12 areas is in `practice_areas`, so lawyers can choose them and Find a lawyer shows the category chips (see "Database job" below). No migration adds them, so another project, such as one for the release, needs them again.
+- **Category chips run from Z to A (small, found on the phone on 2026-12-23, not started).** `supabase_lawyer_directory_repository.dart` sorts them with `.order('name_en')`, and this SDK sorts downwards unless it is told `ascending: true`. It did not show while the table was empty. The other two sorts without a direction (reports and case updates) are meant to be newest first.
+- **A lawyer's own card on Requests lists every practice area (small, found on the phone on 2026-12-23, not started).** Under "Verified Advocate" it names all 12 areas, although the lawyer has chosen none. `_IdentityCard` in `lawyer_work_screen.dart` prints `profile.practiceAreas`, which is the whole list; it has to keep only those in `profile.practiceAreaIds`, as `lawyer_profile_summary.dart` does. Only the lawyer sees this card. Citizens see the areas a lawyer has really chosen.
 - **Draft legal content in every build: release blocker, not started.** `assets/content/articles_draft_UNREVIEWED.json` is bundled in every build, against AGENTS.md's rule that only approved legal content is bundled. The app reads it in debug builds only, but the file is inside every APK. It must be removed or gated before release.
 
 ### Check (still open)
 
 - **The "Away job" and "Night job" changes on the phone: mostly done** on 2026-12-23 (see "Night job" below). Still to look at: no internet, "Lawyers in … appear first." with a city in the profile, the phone number card (the dev project has no request yet), and in Urdu the emergency contact number, the date and time pickers and Settings.
-- **Database tests of the two drafts: not run.** They need a local database: `admin_overview_counts_test.sql` (10 tests) and `phone_sharing_test.sql` (36 tests), both in `supabase/drafts/`.
+- **Database tests of the two drafts: not run.** They need a local database: `admin_overview_counts_test.sql` (10 tests) and `phone_sharing_test.sql` (36 tests), both in `supabase/drafts/`. A local Supabase needs Docker, which is not installed on this computer (checked again on 2026-12-23).
 - **Rejected application:** the status screen's rejected state and its "Reviewed" date. Needs a rejected application in the dev project, a hosted write for the owner to approve. Rejecting the owner's own pending application keeps that account a citizen; approving it would make it a lawyer.
 - **Plural for 2 or more:** the Licenses tab with two or more pending applications. Needs a second pending application (another test account submitting one, a hosted write).
 - **Case cards: checked on the phone with one test case,** except the 12 px gap between two cards. Saving a private case, its card, one update and one stage move all work (see "Round 3" below). The gap needs a second case, a hosted write for the owner to approve.
@@ -1413,6 +1415,29 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
   - "سنگین یا بار بار کی شکایات کو نمایاں کرنا" ("Flagging serious or repeated reports")
 - **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
   - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
+
+### 2026-12-23 Database job: practice areas (dev project only, no code changed)
+
+- **Scope:** owner's request. It approved testing the SQL drafts on a local database, applying them if every test passed, adding the practice areas, and a look on the phone. Full report: `build/logs/database_job.md`.
+- **Local database and drafts: skipped.** Docker is not installed on this computer, so no database test was run, no undo script was written and no draft was applied. The admin figures and phone sharing still say "Not connected yet".
+- **Practice areas:** 12 rows added to `practice_areas`, in one statement that works only on an empty table. Nothing else in the database changed. Where the design's category chips have a name, the English name is the design's: Criminal, Family, Property, Labour, Tax, and Rights for "Constitutional and human rights". The design's chips have no name for the other six, so those keep the owner's name.
+- **On the phone (23:36 to 23:50, looking only):** all 12 chips show on Find a lawyer and in its filter sheet, on Find a lawyer also in Urdu, and in the lawyer's profile editor in both languages. Choosing "Criminal" filters the list: no lawyer has chosen an area yet, so none is listed. Admin Overview was not opened, because its figures need the draft.
+- **Found there, not fixed, because app code was not part of the request:** the chips run from Z to A, and a lawyer's own card on Requests lists every area. Both are under "Fix" above.
+- **Verification:** `flutter analyze`: no issues found; `flutter test -j 8`: 1,216 passed, 1 skipped, 0 failed. The debug APK is still the one built from `9e2290a`, and the phone has the same file.
+- **Unreviewed Urdu (the owner's list). These names are in the database, so they are not in `docs/review/urdu_review.csv`:**
+  - فوجداری قانون ("Criminal")
+  - ضمانت اور گرفتاری ("Bail and arrest")
+  - عائلی قانون ("Family")
+  - جائیداد اور زمین ("Property")
+  - دیوانی مقدمات ("Civil cases")
+  - لیبر اور ملازمت ("Labour")
+  - صارفین کے حقوق ("Consumer rights")
+  - سائبر کرائم ("Cybercrime")
+  - آئینی اور انسانی حقوق ("Rights")
+  - خواتین کے حقوق اور ہراسانی ("Women's rights and harassment")
+  - ٹیکس ("Tax")
+  - کاروباری اور کمپنی قانون ("Business and company law")
+  - For the reviewer: New Case calls Family "خاندانی", and this list "عائلی قانون". The Urdu for "Rights" says more than the English: "constitutional and human rights".
 
 ### 2026-12-23 Night job (committed as `715709d`, `161aa3b`, `944ef47`, `c882662`, `12ae12e`, `6ac4c6a`, `deeb2f2`, `300b165`, `d6ef3fa` and `9e2290a`)
 
