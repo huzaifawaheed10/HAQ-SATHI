@@ -50,9 +50,6 @@ String _requestStatusLabel(bool ur, String raw) => switch (raw) {
   _ => raw,
 };
 
-String _dateLabel(DateTime value) =>
-    DateFormat('d MMM yyyy, h:mm a').format(value.toLocal());
-
 class LawyerWorkScreen extends ConsumerStatefulWidget {
   const LawyerWorkScreen({super.key, required this.cases});
   final bool cases;
@@ -454,10 +451,8 @@ class _CaseCard extends StatelessWidget {
             Text(
               _pick(
                 ur,
-                'Hearing: ${_dateLabel(hearing)}',
-                // The isolate keeps the English date in one piece. Without
-                // it, Urdu draws the day on the other side of the month.
-                'سماعت: \u2066${_dateLabel(hearing)}\u2069',
+                'Hearing: ${caseDateLabel(hearing, ur)}',
+                'سماعت: ${caseDateLabel(hearing, ur)}',
               ),
             ),
           Text(

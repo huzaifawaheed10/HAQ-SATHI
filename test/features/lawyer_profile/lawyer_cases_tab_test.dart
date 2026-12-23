@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -90,25 +89,9 @@ void main() {
         ],
       );
 
-      final line = tester.renderObject<RenderParagraph>(
-        find.textContaining(label),
-      );
-      final text = line.text.toPlainText();
-      double left(String part) {
-        final start = text.indexOf(part);
-        return line
-            .getBoxesForSelection(
-              TextSelection(
-                baseOffset: start,
-                extentOffset: start + part.length,
-              ),
-            )
-            .single
-            .left;
-      }
-
       final drawn = [
-        for (final part in ['28', 'Dec', '2026', '10:00', 'AM']) left(part),
+        for (final part in ['28', 'Dec', '2026', '10:00', 'AM'])
+          drawnLeft(tester, find.textContaining(label), part),
       ];
       expect(drawn, [...drawn]..sort(), reason: 'left to right in $locale');
       await tester.pumpWidget(const SizedBox());

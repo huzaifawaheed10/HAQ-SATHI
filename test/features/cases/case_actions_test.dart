@@ -50,6 +50,11 @@ class _Progress implements CaseProgressRepository {
   bool? posted;
   int checks = 0;
 
+  /// The updates the server holds, newest first; null means that they cannot
+  /// be read.
+  List<SavedCaseUpdate>? saved = const [];
+  final reads = <(String lawyer, String id)>[];
+
   Future<void> _answer() async {
     await hold?.future;
     if (problem case final problem?) throw CaseActionFailure(problem);
@@ -79,15 +84,30 @@ class _Progress implements CaseProgressRepository {
   }
 
   @override
-  Future<void> postUpdate(String lawyerId, CaseUpdate update) {
+  Future<void> postUpdate(String lawyerId, CaseUpdate update) async {
     posts.add((lawyerId, update.caseId, update.body));
-    return _answer();
+    await _answer();
+    saved = [
+      SavedCaseUpdate(body: update.body, postedAt: DateTime(2026, 12, 30, 9)),
+      ...?saved,
+    ];
   }
 
   @override
   Future<bool> isPosted(String lawyerId, CaseUpdate update) async {
     checks++;
     return posted ??
+        (throw const CaseActionFailure(CaseActionProblem.unconfirmed));
+  }
+
+  @override
+  Future<List<SavedCaseUpdate>> savedUpdates(
+    String lawyerId,
+    String caseId,
+  ) async {
+    reads.add((lawyerId, caseId));
+    await hold?.future;
+    return saved ??
         (throw const CaseActionFailure(CaseActionProblem.unconfirmed));
   }
 }
@@ -255,11 +275,12 @@ void main() {
         isTrue,
       );
       expect(enabled(tester, find.text('Quick case update')), isTrue);
+      expect(enabled(tester, find.text('View updates')), isTrue);
       // Voice note, fee, reminder and the hearings list are still not there.
       expect(find.text('Not connected yet'), findsNWidgets(4));
     });
 
-    testWidgets('a closed private case offers nothing more', (tester) async {
+    testWidgets('a closed private case can only be read', (tester) async {
       cases.items = [_case('closed')];
       await start(tester);
 
@@ -269,6 +290,7 @@ void main() {
         find.text('This case is closed, so no more updates can be added.'),
         findsOneWidget,
       );
+      expect(enabled(tester, find.text('View updates')), isTrue);
     });
   });
 
@@ -635,6 +657,232 @@ void main() {
         tester.getRect(inSheet('Post Update')).bottom,
         lessThanOrEqualTo((1650 - 560) / 2),
       );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('saved updates', () {
+    final newer = SavedCaseUpdate(
+      body: 'Judge asked for the deed.',
+      postedAt: DateTime(2026, 12, 28, 17, 48),
+    );
+    final older = SavedCaseUpdate(
+      body: 'Papers filed.',
+      postedAt: DateTime(2026, 12, 9, 10),
+    );
+
+    Future<void> open(WidgetTester tester) =>
+        press(tester, find.text('View updates'));
+
+    Future<void> goBack(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await transition(tester);
+      expect(find.byType(BottomSheet), findsNothing);
+    }
+
+    /// Every text in the sheet, without the invisible direction marks.
+    List<String> shown(WidgetTester tester) => [
+      for (final text in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(Text),
+        ),
+      ))
+        text.data!.replaceAll(RegExp('[\u2066-\u2069]'), ''),
+    ];
+
+    final sheetBar = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(LinearProgressIndicator),
+    );
+    final sheetList = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(Scrollable),
+    );
+
+    testWidgets('open from the card, newest first, each with its date', (
+      tester,
+    ) async {
+      progress.saved = [newer, older];
+      await start(tester);
+      await pressTwice(tester, find.text('View updates'));
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(progress.reads, [('first', 'c1')]);
+      expect(shown(tester), [
+        'Case updates',
+        'Synthetic case',
+        '28 Dec 2026, 5:48 PM',
+        'Judge asked for the deed.',
+        '9 Dec 2026, 10:00 AM',
+        'Papers filed.',
+      ]);
+    });
+
+    testWidgets('a progress bar shows until they arrive', (tester) async {
+      progress.hold = Completer<void>();
+      await start(tester);
+      await open(tester);
+      expect(sheetBar, findsOneWidget);
+      expect(shown(tester), ['Case updates', 'Synthetic case']);
+
+      progress.hold!.complete();
+      await transition(tester);
+      expect(sheetBar, findsNothing);
+      expect(shown(tester).skip(2), ['No updates yet.']);
+    });
+
+    testWidgets('updates that cannot load offer Try again', (tester) async {
+      progress.saved = null;
+      await start(tester);
+      await open(tester);
+      expect(shown(tester).skip(2), [
+        'Unable to load. Please try again.',
+        'Try again',
+      ]);
+      expect(sheetBar, findsNothing);
+
+      progress
+        ..saved = [older]
+        ..hold = Completer<void>();
+      await press(tester, inSheet('Try again'));
+      expect(sheetBar, findsOneWidget);
+      expect(shown(tester), hasLength(2));
+
+      progress.hold!.complete();
+      await transition(tester);
+      expect(shown(tester).skip(2), ['9 Dec 2026, 10:00 AM', 'Papers filed.']);
+      expect(progress.reads, hasLength(2));
+    });
+
+    testWidgets('a new update is listed only once the server has it', (
+      tester,
+    ) async {
+      progress
+        ..saved = [older]
+        ..problem = CaseActionProblem.unconfirmed;
+      await start(tester);
+      await post(tester, 'Adjourned');
+      expect(find.textContaining('Could not confirm.'), findsOneWidget);
+      await goBack(tester);
+      await open(tester);
+      expect(shown(tester).skip(2), ['9 Dec 2026, 10:00 AM', 'Papers filed.']);
+      await goBack(tester);
+
+      progress
+        ..problem = null
+        ..posted = false;
+      await press(tester, find.text('Quick case update'));
+      await press(tester, inSheet('Check case'));
+      await press(tester, inSheet('Post Update'));
+      expect(find.text('Update saved.'), findsOneWidget);
+      await open(tester);
+      expect(shown(tester).skip(2), [
+        '30 Dec 2026, 9:00 AM',
+        'Adjourned',
+        '9 Dec 2026, 10:00 AM',
+        'Papers filed.',
+      ]);
+    });
+
+    testWidgets('a full list says that it shows the newest ones', (
+      tester,
+    ) async {
+      for (final (count, note) in [(99, findsNothing), (100, findsOneWidget)]) {
+        progress.saved = [
+          for (var i = 1; i <= count; i++)
+            SavedCaseUpdate(body: 'Update $i.', postedAt: DateTime(2026)),
+        ];
+        await start(tester);
+        await open(tester);
+        await tester.scrollUntilVisible(
+          find.textContaining('Update $count.'),
+          500,
+          scrollable: sheetList,
+        );
+        await tester.drag(sheetList, const Offset(0, -500));
+        await transition(tester);
+
+        expect(find.textContaining('Update $count.'), findsOneWidget);
+        expect(inSheet('This list shows the newest 100 updates.'), note);
+
+        // It fills the screen, so the handle is what is left to close it with.
+        final sheet = tester.getRect(find.byType(BottomSheet));
+        expect(sheet.top, 0);
+        await tester.flingFrom(
+          sheet.topCenter + const Offset(0, 24),
+          const Offset(0, 500),
+          2000,
+        );
+        await transition(tester);
+        expect(find.byType(BottomSheet), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('a short list is closed by dragging it down', (tester) async {
+      progress.saved = [older];
+      await start(tester);
+      await open(tester);
+      await tester.drag(
+        find.textContaining('Papers filed.'),
+        const Offset(0, 300),
+      );
+      await transition(tester);
+
+      expect(find.byType(BottomSheet), findsNothing);
+    });
+
+    testWidgets('dates and texts keep their reading direction', (tester) async {
+      progress.saved = [
+        SavedCaseUpdate(
+          body: 'Judge asked for proof?\nBring the deed.',
+          postedAt: DateTime(2026, 12, 28, 10),
+        ),
+      ];
+      for (final (locale, button) in [
+        ('en', 'View updates'),
+        ('ur', 'اپڈیٹس دیکھیں'),
+      ]) {
+        await start(tester, locale: Locale(locale));
+        await press(tester, find.text(button));
+
+        final date = [
+          for (final part in ['28', 'Dec', '2026', '10:00', 'AM'])
+            drawnLeft(tester, find.textContaining('Dec 2026'), part),
+        ];
+        expect(date, [...date]..sort(), reason: 'date in $locale');
+        final text = find.textContaining('Bring the deed');
+        for (final (word, mark) in [('proof', '?'), ('deed', '.')]) {
+          expect(
+            drawnLeft(tester, text, mark),
+            greaterThan(drawnLeft(tester, text, word)),
+            reason: '"$mark" in $locale',
+          );
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('they fit a small phone on its side with large text', (
+      tester,
+    ) async {
+      cases.items = [
+        LawyerWorkItem(id: 'c1', title: 'Long title ' * 18, status: 'filed'),
+      ];
+      progress.saved = [newer, older];
+      await start(tester, locale: const Locale('ur'));
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 2;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pump();
+      await press(tester, find.text('اپڈیٹس دیکھیں'));
+
+      final last = find.textContaining('Papers filed.');
+      await tester.scrollUntilVisible(last, 100, scrollable: sheetList);
+      await tester.pump();
+      expect(tester.getRect(last).bottom, lessThanOrEqualTo(360));
       expect(tester.takeException(), isNull);
     });
   });

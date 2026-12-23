@@ -132,6 +132,7 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
     String lawyerId,
     String caseId,
     String columns, {
+    int limit = _recentUpdates,
     required CaseActionProblem problem,
   }) => _read(
     lawyerId,
@@ -140,7 +141,7 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
         .select(columns)
         .eq('case_id', caseId)
         .order('posted_at')
-        .limit(_recentUpdates),
+        .limit(limit),
     problem: problem,
   );
 
@@ -188,5 +189,34 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
       (row) =>
           row['body'] == update.body && !update.earlier.contains(row['id']),
     );
+  }
+
+  @override
+  Future<List<SavedCaseUpdate>> savedUpdates(
+    String lawyerId,
+    String caseId,
+  ) async {
+    final rows = await _updates(
+      lawyerId,
+      caseId,
+      'body,posted_at',
+      limit: listedCaseUpdates,
+      problem: CaseActionProblem.unconfirmed,
+    );
+    // A lawyer who has lost access gets no updates and no error either.
+    // Reading the case tells that apart from a case without updates.
+    if (rows.isEmpty) await stageOf(lawyerId, caseId);
+    try {
+      return [
+        for (final row in rows)
+          SavedCaseUpdate(
+            body: row['body'] as String,
+            postedAt: DateTime.parse(row['posted_at'] as String),
+          ),
+      ];
+    } catch (_) {
+      // Without the cause, which could hold the text of an update.
+      throw const CaseActionFailure(CaseActionProblem.unconfirmed);
+    }
   }
 }

@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/action_step.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../data/case_progress_repository.dart';
@@ -18,6 +21,13 @@ String caseStageLabel(CaseStage stage, bool ur) => switch (stage) {
   CaseStage.judgment => _pick(ur, 'Judgment', 'فیصلہ'),
   CaseStage.closed => _pick(ur, 'Closed', 'بند'),
 };
+
+/// A date and time on a case. In Urdu, the isolate keeps the English date in
+/// one piece; without it the day is drawn on the other side of the month.
+String caseDateLabel(DateTime value, bool ur) {
+  final date = DateFormat('d MMM yyyy, h:mm a').format(value.toLocal());
+  return ur ? '\u2066$date\u2069' : date;
+}
 
 final unconfirmedCaseUpdatesProvider =
     NotifierProvider<UnconfirmedCaseUpdates, Map<String, CaseUpdate>>(
@@ -54,8 +64,9 @@ final class UnconfirmedCaseUpdates extends Notifier<Map<String, CaseUpdate>> {
   void remove(String caseId) => state = {...state}..remove(caseId);
 }
 
-/// The two quick actions on the card of a private case. [onChanged] runs when
-/// the list may no longer show what the server holds.
+/// What a lawyer can do on the card of a private case: move it to the next
+/// stage, add an update and read the saved ones. [onChanged] runs when the
+/// list of cases may no longer show what the server holds.
 class PrivateCaseActions extends StatelessWidget {
   const PrivateCaseActions({
     super.key,
@@ -99,17 +110,39 @@ class PrivateCaseActions extends StatelessWidget {
     );
   }
 
+  void _showUpdates(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      // A long list fills the screen and leaves nothing beside it to tap.
+      showDragHandle: true,
+      builder: (_) =>
+          _SavedUpdatesSheet(lawyerId: lawyerId, caseId: caseId, title: title),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
     final next = stage.next;
+    final viewUpdates = OutlinedButton(
+      onPressed: () => _showUpdates(context),
+      child: Text(_pick(ur, 'View updates', 'اپڈیٹس دیکھیں')),
+    );
     if (next == null) {
-      return Text(
-        _pick(
-          ur,
-          'This case is closed, so no more updates can be added.',
-          'یہ مقدمہ بند ہے، اس لیے مزید اپڈیٹ شامل نہیں کی جا سکتی۔',
-        ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _pick(
+              ur,
+              'This case is closed, so no more updates can be added.',
+              'یہ مقدمہ بند ہے، اس لیے مزید اپڈیٹ شامل نہیں کی جا سکتی۔',
+            ),
+          ),
+          viewUpdates,
+        ],
       );
     }
     final nextLabel = caseStageLabel(next, ur);
@@ -130,6 +163,7 @@ class PrivateCaseActions extends StatelessWidget {
           onPressed: () => _writeUpdate(context),
           child: Text(_pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ')),
         ),
+        viewUpdates,
       ],
     );
   }
@@ -570,6 +604,98 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The saved updates of a case. They are read each time the sheet opens, so it
+/// shows only what the server holds.
+final _savedUpdatesProvider = FutureProvider.autoDispose
+    .family<List<SavedCaseUpdate>, ({String lawyerId, String caseId})>(
+      (ref, args) => ref
+          .watch(caseProgressRepositoryProvider)
+          .savedUpdates(args.lawyerId, args.caseId),
+      retry: (_, _) => null,
+    );
+
+/// Keeps every line of [text] in its own reading direction: English in the
+/// Urdu app, or Urdu in the English one, keeps its word order.
+String _isolateLines(String text) =>
+    '\u2068${text.replaceAll('\n', '\u2069\n\u2068')}\u2069';
+
+/// Lists the saved updates of a case, newest first.
+class _SavedUpdatesSheet extends ConsumerWidget {
+  const _SavedUpdatesSheet({
+    required this.lawyerId,
+    required this.caseId,
+    required this.title,
+  });
+  final String lawyerId;
+  final String caseId;
+  final String title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ur = isUrduContext(context);
+    final textTheme = Theme.of(context).textTheme;
+    final muted = textTheme.bodySmall?.copyWith(
+      color: HaqPalette.of(context).mute,
+    );
+    final provider = _savedUpdatesProvider((
+      lawyerId: lawyerId,
+      caseId: caseId,
+    ));
+    final state = ref.watch(provider);
+    final updates = state.value ?? const [];
+    return SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        // A list that fits leaves the drag to the sheet, which it closes.
+        primary: false,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        children: [
+          Text(
+            _pick(ur, 'Case updates', 'مقدمے کی اپڈیٹس'),
+            style: textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(title),
+          const SizedBox(height: 8),
+          if (state.isLoading)
+            const LinearProgressIndicator()
+          else if (state.hasError) ...[
+            Text(
+              _pick(
+                ur,
+                'Unable to load. Please try again.',
+                'فہرست لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
+              ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref.invalidate(provider),
+              child: Text(AppLocalizations.of(context).retry),
+            ),
+          ] else if (updates.isEmpty)
+            Text(_pick(ur, 'No updates yet.', 'ابھی کوئی اپڈیٹ نہیں۔')),
+          for (final update in updates) ...[
+            const Divider(),
+            Text(caseDateLabel(update.postedAt, ur), style: muted),
+            Text(_isolateLines(update.body)),
+          ],
+          if (updates.length == listedCaseUpdates) ...[
+            const Divider(),
+            Text(
+              _pick(
+                ur,
+                'This list shows the newest $listedCaseUpdates updates.',
+                'اس فہرست میں تازہ ترین $listedCaseUpdates اپڈیٹس ہیں۔',
+              ),
+              style: muted,
+            ),
+          ],
+        ],
       ),
     );
   }
