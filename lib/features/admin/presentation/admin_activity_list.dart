@@ -2,11 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/text/bidi_isolate.dart';
-import '../../auth/presentation/authentication_controller.dart';
-import '../../auth/presentation/authentication_state.dart';
 import '../data/supabase_admin_activity_repository.dart';
 import '../domain/admin_activity.dart';
 
@@ -14,11 +13,9 @@ import '../domain/admin_activity.dart';
 final recentActivityProvider = FutureProvider.autoDispose<List<AuditEvent>>((
   ref,
 ) async {
-  final auth = ref.watch(authenticationControllerProvider);
-  if (auth is! AuthenticationAuthenticated) {
-    throw StateError('Session unavailable');
-  }
-  return ref.read(adminActivityRepositoryProvider).recent(auth.identity.userId);
+  final admin = ref.watch(signedInUserProvider);
+  if (admin == null) throw StateError('Session unavailable');
+  return ref.read(adminActivityRepositoryProvider).recent(admin);
 }, retry: (_, _) => null);
 
 /// The audit actions the server writes, said as the design's activity log

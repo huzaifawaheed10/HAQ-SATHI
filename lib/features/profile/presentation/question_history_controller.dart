@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../data/question_history_repository.dart';
@@ -15,8 +16,7 @@ final questionHistoryControllerProvider =
 final class QuestionHistoryController extends Notifier<HistoryDeletion> {
   @override
   HistoryDeletion build() {
-    ref.watch(accountResolutionProvider);
-    ref.watch(authenticationControllerProvider);
+    ref.watch(citizenOwnerProvider);
     return HistoryDeletion.idle;
   }
 

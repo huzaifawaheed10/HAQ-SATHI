@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -38,23 +39,30 @@ final class LawyerApplicationController
     extends Notifier<LawyerApplicationState> {
   @override
   LawyerApplicationState build() {
-    final resolution = ref.watch(accountResolutionProvider);
-    final owner = citizenProfileOwner(
-      resolution,
-      ref.watch(authenticationControllerProvider),
-    );
-    if (owner == null || resolution is! AccountReady) {
-      return const ApplicationError();
-    }
-    unawaited(
-      _load(
-        ref,
-        owner,
-        resolution.account.lawyerStatus,
-        ref.watch(lawyerApplicationRepositoryProvider),
+    final owner = ref.watch(citizenOwnerProvider);
+    final status = ref.watch(
+      accountResolutionProvider.select(
+        (account) =>
+            account is AccountReady ? account.account.lawyerStatus : null,
       ),
     );
+    if (owner == null) return const ApplicationError();
+    unawaited(
+      _load(ref, owner, status, ref.watch(lawyerApplicationRepositoryProvider)),
+    );
     return const ApplicationLoading();
+  }
+
+  /// Reads the account again and then the application, because the account
+  /// says which status the application must have.
+  Future<void> reload() async {
+    final scope = ref;
+    state = const ApplicationLoading();
+    await scope
+        .read(accountResolutionProvider.notifier)
+        .refreshCurrentAccount();
+    // A changed account may already have started this over.
+    if (scope.mounted) scope.invalidateSelf();
   }
 
   bool _current(Ref scope, String userId) =>
@@ -112,10 +120,9 @@ final class LawyerApplicationController
           .read(lawyerApplicationRepositoryProvider)
           .submit(owner, license.trim(), council.trim());
       if (!_current(scope, owner)) return;
-      // Refresh server role and status, then read the application again. A
-      // successful RPC alone does not create an applicant-side role grant.
+      // A successful RPC alone does not create an applicant-side role grant.
       // The screen stays open and shows the status the server returns.
-      scope.read(accountResolutionProvider.notifier).refreshCurrentAccount();
+      await reload();
     } catch (_) {
       // The RPC may have committed even if its reply was lost. Do not allow
       // a repeat submission until both account and application are reloaded.

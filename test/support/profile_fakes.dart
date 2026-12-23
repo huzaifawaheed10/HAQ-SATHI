@@ -42,9 +42,24 @@ class FakeCitizenSession
   @override
   Stream<AuthenticationEvent> get changes => events.stream;
 
+  /// What renewing the session answers, when it fails.
+  Object? restoreError;
+  Duration restoreDelay = Duration.zero;
+
   @override
-  Future<AuthenticationIdentity> restoreSession() async =>
-      const AuthenticationIdentity('first');
+  Future<AuthenticationIdentity> restoreSession() async {
+    if (restoreDelay > Duration.zero) await Future<void>.delayed(restoreDelay);
+    if (restoreError case final error?) throw error;
+    return const AuthenticationIdentity('first');
+  }
+
+  /// The SDK renewed the token of the signed-in user, as it does each hour.
+  void renewToken({DateTime? expiresAt}) => events.add(
+    AuthenticationEvent.authenticated(
+      AuthenticationIdentity('first', expiresAt: expiresAt),
+      isSignIn: false,
+    ),
+  );
 
   void switchTo(String userId) {
     events.add(
@@ -52,10 +67,14 @@ class FakeCitizenSession
     );
   }
 
+  /// What the account check answers, when it fails.
+  Object? statusError;
+
   @override
   Future<AccountStatus> getMyAccountStatus() async {
     statusReads++;
     if (statusDelay > Duration.zero) await Future<void>.delayed(statusDelay);
+    if (statusError case final error?) throw error;
     return status;
   }
 

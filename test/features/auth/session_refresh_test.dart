@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
+import 'package:haqsathi/features/auth/domain/authentication_failure.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
@@ -61,6 +62,72 @@ void main() {
       expect(signedIn().identity.expiresAt, renewed);
     },
   );
+
+  group('when the token runs out,', () {
+    /// The token of the signed-in user ends within a moment.
+    Future<void> runOut() async {
+      session.renewToken(
+        expiresAt: DateTime.now().add(const Duration(milliseconds: 20)),
+      );
+      await settle();
+      states.clear();
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await settle();
+    }
+
+    test('a session that can be renewed goes on', () async {
+      await runOut();
+      expect(states.whereType<AuthenticationRecoverableFailure>(), isEmpty);
+      expect(states.whereType<AuthenticationInitializing>(), isEmpty);
+      expect(signedIn().identity.userId, 'first');
+    });
+
+    test('no answer from the server ends nothing', () async {
+      session.restoreError = const AuthenticationFailure(
+        AuthenticationFailureKind.network,
+      );
+      await runOut();
+      expect(states, isEmpty);
+      expect(signedIn().identity.userId, 'first');
+
+      // The SDK renews the session once the internet is back.
+      final renewed = DateTime.now().toUtc().add(const Duration(hours: 1));
+      session.renewToken(expiresAt: renewed);
+      await settle();
+      expect(signedIn().identity.expiresAt, renewed);
+      expect(states.whereType<AuthenticationInitializing>(), isEmpty);
+    });
+
+    test('a session the server ended asks to sign in again', () async {
+      session.restoreError = const AuthenticationFailure(
+        AuthenticationFailureKind.sessionExpired,
+      );
+      await runOut();
+      expect(
+        container.read(authenticationControllerProvider),
+        isA<AuthenticationRecoverableFailure>().having(
+          (state) => state.failure,
+          'failure',
+          AuthenticationFailureKind.sessionExpired,
+        ),
+      );
+    });
+
+    test('a sign-out while it is being renewed wins', () async {
+      session.restoreDelay = const Duration(milliseconds: 40);
+      session.renewToken(
+        expiresAt: DateTime.now().add(const Duration(milliseconds: 10)),
+      );
+      await settle();
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      session.events.add(const AuthenticationEvent.signedOut());
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(
+        container.read(authenticationControllerProvider),
+        isA<AuthenticationUnauthenticated>(),
+      );
+    });
+  });
 
   test('a refresh that names another user starts again', () async {
     session.events.add(

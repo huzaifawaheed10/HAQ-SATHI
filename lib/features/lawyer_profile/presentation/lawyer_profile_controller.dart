@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../data/supabase_lawyer_profile_repository.dart';
@@ -37,12 +38,7 @@ final lawyerProfileControllerProvider =
 final class LawyerProfileController extends Notifier<LawyerProfileState> {
   @override
   LawyerProfileState build() {
-    final auth = ref.watch(authenticationControllerProvider);
-    final owner = ref.watch(
-      accountResolutionProvider.select(
-        (account) => lawyerProfileOwner(account, auth),
-      ),
-    );
+    final owner = ref.watch(lawyerOwnerProvider);
     if (owner == null) return const LawyerProfileError();
     unawaited(_load(ref, owner));
     return const LawyerProfileLoading();

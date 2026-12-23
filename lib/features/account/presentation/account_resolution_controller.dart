@@ -92,17 +92,29 @@ final class AccountResolutionController
   }
 
   Future<void> _resolve(String userId, int generation) async {
+    AccountStatus? account;
+    var unanswered = false;
     try {
-      final result = await ref
+      account = await ref
           .read(accountStatusRepositoryProvider)
           .getMyAccountStatus();
-      if (ref.mounted && generation == _generation) {
-        state = AccountReady(userId, result);
-      }
+    } on AccountUnanswered {
+      unanswered = true;
     } catch (_) {
-      if (ref.mounted && generation == _generation) {
-        state = const AccountResolutionError();
-      }
+      // An answer that gives no access.
+    }
+    if (!ref.mounted || generation != _generation) return;
+    final current = state;
+    // A ready account stays when the server gives no answer: a weak signal
+    // must not close the screen in use and lose what was typed on it. The
+    // server still checks every call.
+    if (unanswered && current is AccountReady) return;
+    if (account == null) {
+      state = const AccountResolutionError();
+    } else if (current is! AccountReady ||
+        current.userId != userId ||
+        current.account != account) {
+      state = AccountReady(userId, account);
     }
   }
 
@@ -118,11 +130,13 @@ final class AccountResolutionController
   }
 
   /// Revalidate the known account without discarding the screen in use: on
-  /// resume, after a foreground flow, or when a screen tries again.
-  void refreshCurrentAccount() {
+  /// resume, after a foreground flow, or when a screen tries again. Tells
+  /// the app only when something about the account changed, and is done once
+  /// the server answered or gave no answer.
+  Future<void> refreshCurrentAccount() async {
     final auth = ref.read(authenticationControllerProvider);
     if (_readyUser(auth) case final userId?) {
-      unawaited(_resolve(userId, ++_generation));
+      await _resolve(userId, ++_generation);
     } else {
       retry();
     }

@@ -5,12 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../auth/presentation/authentication_controller.dart';
-import '../../auth/presentation/authentication_state.dart';
 import '../data/supabase_admin_overview_repository.dart';
 import '../data/supabase_admin_review_repository.dart';
 import '../domain/admin_overview.dart';
@@ -18,11 +17,9 @@ import 'admin_activity_list.dart';
 
 /// Pending licence applications from the existing verification repository.
 final pendingLawyerCountProvider = FutureProvider.autoDispose<int>((ref) async {
-  final auth = ref.watch(authenticationControllerProvider);
-  if (auth is! AuthenticationAuthenticated) return 0;
-  final items = await ref
-      .read(adminReviewRepositoryProvider)
-      .pending(auth.identity.userId);
+  final admin = ref.watch(signedInUserProvider);
+  if (admin == null) return 0;
+  final items = await ref.read(adminReviewRepositoryProvider).pending(admin);
   return items.length;
 }, retry: (_, _) => null);
 
@@ -30,13 +27,9 @@ final pendingLawyerCountProvider = FutureProvider.autoDispose<int>((ref) async {
 /// have it.
 final overviewCountsProvider = FutureProvider.autoDispose<AdminOverviewCounts?>(
   (ref) async {
-    final auth = ref.watch(authenticationControllerProvider);
-    if (auth is! AuthenticationAuthenticated) {
-      throw StateError('Session unavailable');
-    }
-    return ref
-        .read(adminOverviewRepositoryProvider)
-        .counts(auth.identity.userId);
+    final admin = ref.watch(signedInUserProvider);
+    if (admin == null) throw StateError('Session unavailable');
+    return ref.read(adminOverviewRepositoryProvider).counts(admin);
   },
   retry: (_, _) => null,
 );

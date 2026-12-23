@@ -7,7 +7,7 @@ import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
-import 'package:material_ui/material_ui.dart' show SizedBox;
+import 'package:material_ui/material_ui.dart' show AppLifecycleState, SizedBox;
 
 import 'design_frames.dart';
 import 'feature_test_harness.dart';
@@ -40,6 +40,27 @@ final class RunningApp {
   /// Presses the Back button of the phone.
   Future<void> back() async {
     await tester.binding.handlePopRoute();
+    await _finish();
+  }
+
+  /// Leaves for another app and comes back.
+  Future<void> leaveAndReturn() async {
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await _finish();
+  }
+
+  /// Lets [time] pass, and what it started finish.
+  Future<void> wait(Duration time) async {
+    await tester.pump(time);
     await _finish();
   }
 

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
@@ -19,13 +20,9 @@ import 'admin_activity_list.dart';
 
 final adminReportsProvider = FutureProvider.autoDispose<List<ModerationReport>>(
   (ref) async {
-    final auth = ref.watch(authenticationControllerProvider);
-    if (auth is! AuthenticationAuthenticated) {
-      throw StateError('Session unavailable');
-    }
-    return ref
-        .read(reportModerationRepositoryProvider)
-        .reports(auth.identity.userId);
+    final admin = ref.watch(signedInUserProvider);
+    if (admin == null) throw StateError('Session unavailable');
+    return ref.read(reportModerationRepositoryProvider).reports(admin);
   },
   // Failures show their state at once; no automatic background retries.
   retry: (_, _) => null,

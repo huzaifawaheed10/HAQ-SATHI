@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../data/supabase_citizen_profile_repository.dart';
@@ -56,10 +57,7 @@ final citizenProfileControllerProvider =
 final class CitizenProfileController extends Notifier<CitizenProfileState> {
   @override
   CitizenProfileState build() {
-    final owner = citizenProfileOwner(
-      ref.watch(accountResolutionProvider),
-      ref.watch(authenticationControllerProvider),
-    );
+    final owner = ref.watch(citizenOwnerProvider);
     if (owner == null) return const ProfileUnavailable(ProfileFailure.denied);
     unawaited(_load(ref, owner, ref.watch(citizenProfileRepositoryProvider)));
     return const ProfileLoading();

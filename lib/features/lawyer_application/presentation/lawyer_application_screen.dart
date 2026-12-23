@@ -5,20 +5,32 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../domain/lawyer_application.dart';
 import 'lawyer_application_controller.dart';
 import 'lawyer_application_status_screen.dart';
 
-class LawyerApplicationScreen extends ConsumerWidget {
+/// What the applicant typed.
+typedef _Entries = ({String license, String council});
+
+class LawyerApplicationScreen extends ConsumerStatefulWidget {
   const LawyerApplicationScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LawyerApplicationScreen> createState() =>
+      _LawyerApplicationScreenState();
+}
+
+class _LawyerApplicationScreenState
+    extends ConsumerState<LawyerApplicationScreen> {
+  /// What was last sent. The form makes room for the check of a submission
+  /// without an answer, and starts with these when nothing had arrived.
+  _Entries? _sent;
+
+  @override
+  Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final state = ref.watch(lawyerApplicationControllerProvider);
-    final account = ref.watch(accountResolutionProvider);
     return EntryPage(
       compactHeader: true,
       title: text.lawyerApplicationTitle,
@@ -36,9 +48,9 @@ class LawyerApplicationScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           OutlinedButton(
-            onPressed: () => ref
-                .read(accountResolutionProvider.notifier)
-                .refreshCurrentAccount(),
+            onPressed: ref
+                .read(lawyerApplicationControllerProvider.notifier)
+                .reload,
             child: Text(text.retry),
           ),
         ] else if (state is ApplicationReady) ...[
@@ -53,7 +65,11 @@ class LawyerApplicationScreen extends ConsumerWidget {
           if (state.application?.status == ApplicationStatus.pending)
             ApplicationStatusCard(application: state.application)
           else
-            _ApplicationForm(key: ObjectKey(account), ready: state),
+            _ApplicationForm(
+              ready: state,
+              entries: _sent,
+              onSend: (entries) => _sent = entries,
+            ),
         ],
         const SizedBox(height: 16),
         TextButton(
@@ -78,8 +94,14 @@ class LawyerApplicationScreen extends ConsumerWidget {
 }
 
 class _ApplicationForm extends ConsumerStatefulWidget {
-  const _ApplicationForm({super.key, required this.ready});
+  const _ApplicationForm({
+    required this.ready,
+    required this.entries,
+    required this.onSend,
+  });
   final ApplicationReady ready;
+  final _Entries? entries;
+  final ValueChanged<_Entries> onSend;
   @override
   ConsumerState<_ApplicationForm> createState() => _ApplicationFormState();
 }
@@ -88,10 +110,10 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   final form = GlobalKey<FormState>();
   bool hasValidated = false;
   late final license = TextEditingController(
-    text: widget.ready.application?.license,
+    text: widget.entries?.license ?? widget.ready.application?.license,
   );
   late final council = TextEditingController(
-    text: widget.ready.application?.barCouncil,
+    text: widget.entries?.council ?? widget.ready.application?.barCouncil,
   );
 
   @override
@@ -199,6 +221,10 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                       hasValidated = true;
                       if (!form.currentState!.validate()) return;
                       FocusScope.of(context).unfocus();
+                      widget.onSend((
+                        license: license.text,
+                        council: council.text,
+                      ));
                       ref
                           .read(lawyerApplicationControllerProvider.notifier)
                           .submit(widget.ready, license.text, council.text);

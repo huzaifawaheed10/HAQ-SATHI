@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,25 @@ void main() {
     );
     expect(failure, isNull);
     expect(calls, 1);
+  });
+
+  test('the phone gives up connecting after 15 seconds', () async {
+    // Without this limit it keeps trying for about two minutes on a weak
+    // signal, and the limit of a request only counts once it is connected.
+    final before = HttpOverrides.current;
+    addTearDown(() => HttpOverrides.global = before);
+    late final Duration? limit;
+    await initializeAppSupabase(
+      url: developmentSupabaseUrl,
+      publishableKey: key,
+      validator: validator,
+      initialize: (_) async {
+        final client = HttpClient();
+        limit = client.connectionTimeout;
+        client.close();
+      },
+    );
+    expect(limit, const Duration(seconds: 15));
   });
 
   test('invalid configuration never invokes initialization', () async {

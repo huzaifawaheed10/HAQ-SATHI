@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../data/supabase_admin_review_repository.dart';
@@ -40,10 +41,7 @@ final class AdminReviewController extends Notifier<AdminReviewState> {
   );
   @override
   AdminReviewState build() {
-    final owner = adminReviewOwner(
-      ref.watch(accountResolutionProvider),
-      ref.watch(authenticationControllerProvider),
-    );
+    final owner = ref.watch(adminOwnerProvider);
     final generation = ++_generation;
     ref.onDispose(() => _generation++);
     if (owner == null) return const AdminReviewFailure();

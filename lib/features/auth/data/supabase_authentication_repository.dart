@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/network/request_limit.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 import '../domain/authentication_failure.dart';
 import '../domain/authentication_repository.dart';
@@ -104,7 +105,9 @@ final class SupabaseAuthenticationRepository
   @override
   Future<AuthenticationIdentity?> restoreSession() async {
     try {
-      final session = await _client.auth.getSession();
+      // Renewing an expired token goes to the server. An answer that comes
+      // after the limit still arrives, as a change of the session.
+      final session = await _client.auth.getSession().timeout(requestLimit);
       if (session == null) return null;
       if (session.isExpired) {
         throw const AuthenticationFailure(
