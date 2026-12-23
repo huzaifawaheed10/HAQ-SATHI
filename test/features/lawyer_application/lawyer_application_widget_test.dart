@@ -297,7 +297,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     await openAccountHome(tester);
-    await tester.ensureVisible(find.text('وکیل کی درخواست'));
+    // Below the first screen here, where the list has not built it yet.
+    await tester.scrollUntilVisible(
+      find.text('وکیل کی درخواست'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('وکیل کی درخواست'));
     await tester.pumpAndSettle();
     expect(

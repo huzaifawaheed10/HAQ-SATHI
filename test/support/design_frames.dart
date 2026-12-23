@@ -1,0 +1,730 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/connectivity/connectivity_status.dart';
+import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
+import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/account/presentation/consent_screen.dart';
+import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
+import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
+import 'package:haqsathi/features/admin/data/supabase_admin_overview_repository.dart';
+import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
+import 'package:haqsathi/features/admin/domain/admin_activity.dart';
+import 'package:haqsathi/features/admin/domain/admin_overview.dart';
+import 'package:haqsathi/features/admin/domain/admin_review.dart';
+import 'package:haqsathi/features/admin/domain/report_moderation.dart';
+import 'package:haqsathi/features/admin/presentation/admin_overview_screen.dart';
+import 'package:haqsathi/features/admin/presentation/admin_reports_screen.dart';
+import 'package:haqsathi/features/admin/presentation/admin_review_screen.dart';
+import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
+import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
+import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
+import 'package:haqsathi/features/auth/presentation/authentication_screen.dart';
+import 'package:haqsathi/features/cases/domain/case_fee.dart';
+import 'package:haqsathi/features/cases/presentation/new_case_screen.dart';
+import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
+import 'package:haqsathi/features/discovery/data/report_repository.dart';
+import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
+import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
+import 'package:haqsathi/features/discovery/presentation/consultation_request_screen.dart';
+import 'package:haqsathi/features/discovery/presentation/lawyer_directory_screen.dart';
+import 'package:haqsathi/features/discovery/presentation/lawyer_portfolio_screen.dart';
+import 'package:haqsathi/features/discovery/presentation/report_lawyer_screen.dart';
+import 'package:haqsathi/features/discovery/presentation/request_sent_screen.dart';
+import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
+import 'package:haqsathi/features/earnings/domain/earnings.dart';
+import 'package:haqsathi/features/earnings/presentation/earnings_screen.dart';
+import 'package:haqsathi/features/emergency/presentation/emergency_guide_screen.dart';
+import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
+import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
+import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
+import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_profile_screen.dart';
+import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
+import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
+import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
+import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
+import 'package:haqsathi/features/profile/presentation/citizen_history_screen.dart';
+import 'package:haqsathi/features/profile/presentation/citizen_profile_screen.dart';
+import 'package:haqsathi/features/rights/data/draft_rights_content_repository.dart';
+import 'package:haqsathi/features/rights/domain/rights_article.dart';
+import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fake_oauth_attempt_store.dart';
+import 'feature_test_harness.dart';
+import 'profile_fakes.dart';
+
+/// One frame of the design file and the screen of the app that stands for it,
+/// filled with synthetic data. Nothing here reaches a backend.
+final class DesignFrame {
+  const DesignFrame(
+    this.name,
+    this.screen, {
+    this.account = eligibleCitizen,
+    this.overrides = _none,
+    this.open,
+  });
+
+  /// Its number and name in docs/PRD.md, section 11.
+  final String name;
+  final Widget screen;
+
+  /// Who is signed in; null shows the screen signed out.
+  final AccountStatus? account;
+  final List<Override> Function() overrides;
+
+  /// Reaches the frame from the screen, for example by opening a sheet.
+  final Future<void> Function(WidgetTester tester)? open;
+
+  static List<Override> _none() => const [];
+
+  /// Shows the frame with its data loaded. The caller sets the size after it.
+  Future<void> pump(
+    WidgetTester tester, {
+    required Locale locale,
+    bool dark = false,
+  }) async {
+    final session = FakeCitizenSession();
+    addTearDown(session.events.close);
+    if (account case final account?) session.status = account;
+    await pumpFeature(
+      tester,
+      screen: screen,
+      locale: locale,
+      dark: dark,
+      overrides: [
+        if (account == null) ...[
+          authenticationRepositoryProvider.overrideWithValue(_SignedOut()),
+          accountStatusRepositoryProvider.overrideWithValue(session),
+          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+        ] else
+          ...signedInOverrides(session),
+        ...overrides(),
+      ],
+    );
+    await settle(tester);
+    await open?.call(tester);
+  }
+}
+
+/// The app's own fonts. Without them every letter is a square, which is wider
+/// than any real one, so texts would wrap where they do not.
+Future<void> loadAppFonts() async {
+  for (final family in ['Inter', 'PlusJakartaSans', 'NotoNastaliqUrdu']) {
+    final font = File('assets/fonts/$family.ttf').readAsBytesSync();
+    await (FontLoader(
+      family,
+    )..addFont(Future.value(ByteData.sublistView(font)))).load();
+  }
+}
+
+final designFrames = <DesignFrame>[
+  const DesignFrame('S01 Sign Up', AuthenticationScreen(), account: null),
+  const DesignFrame(
+    'S02 Consent',
+    ConsentScreen(),
+    account: AccountStatus(
+      role: AccountRole.citizen,
+      isActive: true,
+      lawyerStatus: null,
+      requiredConsentVersion: 'privacy-safety-v1',
+      hasCurrentConsent: false,
+    ),
+  ),
+  DesignFrame(
+    'S03 Lawyer Requests',
+    const LawyerWorkScreen(cases: false),
+    account: _lawyer,
+    overrides: () => [
+      lawyerWorkRepositoryProvider.overrideWithValue(_Work(_requests)),
+      lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
+    ],
+  ),
+  DesignFrame(
+    'S04 Lawyer Cases',
+    const LawyerWorkScreen(cases: true),
+    account: _lawyer,
+    overrides: () => [
+      lawyerWorkRepositoryProvider.overrideWithValue(_Work(_cases)),
+    ],
+  ),
+  DesignFrame(
+    'S05 Earnings',
+    const EarningsScreen(),
+    account: _lawyer,
+    overrides: () => [
+      earningsRepositoryProvider.overrideWithValue(_Earnings()),
+    ],
+  ),
+  DesignFrame(
+    'S06 Lawyer Profile',
+    const LawyerProfileScreen(),
+    account: _lawyer,
+    overrides: () => [
+      lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
+    ],
+  ),
+  DesignFrame(
+    'S07 Ask Rights',
+    const AskRightsScreen(),
+    overrides: () => _rights(online: true),
+    open: (tester) async {
+      await tester.enterText(find.byType(TextField), 'arrest');
+      await settle(tester);
+    },
+  ),
+  DesignFrame(
+    'S08 Emergency Guide',
+    const EmergencyGuideScreen(),
+    overrides: _citizenProfile,
+  ),
+  // The design's list by distance. The app lists by city instead, on the
+  // screen of S14, so this is the same list with free cases only.
+  DesignFrame(
+    'S09 Nearby Lawyers',
+    const LawyerDirectoryScreen(),
+    overrides: () => _directory(_Directory(_lawyers.sublist(0, 1))),
+  ),
+  DesignFrame(
+    'S10 History and Case',
+    const CitizenHistoryScreen(),
+    overrides: () => [
+      citizenHistoryRepositoryProvider.overrideWithValue(_History()),
+    ],
+  ),
+  DesignFrame(
+    'S11 Admin Overview',
+    const AdminOverviewScreen(),
+    account: _admin,
+    overrides: () => _adminData(_figures),
+  ),
+  DesignFrame(
+    'S11 Admin Overview without figures',
+    const AdminOverviewScreen(),
+    account: _admin,
+    overrides: () => _adminData(null),
+  ),
+  DesignFrame(
+    'S12 Licence Review',
+    const AdminReviewScreen(),
+    account: _admin,
+    overrides: () => _adminData(null),
+  ),
+  DesignFrame(
+    'S13 Reports and Content',
+    const AdminReportsScreen(),
+    account: _admin,
+    overrides: () => _adminData(null),
+  ),
+  DesignFrame(
+    'S14 Discover Lawyers',
+    const LawyerDirectoryScreen(),
+    overrides: () => _directory(_Directory(_lawyers)),
+  ),
+  DesignFrame(
+    'S15 Filter Lawyers',
+    const LawyerDirectoryScreen(),
+    overrides: () => _directory(_Directory(_lawyers)),
+    open: (tester) async {
+      await tester.tap(find.byIcon(Icons.tune));
+      await tester.pumpAndSettle();
+    },
+  ),
+  DesignFrame(
+    'S16 Profile and Settings',
+    const CitizenProfileScreen(),
+    overrides: _citizenProfile,
+  ),
+  DesignFrame(
+    'S17 Lawyer Portfolio',
+    const LawyerPortfolioScreen(lawyerId: 'l1'),
+    overrides: () => _directory(_Directory(_lawyers)),
+  ),
+  DesignFrame(
+    'S18 Send Request',
+    const ConsultationRequestScreen(lawyerId: 'l1', lawyerName: _lawyerName),
+    overrides: () => [
+      ..._directory(_Directory(_lawyers)),
+      consultationRepositoryProvider.overrideWithValue(_Consultation()),
+    ],
+  ),
+  const DesignFrame('S19 New Case', NewCaseScreen(), account: _lawyer),
+  DesignFrame(
+    'S20 Report Lawyer',
+    const ReportLawyerScreen(lawyerId: 'l1'),
+    overrides: () => [
+      ..._directory(_Directory(_lawyers)),
+      reportAttemptStoreProvider.overrideWithValue(_NoReportAttempt()),
+    ],
+  ),
+  DesignFrame(
+    'S21 Empty State',
+    const LawyerWorkScreen(cases: false),
+    account: _lawyer,
+    overrides: () => [
+      lawyerWorkRepositoryProvider.overrideWithValue(_Work(const [])),
+      lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
+    ],
+  ),
+  DesignFrame(
+    'S22 Offline Mode',
+    const AskRightsScreen(),
+    overrides: () => _rights(online: false),
+  ),
+  DesignFrame(
+    'S23 Loading',
+    const LawyerDirectoryScreen(),
+    overrides: () => _directory(_Directory(null)),
+  ),
+  DesignFrame(
+    'S24 Location Off',
+    const LawyerDirectoryScreen(),
+    overrides: () => _directory(_Directory(const [])),
+  ),
+  const DesignFrame(
+    'S25 Request Sent',
+    RequestSentScreen(lawyerName: _lawyerName, purpose: 'legal_issue'),
+  ),
+];
+
+const _lawyerName = 'Adv. Synthetic Mahmood Khan';
+const _situation =
+    'Police detained my brother without showing a warrant. '
+    'We need urgent advice about bail and where he is held.';
+final _now = DateTime.now();
+
+const _lawyer = AccountStatus(
+  role: AccountRole.lawyer,
+  isActive: true,
+  lawyerStatus: LawyerApplicationStatus.verified,
+  requiredConsentVersion: 'privacy-safety-v1',
+  hasCurrentConsent: true,
+);
+const _admin = AccountStatus(
+  role: AccountRole.admin,
+  isActive: true,
+  lawyerStatus: null,
+  requiredConsentVersion: 'privacy-safety-v1',
+  hasCurrentConsent: true,
+);
+
+final class _SignedOut implements AuthenticationRepository {
+  @override
+  Stream<AuthenticationEvent> get changes => const Stream.empty();
+
+  @override
+  Future<AuthenticationIdentity?> restoreSession() async => null;
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+final _requests = [
+  LawyerWorkItem(
+    id: 'r1',
+    title: 'emergency',
+    status: 'sent',
+    body: _situation,
+    createdAt: _now,
+    articles: const ['10', '14'],
+  ),
+  LawyerWorkItem(
+    id: 'r2',
+    title: 'legal_issue',
+    status: 'sent',
+    body: 'My landlord has kept the deposit.',
+    createdAt: _now.subtract(const Duration(days: 1)),
+  ),
+];
+
+final _cases = [
+  LawyerWorkItem(
+    id: 'c1',
+    title: 'State vs Synthetic Khan, bail hearing',
+    status: 'hearing',
+    clientName: 'Synthetic Afridi',
+    court: 'District Court Peshawar',
+    hearingAt: _now.add(const Duration(days: 5)),
+    feePaisa: 500000,
+    feeStatus: FeeStatus.unpaid,
+  ),
+  LawyerWorkItem(
+    id: 'c2',
+    title: '2 shops: shared property case',
+    status: 'evidence',
+    hasShare: true,
+    clientName: 'Synthetic Noor & Co.',
+    court: 'High Court',
+    hearingAt: _now.add(const Duration(days: 9)),
+    feePaisa: 1200000,
+    feeStatus: FeeStatus.paid,
+  ),
+  const LawyerWorkItem(
+    id: 'c3',
+    title: 'Finished rent case',
+    status: 'closed',
+    clientName: 'Synthetic Gul',
+    court: 'Rent Controller, D.I.K.',
+    feeStatus: FeeStatus.free,
+  ),
+];
+
+class _Work implements LawyerWorkRepository {
+  _Work(this.items);
+  final List<LawyerWorkItem> items;
+
+  @override
+  Future<List<LawyerWorkItem>> load(
+    String owner, {
+    required bool cases,
+  }) async => items;
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _LawyerProfile implements LawyerProfileRepository {
+  @override
+  Future<LawyerProfile> load(String owner) async => const LawyerProfile(
+    displayName: _lawyerName,
+    verifiedLicense: '2018-1123',
+    // Typed once, so it stays Urdu in the English app.
+    barCouncil: 'خیبر پختونخوا بار کونسل',
+    available: true,
+    acceptsProBono: true,
+    experienceYears: 8,
+    consultationFeePaisa: 250000,
+    city: 'Peshawar',
+    bio: 'Criminal defence and family law. Synthetic text for a layout check.',
+    officeAddress: '4-B, Synthetic Plaza, University Road',
+    officeHours: 'Mon-Fri, 10 AM to 5 PM',
+    phone: '0300-0000000',
+    emergencyPhone: '0300-0000001',
+    hasOfficePin: true,
+    languages: ['en', 'ur'],
+    courts: ['District Court Peshawar', 'Peshawar High Court'],
+    practiceAreaIds: [1, 2],
+    practiceAreas: [
+      LawyerPracticeArea(1, 'Criminal law', 'فوجداری قانون'),
+      LawyerPracticeArea(2, 'Family law', 'خاندانی قانون'),
+    ],
+    education: 'LLB, Synthetic University',
+    caseHighlights: 'Synthetic highlight for a layout check.',
+  );
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _Earnings implements EarningsRepository {
+  @override
+  Future<EarningsSummary> summary(
+    String lawyerId,
+    EarningsPeriod period,
+  ) async => const EarningsSummary(
+    entries: [
+      FeeEntry(
+        caseId: 'c1',
+        title: 'State vs Synthetic Khan, bail hearing',
+        clientName: 'Synthetic Afridi',
+        amountPaisa: 1200000,
+        status: FeeStatus.unpaid,
+      ),
+      FeeEntry(
+        caseId: 'c2',
+        title: '2 shops: shared property case',
+        clientName: 'Synthetic Noor & Co.',
+        amountPaisa: 500000,
+        status: FeeStatus.unpaid,
+        shared: true,
+      ),
+      FeeEntry(
+        caseId: 'c3',
+        title: 'Estate of Synthetic Gul',
+        clientName: 'Synthetic Gul',
+        amountPaisa: 4500000,
+        status: FeeStatus.paid,
+      ),
+      FeeEntry(
+        caseId: 'c4',
+        title: 'Free advice case',
+        clientName: 'Synthetic Bibi',
+        amountPaisa: 0,
+        status: FeeStatus.free,
+      ),
+    ],
+  );
+}
+
+List<Override> _rights({required bool online}) => [
+  rightsContentRepositoryProvider.overrideWithValue(_Rights()),
+  onlineStatusProvider.overrideWith((ref) => Stream.value(online)),
+];
+
+class _Rights implements RightsContentRepository {
+  @override
+  Future<List<RightsArticle>> articles() async => const [
+    RightsArticle(
+      no: '10',
+      title: 'Synthetic title about arrest and detention',
+      category: 'police',
+      keywords: ['arrest', 'police'],
+      simpleEn: 'Synthetic summary for a layout check. It is not legal text.',
+      simpleUr: 'لے آؤٹ کی جانچ کے لیے مصنوعی خلاصہ۔ یہ قانونی متن نہیں۔',
+    ),
+    RightsArticle(
+      no: '14',
+      title: 'Synthetic title about privacy and dignity',
+      category: 'police',
+      keywords: ['privacy'],
+      simpleEn: 'Another synthetic summary for a layout check.',
+      simpleUr: 'لے آؤٹ کی جانچ کے لیے ایک اور مصنوعی خلاصہ۔',
+    ),
+  ];
+}
+
+List<Override> _citizenProfile() => [
+  citizenProfileRepositoryProvider.overrideWithValue(
+    FakeProfiles()
+      ..first = const CitizenProfile(
+        displayName: 'Synthetic Afridi',
+        city: 'Peshawar',
+        phone: '0300-0000000',
+        emergencyPhone: '0300-0000001',
+        linkedProvider: AuthenticationProvider.google,
+      ),
+  ),
+];
+
+List<Override> _directory(_Directory directory) => [
+  ..._citizenProfile(),
+  lawyerDirectoryRepositoryProvider.overrideWithValue(directory),
+  lawyerPortfolioRepositoryProvider.overrideWithValue(directory),
+];
+
+const _categories = [
+  PracticeCategory(id: 1, nameEn: 'Criminal', nameUr: 'فوجداری'),
+  PracticeCategory(id: 2, nameEn: 'Family', nameUr: 'خاندانی'),
+  PracticeCategory(id: 3, nameEn: 'Property', nameUr: 'جائیداد'),
+];
+
+const _lawyers = [
+  DirectoryLawyer(
+    id: 'l1',
+    name: _lawyerName,
+    city: 'Peshawar',
+    experienceYears: 8,
+    feePaisa: 250000,
+    proBono: true,
+    categories: _categories,
+    languages: ['en', 'ur'],
+  ),
+  DirectoryLawyer(
+    id: 'l2',
+    name: 'Adv. Synthetic Yousafzai',
+    city: 'Peshawar',
+    experienceYears: 1,
+    feePaisa: 0,
+    proBono: false,
+    categories: [PracticeCategory(id: 2, nameEn: 'Family', nameUr: 'خاندانی')],
+    languages: ['ur'],
+  ),
+];
+
+class _Directory
+    implements LawyerDirectoryRepository, LawyerPortfolioRepository {
+  _Directory(this.lawyers);
+
+  /// Null keeps the search loading.
+  final List<DirectoryLawyer>? lawyers;
+
+  @override
+  Future<DirectoryPage> search(String userId, DirectoryQuery query) {
+    if (lawyers case final lawyers?) {
+      return Future.value(
+        DirectoryPage(
+          lawyers: lawyers,
+          categories: lawyers.isEmpty ? const [] : _categories,
+          hasMore: lawyers.length > 1,
+        ),
+      );
+    }
+    return Completer<DirectoryPage>().future;
+  }
+
+  @override
+  Future<LawyerPortfolio?> loadPortfolio(
+    String userId,
+    String lawyerId,
+  ) async => const LawyerPortfolio(
+    summary: DirectoryLawyer(
+      id: 'l1',
+      name: _lawyerName,
+      city: 'Peshawar',
+      experienceYears: 8,
+      feePaisa: 250000,
+      proBono: true,
+      categories: _categories,
+      languages: ['en', 'ur'],
+    ),
+    courts: ['District Court Peshawar', 'Peshawar High Court'],
+    bio: 'Criminal defence and family law. Synthetic text for a layout check.',
+    education: 'LLB, Synthetic University',
+    caseHighlights: 'Synthetic highlight for a layout check.',
+    officeAddress: '4-B, Synthetic Plaza, University Road',
+    officeHours: '10 AM to 5 PM, Mon-Fri',
+    officePin: (latitude: 34, longitude: 71.5),
+  );
+}
+
+class _Consultation implements ConsultationRepository {
+  @override
+  Future<String?> attempt(String owner, String lawyer) async => null;
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _NoReportAttempt extends ReportAttemptStore {
+  @override
+  Future<String?> read(String owner, String lawyer) async => null;
+}
+
+class _History implements CitizenHistoryRepository {
+  @override
+  Future<CitizenHistory> load(String owner) async => CitizenHistory(
+    [
+      SavedQuestion(
+        'What are my rights if the police stop me at night?',
+        askedAt: _now.subtract(const Duration(days: 21)),
+        articleNos: const ['10', '14'],
+      ),
+    ],
+    [
+      SentRequest(
+        'Police detained my brother without a warrant.',
+        'accepted',
+        purpose: 'legal_issue',
+        sentAt: _now.subtract(const Duration(days: 20)),
+      ),
+      SentRequest(
+        'Advice about a rent deposit.',
+        'sent',
+        purpose: 'consultation',
+        sentAt: _now.subtract(const Duration(days: 1)),
+      ),
+    ],
+    [
+      SharedCase(
+        title: 'State vs Synthetic Khan, bail hearing',
+        court: 'District Court Peshawar',
+        stage: 'hearing',
+        progressPercent: 33,
+        hearingAt: _now.add(const Duration(days: 5)),
+        updates: [
+          CaseUpdate(
+            'Adjourned. Bring a copy of the FIR.',
+            postedAt: _now.subtract(const Duration(days: 2)),
+          ),
+        ],
+      ),
+    ],
+  );
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+const _figures = AdminOverviewCounts(
+  openReports: 1,
+  verifiedLawyers: 18,
+  lawyersByCity: [
+    (city: 'Peshawar', lawyers: 9),
+    (city: 'Islamabad', lawyers: 5),
+    (city: null, lawyers: 4),
+  ],
+  questionsAsked: 318,
+  questionsThisWeek: 47,
+  requestsByStatus: {
+    RequestStatus.sent: 24,
+    RequestStatus.accepted: 61,
+    RequestStatus.declined: 9,
+    RequestStatus.cancelled: 2,
+  },
+);
+
+List<Override> _adminData(AdminOverviewCounts? figures) {
+  final data = _Admin(figures);
+  return [
+    adminOverviewRepositoryProvider.overrideWithValue(data),
+    adminReviewRepositoryProvider.overrideWithValue(data),
+    adminActivityRepositoryProvider.overrideWithValue(data),
+    reportModerationRepositoryProvider.overrideWithValue(data),
+  ];
+}
+
+class _Admin
+    implements
+        AdminOverviewRepository,
+        AdminReviewRepository,
+        AdminActivityRepository,
+        ReportModerationRepository {
+  _Admin(this.figures);
+  final AdminOverviewCounts? figures;
+
+  @override
+  Future<AdminOverviewCounts?> counts(String adminId) async => figures;
+
+  @override
+  Future<List<PendingApplication>> pending(String userId) async => [
+    PendingApplication(
+      id: 'a1',
+      license: '2018-1123',
+      council: 'Khyber Pakhtunkhwa Bar Council',
+      city: 'Peshawar',
+      submittedAt: _now.subtract(const Duration(days: 3)),
+    ),
+  ];
+
+  @override
+  Future<List<AuditEvent>> recent(String adminId) async => [
+    AuditEvent(
+      id: 'e1',
+      action: 'report_dismissed',
+      targetType: 'report',
+      occurredAt: _now.subtract(const Duration(hours: 2)),
+      reason: 'Synthetic reason for a layout check',
+    ),
+    AuditEvent(
+      id: 'e2',
+      action: 'lawyer_application_approve',
+      targetType: 'lawyer',
+      occurredAt: _now.subtract(const Duration(days: 1)),
+    ),
+  ];
+
+  @override
+  Future<List<ModerationReport>> reports(String adminId) async => [
+    ModerationReport(
+      id: 'p1',
+      lawyerName: _lawyerName,
+      reason: 'Fee dispute',
+      details: 'Asked for extra payment outside the agreed consultation fee.',
+      status: ReportStatus.open,
+      reportedAt: _now.subtract(const Duration(days: 1)),
+    ),
+    ModerationReport(
+      id: 'p2',
+      lawyerName: 'Adv. Synthetic Yousafzai',
+      reason: 'Rude behaviour',
+      status: ReportStatus.dismissed,
+      reportedAt: _now.subtract(const Duration(days: 4)),
+    ),
+  ];
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}

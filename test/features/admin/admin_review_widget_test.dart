@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
@@ -100,7 +101,7 @@ void main() {
     await tester.tap(find.text('وکیل کی تصدیق'));
     await tester.pumpAndSettle();
     final target = find.textContaining('ABC');
-    expect(find.text('شہر: Synthetic City'), findsOneWidget);
+    expect(find.text('شہر: ${isolated('Synthetic City')}'), findsOneWidget);
     expect(Directionality.of(tester.element(target)), TextDirection.rtl);
     expect(Theme.of(tester.element(target)).brightness, Brightness.dark);
     await tester.ensureVisible(find.text('وجہ کے ساتھ مسترد کریں'));

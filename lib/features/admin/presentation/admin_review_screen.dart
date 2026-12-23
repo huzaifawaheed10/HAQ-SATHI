@@ -7,6 +7,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../domain/admin_review.dart';
@@ -19,6 +20,8 @@ class AdminReviewScreen extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     final state = ref.watch(adminReviewControllerProvider);
     final ur = Localizations.localeOf(context).languageCode == 'ur';
+    // What the applicant entered, in its own order after an Urdu label.
+    String own(String value) => ur ? isolated(value) : value;
     // The design's title for this screen (frame S12). The Account page link
     // keeps its own label, adminReviewTitle.
     final title = ur ? 'وکیل کی تصدیق' : 'Verify Advocate';
@@ -60,10 +63,10 @@ class AdminReviewScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
-                  Text('${text.applicationLicense}: ${item.license}'),
-                  Text('${text.applicationCouncil}: ${item.council}'),
-                  if (item.city?.trim().isNotEmpty == true)
-                    Text('${text.adminReviewCity}: ${item.city}'),
+                  Text('${text.applicationLicense}: ${own(item.license)}'),
+                  Text('${text.applicationCouncil}: ${own(item.council)}'),
+                  if (item.city case final city? when city.trim().isNotEmpty)
+                    Text('${text.adminReviewCity}: ${own(city)}'),
                   Text(
                     '${text.adminReviewSubmitted}: ${DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.submittedAt.toLocal())}',
                   ),

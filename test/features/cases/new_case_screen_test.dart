@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/cases/data/lawyer_case_repository.dart';
 import 'package:haqsathi/features/cases/domain/lawyer_case_draft.dart';
@@ -594,9 +595,11 @@ void main() {
       expect(list.loads, 2);
       expect(platformCalls, isNot(contains('SystemNavigator.pop')));
       // The reloaded list shows the new case's card and its hearing.
-      expect(find.text('State vs Khan'), findsNWidgets(2));
+      expect(find.text(isolated('State vs Khan')), findsNWidgets(2));
       expect(
-        find.text('Hamza Tariq · Peshawar District Court'),
+        find.text(
+          '${isolated('Hamza Tariq')} · ${isolated('Peshawar District Court')}',
+        ),
         findsOneWidget,
       );
       expect(find.text('Stage: Filed (1 of 6)'), findsOneWidget);

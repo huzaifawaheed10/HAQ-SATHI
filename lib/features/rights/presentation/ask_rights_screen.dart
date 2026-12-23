@@ -184,9 +184,11 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
         TextField(
           controller: _search,
           decoration: InputDecoration(
-            labelText: ur
-                ? 'صورتحال یا آرٹیکل تلاش کریں'
-                : 'Search situation or article',
+            label: FieldLabel(
+              ur
+                  ? 'صورتحال یا آرٹیکل تلاش کریں'
+                  : 'Search situation or article',
+            ),
             prefixIcon: const Icon(Icons.search),
             border: const OutlineInputBorder(),
           ),

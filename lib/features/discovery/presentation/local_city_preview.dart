@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 typedef LocalCityResult = ({int id, String en, String ur, bool ambiguous});
@@ -77,6 +78,7 @@ class _LocalCityPreviewState extends ConsumerState<LocalCityPreview> {
     final found = candidate;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
       children: [
         Text(
           text.localCityTitle,
@@ -87,7 +89,7 @@ class _LocalCityPreviewState extends ConsumerState<LocalCityPreview> {
           controller: name,
           maxLength: 120,
           decoration: InputDecoration(
-            labelText: text.localCityInput,
+            label: FieldLabel(text.localCityInput),
             border: const OutlineInputBorder(),
           ),
           onChanged: (_) {

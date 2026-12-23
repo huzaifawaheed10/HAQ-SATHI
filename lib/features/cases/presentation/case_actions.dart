@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
@@ -42,7 +43,7 @@ String markPaidLabel(bool ur) => _pick(ur, 'Mark Paid', 'ادائیگی درج �
 /// one piece; without it the day is drawn on the other side of the month.
 String caseDateLabel(DateTime value, bool ur) {
   final date = DateFormat('d MMM yyyy, h:mm a').format(value.toLocal());
-  return ur ? '\u2066$date\u2069' : date;
+  return ur ? isolated(date) : date;
 }
 
 final unconfirmedCaseUpdatesProvider =
@@ -748,11 +749,6 @@ final _savedUpdatesProvider = FutureProvider.autoDispose
       retry: (_, _) => null,
     );
 
-/// Keeps every line of [text] in its own reading direction: English in the
-/// Urdu app, or Urdu in the English one, keeps its word order.
-String _isolateLines(String text) =>
-    '\u2068${text.replaceAll('\n', '\u2069\n\u2068')}\u2069';
-
 /// Lists the saved updates of a case, newest first.
 class _SavedUpdatesSheet extends ConsumerWidget {
   const _SavedUpdatesSheet({
@@ -811,7 +807,7 @@ class _SavedUpdatesSheet extends ConsumerWidget {
           for (final update in updates) ...[
             const Divider(),
             Text(caseDateLabel(update.postedAt, ur), style: muted),
-            Text(_isolateLines(update.body)),
+            Text(isolatedLines(update.body)),
           ],
           if (updates.length == listedCaseUpdates) ...[
             const Divider(),

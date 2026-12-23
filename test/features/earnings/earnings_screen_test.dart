@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/cases/data/case_progress_repository.dart';
 import 'package:haqsathi/features/cases/domain/case_fee.dart';
 import 'package:haqsathi/features/cases/domain/case_progress.dart';
@@ -120,7 +121,7 @@ void main() {
     expect(find.text('Rs. 12,000'), findsWidgets);
     // Completed means paid or free: one paid and one free of three cases.
     expect(find.text('2 / 3'), findsOneWidget);
-    expect(find.text('Sara Khan'), findsOneWidget);
+    expect(find.text(isolated('Sara Khan')), findsOneWidget);
     expect(find.text('Free cases'), findsOneWidget);
     // Done / pending / free bar: completed includes the free case.
     expect(find.text('Completed 2'), findsOneWidget);
@@ -224,8 +225,8 @@ void main() {
     );
     await start(tester);
 
-    expect(find.text('Sara Khan'), findsNWidgets(2));
-    expect(find.text('Synthetic unpaid case'), findsOneWidget);
-    expect(find.text('Synthetic second case'), findsOneWidget);
+    expect(find.text(isolated('Sara Khan')), findsNWidgets(2));
+    expect(find.text(isolated('Synthetic unpaid case')), findsOneWidget);
+    expect(find.text(isolated('Synthetic second case')), findsOneWidget);
   });
 }

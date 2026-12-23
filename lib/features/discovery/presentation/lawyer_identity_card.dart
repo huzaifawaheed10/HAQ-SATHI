@@ -100,6 +100,31 @@ String? _firstNonEmpty(String? first, String? second) {
   return null;
 }
 
+/// The number in front of a "What happens next" step.
+class StepNumber extends StatelessWidget {
+  const StepNumber(this.number, {super.key});
+  final int number;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 24,
+    height: 24,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: DiscoveryStyle.mint(context),
+      shape: BoxShape.circle,
+    ),
+    child: Text(
+      '$number',
+      style: TextStyle(
+        color: DiscoveryStyle.green(context),
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
 /// Numbered "What happens next" steps (design frames S18 and S20). Steps in
 /// [notConnected] follow the others with the shared "Not connected yet" note,
 /// because the app cannot do them yet.
@@ -139,23 +164,7 @@ class NextStepsCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 24,
-                  height: 24,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: DiscoveryStyle.mint(context),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    '${index + 1}',
-                    style: TextStyle(
-                      color: DiscoveryStyle.green(context),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
+                StepNumber(index + 1),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

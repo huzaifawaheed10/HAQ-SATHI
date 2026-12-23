@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
@@ -108,7 +109,7 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              for (final step in _immediateSteps) Text('• $step'),
+              const _EnglishList(_immediateSteps),
             ],
           ),
         ),
@@ -122,7 +123,7 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              for (final item in _recordItems) Text('• $item'),
+              const _EnglishList(_recordItems),
             ],
           ),
         ),
@@ -162,7 +163,9 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            '${ur ? 'ایمرجنسی رابطہ' : 'Emergency contact'}: $phone',
+                            ur
+                                ? 'ایمرجنسی رابطہ: ${isolated(phone)}'
+                                : 'Emergency contact: $phone',
                           ),
                           const SizedBox(height: 8),
                           FilledButton(
@@ -246,4 +249,23 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
       ],
     );
   }
+}
+
+/// The steps are in English until their Urdu text has been reviewed, so they
+/// read from left to right in both languages, as the consent text does.
+class _EnglishList extends StatelessWidget {
+  const _EnglishList(this.items);
+  final List<String> items;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [for (final item in items) Text('• $item')],
+      ),
+    ),
+  );
 }

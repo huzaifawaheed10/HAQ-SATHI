@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
@@ -251,7 +252,7 @@ void main() {
       await start(tester);
 
       final card = find.ancestor(
-        of: find.text('Synthetic shared case'),
+        of: find.text(isolated('Synthetic shared case')),
         matching: find.byType(EntryCard),
       );
       expect(
@@ -262,7 +263,7 @@ void main() {
             text.data,
         ],
         [
-          'Synthetic shared case',
+          isolated('Synthetic shared case'),
           'Stage: Filed (1 of 6)',
           'Stage-based progress: 17%',
           'Shared with the client. Changes are not available yet.',

@@ -60,6 +60,9 @@ class HaqOfflineBanner extends StatelessWidget {
 
   final String? message;
 
+  /// The notice is cream in both themes, so its letters are dark in both.
+  static const _ink = Color(0xFF8A5A00);
+
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
@@ -73,7 +76,7 @@ class HaqOfflineBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_outlined, color: Color(0xFF8A5A00)),
+          const Icon(Icons.cloud_off_outlined, color: _ink),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -81,6 +84,7 @@ class HaqOfflineBanner extends StatelessWidget {
                   (ur
                       ? 'آپ آف لائن ہیں۔ وکیل تلاش کرنے کے لیے انٹرنیٹ چاہیے۔'
                       : 'You are offline. Lawyer search needs internet.'),
+              style: const TextStyle(color: _ink),
             ),
           ),
         ],

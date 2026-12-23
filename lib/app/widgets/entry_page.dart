@@ -76,15 +76,9 @@ class EntryPage extends ConsumerWidget {
       shape: Border(bottom: BorderSide(color: p.line)),
       title: const EntryBrandWordmark(),
       actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: Center(
-            child: EntryLanguagePill(
-              urdu: urdu,
-              onSelect: (code) =>
-                  ref.read(appLocaleProvider.notifier).select(code),
-            ),
-          ),
+        EntryLanguagePill(
+          urdu: urdu,
+          onSelect: (code) => ref.read(appLocaleProvider.notifier).select(code),
         ),
       ],
     );
@@ -149,6 +143,20 @@ class EntryPage extends ConsumerWidget {
                 ],
               ),
       );
+}
+
+/// The label of a field. It shrinks to fit where `labelText` would end in
+/// dots, as on a narrow phone with large text.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(text),
+  );
 }
 
 class EntryCard extends StatelessWidget {

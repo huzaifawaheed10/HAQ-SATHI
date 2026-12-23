@@ -48,6 +48,7 @@ Future<void> pumpFeature(
   required Widget screen,
   required List<Override> overrides,
   Locale locale = const Locale('en'),
+  bool dark = false,
 }) async {
   // Tall surface so long lazy lists build their lower content for finders.
   tester.view.physicalSize = const Size(1080, 3200);
@@ -72,7 +73,7 @@ Future<void> pumpFeature(
     ProviderScope(
       overrides: overrides,
       child: MaterialApp.router(
-        theme: AppTheme.light,
+        theme: dark ? AppTheme.dark : AppTheme.light,
         locale: locale,
         routerConfig: router,
         localizationsDelegates: AppLocalizations.localizationsDelegates,

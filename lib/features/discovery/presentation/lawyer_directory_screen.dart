@@ -181,7 +181,9 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
                   _search(query.categoryId);
                 },
                 decoration: InputDecoration(
-                  labelText: text.directorySearch,
+                  // Not in the design, and it pushed the filter button down.
+                  counterText: '',
+                  label: FieldLabel(text.directorySearch),
                   prefixIcon: const Icon(Icons.search),
                   border: const OutlineInputBorder(),
                 ),
@@ -229,6 +231,7 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
           const _LoadingNote(),
         ] else if (state.hasError) ...[
           EntryCard(child: Text(text.directoryError)),
+          const SizedBox(height: 8),
           OutlinedButton(
             onPressed: () => ref.invalidate(provider),
             child: Text(text.retry),
@@ -239,6 +242,7 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
               text.directoryCategories,
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               runSpacing: 4,
@@ -262,11 +266,15 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
             text.directoryAvailable,
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          if (page.lawyers.isEmpty) EntryCard(child: Text(text.directoryEmpty)),
+          if (page.lawyers.isEmpty) ...[
+            const SizedBox(height: 8),
+            EntryCard(child: Text(text.directoryEmpty)),
+          ],
           for (final lawyer in page.lawyers) ...[
             const SizedBox(height: 8),
             _LawyerCard(lawyer: lawyer),
           ],
+          if (query.offset > 0 || page.hasMore) const SizedBox(height: 8),
           if (query.offset > 0)
             OutlinedButton(
               onPressed: () => _page(query.offset - directoryPageSize),
@@ -506,13 +514,15 @@ class _DirectoryFiltersState extends State<_DirectoryFilters> {
                     border: const OutlineInputBorder(),
                   ),
                 ),
+                const SizedBox(height: 8),
                 const LocalCityPreview(),
+                const SizedBox(height: 12),
                 TextFormField(
                   controller: fee,
                   maxLength: 9,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: text.directoryMaximumFee,
+                    label: FieldLabel(text.directoryMaximumFee),
                     border: const OutlineInputBorder(),
                     errorMaxLines: 3,
                   ),
@@ -524,7 +534,9 @@ class _DirectoryFiltersState extends State<_DirectoryFilters> {
                       : text.directoryInvalidFee,
                 ),
                 if (widget.categories.isNotEmpty) ...[
+                  const SizedBox(height: 8),
                   Text(text.directoryCategories),
+                  const SizedBox(height: 4),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -547,10 +559,12 @@ class _DirectoryFiltersState extends State<_DirectoryFilters> {
                     ],
                   ),
                 ],
+                const SizedBox(height: 8),
                 Text(
                   text.directoryLanguages,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
+                const SizedBox(height: 4),
                 Wrap(
                   spacing: 8,
                   children: [
@@ -670,7 +684,7 @@ class _LawyerCard extends StatelessWidget {
           Text(text.directoryFee(money)),
           if (lawyer.proBono)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.symmetric(vertical: 6),
               child: DiscoveryStyle.badge(context, text.directoryProBono),
             ),
           if (lawyer.languages.isNotEmpty)
