@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/leave_scope.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 /// Destinations without implemented routes are shown disabled, never fabricated.
@@ -19,10 +21,13 @@ class CitizenDiscoveryNavigation extends StatelessWidget {
       // passed and the selected look is removed below.
       selectedIndex: selectedIndex ?? 0,
       onDestinationSelected: (index) {
-        if (index == 0) context.go(citizenRightsPath);
-        if (index == 1) context.go(citizenEmergencyPath);
-        if (index == 2) context.go(lawyerDirectoryPath);
-        if (index == 3) context.go(citizenHistoryPath);
+        final path = switch (index) {
+          0 => citizenRightsPath,
+          1 => citizenEmergencyPath,
+          2 => lawyerDirectoryPath,
+          _ => citizenHistoryPath,
+        };
+        unawaited(LeaveScope.openTab(context, path));
       },
       destinations: [
         NavigationDestination(

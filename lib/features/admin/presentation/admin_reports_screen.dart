@@ -8,6 +8,7 @@ import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -69,6 +70,8 @@ class AdminReportsScreen extends ConsumerWidget {
       title: title,
       compactHeader: true,
       brandedAppBar: true,
+      // The design shows no arrow here; the link below also leads back.
+      showBackButton: false,
       header: EntryScreenHeader.neutral(title: title, pill: null),
       children: [
         body,
@@ -103,7 +106,8 @@ class AdminReportsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         TextButton(
-          onPressed: () => context.go(adminOverviewPath),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go(adminOverviewPath),
           child: Text(ur ? 'ایڈمن اوورویو' : 'Admin Overview'),
         ),
       ],
@@ -207,6 +211,8 @@ class _ReportTile extends StatelessWidget {
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
+        // A drag closes a sheet without asking, and the reason would be lost.
+        enableDrag: false,
         builder: (_) => _ReportSheet(report: report, ur: ur),
       ),
       child: EntryCard(
@@ -450,100 +456,116 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
     final tooLong =
         _reason.text.trim().runes.length > reportResolutionReasonMaxLength;
     return PopScope<Object?>(
-      // An action on its way keeps the sheet open, so its answer is seen.
-      canPop: !_step.isWaiting,
       onPopInvokedWithResult: (didPop, _) {
         // Leaving without a check: the reloaded list shows the real state.
         if (didPop && _step.mustCheck) _reload();
       },
-      child: SafeArea(
-        child: SingleChildScrollView(
-          // Room for the keyboard, so the actions can be scrolled above it.
-          padding: EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            20 + MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _ReportHeading(report: report, ur: ur),
-              const SizedBox(height: 8),
-              Text(ur ? 'وجہ' : 'Reason', style: theme.textTheme.labelLarge),
-              const SizedBox(height: 4),
-              Text(report.reason),
-              if (report.details case final details?) ...[
+      child: UnsavedEntries(
+        hasEntries: () =>
+            _open && _step.isOpen && _reason.text.trim().isNotEmpty,
+        busy: _step.isWaiting,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            // Room for the keyboard, so the actions can be scrolled above it.
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              20 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ReportHeading(report: report, ur: ur),
                 const SizedBox(height: 8),
-                Text(
-                  ur ? 'تفصیل' : 'Details',
-                  style: theme.textTheme.labelLarge,
-                ),
+                Text(ur ? 'وجہ' : 'Reason', style: theme.textTheme.labelLarge),
                 const SizedBox(height: 4),
-                Text(isolatedLines(details)),
-              ],
-              const SizedBox(height: 16),
-              if (_open)
-                TextField(
-                  controller: _reason,
-                  enabled: _step.isOpen,
-                  minLines: 2,
-                  maxLines: 4,
-                  maxLength: reportResolutionReasonMaxLength,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: ur
-                        ? 'اس کارروائی کی وجہ'
-                        : 'Reason for this action',
-                    errorText: tooLong
-                        ? (ur
-                              ? 'وجہ $reportResolutionReasonMaxLength حروف کے اندر رکھیں۔'
-                              : 'Keep the reason within $reportResolutionReasonMaxLength characters.')
-                        : null,
-                    border: const OutlineInputBorder(),
+                Text(report.reason),
+                if (report.details case final details?) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    ur ? 'تفصیل' : 'Details',
+                    style: theme.textTheme.labelLarge,
                   ),
+                  const SizedBox(height: 4),
+                  Text(isolatedLines(details)),
+                ],
+                const SizedBox(height: 16),
+                if (_open)
+                  TextField(
+                    controller: _reason,
+                    enabled: _step.isOpen,
+                    minLines: 2,
+                    maxLines: 4,
+                    maxLength: reportResolutionReasonMaxLength,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      labelText: ur
+                          ? 'اس کارروائی کی وجہ'
+                          : 'Reason for this action',
+                      errorText: tooLong
+                          ? (ur
+                                ? 'وجہ $reportResolutionReasonMaxLength حروف کے اندر رکھیں۔'
+                                : 'Keep the reason within $reportResolutionReasonMaxLength characters.')
+                          : null,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                if (_step.isWaiting) ...[
+                  const SizedBox(height: 8),
+                  const LinearProgressIndicator(),
+                ],
+                if (_notice() case final notice?) ...[
+                  const SizedBox(height: 8),
+                  notice,
+                ],
+                if (_open) ...[
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    style: _suspendStyle,
+                    onPressed: _canAct
+                        ? () => _act(ReportDecision.suspend)
+                        : null,
+                    child: Text(ur ? 'وکیل معطل کریں' : 'Suspend Lawyer'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: _canAct
+                        ? () => _act(ReportDecision.dismiss)
+                        : null,
+                    child: Text(ur ? 'خارج کریں' : 'Dismiss'),
+                  ),
+                ] else if (_step == ActionStep.overtaken) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(
+                      ur ? 'رپورٹس پر واپس جائیں' : 'Back to reports',
+                    ),
+                  ),
+                ] else
+                  Text(
+                    ur ? 'یہ رپورٹ بند ہو چکی ہے۔' : 'This report is closed.',
+                  ),
+                const SizedBox(height: 12),
+                Text(
+                  ur
+                      ? 'ہر کارروائی آڈٹ لاگ میں شامل ہوتی ہے۔'
+                      : 'Every action is added to the audit log.',
+                  style: theme.textTheme.bodySmall,
                 ),
-              if (_step.isWaiting) ...[
-                const SizedBox(height: 8),
-                const LinearProgressIndicator(),
+                if (_step != ActionStep.overtaken)
+                  TextButton(
+                    onPressed: _step.isWaiting
+                        ? null
+                        : () => LeaveScope.back(context),
+                    child: Text(
+                      MaterialLocalizations.of(context).closeButtonLabel,
+                    ),
+                  ),
               ],
-              if (_notice() case final notice?) ...[
-                const SizedBox(height: 8),
-                notice,
-              ],
-              if (_open) ...[
-                const SizedBox(height: 8),
-                FilledButton(
-                  style: _suspendStyle,
-                  onPressed: _canAct
-                      ? () => _act(ReportDecision.suspend)
-                      : null,
-                  child: Text(ur ? 'وکیل معطل کریں' : 'Suspend Lawyer'),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: _canAct
-                      ? () => _act(ReportDecision.dismiss)
-                      : null,
-                  child: Text(ur ? 'خارج کریں' : 'Dismiss'),
-                ),
-              ] else if (_step == ActionStep.overtaken) ...[
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(ur ? 'رپورٹس پر واپس جائیں' : 'Back to reports'),
-                ),
-              ] else
-                Text(ur ? 'یہ رپورٹ بند ہو چکی ہے۔' : 'This report is closed.'),
-              const SizedBox(height: 12),
-              Text(
-                ur
-                    ? 'ہر کارروائی آڈٹ لاگ میں شامل ہوتی ہے۔'
-                    : 'Every action is added to the audit log.',
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
+            ),
           ),
         ),
       ),

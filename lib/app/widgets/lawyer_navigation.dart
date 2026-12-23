@@ -1,7 +1,9 @@
-import 'package:go_router/go_router.dart';
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../router/route_access.dart';
+import 'leave_scope.dart';
 
 /// Lawyer bottom navigation. Index 2 is Earnings.
 class LawyerNavigation extends StatelessWidget {
@@ -9,29 +11,22 @@ class LawyerNavigation extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     this.ur = false,
-    this.confirmLeave,
   });
 
   final int selectedIndex;
   final bool ur;
 
-  /// Asked before a tab leaves the current screen. The tab opens only when
-  /// it answers true; New Case uses it so its entries are not lost.
-  final Future<bool> Function()? confirmLeave;
-
   @override
   Widget build(BuildContext context) => NavigationBar(
     selectedIndex: selectedIndex,
-    onDestinationSelected: (index) async {
+    onDestinationSelected: (index) {
       final path = switch (index) {
         0 => lawyerRequestsPath,
         1 => lawyerCasesPath,
         2 => lawyerEarningsPath,
         _ => lawyerProfilePath,
       };
-      final confirm = confirmLeave;
-      if (confirm != null && !await confirm()) return;
-      if (context.mounted) context.go(path);
+      unawaited(LeaveScope.openTab(context, path));
     },
     destinations: [
       NavigationDestination(

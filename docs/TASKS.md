@@ -1414,6 +1414,18 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
   - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
 
+### 2026-12-23 Night job
+
+- **Scope:** owner's request for a job in eight parts while away. Full report: `build/logs/night_2026-12-23.md`. Nothing was written to the hosted database, and new SQL stays a draft.
+- **Back and unsaved forms (Part 2):** Back returns to the screen before, also after a bottom tab. Each tab used to close the app. Only the first screen of the account closes it: Find a lawyer, Requests, Admin Console, the application status of an applicant, or the start, consent and account screens before there is a home tab. The rule is in one place (`LeaveScope`, used by `EntryPage`).
+  - A form with something in it asks before Back, a bottom tab, Sign out or a tap outside drops it (`UnsavedEntries`): New Case, Send Request, Report Lawyer, both profiles, the lawyer application, a case update, and the admin's reason for a report or a rejection. The two sheets with a text field can no longer be dragged away, and have a Close button.
+  - The admin's licence review and reports open over the overview, so Back returns to the same tab with new figures.
+  - `test/app/journeys_test.dart` follows a citizen, a lawyer and an admin through the whole app with fakes. `back_navigation_test.dart` and `unsaved_entries_test.dart` hold the rules; 47 of their 58 tests failed before the change.
+<!-- parts -->
+- **Unreviewed Urdu (my translations):**
+  - درج کی ہوئی معلومات ترک کریں؟
+<!-- urdu -->
+
 ### 2026-12-23 Away job: lawyer fees, admin figures, design check, review sheets (committed as `e28fd32`, `44f7484`, `2976570`, `7eefa68`, `2cf9578` and `75b57d6`)
 
 - **Scope:** owner's request for a job in six parts while away. Full report with the stub list, the table of all 25 screens and the open questions: `build/logs/away_2026-12-23.md`. Nothing was written to the hosted database.

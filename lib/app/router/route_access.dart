@@ -110,6 +110,12 @@ String? citizenProfileOwner(
   return resolution.userId;
 }
 
+/// The screen the app opens first for this account, and the only one Back
+/// closes the app from: the home tab or, before there is one, the start,
+/// consent or account screen.
+String homePath(AccountResolutionState resolution, AuthenticationState auth) =>
+    entryRedirect('/', resolution, auth) ?? '/';
+
 String? entryRedirect(
   String path,
   AccountResolutionState resolution,
