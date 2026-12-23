@@ -1,7 +1,3 @@
--- DRAFT, not applied to any database. It is not a migration: `supabase db push`
--- reads supabase/migrations only. To use it, review it, copy it into a new
--- migration and run phone_sharing_test.sql on a local database.
---
 -- Phone sharing on one accepted request (FR-18). Sharing is off until a
 -- participant switches it on for their own number, and only after the lawyer
 -- has accepted. Switching it off stays with withdraw_my_phone_sharing, and who
@@ -11,9 +7,10 @@
 -- an error message.
 --
 -- It changes one earlier rule: a request can no longer be sent with
--- p_citizen_shares_phone = true. The app always sends false. In
--- supabase/tests/core_rls_workflows_test.sql the first synthetic request sends
--- true, so that test has to share the number after acceptance instead.
+-- p_citizen_shares_phone = true. The app always sends false.
+--
+-- Tests: phone_sharing_test.sql and core_rls_workflows_test.sql. To take it
+-- out again: supabase/undo/phone_sharing.sql.
 
 -- Take back any number that was shared before acceptance, then forbid it.
 update public.consultation_requests

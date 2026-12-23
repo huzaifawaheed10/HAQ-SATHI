@@ -1,10 +1,9 @@
--- DRAFT, not applied to any database. It is not a migration: `supabase db push`
--- reads supabase/migrations only. To use it, review it, copy it into a new
--- migration and run admin_overview_counts_test.sql on a local database.
---
 -- The figures on Admin Overview (FR-37). Only an active administrator with
 -- current consent may call it. It returns counts only: no names, no text of a
 -- question, report or request, and no ids.
+--
+-- Tests: admin_overview_counts_test.sql. To take it out again:
+-- supabase/undo/admin_overview_counts.sql.
 
 create or replace function public.admin_get_overview_counts()
 returns table (

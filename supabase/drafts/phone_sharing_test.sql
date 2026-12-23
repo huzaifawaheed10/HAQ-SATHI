@@ -1,6 +1,5 @@
--- DRAFT, not run yet: it needs a local database with the migrations and
--- phone_sharing.sql applied. Never run it on a hosted project. All rows are
--- synthetic and rolled back at the end.
+-- Needs a database without any data, with phone_sharing.sql applied. Never run
+-- it on a hosted project. All rows are synthetic and rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(36);
