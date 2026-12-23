@@ -9,8 +9,8 @@ final phoneSharingRepositoryProvider = Provider<PhoneSharingRepository>(
 );
 
 /// Reads with get_my_phone_sharing, switches on with start_my_phone_sharing
-/// and off with withdraw_my_phone_sharing. The first two are drafts in
-/// supabase/drafts; until they are on the server, there is no sharing.
+/// and off with withdraw_my_phone_sharing. A server without the first two has
+/// no sharing.
 final class SupabasePhoneSharingRepository implements PhoneSharingRepository {
   const SupabasePhoneSharingRepository(this.client);
   final SupabaseClient client;

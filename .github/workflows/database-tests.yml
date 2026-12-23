@@ -22,9 +22,6 @@ defaults:
 
 env:
   SUPABASE_TELEMETRY_DISABLED: 1
-  # What the two drafts are called once they are migrations.
-  ADMIN_FIGURES: 20261223193000
-  PHONE_SHARING: 20261223193100
 
 jobs:
   database:
@@ -43,53 +40,39 @@ jobs:
           echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
           echo "Supabase CLI $(node_modules/.bin/supabase --version 2>/dev/null)" | tee "$RUNNER_TEMP/logs/0 CLI.log"
 
-      - name: Start a database with the existing migrations
+      - name: Start a database with all migrations
         run: supabase db start 2>&1 | tee "$RUNNER_TEMP/logs/1 Start.log"
 
-      - name: Run the existing tests
-        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/2 Existing tests.log"
+      - name: Run all tests
+        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/2 All tests.log"
 
-      - name: Apply the two drafts
+      # The two newest migrations have an undo script each.
+      - name: Undo phone sharing and the admin figures
         run: |
           {
             supabase db dump --schema public,app_private --file "$RUNNER_TEMP/before.sql"
-            cp supabase/drafts/admin_overview_counts.sql "supabase/migrations/${ADMIN_FIGURES}_admin_overview_counts.sql"
-            cp supabase/drafts/phone_sharing.sql "supabase/migrations/${PHONE_SHARING}_phone_sharing.sql"
-            cp supabase/drafts/*_test.sql supabase/tests/
-            supabase migration up
-            supabase db dump --schema public,app_private --file "$RUNNER_TEMP/after.sql"
-            # The comparisons below prove nothing if a dump does not show the drafts.
-            if cmp -s "$RUNNER_TEMP/before.sql" "$RUNNER_TEMP/after.sql"; then
-              echo "The drafts did not change the schema."
-              exit 1
-            fi
-          } 2>&1 | tee "$RUNNER_TEMP/logs/3 Drafts.log"
-
-      - name: Run all tests, with those of the drafts
-        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/4 All tests.log"
-
-      - name: Undo both drafts
-        run: |
-          {
             supabase db query --file supabase/undo/phone_sharing.sql
             supabase db query --file supabase/undo/admin_overview_counts.sql
-            supabase migration repair --status reverted "$PHONE_SHARING" "$ADMIN_FIGURES"
+            supabase migration repair --status reverted 20261223193100 20261223193000
             supabase db dump --schema public,app_private --file "$RUNNER_TEMP/undone.sql"
-            diff "$RUNNER_TEMP/before.sql" "$RUNNER_TEMP/undone.sql"
-            echo "The schema is what it was before the drafts."
-          } 2>&1 | tee "$RUNNER_TEMP/logs/5 Undo.log"
+            # The comparison below proves nothing if a dump does not show them.
+            if cmp -s "$RUNNER_TEMP/before.sql" "$RUNNER_TEMP/undone.sql"; then
+              echo "The undo scripts did not change the schema."
+              exit 1
+            fi
+          } 2>&1 | tee "$RUNNER_TEMP/logs/3 Undo.log"
 
-      - name: Apply both drafts again
+      - name: Apply both again
         run: |
           {
             supabase migration up
             supabase db dump --schema public,app_private --file "$RUNNER_TEMP/again.sql"
-            diff "$RUNNER_TEMP/after.sql" "$RUNNER_TEMP/again.sql"
-            echo "The schema is what it was after the first time."
-          } 2>&1 | tee "$RUNNER_TEMP/logs/6 Drafts again.log"
+            diff "$RUNNER_TEMP/before.sql" "$RUNNER_TEMP/again.sql"
+            echo "The schema is what it was before the undo."
+          } 2>&1 | tee "$RUNNER_TEMP/logs/4 Applied again.log"
 
       - name: Run all tests once more
-        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/7 All tests again.log"
+        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/5 All tests again.log"
 
       # A log can only be read after signing in to GitHub, a note by everyone.
       - name: Show the results as notes on the run page
@@ -111,5 +94,5 @@ jobs:
             last=$log
           done
           if [ "${{ job.status }}" != success ]; then
-            plain "$last" | grep -E -A4 'not ok|Failed test|ERROR|rror:|^[<>]' | note error "First failures in ${last%.log}" || true
+            plain "$last" | grep -E -A4 'not ok|Failed test|ERROR|rror:|did not|^[<>]' | note error "First failures in ${last%.log}" || true
           fi

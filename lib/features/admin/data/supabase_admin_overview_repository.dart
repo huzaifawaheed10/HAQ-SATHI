@@ -8,8 +8,8 @@ final adminOverviewRepositoryProvider = Provider<AdminOverviewRepository>(
   (ref) => SupabaseAdminOverviewRepository(ref.watch(supabaseClientProvider)),
 );
 
-/// The figures from admin_get_overview_counts. Its draft is in
-/// supabase/drafts; until it is on the server, there are no figures.
+/// The figures from admin_get_overview_counts. A server without that function
+/// has no figures.
 final class SupabaseAdminOverviewRepository implements AdminOverviewRepository {
   const SupabaseAdminOverviewRepository(this.client);
   final SupabaseClient client;

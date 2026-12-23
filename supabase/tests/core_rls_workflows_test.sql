@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(212);
+select plan(213);
 
 -- Synthetic fixtures only. The transaction is rolled back at the end.
 insert into auth.users (
@@ -498,7 +498,7 @@ begin
     '00000000-0000-0000-0000-000000000103',
     'consultation',
     'Synthetic request description for isolated testing.',
-    true,
+    false,
     '00000000-0000-0000-0000-000000000201',
     array['8', '10']
   )::text, true);
@@ -508,7 +508,7 @@ select is(public.submit_consultation_request(
   '00000000-0000-0000-0000-000000000103',
   'consultation',
   'Synthetic request description for isolated testing.',
-  true,
+  false,
   '00000000-0000-0000-0000-000000000201',
   array['10', '8', '8']
 )::text, current_setting('haqsathi_test.request_id'),
@@ -516,7 +516,7 @@ select is(public.submit_consultation_request(
 select throws_ok(
   $$select public.submit_consultation_request(
     '00000000-0000-0000-0000-000000000103', 'consultation',
-    'Different payload', true, '00000000-0000-0000-0000-000000000201', array['8', '10'])$$,
+    'Different payload', false, '00000000-0000-0000-0000-000000000201', array['8', '10'])$$,
   '22023',
   null,
   'idempotency key cannot be reused for different request data'
@@ -617,6 +617,13 @@ select throws_ok(
   null,
   'a consultation decision cannot be replayed'
 );
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000101';
+select lives_ok(
+  $$select public.start_my_phone_sharing(
+    current_setting('haqsathi_test.request_id')::uuid)$$,
+  'citizen explicitly consents to phone sharing after acceptance'
+);
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000103';
 select is((select count(*)::integer from public.get_accepted_contact(
   current_setting('haqsathi_test.request_id')::uuid)), 1,
   'lawyer sees the citizen phone after acceptance and citizen consent');
