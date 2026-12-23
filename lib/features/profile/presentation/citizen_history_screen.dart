@@ -70,7 +70,8 @@ class CitizenHistoryScreen extends ConsumerWidget {
           _gap(
             TextButton(
               onPressed: () => ref.invalidate(citizenHistoryProvider(owner)),
-              child: Text(t('Retry', 'دوبارہ کوشش کریں')),
+              // The app's shared label: "Try again", as on the other screens.
+              child: Text(AppLocalizations.of(context).retry),
             ),
           ),
         ],
