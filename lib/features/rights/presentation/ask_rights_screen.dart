@@ -182,6 +182,7 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
         ),
         const SizedBox(height: 12),
         TextField(
+          enableIMEPersonalizedLearning: false,
           controller: _search,
           decoration: InputDecoration(
             label: FieldLabel(

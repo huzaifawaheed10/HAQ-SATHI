@@ -1,48 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/auth/domain/authentication_failure.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../support/app_forms.dart';
 import '../support/app_harness.dart';
-import '../support/design_frames.dart';
 
 const _offline = AuthenticationFailure(AuthenticationFailureKind.network);
 
-/// Every place where a person types. A new case asks its own question before
-/// it is dropped, so it is not in [appForms].
-final _typing = [
-  ...appForms,
-  AppForm(
-    'a new case',
-    account: verifiedLawyer,
-    open: (app) async {
-      await app.go(lawyerCasesPath);
-      await app.tapText('+ New Case');
-    },
-    fill: (app) => typeInto(app, find.byType(TextField).first, 'Rent dispute'),
-    typed: () => fieldWith('Rent dispute'),
-    before: lawyerCasesPath,
-  ),
-  AppForm(
-    'the name of a lawyer',
-    open: (app) => app.go(lawyerDirectoryPath),
-    fill: (app) => typeInto(app, find.byType(TextField).first, 'Khan'),
-    typed: () => fieldWith('Khan'),
-    before: lawyerDirectoryPath,
-  ),
-  AppForm(
-    'a question about rights',
-    open: (app) => app.go(citizenRightsPath),
-    fill: (app) => typeInto(app, find.byType(TextField).first, 'arrested'),
-    typed: () => fieldWith('arrested'),
-    before: citizenRightsPath,
-  ),
-];
-
 void main() {
-  for (final form in _typing) {
+  for (final form in typingPlaces) {
     group('What was typed stays: ${form.name},', () {
       late RunningApp app;
       late String path;
@@ -93,6 +59,8 @@ void main() {
         app.session.renewToken(
           expiresAt: DateTime.now().add(const Duration(seconds: 30)),
         );
+        // The SDK says so on each of its tries.
+        app.session.events.addError(_offline);
         await app.wait(const Duration(minutes: 1));
         expectTyped();
 

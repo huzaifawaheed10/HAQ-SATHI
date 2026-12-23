@@ -1120,8 +1120,18 @@ void main() {
       expect(kept(), {'c1': update});
     });
 
-    test('is kept while a weak connection interrupts the session', () async {
+    test('is kept when the connection is weak', () async {
       auth.events.addError(Exception('Synthetic network failure'));
+      await pumpEventQueue();
+      expect(
+        container.read(authenticationControllerProvider),
+        isA<AuthenticationAuthenticated>(),
+      );
+      expect(kept(), {'c1': update});
+    });
+
+    test('is kept until the same person signs in again', () async {
+      auth.events.add(const AuthenticationEvent.sessionExpired());
       await pumpEventQueue();
       expect(
         container.read(authenticationControllerProvider),

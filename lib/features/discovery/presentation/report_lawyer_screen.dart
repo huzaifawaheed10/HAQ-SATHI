@@ -263,6 +263,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
             ),
           ),
           TextField(
+            enableIMEPersonalizedLearning: false,
             controller: details,
             enabled: !locked,
             maxLength: 4000,

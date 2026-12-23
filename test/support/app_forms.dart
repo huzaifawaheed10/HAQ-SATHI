@@ -130,3 +130,34 @@ final appForms = <AppForm>[
     before: adminReviewPath,
   ),
 ];
+
+/// Every place where a person types. A new case asks its own question before
+/// it is dropped, so it is not in [appForms].
+final typingPlaces = [
+  ...appForms,
+  AppForm(
+    'a new case',
+    account: verifiedLawyer,
+    open: (app) async {
+      await app.go(lawyerCasesPath);
+      await app.tapText('+ New Case');
+    },
+    fill: (app) => typeInto(app, find.byType(TextField).first, 'Rent dispute'),
+    typed: () => fieldWith('Rent dispute'),
+    before: lawyerCasesPath,
+  ),
+  AppForm(
+    'the name of a lawyer',
+    open: (app) => app.go(lawyerDirectoryPath),
+    fill: (app) => typeInto(app, find.byType(TextField).first, 'Khan'),
+    typed: () => fieldWith('Khan'),
+    before: lawyerDirectoryPath,
+  ),
+  AppForm(
+    'a question about rights',
+    open: (app) => app.go(citizenRightsPath),
+    fill: (app) => typeInto(app, find.byType(TextField).first, 'arrested'),
+    typed: () => fieldWith('arrested'),
+    before: citizenRightsPath,
+  ),
+];
