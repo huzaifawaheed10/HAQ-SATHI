@@ -9,19 +9,29 @@ class LawyerNavigation extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     this.ur = false,
+    this.confirmLeave,
   });
 
   final int selectedIndex;
   final bool ur;
 
+  /// Asked before a tab leaves the current screen. The tab opens only when
+  /// it answers true; New Case uses it so its entries are not lost.
+  final Future<bool> Function()? confirmLeave;
+
   @override
   Widget build(BuildContext context) => NavigationBar(
     selectedIndex: selectedIndex,
-    onDestinationSelected: (index) {
-      if (index == 0) context.go(lawyerRequestsPath);
-      if (index == 1) context.go(lawyerCasesPath);
-      if (index == 2) context.go(lawyerEarningsPath);
-      if (index == 3) context.go(lawyerProfilePath);
+    onDestinationSelected: (index) async {
+      final path = switch (index) {
+        0 => lawyerRequestsPath,
+        1 => lawyerCasesPath,
+        2 => lawyerEarningsPath,
+        _ => lawyerProfilePath,
+      };
+      final confirm = confirmLeave;
+      if (confirm != null && !await confirm()) return;
+      if (context.mounted) context.go(path);
     },
     destinations: [
       NavigationDestination(
