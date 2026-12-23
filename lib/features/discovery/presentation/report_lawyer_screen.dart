@@ -148,6 +148,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
             hintText: t('What happened?', 'کیا ہوا؟'),
           ),
         ),
+        const SizedBox(height: 12),
         EntryCard(
           child: Text(
             t(
@@ -156,6 +157,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
             ),
           ),
         ),
+        const SizedBox(height: 8),
         if (busy) const LinearProgressIndicator(),
         if (finished) Text(t('Report sent.', 'شکایت بھیج دی گئی۔')),
         if (denied)

@@ -110,6 +110,7 @@ class _PortfolioDetails extends ConsumerWidget {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
                       children: [
                         Text(displayName, style: theme.textTheme.titleLarge),
                         DiscoveryStyle.badge(context, text.portfolioVerified),
@@ -209,9 +210,12 @@ class _PortfolioDetails extends ConsumerWidget {
             directions != null)
           _section(context, text.portfolioOffice, [
             if (portfolio.officeAddress?.trim().isNotEmpty == true)
-              SelectableText(portfolio.officeAddress!),
+              SelectableText(
+                portfolio.officeAddress!,
+                textDirection: _directionOf(portfolio.officeAddress!),
+              ),
             if (portfolio.officeHours?.trim().isNotEmpty == true)
-              Text(portfolio.officeHours!),
+              _profileText(portfolio.officeHours!),
             if (directions != null)
               OutlinedButton(
                 onPressed: () async {
@@ -299,10 +303,9 @@ class _PortfolioDetails extends ConsumerWidget {
   );
 }
 
-Widget _profileText(String value) => Text(
-  value,
-  textDirection: Bidi.detectRtlDirectionality(value)
-      ? TextDirection.rtl
-      : TextDirection.ltr,
-  textAlign: TextAlign.start,
-);
+Widget _profileText(String value) =>
+    Text(value, textDirection: _directionOf(value), textAlign: TextAlign.start);
+
+/// A lawyer writes in English or in Urdu, whatever the app language is.
+TextDirection _directionOf(String value) =>
+    Bidi.detectRtlDirectionality(value) ? TextDirection.rtl : TextDirection.ltr;

@@ -484,9 +484,11 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             maxLines: 6,
             maxLength: caseNotesMaxLength,
             decoration: InputDecoration(
-              labelText: ur
-                  ? 'نجی نوٹس (صرف آپ دیکھ سکتے ہیں)'
-                  : 'Private notes (only you can see)',
+              label: FieldLabel(
+                ur
+                    ? 'نجی نوٹس (صرف آپ دیکھ سکتے ہیں)'
+                    : 'Private notes (only you can see)',
+              ),
               errorText: err(CaseField.notes),
               border: const OutlineInputBorder(),
             ),

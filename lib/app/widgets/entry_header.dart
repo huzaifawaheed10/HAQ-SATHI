@@ -88,7 +88,9 @@ class EntryBrandWordmark extends StatelessWidget {
   }
 }
 
-/// Right side of the top bar: EN / اردو segmented pill (design lines 896-899).
+/// End of the top bar: EN / اردو segmented pill (design lines 896-899). The
+/// pill is small, so each half can be tapped in 48 dp around it. That area
+/// holds the page margin too, which the pill therefore brings along.
 class EntryLanguagePill extends StatelessWidget {
   const EntryLanguagePill({
     super.key,
@@ -101,56 +103,53 @@ class EntryLanguagePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: p.bg,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: p.line),
-      ),
-      child: Row(
-        // Keep EN before اردو in both locales, as in the design.
-        textDirection: TextDirection.ltr,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _LanguageSegment(
-            label: 'EN',
-            selected: !urdu,
-            palette: p,
-            onTap: urdu ? () => onSelect('en') : null,
-          ),
-          _LanguageSegment(
-            label: 'اردو',
-            selected: urdu,
-            palette: p,
-            urdu: true,
-            onTap: urdu ? null : () => onSelect('ur'),
-          ),
-        ],
-      ),
+    final atLeftEdge = Directionality.of(context) == TextDirection.rtl;
+    return Row(
+      // Keep EN before اردو in both locales, as in the design.
+      textDirection: TextDirection.ltr,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _LanguageSegment(
+          label: 'EN',
+          selected: !urdu,
+          margin: atLeftEdge ? 16 : 0,
+          onTap: urdu ? () => onSelect('en') : null,
+        ),
+        _LanguageSegment(
+          label: 'اردو',
+          selected: urdu,
+          margin: atLeftEdge ? 0 : 16,
+          urdu: true,
+          onTap: urdu ? null : () => onSelect('ur'),
+        ),
+      ],
     );
   }
 }
 
+/// One half of the pill: EN on the left, اردو on the right.
 class _LanguageSegment extends StatelessWidget {
   const _LanguageSegment({
     required this.label,
     required this.selected,
-    required this.palette,
+    required this.margin,
     required this.onTap,
     this.urdu = false,
   });
 
   final String label;
   final bool selected;
-  final HaqPalette palette;
+
+  /// Room between this half and the edge of the screen; 0 for the other half.
+  final double margin;
   final VoidCallback? onTap;
   final bool urdu;
 
   @override
   Widget build(BuildContext context) {
-    final textColor = selected ? Colors.white : palette.mute;
+    final p = HaqPalette.of(context);
+    final line = BorderSide(color: p.line);
+    const round = Radius.circular(999);
     return Semantics(
       button: true,
       selected: selected,
@@ -158,20 +157,52 @@ class _LanguageSegment extends StatelessWidget {
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: selected ? HaqPalette.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: urdu ? 'NotoNastaliqUrdu' : 'Inter',
-              fontSize: urdu ? 12 : 10,
-              fontWeight: FontWeight.w700,
-              height: 1,
-              color: textColor,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Align(
+            // The halves meet in the middle of the tap areas.
+            alignment: urdu ? Alignment.centerLeft : Alignment.centerRight,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Container(
+              margin: urdu
+                  ? EdgeInsets.only(right: margin)
+                  : EdgeInsets.only(left: margin),
+              padding: urdu
+                  ? const EdgeInsets.fromLTRB(0, 2, 2, 2)
+                  : const EdgeInsets.fromLTRB(2, 2, 0, 2),
+              decoration: BoxDecoration(
+                color: p.bg,
+                border: Border(
+                  top: line,
+                  bottom: line,
+                  left: urdu ? BorderSide.none : line,
+                  right: urdu ? line : BorderSide.none,
+                ),
+                borderRadius: urdu
+                    ? const BorderRadius.horizontal(right: round)
+                    : const BorderRadius.horizontal(left: round),
+              ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: selected ? HaqPalette.accent : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: ExcludeSemantics(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: urdu ? 'NotoNastaliqUrdu' : 'Inter',
+                      fontSize: urdu ? 12 : 10,
+                      fontWeight: FontWeight.w700,
+                      // The same 12 dp for both, so that the halves line up.
+                      height: urdu ? 1 : 1.2,
+                      color: selected ? Colors.white : p.mute,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

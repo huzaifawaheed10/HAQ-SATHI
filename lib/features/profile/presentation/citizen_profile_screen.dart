@@ -82,7 +82,7 @@ class CitizenProfileScreen extends ConsumerWidget {
               ] else if (state is ProfileReady) ...[
                 _ProfileForm(key: ObjectKey(account), ready: state),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               const _AppearanceSettings(),
               const _LawyerApplicationLink(),
               const SizedBox(height: 12),
@@ -90,6 +90,7 @@ class CitizenProfileScreen extends ConsumerWidget {
                 text.profileStorageNote,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              const SizedBox(height: 8),
               const _DeleteQuestionHistory(),
               TextButton(
                 onPressed: () => ref
@@ -253,9 +254,10 @@ class _AppearanceSettings extends ConsumerWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final largeText = ref.watch(appLargeTextProvider);
     final text = AppLocalizations.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return EntryCard(
+      // The switch and the chips draw their ripple on it.
+      child: Material(
+        type: MaterialType.transparency,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -265,6 +267,7 @@ class _AppearanceSettings extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(text.settingsLanguage),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               children: [
@@ -284,6 +287,7 @@ class _AppearanceSettings extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(text.settingsTextSize),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               children: [

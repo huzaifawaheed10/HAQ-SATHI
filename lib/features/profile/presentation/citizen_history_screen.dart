@@ -7,6 +7,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../discovery/presentation/lawyer_directory_provider.dart';
@@ -98,12 +99,6 @@ class CitizenHistoryScreen extends ConsumerWidget {
 
 Widget _gap(Widget child) =>
     Padding(padding: const EdgeInsets.only(bottom: 10), child: child);
-
-/// Wraps text a person wrote (case titles, updates, questions) in a Unicode
-/// first-strong isolate. English in an Urdu card, or Urdu in an English one,
-/// then keeps its own word and punctuation order, while the card keeps the
-/// app language's alignment.
-String _isolate(String text) => '\u2068$text\u2069';
 
 bool _isUrdu(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ur';
@@ -217,7 +212,7 @@ class _CaseCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(_isolate(item.title), style: _cardTitle(context)),
+                child: Text(isolated(item.title), style: _cardTitle(context)),
               ),
               const SizedBox(width: 8),
               _chip(
@@ -227,7 +222,7 @@ class _CaseCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(_isolate(item.court), style: _muted(context)),
+          Text(isolated(item.court), style: _muted(context)),
           _notConnected(context, _t(context, 'Lawyer', 'وکیل')),
           const SizedBox(height: 8),
           LinearProgressIndicator(
@@ -245,7 +240,7 @@ class _CaseCard extends StatelessWidget {
                 text: '${_t(context, 'Latest update', 'تازہ ترین اپڈیٹ')}: ',
                 children: [
                   TextSpan(
-                    text: _isolate('“${latest.body}”'),
+                    text: isolated('“${latest.body}”'),
                     style: const TextStyle(fontStyle: FontStyle.italic),
                   ),
                 ],
@@ -269,8 +264,8 @@ class _CaseCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   update.postedAt == null
-                      ? _isolate(update.body)
-                      : '${_date(context, update.postedAt!, 'dd MMM yyyy')}: ${_isolate(update.body)}',
+                      ? isolated(update.body)
+                      : '${_date(context, update.postedAt!, 'dd MMM yyyy')}: ${isolated(update.body)}',
                   style: _muted(context),
                 ),
               ),
@@ -324,7 +319,7 @@ class _RequestCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            _isolate(item.description),
+            isolated(item.description),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: _cardTitle(context),
@@ -371,7 +366,7 @@ class _QuestionCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            _isolate(item.question),
+            isolated(item.question),
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
@@ -416,7 +411,7 @@ class _UpcomingDatesCard extends StatelessWidget {
                   style: _muted(context),
                 ),
                 Text(
-                  '${_t(context, 'Hearing', 'سماعت')} · ${_isolate(item.title)}',
+                  '${_t(context, 'Hearing', 'سماعت')} · ${isolated(item.title)}',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),

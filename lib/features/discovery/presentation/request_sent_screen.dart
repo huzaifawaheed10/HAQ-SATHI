@@ -6,6 +6,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import 'discovery_style.dart';
+import 'lawyer_identity_card.dart' show StepNumber;
 
 /// Values match the backend enum consultation_purpose. Unknown values fall back to a plain consultation.
 String _purposeLabel(String? purpose, bool ur) => switch (purpose) {
@@ -147,7 +148,7 @@ class _Step extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CircleAvatar(radius: 12, child: Text('$number')),
+        StepNumber(number),
         const SizedBox(width: 10),
         Expanded(child: Text(text)),
       ],

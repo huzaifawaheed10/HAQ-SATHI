@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discovery/presentation/discovery_style.dart' show DiscoveryStyle;
 import '../domain/lawyer_profile.dart';
@@ -82,11 +83,15 @@ class LawyerProfileSummary extends StatelessWidget {
                           : name,
                       style: title,
                     ),
-                    Text('${profile.barCouncil} · ${profile.verifiedLicense}'),
+                    // Each in its own order: digits after an Urdu name
+                    // would be drawn back to front, in English too.
+                    Text(
+                      '${isolated(profile.barCouncil)} · ${isolated(profile.verifiedLicense)}',
+                    ),
                     const SizedBox(height: 4),
                     Wrap(
                       spacing: 6,
-                      runSpacing: 4,
+                      runSpacing: 8,
                       children: [
                         DiscoveryStyle.badge(
                           context,
@@ -131,7 +136,11 @@ class LawyerProfileSummary extends StatelessWidget {
             ],
           ),
         section(ur ? 'چیمبر اور دفتری اوقات' : 'Chamber & Office Hours', [
-          Text(address == null || address.isEmpty ? notSet : address),
+          Text(
+            address == null || address.isEmpty
+                ? notSet
+                : isolatedLines(address),
+          ),
           Text(
             hours == null || hours.isEmpty ? notSet : hours,
             style: Theme.of(context).textTheme.bodyMedium
@@ -149,7 +158,7 @@ class LawyerProfileSummary extends StatelessWidget {
                   children: [
                     const Text('•'),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(line)),
+                    Expanded(child: Text(isolated(line))),
                   ],
                 ),
               ),

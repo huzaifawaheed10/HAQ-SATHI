@@ -5,6 +5,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../../cases/domain/case_fee.dart';
@@ -90,42 +91,30 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _StatTile(
-                    label: ur ? 'موصول رقم' : 'Money received',
-                    value: rupeesLabel(data.receivedPaisa),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatTile(
-                    label: ur ? 'باقی رقم' : 'Still to receive',
-                    value: rupeesLabel(data.stillToReceivePaisa),
-                  ),
-                ),
-              ],
+            _statRow(
+              _StatTile(
+                label: ur ? 'موصول رقم' : 'Money received',
+                value: rupeesLabel(data.receivedPaisa),
+              ),
+              _StatTile(
+                label: ur ? 'باقی رقم' : 'Still to receive',
+                value: rupeesLabel(data.stillToReceivePaisa),
+              ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _StatTile(
-                    label: ur ? 'مکمل مقدمات' : 'Completed cases',
-                    value: '${data.completedCases} / ${data.totalCases}',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatTile(
-                    label: ur ? 'مفت (پرو بونو)' : 'Free (Pro Bono)',
-                    value: ur
-                        ? '${data.freeCases} مقدمات'
-                        : '${data.freeCases} ${data.freeCases == 1 ? 'case' : 'cases'}',
-                  ),
-                ),
-              ],
+            _statRow(
+              _StatTile(
+                label: ur ? 'مکمل مقدمات' : 'Completed cases',
+                value: ur
+                    ? isolated('${data.completedCases} / ${data.totalCases}')
+                    : '${data.completedCases} / ${data.totalCases}',
+              ),
+              _StatTile(
+                label: ur ? 'مفت (پرو بونو)' : 'Free (Pro Bono)',
+                value: ur
+                    ? '${data.freeCases} مقدمات'
+                    : '${data.freeCases} ${data.freeCases == 1 ? 'case' : 'cases'}',
+              ),
             ),
             const SizedBox(height: 12),
             _StatusBar(
@@ -282,6 +271,18 @@ class _StatusBar extends StatelessWidget {
   }
 }
 
+/// Two figures of the same height: digits next to Urdu letters are taller.
+Widget _statRow(Widget first, Widget second) => IntrinsicHeight(
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(child: first),
+      const SizedBox(width: 12),
+      Expanded(child: second),
+    ],
+  ),
+);
+
 class _StatTile extends StatelessWidget {
   const _StatTile({required this.label, required this.value});
   final String label;
@@ -325,8 +326,11 @@ class _FeeRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(entry.clientName, style: theme.textTheme.titleSmall),
-                Text(entry.title),
+                Text(
+                  isolated(entry.clientName),
+                  style: theme.textTheme.titleSmall,
+                ),
+                Text(isolated(entry.title)),
                 if (!entry.isFree) Text(rupeesLabel(entry.amountPaisa)),
                 if (entry.pending && entry.shared)
                   Text(sharedCaseNote(ur), style: theme.textTheme.bodySmall),

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
@@ -896,10 +897,10 @@ void main() {
     tester,
   ) async {
     await pumpLawyerProfile(tester, repo: HighlightedLawyerProfile());
-    expect(find.text('First case'), findsOneWidget);
-    expect(find.text('Second case'), findsOneWidget);
+    expect(find.text(isolated('First case')), findsOneWidget);
+    expect(find.text(isolated('Second case')), findsOneWidget);
     expect(find.text('•'), findsNWidgets(2));
-    expect(find.text('Chamber 14'), findsOneWidget);
+    expect(find.text(isolated('Chamber 14')), findsOneWidget);
     expect(find.text('Not set'), findsNothing);
   });
 }

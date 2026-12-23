@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/feedback_states.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
@@ -186,8 +187,8 @@ void main() {
     final filter = tester.getRect(
       find.byWidgetPredicate((widget) => widget is SegmentedButton),
     );
-    final first = card(tester, 'Synthetic situation one');
-    final second = card(tester, 'Synthetic situation two');
+    final first = card(tester, isolated('Synthetic situation one'));
+    final second = card(tester, isolated('Synthetic situation two'));
 
     expect(second.top - first.bottom, moreOrLessEquals(12, epsilon: 0.01));
     // The Verified Advocate card keeps the same gap above the filter.

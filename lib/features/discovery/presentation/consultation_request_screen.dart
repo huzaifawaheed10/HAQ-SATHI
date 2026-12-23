@@ -151,6 +151,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           maxLines: 6,
           decoration: InputDecoration(labelText: t('Description', 'تفصیل')),
         ),
+        const SizedBox(height: 12),
         EntryCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,6 +175,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             ],
           ),
         ),
+        const SizedBox(height: 8),
         if (loading || busy) const LinearProgressIndicator(),
         if (sent) Text(t('Request sent.', 'درخواست بھیج دی گئی۔')),
         if (uncertain)

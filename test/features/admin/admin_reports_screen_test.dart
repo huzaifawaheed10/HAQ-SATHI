@@ -663,4 +663,18 @@ void main() {
     expect(find.textContaining('تصدیق نہیں ہو سکی۔'), findsOneWidget);
     expect(inSheet('رپورٹ چیک کریں'), findsOneWidget);
   });
+
+  testWidgets('English details keep their order in Urdu', (tester) async {
+    repo.items = [_openReport()];
+    await start(tester, locale: const Locale('ur'));
+    await tapText(tester, 'رپورٹ: Synthetic Lawyer A');
+    await transition(tester);
+
+    final details = find.textContaining('Asked for extra payment');
+    // The full stop follows the last word, on its right.
+    expect(
+      drawnLeft(tester, details, '.'),
+      greaterThan(drawnLeft(tester, details, 'fee')),
+    );
+  });
 }

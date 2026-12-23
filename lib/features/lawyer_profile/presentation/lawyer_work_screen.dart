@@ -10,6 +10,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -181,6 +182,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
         onSelectionChanged: (selection) =>
             setState(() => _filter = selection.first),
       ),
+      const SizedBox(height: 8),
       if (shown.isEmpty)
         Text(
           _pick(
@@ -194,6 +196,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
         if (index > 0) const SizedBox(height: 12),
         _RequestCard(key: ValueKey((owner, item.id)), owner: owner, item: item),
       ],
+      const SizedBox(height: 12),
       Text(
         _pick(
           ur,
@@ -312,6 +315,11 @@ class _IdentityCard extends ConsumerWidget {
   }
 }
 
+String _requestDate(DateTime time, bool ur) {
+  final date = DateFormat('d MMM, h:mm a').format(time.toLocal());
+  return ur ? isolated(date) : date;
+}
+
 class _RequestCard extends ConsumerStatefulWidget {
   const _RequestCard({super.key, required this.owner, required this.item});
   final String owner;
@@ -352,8 +360,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
     final created = item.createdAt;
     final meta = [
       _requestStatusLabel(ur, item.status),
-      if (created != null)
-        DateFormat('d MMM, h:mm a').format(created.toLocal()),
+      if (created != null) _requestDate(created, ur),
     ].join(' · ');
     return EntryCard(
       child: Column(
@@ -365,8 +372,9 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
           ),
           Text(meta),
           if (item.body != null && item.body!.trim().isNotEmpty)
-            Text(item.body!),
-          if (item.articles.isNotEmpty)
+            Text(isolatedLines(item.body!)),
+          if (item.articles.isNotEmpty) ...[
+            const SizedBox(height: 4),
             Wrap(
               spacing: 6,
               children: [
@@ -376,6 +384,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                   ),
               ],
             ),
+          ],
           if (busy) const LinearProgressIndicator(),
           if (uncertain) ...[
             Text(
@@ -430,15 +439,15 @@ class _CaseCard extends StatelessWidget {
     final position = stage == null ? null : stage.index + 1;
     final stageLabel = stage == null ? item.status : caseStageLabel(stage, ur);
     final details = [
-      if (item.clientName != null) item.clientName!,
-      if (item.court != null) item.court!,
+      if (item.clientName case final client?) isolated(client),
+      if (item.court case final court?) isolated(court),
     ];
     final hearing = item.hearingAt;
     return EntryCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(item.title, style: theme.textTheme.titleMedium),
+          Text(isolated(item.title), style: theme.textTheme.titleMedium),
           if (details.isNotEmpty) Text(details.join(' · ')),
           if (hearing != null)
             Text(
@@ -458,7 +467,10 @@ class _CaseCard extends StatelessWidget {
                   ),
           ),
           if (position != null) ...[
-            LinearProgressIndicator(value: position / stageCount),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: LinearProgressIndicator(value: position / stageCount),
+            ),
             Text(
               _pick(
                 ur,
@@ -543,7 +555,7 @@ class _UpcomingHearings extends StatelessWidget {
                   style: TextStyle(color: HaqPalette.of(context).mute),
                 ),
                 Text(
-                  hearing.title,
+                  isolated(hearing.title),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/feedback_states.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_overview_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
@@ -308,7 +309,7 @@ void main() {
     await start(tester);
 
     expect(find.text('suspend lawyer'), findsOneWidget);
-    expect(find.text('Fee dispute'), findsOneWidget);
+    expect(find.text(isolated('Fee dispute')), findsOneWidget);
     expect(find.text('reinstate lawyer'), findsOneWidget);
   });
 
@@ -339,7 +340,7 @@ void main() {
       }
       expect(find.text('lawyer application approve'), findsNothing);
       expect(find.text('report resolved action taken'), findsNothing);
-      expect(find.text('Fee dispute'), findsOneWidget);
+      expect(find.text(isolated('Fee dispute')), findsOneWidget);
     });
 
     testWidgets('in Urdu, each server action is said in Urdu', (tester) async {

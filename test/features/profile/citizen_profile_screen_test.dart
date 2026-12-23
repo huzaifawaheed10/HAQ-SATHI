@@ -341,6 +341,12 @@ void main() {
         tester.platformDispatcher.clearTextScaleFactorTestValue();
       });
       await start(tester);
+      // Below the first screen here, where the list has not built it yet.
+      await tester.scrollUntilVisible(
+        find.text('میرا پروفائل'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tap(tester, 'میرا پروفائل');
       final context = tester.element(find.byType(CitizenProfileScreen));
       expect(Directionality.of(context), TextDirection.rtl);

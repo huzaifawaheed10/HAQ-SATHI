@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/cases/presentation/case_actions.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
@@ -127,8 +128,8 @@ void main() {
     Rect card(String title) => tester.getRect(
       find.ancestor(of: find.text(title), matching: find.byType(EntryCard)),
     );
-    final first = card('Synthetic case one');
-    final second = card('Synthetic case two');
+    final first = card(isolated('Synthetic case one'));
+    final second = card(isolated('Synthetic case two'));
     final hearings = card('Upcoming hearings');
     final shared = tester.getRect(
       find.text(
@@ -201,7 +202,7 @@ void main() {
         'Upcoming hearings',
         for (final item in [sooner, later]) ...[
           caseDateLabel(item.hearingAt!, false),
-          item.title,
+          isolated(item.title),
         ],
       ]);
     });

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../data/supabase_admin_activity_repository.dart';
@@ -36,6 +37,11 @@ String _actionLabel(String action, bool ur) => switch (action) {
   _ => action.replaceAll('_', ' '),
 };
 
+String _when(DateTime time, bool ur) {
+  final date = DateFormat('d MMM yyyy, h:mm a').format(time.toLocal());
+  return ur ? isolated(date) : date;
+}
+
 /// Read-only list of recent audit rows. Empty and error states are shown as
 /// they are; no rows are invented.
 class AdminActivityList extends ConsumerWidget {
@@ -63,6 +69,7 @@ class AdminActivityList extends ConsumerWidget {
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
           children: [
             for (final event in events)
               EntryCard(
@@ -74,12 +81,11 @@ class AdminActivityList extends ConsumerWidget {
                       style: theme.textTheme.titleSmall,
                     ),
                     Text(
-                      DateFormat('d MMM yyyy, h:mm a')
-                          .format(event.occurredAt.toLocal()),
+                      _when(event.occurredAt, ur),
                       style: theme.textTheme.bodySmall,
                     ),
                     if (event.reason != null && event.reason!.trim().isNotEmpty)
-                      Text(event.reason!),
+                      Text(isolatedLines(event.reason!)),
                   ],
                 ),
               ),

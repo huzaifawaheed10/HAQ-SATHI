@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTheme {
@@ -5,10 +6,19 @@ abstract final class AppTheme {
   static const Color antiqueGold = Color(0xFFB68938);
 
   /// Line height for Urdu lines stacked with no gap between them, such as a
-  /// name over a subtitle. NotoNastaliqUrdu's ascent and descent add up to
-  /// 2.5 em (Inter's to 1.2 em), so at Material's fixed heights of 1.33 to
-  /// 1.5 its letters reach into the line above or below.
+  /// name over a subtitle: the full ascent and descent of NotoNastaliqUrdu,
+  /// which add up to 2.5 em (Inter's to 1.2 em).
   static const double urduLineHeight = 2.5;
+
+  /// The design's line height for Urdu text (leading-loose). Material has its
+  /// own set of sizes for tall scripts such as Urdu, but gives it the English
+  /// heights, where letters run into the next line or out of their field.
+  static const double _urduTextHeight = 2;
+
+  static final TextTheme _tallScripts = _withHeight(
+    Typography.tall2021,
+    _urduTextHeight,
+  );
 
   static final ThemeData light = _buildTheme(Brightness.light);
   static final ThemeData dark = _buildTheme(Brightness.dark);
@@ -33,10 +43,36 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       brightness: brightness,
       useMaterial3: true,
+      typography: Typography.material2021(
+        platform: defaultTargetPlatform,
+        colorScheme: colorScheme,
+        tall: _tallScripts,
+      ),
       // The design's page backgrounds (haq-bg, haq-bgDark).
       scaffoldBackgroundColor: light
           ? const Color(0xFFF5F7F5)
           : const Color(0xFF0C1411),
+    );
+  }
+
+  static TextTheme _withHeight(TextTheme theme, double height) {
+    TextStyle? set(TextStyle? style) => style?.copyWith(height: height);
+    return TextTheme(
+      displayLarge: set(theme.displayLarge),
+      displayMedium: set(theme.displayMedium),
+      displaySmall: set(theme.displaySmall),
+      headlineLarge: set(theme.headlineLarge),
+      headlineMedium: set(theme.headlineMedium),
+      headlineSmall: set(theme.headlineSmall),
+      titleLarge: set(theme.titleLarge),
+      titleMedium: set(theme.titleMedium),
+      titleSmall: set(theme.titleSmall),
+      bodyLarge: set(theme.bodyLarge),
+      bodyMedium: set(theme.bodyMedium),
+      bodySmall: set(theme.bodySmall),
+      labelLarge: set(theme.labelLarge),
+      labelMedium: set(theme.labelMedium),
+      labelSmall: set(theme.labelSmall),
     );
   }
 }

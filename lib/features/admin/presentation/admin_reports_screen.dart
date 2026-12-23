@@ -8,6 +8,7 @@ import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
@@ -480,7 +481,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                   style: theme.textTheme.labelLarge,
                 ),
                 const SizedBox(height: 4),
-                Text(details),
+                Text(isolatedLines(details)),
               ],
               const SizedBox(height: 16),
               if (_open)
