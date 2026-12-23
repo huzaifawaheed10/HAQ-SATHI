@@ -142,6 +142,35 @@ void main() {
     expect(app.closed, 0);
   });
 
+  testWidgets('Back goes through the tabs of the admin console', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, account: administrator);
+    await app.tapText('Licenses');
+    await app.tapText('Reports');
+    expect(find.text('Open reports'), findsOneWidget);
+    expect(app.getsBack, isTrue);
+
+    await app.back();
+    expect(find.text('Open licence review'), findsOneWidget);
+    await app.back();
+    expect(find.text('Lawyers pending'), findsOneWidget);
+    expect(app.closed, 0);
+    expect(app.getsBack, isFalse);
+    await app.back();
+    expect(app.closed, 1);
+  });
+
+  testWidgets('the Overview tab forgets the admin tabs opened before it', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, account: administrator);
+    await app.tapText('Reports');
+    await app.tapText('Overview');
+    await app.back();
+    expect(app.closed, 1);
+  });
+
   testWidgets('Back from a licence review keeps the Licenses tab open', (
     tester,
   ) async {
