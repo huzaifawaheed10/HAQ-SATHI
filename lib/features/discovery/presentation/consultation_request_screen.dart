@@ -6,7 +6,6 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/leave_scope.dart';
-import '../../../app/widgets/feedback_states.dart';
 import '../data/consultation_repository.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
@@ -168,15 +167,14 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                // The design's switch is left out until the rule for
-                // withdrawing a shared number is decided.
+                // The design has a switch here. A number can be shared only
+                // after the lawyer accepts, so the switch is in History.
                 Text(
                   t(
-                    'Share my phone number if the lawyer accepts',
-                    'اگر وکیل قبول کرے تو میرا فون نمبر شیئر کریں',
+                    'It stays hidden unless you choose to share it after the lawyer accepts.',
+                    'یہ پوشیدہ رہے گا، جب تک وکیل کے قبول کرنے کے بعد آپ خود اسے شیئر نہ کریں۔',
                   ),
                 ),
-                const HaqNotConnectedNote(),
               ],
             ),
           ),

@@ -89,12 +89,19 @@ void main() {
       expect(find.text('Family · Accepts free cases'), findsOneWidget);
       expect(find.text('What happens next'), findsOneWidget);
       expect(find.text('The lawyer receives your request.'), findsOneWidget);
+      // A number can be shared only after acceptance, so not here.
       expect(
-        find.text('Share my phone number if the lawyer accepts'),
+        find.text('Your phone number will not be shared.'),
         findsOneWidget,
       );
-      // The phone-share option and the calling step are not connected yet.
-      expect(find.text('Not connected yet'), findsNWidgets(2));
+      expect(
+        find.text(
+          'It stays hidden unless you choose to share it after the lawyer accepts.',
+        ),
+        findsOneWidget,
+      );
+      // The calling step.
+      expect(find.text('Not connected yet'), findsOneWidget);
       expect(find.byType(Switch), findsNothing);
     },
   );
@@ -103,7 +110,7 @@ void main() {
     await openRequest(tester, locale: const Locale('ur'));
 
     expect(find.text('آگے کیا ہوگا'), findsOneWidget);
-    expect(find.text('ابھی منسلک نہیں ہے'), findsNWidgets(2));
+    expect(find.text('ابھی منسلک نہیں ہے'), findsOneWidget);
     expect(find.text('خاندانی · مفت مقدمات قبول کرتے ہیں'), findsOneWidget);
   });
 

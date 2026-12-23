@@ -163,6 +163,50 @@ void main() {
     expect(app.closed, 1);
   });
 
+  testWidgets('a number shows to the other person only after acceptance, and '
+      'only until its owner switches it off', (tester) async {
+    server.requests.add(FakeRequest('legal_issue', 'A dispute about rent.'));
+    const share = 'Share my phone number with this';
+    const lawyersNumber = '+000000323';
+
+    Future<RunningApp> openAs(AccountStatus account) async {
+      final app = await pumpApp(
+        tester,
+        account: account,
+        overrides: server.overrides,
+      );
+      server.session = app.session;
+      return app;
+    }
+
+    // Before acceptance neither side has the switch.
+    var app = await openAs(eligibleCitizen);
+    await app.tapText('History');
+    expect(find.textContaining('A dispute about rent.'), findsOneWidget);
+    expect(find.textContaining(share), findsNothing);
+
+    app = await openAs(verifiedLawyer);
+    expect(find.textContaining(share), findsNothing);
+    await app.tapText('Accept');
+    await app.tapText('Accepted (1)');
+    expect(server.requests.single.sharing, isEmpty);
+    await app.tapText('$share citizen');
+    expect(server.requests.single.sharing, {AccountRole.lawyer});
+
+    app = await openAs(eligibleCitizen);
+    await app.tapText('History');
+    expect(find.textContaining(lawyersNumber), findsOneWidget);
+    expect(server.requests.single.sharing, {AccountRole.lawyer});
+
+    app = await openAs(verifiedLawyer);
+    await app.tapText('Accepted (1)');
+    await app.tapText('$share citizen');
+    app = await openAs(eligibleCitizen);
+    await app.tapText('History');
+    expect(find.textContaining(lawyersNumber), findsNothing);
+    expect(find.text("Lawyer's phone number: Not shared"), findsOneWidget);
+  });
+
   testWidgets('an admin approves a lawyer, dismisses a report and sees both '
       'in the activity list', (tester) async {
     server

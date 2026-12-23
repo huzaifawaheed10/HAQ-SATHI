@@ -23,7 +23,14 @@ class SavedQuestion {
 
 /// A consultation request the citizen sent to a lawyer.
 class SentRequest {
-  const SentRequest(this.description, this.status, {this.purpose, this.sentAt});
+  const SentRequest(
+    this.description,
+    this.status, {
+    required this.id,
+    this.purpose,
+    this.sentAt,
+  });
+  final String id;
   final String description;
 
   /// sent, accepted, declined or cancelled.
@@ -106,7 +113,7 @@ class CitizenHistoryRepository {
     final requests = await read(
       client
           .from('consultation_requests')
-          .select('description,status,purpose,created_at')
+          .select('id,description,status,purpose,created_at')
           .eq('citizen_id', owner)
           .order('created_at', ascending: false),
     );
@@ -167,6 +174,7 @@ class CitizenHistoryRepository {
             (r) => SentRequest(
               r['description'] as String,
               r['status'] as String,
+              id: r['id'] as String,
               purpose: r['purpose'] as String?,
               sentAt: _time(r['created_at']),
             ),

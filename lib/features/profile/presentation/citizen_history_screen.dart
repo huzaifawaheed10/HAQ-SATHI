@@ -11,6 +11,7 @@ import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../discovery/presentation/lawyer_directory_provider.dart';
+import '../../phone_sharing/presentation/phone_sharing_section.dart';
 import '../data/citizen_history_repository.dart';
 
 final citizenHistoryProvider = FutureProvider.autoDispose
@@ -86,7 +87,10 @@ class CitizenHistoryScreen extends ConsumerWidget {
               ),
             ),
           for (final item in history.cases) _gap(_CaseCard(item)),
-          for (final item in history.requests) _gap(_RequestCard(item)),
+          for (final item in history.requests)
+            _gap(
+              _RequestCard(key: ValueKey(item.id), owner: owner, item: item),
+            ),
           for (final item in history.questions) _gap(_QuestionCard(item)),
           if (upcoming.isNotEmpty) _gap(_UpcomingDatesCard(upcoming)),
         ],
@@ -290,7 +294,8 @@ class _CaseCard extends StatelessWidget {
 /// The frame's request card. The lawyer's name and the contact actions
 /// (call, WhatsApp, sharing a PDF or FIR) have no data or backend yet.
 class _RequestCard extends StatelessWidget {
-  const _RequestCard(this.item);
+  const _RequestCard({super.key, required this.owner, required this.item});
+  final String owner;
   final SentRequest item;
 
   @override
@@ -326,7 +331,7 @@ class _RequestCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           _notConnected(context, _t(context, 'Lawyer', 'وکیل')),
-          if (accepted)
+          if (accepted) ...[
             _notConnected(
               context,
               _t(
@@ -335,6 +340,12 @@ class _RequestCard extends StatelessWidget {
                 'کال، واٹس ایپ اور پی ڈی ایف یا ایف آئی آر شیئر کرنا',
               ),
             ),
+            PhoneSharingSection(
+              userId: owner,
+              requestId: item.id,
+              withLawyer: true,
+            ),
+          ],
         ],
       ),
     );
