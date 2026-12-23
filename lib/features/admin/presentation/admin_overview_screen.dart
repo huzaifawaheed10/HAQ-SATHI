@@ -11,7 +11,9 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
+import '../data/supabase_admin_overview_repository.dart';
 import '../data/supabase_admin_review_repository.dart';
+import '../domain/admin_overview.dart';
 import 'admin_activity_list.dart';
 
 /// Pending licence applications from the existing verification repository.
@@ -23,6 +25,21 @@ final pendingLawyerCountProvider = FutureProvider.autoDispose<int>((ref) async {
       .pending(auth.identity.userId);
   return items.length;
 }, retry: (_, _) => null);
+
+/// The figures of the admin-only function, or null while the server does not
+/// have it.
+final overviewCountsProvider = FutureProvider.autoDispose<AdminOverviewCounts?>(
+  (ref) async {
+    final auth = ref.watch(authenticationControllerProvider);
+    if (auth is! AuthenticationAuthenticated) {
+      throw StateError('Session unavailable');
+    }
+    return ref
+        .read(adminOverviewRepositoryProvider)
+        .counts(auth.identity.userId);
+  },
+  retry: (_, _) => null,
+);
 
 enum _AdminTab { overview, licenses, reports, content }
 
@@ -42,10 +59,12 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
   Future<void> _refresh() async {
     ref.invalidate(pendingLawyerCountProvider);
     ref.invalidate(recentActivityProvider);
-    // Errors are already shown per card; refresh only waits for both reloads.
+    ref.invalidate(overviewCountsProvider);
+    // Errors are already shown per card; refresh only waits for the reloads.
     await Future.wait([
       ref.read(pendingLawyerCountProvider.future).then((_) {}, onError: (_) {}),
       ref.read(recentActivityProvider.future).then((_) {}, onError: (_) {}),
+      ref.read(overviewCountsProvider.future).then((_) {}, onError: (_) {}),
     ]);
   }
 
@@ -53,6 +72,7 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
     final pending = ref.watch(pendingLawyerCountProvider);
+    final counts = ref.watch(overviewCountsProvider);
     final title = ur ? 'ایڈمن کنسول' : 'Admin Console';
     final tabLabels = {
       _AdminTab.overview: ur ? 'جائزہ' : 'Overview',
@@ -84,7 +104,11 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
           ),
           const SizedBox(height: 16),
           switch (_tab) {
-            _AdminTab.overview => _OverviewTab(ur: ur, pending: pending),
+            _AdminTab.overview => _OverviewTab(
+              ur: ur,
+              pending: pending,
+              counts: counts,
+            ),
             _AdminTab.licenses => _LicensesTab(ur: ur, pending: pending),
             _AdminTab.reports => _ReportsTab(ur: ur),
             _AdminTab.content => _ContentTab(ur: ur),
@@ -96,9 +120,22 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
 }
 
 class _OverviewTab extends StatelessWidget {
-  const _OverviewTab({required this.ur, required this.pending});
+  const _OverviewTab({
+    required this.ur,
+    required this.pending,
+    required this.counts,
+  });
   final bool ur;
   final AsyncValue<int> pending;
+  final AsyncValue<AdminOverviewCounts?> counts;
+
+  /// A card with one of the figures in [counts].
+  Widget _count(String label, int Function(AdminOverviewCounts counts) of) =>
+      _FigureCard(
+        label: label,
+        value: counts,
+        figure: (counts) => _Number(of(counts)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -111,37 +148,56 @@ class _OverviewTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: _KpiCard(
+                child: _FigureCard(
                   label: ur ? 'زیرِ جائزہ وکلا' : 'Lawyers pending',
                   value: pending,
+                  figure: _Number.new,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _NotConnectedKpi(
-                  label: ur ? 'کھلی رپورٹس' : 'Open reports',
+                child: _count(
+                  ur ? 'کھلی رپورٹس' : 'Open reports',
+                  (counts) => counts.openReports,
                 ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
-        _NotConnectedKpi(label: ur ? 'تصدیق شدہ وکلا' : 'Verified lawyers'),
+        _count(
+          ur ? 'تصدیق شدہ وکلا' : 'Verified lawyers',
+          (counts) => counts.verifiedLawyers,
+        ),
         const SizedBox(height: 12),
-        _NotConnectedKpi(
+        _FigureCard(
           label: ur
               ? 'شہر کے لحاظ سے تصدیق شدہ وکلا'
               : 'Verified lawyers by city',
+          value: counts,
+          figure: (counts) => _CityBars(cities: counts.lawyersByCity, ur: ur),
         ),
         const SizedBox(height: 12),
-        _NotConnectedKpi(label: ur ? 'پوچھے گئے سوالات' : 'Questions asked'),
-        const SizedBox(height: 12),
-        _NotConnectedKpi(
-          label: ur ? 'اس ہفتے کے سوالات' : 'Questions this week',
+        _count(
+          ur ? 'پوچھے گئے سوالات' : 'Questions asked',
+          (counts) => counts.questionsAsked,
         ),
         const SizedBox(height: 12),
-        _NotConnectedKpi(
+        _count(
+          ur ? 'اس ہفتے کے سوالات' : 'Questions this week',
+          (counts) => counts.questionsThisWeek,
+        ),
+        const SizedBox(height: 12),
+        _FigureCard(
           label: ur ? 'درخواستیں بذریعہ حیثیت' : 'Requests by status',
+          value: counts,
+          figure: (counts) => Column(
+            children: [
+              for (final MapEntry(key: status, value: requests)
+                  in counts.requestsByStatus.entries)
+                _CountRow(label: _statusLabel(status, ur), count: requests),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         _NotConnectedKpi(
@@ -159,39 +215,124 @@ class _OverviewTab extends StatelessWidget {
   }
 }
 
-class _KpiCard extends StatelessWidget {
-  const _KpiCard({required this.label, required this.value});
+String _statusLabel(RequestStatus status, bool ur) => switch (status) {
+  RequestStatus.sent => ur ? 'بھیجی گئی' : 'Sent',
+  RequestStatus.accepted => ur ? 'قبول شدہ' : 'Accepted',
+  RequestStatus.declined => ur ? 'مسترد' : 'Declined',
+  RequestStatus.cancelled => ur ? 'منسوخ' : 'Cancelled',
+};
+
+/// A figure under its label. A null value means that the server cannot give
+/// it yet, which is not an error.
+class _FigureCard<T extends Object> extends StatelessWidget {
+  const _FigureCard({
+    required this.label,
+    required this.value,
+    required this.figure,
+  });
   final String label;
-  final AsyncValue<int> value;
+  final AsyncValue<T?> value;
+  final Widget Function(T value) figure;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final ur = isUrduContext(context);
-    final Widget figure = value.when(
-      loading: () => const SizedBox(
-        height: 28,
-        width: 28,
-        child: CircularProgressIndicator(strokeWidth: 2),
-      ),
-      error: (_, _) => Text(ur ? 'لوڈ نہیں ہو سکا' : 'Could not load'),
-      data: (count) => Text(
-        '$count',
-        style: theme.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.w800,
-          color: theme.colorScheme.primary,
-        ),
-      ),
-    );
     return EntryCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: theme.textTheme.labelLarge),
+          Text(label, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
-          figure,
+          value.when(
+            loading: () => const SizedBox(
+              height: 28,
+              width: 28,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            error: (_, _) => Text(ur ? 'لوڈ نہیں ہو سکا' : 'Could not load'),
+            data: (value) =>
+                value == null ? const HaqNotConnectedNote() : figure(value),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _Number extends StatelessWidget {
+  const _Number(this.count);
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      '$count',
+      style: theme.textTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        color: theme.colorScheme.primary,
+      ),
+    );
+  }
+}
+
+class _CountRow extends StatelessWidget {
+  const _CountRow({required this.label, required this.count});
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: Text(label)),
+      const SizedBox(width: 12),
+      Text(
+        '$count',
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    ],
+  );
+}
+
+/// Each city with its lawyers and a bar, which is full for the city with the
+/// most.
+class _CityBars extends StatelessWidget {
+  const _CityBars({required this.cities, required this.ur});
+  final List<({String? city, int lawyers})> cities;
+  final bool ur;
+
+  @override
+  Widget build(BuildContext context) {
+    if (cities.isEmpty) return const _Number(0);
+    final palette = HaqPalette.of(context);
+    final most = cities.map((city) => city.lawyers).reduce(math.max);
+    return Column(
+      spacing: 8,
+      children: [
+        for (final (:city, :lawyers) in cities)
+          Column(
+            spacing: 4,
+            children: [
+              _CountRow(
+                label: city ?? (ur ? 'شہر منتخب نہیں' : 'No city set'),
+                count: lawyers,
+              ),
+              // The number above says the same.
+              ExcludeSemantics(
+                child: LinearProgressIndicator(
+                  value: lawyers / most,
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(3),
+                  color: palette.green,
+                  backgroundColor: palette.mint,
+                ),
+              ),
+            ],
+          ),
+      ],
     );
   }
 }
@@ -277,11 +418,10 @@ class _LicensesTab extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              pending.maybeWhen(
-                data: (count) =>
-                    AppLocalizations.of(context)
-                        .adminApplicationsPending(count),
-                orElse: () =>
+              pending.when(
+                data: AppLocalizations.of(context).adminApplicationsPending,
+                error: (_, _) => ur ? 'لوڈ نہیں ہو سکا' : 'Could not load',
+                loading: () =>
                     ur ? 'درخواستیں لوڈ ہو رہی ہیں' : 'Loading applications',
               ),
             ),

@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/feedback_states.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
+import 'package:haqsathi/features/admin/data/supabase_admin_overview_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
 import 'package:haqsathi/features/admin/domain/admin_activity.dart';
+import 'package:haqsathi/features/admin/domain/admin_overview.dart';
 import 'package:haqsathi/features/admin/domain/admin_review.dart';
 import 'package:haqsathi/features/admin/presentation/admin_overview_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,6 +46,39 @@ class FakeActivity implements AdminActivityRepository {
   }
 }
 
+class FakeOverview implements AdminOverviewRepository {
+  Object? error;
+
+  /// Null while the server does not have the function.
+  AdminOverviewCounts? figures;
+  int loads = 0;
+
+  @override
+  Future<AdminOverviewCounts?> counts(String adminId) async {
+    loads++;
+    if (error case final failure?) throw failure;
+    return figures;
+  }
+}
+
+const _figures = AdminOverviewCounts(
+  openReports: 7,
+  verifiedLawyers: 18,
+  lawyersByCity: [
+    (city: 'Peshawar', lawyers: 12),
+    (city: 'Islamabad', lawyers: 5),
+    (city: null, lawyers: 1),
+  ],
+  questionsAsked: 318,
+  questionsThisWeek: 47,
+  requestsByStatus: {
+    RequestStatus.sent: 24,
+    RequestStatus.accepted: 61,
+    RequestStatus.declined: 9,
+    RequestStatus.cancelled: 3,
+  },
+);
+
 PendingApplication _application(String id) => PendingApplication(
   id: id,
   license: 'LIC-$id',
@@ -62,11 +98,13 @@ void main() {
   late FakeCitizenSession auth;
   late FakeLicenses licenses;
   late FakeActivity activity;
+  late FakeOverview overview;
 
   setUp(() {
     auth = FakeCitizenSession();
     licenses = FakeLicenses();
     activity = FakeActivity();
+    overview = FakeOverview();
   });
   tearDown(() => auth.events.close());
 
@@ -81,8 +119,23 @@ void main() {
       ...signedInOverrides(auth),
       adminReviewRepositoryProvider.overrideWithValue(licenses),
       adminActivityRepositoryProvider.overrideWithValue(activity),
+      adminOverviewRepositoryProvider.overrideWithValue(overview),
     ],
   );
+
+  /// The texts of the card with [label] as its heading, from top to bottom.
+  List<String?> card(WidgetTester tester, String label) => [
+    for (final text in tester.widgetList<Text>(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(label),
+          matching: find.byType(EntryCard),
+        ),
+        matching: find.byType(Text),
+      ),
+    ))
+      text.data,
+  ];
 
   testWidgets('the header is the branded Admin Console heading', (
     tester,
@@ -117,8 +170,12 @@ void main() {
     expect(find.text('Could not load'), findsOneWidget);
   });
 
-  testWidgets('figures without a source say not connected yet', (tester) async {
+  testWidgets('while the server has no figures they say not connected yet', (
+    tester,
+  ) async {
     await start(tester);
+
+    expect(find.text('Could not load'), findsNothing);
 
     for (final label in const [
       'Open reports',
@@ -134,6 +191,104 @@ void main() {
     // Seven figures on this tab, each with the note.
     expect(find.text('Not connected yet'), findsNWidgets(7));
     expect(find.text('Cases this month'), findsNothing);
+  });
+
+  testWidgets('the figures are shown once the server has them', (tester) async {
+    overview.figures = _figures;
+    await start(tester);
+
+    expect(card(tester, 'Open reports'), ['Open reports', '7']);
+    expect(card(tester, 'Verified lawyers'), ['Verified lawyers', '18']);
+    expect(card(tester, 'Verified lawyers by city'), [
+      'Verified lawyers by city',
+      ...['Peshawar', '12'],
+      ...['Islamabad', '5'],
+      ...['No city set', '1'],
+    ]);
+    expect(card(tester, 'Questions asked'), ['Questions asked', '318']);
+    expect(card(tester, 'Questions this week'), ['Questions this week', '47']);
+    expect(card(tester, 'Requests by status'), [
+      'Requests by status',
+      ...['Sent', '24'],
+      ...['Accepted', '61'],
+      ...['Declined', '9'],
+      ...['Cancelled', '3'],
+    ]);
+    // Searches are not counted anywhere.
+    expect(card(tester, 'Most searched articles'), [
+      'Most searched articles',
+      'Not connected yet',
+    ]);
+    expect(find.text('Not connected yet'), findsOneWidget);
+  });
+
+  testWidgets('without a verified lawyer the city card says 0', (tester) async {
+    overview.figures = const AdminOverviewCounts(
+      openReports: 0,
+      verifiedLawyers: 0,
+      lawyersByCity: [],
+      questionsAsked: 0,
+      questionsThisWeek: 0,
+      requestsByStatus: {RequestStatus.sent: 0},
+    );
+    await start(tester);
+
+    expect(card(tester, 'Verified lawyers by city'), [
+      'Verified lawyers by city',
+      '0',
+    ]);
+  });
+
+  testWidgets('figures that fail to load are not called not connected', (
+    tester,
+  ) async {
+    overview.error = StateError('network');
+    await start(tester);
+
+    // The six figures; most searched articles still has no source.
+    expect(find.text('Could not load'), findsNWidgets(6));
+    expect(find.text('Not connected yet'), findsOneWidget);
+  });
+
+  testWidgets('pulling down reads the figures again', (tester) async {
+    await start(tester);
+    expect(overview.loads, 1);
+
+    overview.figures = _figures;
+    await tester.fling(
+      find.text('Lawyers pending'),
+      const Offset(0, 600),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(overview.loads, 2);
+    expect(card(tester, 'Open reports'), ['Open reports', '7']);
+  });
+
+  testWidgets('the figures are labelled in Urdu', (tester) async {
+    overview.figures = _figures;
+    await start(tester, locale: const Locale('ur'));
+
+    expect(card(tester, 'درخواستیں بذریعہ حیثیت'), [
+      'درخواستیں بذریعہ حیثیت',
+      ...['بھیجی گئی', '24'],
+      ...['قبول شدہ', '61'],
+      ...['مسترد', '9'],
+      ...['منسوخ', '3'],
+    ]);
+    expect(find.text('شہر منتخب نہیں'), findsOneWidget);
+  });
+
+  testWidgets('Licenses says so when its count cannot be loaded', (
+    tester,
+  ) async {
+    licenses.error = StateError('network');
+    await start(tester);
+    await tapText(tester, 'Licenses');
+
+    expect(find.text('Loading applications'), findsNothing);
+    expect(find.text('Could not load'), findsOneWidget);
   });
 
   testWidgets('success counts pending licences', (tester) async {
