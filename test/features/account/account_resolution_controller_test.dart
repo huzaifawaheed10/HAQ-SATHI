@@ -252,6 +252,78 @@ void main() {
     );
   });
 
+  test('a recheck without an answer keeps the ready account', () async {
+    await signInReady();
+    final before = container.read(accountResolutionProvider);
+    container.read(accountResolutionProvider.notifier).refreshCurrentAccount();
+    accounts.calls.last.completeError(const AccountUnanswered());
+    await settle();
+    expect(container.read(accountResolutionProvider), same(before));
+  });
+
+  test('a recheck that finds nothing new tells no one', () async {
+    await signInReady();
+    final states = <AccountResolutionState>[];
+    final listener = container.listen(
+      accountResolutionProvider,
+      (_, next) => states.add(next),
+    );
+    addTearDown(listener.close);
+    container.read(accountResolutionProvider.notifier).refreshCurrentAccount();
+    accounts.calls.last.complete(
+      AccountStatus(
+        role: citizen.role,
+        isActive: citizen.isActive,
+        lawyerStatus: citizen.lawyerStatus,
+        requiredConsentVersion: citizen.requiredConsentVersion,
+        hasCurrentConsent: citizen.hasCurrentConsent,
+      ),
+    );
+    await settle();
+    expect(states, isEmpty);
+  });
+
+  test('a recheck the server refuses takes the account away', () async {
+    await signInReady();
+    container.read(accountResolutionProvider.notifier).refreshCurrentAccount();
+    accounts.calls.last.completeError(Exception('refused'));
+    await settle();
+    expect(
+      container.read(accountResolutionProvider),
+      isA<AccountResolutionError>(),
+    );
+  });
+
+  test('a first check without an answer is an error', () async {
+    await settle();
+    auth.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('user-a')),
+    );
+    await settle();
+    accounts.calls.single.completeError(const AccountUnanswered());
+    await settle();
+    expect(
+      container.read(accountResolutionProvider),
+      isA<AccountResolutionError>(),
+    );
+  });
+
+  test('a recheck says when it is done', () async {
+    await signInReady();
+    var done = false;
+    unawaited(
+      container
+          .read(accountResolutionProvider.notifier)
+          .refreshCurrentAccount()
+          .then((_) => done = true),
+    );
+    await settle();
+    expect(done, isFalse);
+    accounts.calls.last.complete(citizen);
+    await settle();
+    expect(done, isTrue);
+  });
+
   test('refresh keeps the ready account; retry loads it again', () async {
     await signInReady();
     final notifier = container.read(accountResolutionProvider.notifier);

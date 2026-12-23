@@ -7,7 +7,6 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../account/presentation/account_resolution_controller.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../domain/lawyer_application.dart';
 import 'lawyer_application_controller.dart';
@@ -55,9 +54,9 @@ class LawyerApplicationStatusScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           OutlinedButton(
-            onPressed: () => ref
-                .read(accountResolutionProvider.notifier)
-                .refreshCurrentAccount(),
+            onPressed: ref
+                .read(lawyerApplicationControllerProvider.notifier)
+                .reload,
             child: Text(text.retry),
           ),
         ] else if (state is ApplicationReady) ...[

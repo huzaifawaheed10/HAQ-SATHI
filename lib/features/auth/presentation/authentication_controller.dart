@@ -299,12 +299,7 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
       }
       final revision = _revision;
       _expiryTimer = Timer(remaining, () {
-        if (!_current(revision)) return;
-        _revision++;
-        _operation = null;
-        _setFailure(
-          const AuthenticationFailure(AuthenticationFailureKind.sessionExpired),
-        );
+        if (_current(revision)) unawaited(_renew(revision));
       });
     }
     final attempt = _attempt;
@@ -317,6 +312,32 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
           ? attempt
           : null,
     );
+  }
+
+  /// The token ran out before the SDK renewed it, for example while the phone
+  /// was offline. The session itself may still be good, so the user stays
+  /// signed in, on the screen in use and with what was typed there. Until the
+  /// session is renewed the server refuses every call, and the screens say
+  /// so. Only a server that ended the session ends it here.
+  Future<void> _renew(int revision) async {
+    try {
+      final identity = await ref
+          .read(authenticationRepositoryProvider)
+          .restoreSession();
+      if (!_current(revision)) return;
+      if (identity == null) {
+        _setSignedOutState();
+      } else {
+        await _acceptIdentity(identity, revision, restored: true);
+      }
+    } catch (error) {
+      if (!_current(revision)) return;
+      final failure = safeAuthenticationFailure(error);
+      if (failure.kind != AuthenticationFailureKind.sessionExpired) return;
+      _revision++;
+      _operation = null;
+      _setFailure(failure);
+    }
   }
 
   void _setFailure(AuthenticationFailure failure) {

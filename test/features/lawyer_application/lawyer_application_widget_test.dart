@@ -219,6 +219,59 @@ void main() {
     },
   );
 
+  testWidgets('an unconfirmed submission keeps what was typed', (tester) async {
+    await start(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'TEST-123');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Test Council');
+    apps.fail = true;
+    await tester.tap(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNothing);
+
+    // The server has no application, so it did not arrive.
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'TEST-123'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Test Council'), findsOneWidget);
+    apps.fail = false;
+    await tester.tap(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    expect(apps.submissions, 2);
+  });
+
+  testWidgets('a submission is never shown as sent before the server says so', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'TEST-123');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Test Council');
+    // The server took it, and then the connection was lost.
+    apps.current = const LawyerApplication(
+      status: ApplicationStatus.pending,
+      license: 'TEST-123',
+      barCouncil: 'Test Council',
+    );
+    auth.statusError = const AccountUnanswered();
+    await tester.tap(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('pending administrator review'), findsNothing);
+    expect(find.text('Submit application'), findsNothing);
+
+    auth
+      ..statusError = null
+      ..status = const AccountStatus(
+        role: AccountRole.citizen,
+        isActive: true,
+        lawyerStatus: LawyerApplicationStatus.pending,
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: true,
+      );
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('pending administrator review'), findsOneWidget);
+    expect(apps.submissions, 1);
+  });
+
   testWidgets('failed read offers retry without exposing details', (
     tester,
   ) async {

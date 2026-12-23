@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/network/request_limit.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 import '../domain/consent_repository.dart';
 
@@ -14,10 +15,12 @@ final class SupabaseConsentRepository implements ConsentRepository {
 
   @override
   Future<void> accept(String version) async {
-    final result = await _client.rpc<dynamic>(
-      'record_consent_acceptance',
-      params: {'p_consent_version': version},
-    );
+    final result = await _client
+        .rpc<dynamic>(
+          'record_consent_acceptance',
+          params: {'p_consent_version': version},
+        )
+        .retry(enabled: false, requestTimeout: requestLimit);
     if (result is! String || DateTime.tryParse(result) == null) {
       throw const FormatException('Invalid consent receipt');
     }

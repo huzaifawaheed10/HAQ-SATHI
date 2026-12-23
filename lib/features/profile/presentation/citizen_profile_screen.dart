@@ -20,6 +20,7 @@ import '../domain/citizen_profile.dart';
 import 'citizen_profile_controller.dart';
 import 'question_history_controller.dart';
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 
 Color _green(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
@@ -38,7 +39,7 @@ class CitizenProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final state = ref.watch(citizenProfileControllerProvider);
-    final account = ref.watch(accountResolutionProvider);
+    final owner = ref.watch(citizenOwnerProvider);
     return EntryPage(
       title: text.profileTitle,
       brandedAppBar: true,
@@ -65,19 +66,20 @@ class CitizenProfileScreen extends ConsumerWidget {
               }),
               const SizedBox(height: 16),
               OutlinedButton(
-                onPressed: () {
+                onPressed: () async {
                   if (state.reason == ProfileFailure.denied) {
-                    ref
+                    await ref
                         .read(accountResolutionProvider.notifier)
                         .refreshCurrentAccount();
-                  } else {
+                  }
+                  if (context.mounted) {
                     ref.invalidate(citizenProfileControllerProvider);
                   }
                 },
                 child: Text(text.retry),
               ),
             ] else if (state is ProfileReady) ...[
-              _ProfileForm(key: ObjectKey(account), ready: state),
+              _ProfileForm(key: ValueKey(owner), ready: state),
             ],
             const SizedBox(height: 12),
             const _AppearanceSettings(),

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/network/request_limit.dart';
+import '../../../core/supabase/server_refusal.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 import '../domain/account_status.dart';
 
@@ -51,7 +53,25 @@ final class SupabaseAccountStatusRepository implements AccountStatusRepository {
   final SupabaseClient _client;
 
   @override
-  Future<AccountStatus> getMyAccountStatus() async => parseAccountStatus(
-    await _client.rpc<dynamic>('get_my_account_status').maybeSingle(),
-  );
+  Future<AccountStatus> getMyAccountStatus() async {
+    final dynamic rows;
+    try {
+      // Not maybeSingle(): with it the SDK replaces the error code of the
+      // server by the HTTP status, and a refusal looks like a fault.
+      rows = await _client
+          .rpc<dynamic>('get_my_account_status')
+          .retry(enabled: false, requestTimeout: requestLimit);
+    } on PostgrestException catch (error) {
+      if (serverRefused(error)) rethrow;
+      throw const AccountUnanswered();
+    } on Exception {
+      // No connection, no answer in time, or a session that could not be
+      // renewed. A session the server ended arrives as its own event.
+      throw const AccountUnanswered();
+    }
+    return parseAccountStatus(switch (rows) {
+      [final Map<String, dynamic> row] => row,
+      _ => null,
+    });
+  }
 }

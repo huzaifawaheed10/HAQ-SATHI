@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 import '../core/config/supabase_config.dart';
+import '../core/network/request_limit.dart';
 
 enum BootstrapFailure {
   missingConfig,
@@ -30,6 +33,8 @@ Future<BootstrapFailure?> initializeAppSupabase({
     };
   }
 
+  // Before the SDK makes its HTTP client.
+  HttpOverrides.global = ConnectionLimit();
   try {
     await initialize(config);
     return null;

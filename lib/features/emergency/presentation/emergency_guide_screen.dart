@@ -2,13 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../auth/presentation/authentication_controller.dart';
-import '../../auth/presentation/authentication_state.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../profile/data/supabase_citizen_profile_repository.dart';
 
@@ -16,11 +15,9 @@ import '../../profile/data/supabase_citizen_profile_repository.dart';
 final emergencyContactProvider = FutureProvider.autoDispose<String?>((
   ref,
 ) async {
-  final auth = ref.watch(authenticationControllerProvider);
-  if (auth is! AuthenticationAuthenticated) return null;
-  final profile = await ref
-      .read(citizenProfileRepositoryProvider)
-      .load(auth.identity.userId);
+  final owner = ref.watch(signedInUserProvider);
+  if (owner == null) return null;
+  final profile = await ref.read(citizenProfileRepositoryProvider).load(owner);
   final phone = profile.emergencyPhone?.trim();
   return phone == null || phone.isEmpty ? null : phone;
 }, retry: (_, _) => null);

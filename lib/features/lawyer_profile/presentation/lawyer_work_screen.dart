@@ -6,13 +6,13 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../cases/domain/case_progress.dart';
 import '../../cases/presentation/case_actions.dart';
@@ -22,10 +22,7 @@ import 'lawyer_profile_controller.dart';
 
 final lawyerWorkProvider = FutureProvider.autoDispose
     .family<List<LawyerWorkItem>, ({String owner, bool cases})>((ref, args) {
-      final owner = lawyerProfileOwner(
-        ref.watch(accountResolutionProvider),
-        ref.watch(authenticationControllerProvider),
-      );
+      final owner = ref.watch(lawyerOwnerProvider);
       if (owner != args.owner) throw StateError('Account unavailable');
       return ref
           .watch(lawyerWorkRepositoryProvider)
@@ -65,10 +62,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final owner = lawyerProfileOwner(
-      ref.watch(accountResolutionProvider),
-      ref.watch(authenticationControllerProvider),
-    );
+    final owner = ref.watch(lawyerOwnerProvider);
     if (owner == null) return const SizedBox.shrink();
     final ur = isUrduContext(context);
     final provider = lawyerWorkProvider((owner: owner, cases: widget.cases));

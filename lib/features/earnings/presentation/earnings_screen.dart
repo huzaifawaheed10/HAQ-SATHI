@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
@@ -15,13 +16,9 @@ import '../domain/earnings.dart';
 
 final earningsSummaryProvider = FutureProvider.autoDispose
     .family<EarningsSummary, EarningsPeriod>((ref, period) async {
-      final auth = ref.watch(authenticationControllerProvider);
-      if (auth is! AuthenticationAuthenticated) {
-        throw StateError('Session unavailable');
-      }
-      return ref
-          .read(earningsRepositoryProvider)
-          .summary(auth.identity.userId, period);
+      final lawyer = ref.watch(signedInUserProvider);
+      if (lawyer == null) throw StateError('Session unavailable');
+      return ref.read(earningsRepositoryProvider).summary(lawyer, period);
     }, retry: (_, _) => null);
 
 /// S05 Earnings (lawyer). Figures come only from fees the lawyer enters.
