@@ -511,16 +511,18 @@ class _CaseCard extends StatelessWidget {
                     'مرحلہ: $stageLabel ($position از $stageCount)',
                   ),
           ),
-          if (position != null) ...[
+          if (stage != null) ...[
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: LinearProgressIndicator(value: position / stageCount),
+              child: LinearProgressIndicator(
+                value: stage.progressPercent / 100,
+              ),
             ),
             Text(
               _pick(
                 ur,
-                'Stage-based progress: ${(position * 100 / stageCount).round()}%',
-                'مرحلے کی بنیاد پر پیش رفت: ${(position * 100 / stageCount).round()}%',
+                'Stage-based progress: ${stage.progressPercent}%',
+                'مرحلے کی بنیاد پر پیش رفت: ${stage.progressPercent}%',
               ),
             ),
           ],

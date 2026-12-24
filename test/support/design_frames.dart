@@ -1015,7 +1015,7 @@ class _History implements CitizenHistoryRepository {
         title: 'State vs Synthetic Khan, bail hearing',
         court: 'District Court Peshawar',
         stage: 'hearing',
-        progressPercent: 33,
+        progressPercent: 20,
         lawyerName: _lawyerName,
         hearingAt: _now.add(const Duration(days: 5)),
         updates: [

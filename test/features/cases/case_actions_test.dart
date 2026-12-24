@@ -386,6 +386,34 @@ void main() {
       expect(inSheet('Visible to client'), findsOneWidget);
     });
 
+    // What case_stage_progress on the server and the design say. The client
+    // reads the server's figure in History.
+    for (final (stage, percent) in const [
+      ('filed', 0),
+      ('hearing', 20),
+      ('evidence', 40),
+      ('arguments', 60),
+      ('judgment', 80),
+      ('closed', 100),
+    ]) {
+      testWidgets('the progress at $stage is the one the client sees', (
+        tester,
+      ) async {
+        cases.items = [_case(stage)];
+        await start(tester);
+
+        expect(find.text('Stage-based progress: $percent%'), findsOneWidget);
+        expect(
+          tester
+              .widget<LinearProgressIndicator>(
+                find.byType(LinearProgressIndicator),
+              )
+              .value,
+          percent / 100,
+        );
+      });
+    }
+
     testWidgets('a private case offers its next stage and an update', (
       tester,
     ) async {

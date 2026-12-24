@@ -42,7 +42,7 @@ Map<String, Object?> _row(
   'court': draft.court,
   'case_type': draft.caseType.name,
   'stage': 'filed',
-  'progress_percent': 17,
+  'progress_percent': 0,
   // PostgreSQL writes timestamptz with an offset, not Z.
   'hearing_at': draft.hearingAt.toUtc().toIso8601String().replaceFirst(
     '.000Z',
