@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,11 +12,15 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
+import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
+import '../../cases/data/phone_hearing_reminders.dart';
 import '../../cases/domain/case_progress.dart';
+import '../../cases/domain/hearing_reminder.dart';
 import '../../cases/presentation/case_actions.dart';
+import '../../cases/presentation/reminder_row.dart';
 import '../../phone_sharing/presentation/phone_sharing_section.dart';
 import '../data/lawyer_work_repository.dart';
 import 'lawyer_profile_controller.dart';
@@ -60,6 +65,26 @@ class LawyerWorkScreen extends ConsumerStatefulWidget {
 class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
   _RequestFilter _filter = _RequestFilter.sent;
 
+  /// The phone keeps the reminders of the cases that were loaded last, also
+  /// after a reminder was set on another phone.
+  Future<void> _setPhoneReminders(
+    List<LawyerWorkItem> cases, {
+    required bool ur,
+  }) {
+    final now = DateTime.now();
+    return setPhoneReminders(ref.read(hearingRemindersProvider), [
+      for (final item in cases)
+        if (CaseStage.parse(item.status) != CaseStage.closed)
+          if (reminderTime(
+                hearingAt: item.hearingAt,
+                minutesBefore: item.reminderMinutes,
+                now: now,
+              )
+              case final at?)
+            (caseId: item.id, at: at),
+    ], ur: ur);
+  }
+
   @override
   Widget build(BuildContext context) {
     final owner = ref.watch(lawyerOwnerProvider);
@@ -67,6 +92,13 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     final ur = isUrduContext(context);
     final provider = lawyerWorkProvider((owner: owner, cases: widget.cases));
     final state = ref.watch(provider);
+    if (widget.cases) {
+      ref.listen(provider, (_, loaded) {
+        if (loaded case AsyncData(:final value, isLoading: false)) {
+          unawaited(_setPhoneReminders(value, ur: ur));
+        }
+      });
+    }
     final items = state.value;
     final title = _pick(
       ur,
@@ -257,13 +289,6 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     for (final item in items)
       _CaseCard(item: item, owner: owner, onChanged: onChanged),
     _UpcomingHearings(items: items),
-    Text(
-      _pick(
-        ur,
-        'Shared-case changes are unavailable until withdrawal is supported.',
-        'شیئر شدہ مقدمے میں تبدیلی فی الحال دستیاب نہیں۔',
-      ),
-    ),
   ].expand((block) => [block, const SizedBox(height: 12)]).toList();
 }
 
@@ -283,7 +308,7 @@ class _IdentityCard extends ConsumerWidget {
     ];
     final details = [
       if (areas.isNotEmpty) areas.join(' · '),
-      if (profile.city != null) profile.city!,
+      if (profile.city case final city?) cityLabel(city, urdu: ur),
     ];
     // A 12 px gap below the card, as between the cards on this screen. It
     // goes with the card, so there is no extra space when the card is hidden.
@@ -338,6 +363,17 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
         });
       }
     }
+  }
+
+  /// The saved case is shown on Cases. Its request stays here.
+  Future<void> _makeCase(BuildContext context) async {
+    final saved = await context.push<bool>(
+      Uri(
+        path: lawyerNewCasePath,
+        queryParameters: {'request': widget.item.id},
+      ).toString(),
+    );
+    if (saved == true && context.mounted) context.go(lawyerCasesPath);
   }
 
   @override
@@ -402,7 +438,17 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                 ),
               ],
             )
-          else if (item.status == 'accepted')
+          else if (item.status == 'accepted') ...[
+            FilledButton.tonal(
+              onPressed: () => _makeCase(context),
+              child: Text(
+                _pick(
+                  ur,
+                  'New case from this request',
+                  'اس درخواست سے نیا مقدمہ',
+                ),
+              ),
+            ),
             PhoneSharingSection(
               userId: widget.owner,
               requestId: item.id,
@@ -411,6 +457,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                 lawyerWorkProvider((owner: widget.owner, cases: false)),
               ),
             ),
+          ],
         ],
       ),
     );
@@ -476,33 +523,29 @@ class _CaseCard extends StatelessWidget {
               ),
             ),
           ],
-          if (item.hasShare) Text(sharedCaseNote(ur)),
-          // A stage move on a shared case also reaches its client, so shared
-          // cases keep both actions switched off.
-          if (stage != null && !item.hasShare)
-            PrivateCaseActions(
+          if (caseSharingNote(item.sharing, ur) case final note?) Text(note),
+          if (stage != null)
+            CaseActions(
               lawyerId: owner,
               caseId: item.id,
               title: item.title,
               stage: stage,
+              sharing: item.sharing,
               feePaisa: item.feePaisa,
               feeStatus: item.feeStatus,
               onChanged: onChanged,
-            )
-          else ...[
-            _NotConnectedRow(
-              label: _pick(ur, 'Move to next stage', 'اگلے مرحلے میں لے جائیں'),
             ),
-            _NotConnectedRow(
-              label: _pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ'),
+          if (hearing != null &&
+              stage != null &&
+              stage != CaseStage.closed &&
+              hearing.isAfter(DateTime.now()))
+            ReminderRow(
+              lawyerId: owner,
+              caseId: item.id,
+              hearingAt: hearing,
+              minutesBefore: item.reminderMinutes,
+              onChanged: onChanged,
             ),
-          ],
-          // Beside its other actions on a private case.
-          if (item.hasShare)
-            _NotConnectedRow(
-              label: _pick(ur, 'Fee and payment', 'فیس اور ادائیگی'),
-            ),
-          _NotConnectedRow(label: _pick(ur, 'Reminder', 'یاد دہانی')),
         ],
       ),
     );
@@ -603,17 +646,4 @@ class _SegmentLabel extends StatelessWidget {
       ),
     );
   }
-}
-
-class _NotConnectedRow extends StatelessWidget {
-  const _NotConnectedRow({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(child: Text(label)),
-      const HaqNotConnectedNote(),
-    ],
-  );
 }

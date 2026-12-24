@@ -184,32 +184,6 @@ void main() {
     expect(find.text('No pending payments.'), findsOneWidget);
   });
 
-  testWidgets('a shared case counts, but its fee cannot be changed here', (
-    tester,
-  ) async {
-    repo.summary_ = const EarningsSummary(
-      entries: [
-        FeeEntry(
-          caseId: 'c4',
-          title: 'Synthetic shared case',
-          clientName: 'Sara Khan',
-          amountPaisa: 1200000,
-          status: FeeStatus.unpaid,
-          shared: true,
-        ),
-      ],
-    );
-    await start(tester);
-
-    // In the total and on its own row.
-    expect(find.text('Rs. 12,000'), findsNWidgets(2));
-    expect(
-      find.text('Shared with the client. Changes are not available yet.'),
-      findsOneWidget,
-    );
-    expect(find.text('Mark Paid'), findsNothing);
-  });
-
   testWidgets('two cases of one client can be told apart', (tester) async {
     repo.summary_ = const EarningsSummary(
       entries: [

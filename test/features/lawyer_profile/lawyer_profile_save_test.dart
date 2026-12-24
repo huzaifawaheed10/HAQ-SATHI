@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/choose_city.dart';
 import '../../support/app_forms.dart';
 import '../../support/feature_test_harness.dart';
 import 'lawyer_profile_test.dart' show FakeLawyerProfile, pumpLawyerProfile;
@@ -134,7 +135,7 @@ void main() {
   Future<void> start(WidgetTester tester) async {
     await pumpLawyerProfile(tester, repo: server);
     await tapText(tester, 'Edit profile');
-    await tester.enterText(fieldWith('City'), 'Quetta');
+    await chooseCity(tester, 'Quetta');
     await tester.enterText(
       fieldWith('Language codes, separated by commas'),
       'en, ur',

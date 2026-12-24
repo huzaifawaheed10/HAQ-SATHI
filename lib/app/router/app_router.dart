@@ -100,7 +100,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: lawyerNewCasePath,
-        builder: (_, _) => const NewCaseScreen(),
+        builder: (_, state) =>
+            NewCaseScreen(requestId: state.uri.queryParameters['request']),
       ),
       GoRoute(
         path: adminOverviewPath,

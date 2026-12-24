@@ -155,8 +155,9 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
   Future<CaseUpdate> prepareUpdate(
     String lawyerId,
     String caseId,
-    String body,
-  ) async {
+    String body, {
+    bool visible = false,
+  }) async {
     final rows = await _updates(
       lawyerId,
       caseId,
@@ -167,6 +168,7 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
       caseId: caseId,
       body: body.trim(),
       earlier: {for (final row in rows) '${row['id']}'},
+      visible: visible,
     );
   }
 
@@ -179,7 +181,7 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
       {
         'p_case_id': caseId,
         'p_body': update.body,
-        'p_visible_to_client': false,
+        'p_visible_to_client': update.visible,
       },
       isOutdated: () async =>
           await stageOf(lawyerId, caseId) == CaseStage.closed,
@@ -212,7 +214,7 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
     final rows = await _updates(
       lawyerId,
       caseId,
-      'body,posted_at',
+      'body,posted_at,visible_to_client',
       limit: listedCaseUpdates,
       problem: CaseActionProblem.unconfirmed,
     );
@@ -225,6 +227,7 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
           SavedCaseUpdate(
             body: row['body'] as String,
             postedAt: DateTime.parse(row['posted_at'] as String),
+            visible: row['visible_to_client'] as bool,
           ),
       ];
     } catch (_) {
@@ -250,5 +253,63 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
         FeeStatus.parse(await _valueOf(lawyerId, caseId, 'payment_status')) ??
         (throw const CaseActionFailure(CaseActionProblem.unconfirmed));
     return status == FeeStatus.paid;
+  }
+
+  @override
+  Future<void> stopSharing(String lawyerId, String caseId) async {
+    final at = await _call(lawyerId, 'withdraw_case_sharing', {
+      'p_case_id': caseId,
+    }, isOutdated: () async => false);
+    // The function answers with the time at which sharing stopped.
+    if (at is! String || at.isEmpty) {
+      throw const CaseActionFailure(CaseActionProblem.unconfirmed);
+    }
+  }
+
+  @override
+  Future<bool> isShared(String lawyerId, String caseId) async {
+    final rows = await _read(
+      lawyerId,
+      client
+          .from('case_shares')
+          .select('withdrawn_at')
+          .eq('lawyer_user_id', lawyerId)
+          .eq('case_id', caseId),
+      problem: CaseActionProblem.unconfirmed,
+    );
+    if (rows.isEmpty) {
+      throw const CaseActionFailure(CaseActionProblem.unconfirmed);
+    }
+    return rows.first['withdrawn_at'] == null;
+  }
+
+  /// update_case replaces every detail of a case, so the others are read
+  /// first and sent back as they are.
+  @override
+  Future<void> setReminder(String lawyerId, String caseId, int? minutes) async {
+    final rows = await _read(
+      lawyerId,
+      client
+          .rpc<dynamic>('get_my_cases', params: const {}, get: true)
+          .eq('case_id', caseId)
+          .select(
+            'title,client_name,court,case_type,hearing_at,private_notes,'
+            'fee_amount_paisa',
+          ),
+      problem: CaseActionProblem.notDone,
+    );
+    if (rows.isEmpty) throw const CaseActionFailure(CaseActionProblem.notDone);
+    final saved = rows.first;
+    await _call(lawyerId, 'update_case', {
+      'p_case_id': caseId,
+      'p_title': saved['title'],
+      'p_client_name': saved['client_name'],
+      'p_court': saved['court'],
+      'p_case_type': saved['case_type'],
+      'p_hearing_at': saved['hearing_at'],
+      'p_reminder_minutes': minutes,
+      'p_private_notes': saved['private_notes'],
+      'p_fee_amount_paisa': saved['fee_amount_paisa'],
+    }, isOutdated: () async => false);
   }
 }

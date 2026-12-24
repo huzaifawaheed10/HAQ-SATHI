@@ -16,6 +16,7 @@ import 'package:haqsathi/features/profile/data/supabase_citizen_profile_reposito
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/choose_city.dart';
 import '../../support/account_home.dart';
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
@@ -256,7 +257,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), 'Syn');
     await tester.tap(find.byTooltip('Filter by'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(1), 'Test City');
+    await typeCity(tester, 'Test City');
     await tester.enterText(find.byType(TextFormField).at(2), '1500');
     await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Family').last);
     await tester.tap(find.widgetWithText(ChoiceChip, 'Family').last);
@@ -279,7 +280,7 @@ void main() {
     await open(tester);
     await tester.tap(find.byTooltip('Filter by'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(1), 'Discarded City');
+    await typeCity(tester, 'Discarded City');
     await tester.enterText(find.byType(TextFormField).at(2), 'invalid');
     await tester.ensureVisible(find.text('Apply filters'));
     await tester.tap(find.text('Apply filters'));

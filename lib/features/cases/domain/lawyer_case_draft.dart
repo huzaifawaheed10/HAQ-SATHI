@@ -41,7 +41,9 @@ final class NewCaseDraft {
     required this.feePaisa,
     required this.payment,
     required this.notes,
-  });
+    this.requestId,
+    this.share = false,
+  }) : assert(!share || requestId != null);
 
   final String title;
   final String clientName;
@@ -52,6 +54,12 @@ final class NewCaseDraft {
   final int feePaisa;
   final CasePayment payment;
   final String notes;
+
+  /// The accepted request this case comes from.
+  final String? requestId;
+
+  /// Whether the citizen of that request can follow the case.
+  final bool share;
 }
 
 /// Parses whole rupees typed by the lawyer. Returns null when the text is not digits.

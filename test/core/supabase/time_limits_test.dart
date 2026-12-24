@@ -31,6 +31,7 @@ import 'package:haqsathi/features/profile/data/citizen_history_repository.dart'
     show CitizenHistoryRepository;
 import 'package:haqsathi/features/profile/data/question_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
+import 'package:haqsathi/features/rights/data/article_opening_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _user = 'u1';
@@ -222,6 +223,17 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
   'a payment': (c) => SupabaseCaseProgressRepository(c).markPaid(_user, 'c1'),
   'the check of a payment': (c) =>
       SupabaseCaseProgressRepository(c).isPaid(_user, 'c1'),
+  'the end of sharing': (c) =>
+      SupabaseCaseProgressRepository(c).stopSharing(_user, 'c1'),
+  'the check of sharing': (c) =>
+      SupabaseCaseProgressRepository(c).isShared(_user, 'c1'),
+  'a reminder': (c) =>
+      SupabaseCaseProgressRepository(c).setReminder(_user, 'c1', 1440),
+  'the end of a request': (c) =>
+      SupabasePhoneSharingRepository(c).end(_user, 'r1'),
+  'the opened articles': (c) =>
+      SupabaseAdminOverviewRepository(c).articleOpenings(_user),
+  'an opened article': (c) => SupabaseArticleOpeningRepository(c).count('10'),
   'the earnings': (c) =>
       SupabaseEarningsRepository(c).summary(_user, EarningsPeriod.allTime),
   'the admin figures': (c) => SupabaseAdminOverviewRepository(c).counts(_user),

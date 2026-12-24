@@ -4,12 +4,14 @@ import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/admin/data/supabase_suspended_lawyers_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
 import 'package:haqsathi/features/admin/domain/admin_review.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/nobody_suspended.dart';
 import '../../support/account_home.dart';
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
@@ -34,6 +36,9 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          suspendedLawyersRepositoryProvider.overrideWithValue(
+            NobodySuspended(),
+          ),
         ],
         child: const HaqSathiApp(),
       ),
@@ -87,6 +92,9 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          suspendedLawyersRepositoryProvider.overrideWithValue(
+            NobodySuspended(),
+          ),
         ],
         child: const HaqSathiApp(),
       ),
@@ -143,6 +151,9 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          suspendedLawyersRepositoryProvider.overrideWithValue(
+            NobodySuspended(),
+          ),
         ],
         child: const HaqSathiApp(),
       ),
@@ -179,6 +190,9 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          suspendedLawyersRepositoryProvider.overrideWithValue(
+            NobodySuspended(),
+          ),
         ],
         child: const HaqSathiApp(),
       ),
@@ -221,6 +235,9 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          suspendedLawyersRepositoryProvider.overrideWithValue(
+            NobodySuspended(),
+          ),
         ],
         child: const HaqSathiApp(),
       ),

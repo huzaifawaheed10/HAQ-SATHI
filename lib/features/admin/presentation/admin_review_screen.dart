@@ -7,12 +7,14 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/leave_scope.dart';
+import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../lawyer_application/domain/lawyer_application.dart';
 import '../domain/admin_review.dart';
 import 'admin_review_controller.dart';
+import 'suspended_lawyers.dart';
 
 class AdminReviewScreen extends ConsumerWidget {
   const AdminReviewScreen({super.key});
@@ -67,7 +69,9 @@ class AdminReviewScreen extends ConsumerWidget {
                   Text('${text.applicationLicense}: ${own(item.license)}'),
                   Text('${text.applicationCouncil}: ${own(item.council)}'),
                   if (item.city case final city? when city.trim().isNotEmpty)
-                    Text('${text.adminReviewCity}: ${own(city)}'),
+                    Text(
+                      '${text.adminReviewCity}: ${own(cityLabel(city, urdu: ur))}',
+                    ),
                   Text(
                     '${text.adminReviewSubmitted}: ${DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.submittedAt.toLocal())}',
                   ),
@@ -100,6 +104,9 @@ class AdminReviewScreen extends ConsumerWidget {
             const SizedBox(height: 12),
           ],
         ],
+        const SizedBox(height: 12),
+        const SuspendedLawyers(),
+        const SizedBox(height: 12),
         TextButton(
           onPressed: state is AdminReviewReady && state.busy
               ? null

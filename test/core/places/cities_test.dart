@@ -2,6 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/core/places/cities.dart';
 
 void main() {
+  test('a city typed in Urdu is stored in English', () {
+    expect(cityToStore(' پشاور '), 'Peshawar');
+    expect(cityToStore('peshawar'), 'Peshawar');
+    expect(cityToStore(' Chitral '), 'Chitral');
+    expect(cityToStore(''), '');
+  });
+
   test('every city has two names, once each, in the order of the English', () {
     final english = [for (final city in cities) city.en];
     expect(cities, hasLength(28));

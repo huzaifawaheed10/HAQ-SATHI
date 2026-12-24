@@ -3,6 +3,7 @@ import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/cases/presentation/case_actions.dart';
+import 'package:haqsathi/features/cases/domain/case_progress.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -131,19 +132,13 @@ void main() {
     final first = card(isolated('Synthetic case one'));
     final second = card(isolated('Synthetic case two'));
     final hearings = card('Upcoming hearings');
-    final shared = tester.getRect(
-      find.text(
-        'Shared-case changes are unavailable until withdrawal is supported.',
-      ),
-    );
     final newCase = tester.getRect(
       find.widgetWithText(FilledButton, '+ New Case'),
     );
 
     expect(second.top - first.bottom, moreOrLessEquals(12, epsilon: 0.01));
     expect(hearings.top - second.bottom, moreOrLessEquals(12, epsilon: 0.01));
-    expect(shared.top - hearings.bottom, moreOrLessEquals(12, epsilon: 0.01));
-    expect(newCase.top - shared.bottom, moreOrLessEquals(12, epsilon: 0.01));
+    expect(newCase.top - hearings.bottom, moreOrLessEquals(12, epsilon: 0.01));
   });
 
   group('upcoming hearings', () {
@@ -157,7 +152,7 @@ void main() {
       id: title,
       title: title,
       status: stage,
-      hasShare: shared,
+      sharing: shared ? CaseSharing.shared : CaseSharing.private,
       hearingAt: now.add(fromNow),
     );
 

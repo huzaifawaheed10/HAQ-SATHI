@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/places/cities.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
@@ -49,7 +50,8 @@ class LawyerIdentityCard extends ConsumerWidget {
       if (lawyer != null)
         for (final category in lawyer.categories.take(2))
           category.label(language),
-      if (lawyer != null && showCity && city.isNotEmpty) city,
+      if (lawyer != null && showCity && city.isNotEmpty)
+        cityLabel(city, urdu: isUrduContext(context)),
       if (lawyer != null && !showCity && lawyer.proBono) text.directoryProBono,
     ];
     final theme = Theme.of(context);

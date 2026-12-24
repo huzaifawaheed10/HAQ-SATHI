@@ -146,11 +146,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                 ),
               ),
             for (final entry in pending) ...[
-              _FeeRow(
-                entry: entry,
-                ur: ur,
-                onMarkPaid: entry.shared ? null : () => _markPaid(entry),
-              ),
+              _FeeRow(entry: entry, ur: ur, onMarkPaid: () => _markPaid(entry)),
               const SizedBox(height: 8),
             ],
             const SizedBox(height: 8),
@@ -517,8 +513,6 @@ class _FeeRow extends StatelessWidget {
                 ),
                 Text(isolated(entry.title)),
                 if (!entry.isFree) Text(rupeesLabel(entry.amountPaisa)),
-                if (entry.pending && entry.shared)
-                  Text(sharedCaseNote(ur), style: theme.textTheme.bodySmall),
               ],
             ),
           ),

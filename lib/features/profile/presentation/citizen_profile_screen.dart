@@ -2,23 +2,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../app/locale/app_locale_controller.dart';
-import '../../../app/theme/app_theme_mode_controller.dart';
+import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/theme/app_text_size_controller.dart';
+import '../../../app/theme/app_theme_mode_controller.dart';
+import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/leave_scope.dart';
-import '../../discovery/presentation/discovery_style.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/domain/authentication_repository.dart';
 import '../../auth/presentation/authentication_controller.dart';
+import '../../discovery/presentation/discovery_style.dart';
 import '../domain/citizen_profile.dart';
 import 'citizen_profile_controller.dart';
-import '../../../app/router/route_access.dart';
-import '../../../app/router/signed_in_user.dart';
 
 Color _green(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
@@ -341,7 +342,19 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               phone: true,
               helper: text.profilePhoneHelper,
             ),
-            _field(text.profileCity, _city),
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: CityField(
+                controller: _city,
+                label: text.profileCity,
+                enabled: !saving,
+                maxLength: 120,
+                validator: (value) => CitizenProfile.validText(value)
+                    ? null
+                    : text.profileTextError,
+                onChanged: () => setState(() {}),
+              ),
+            ),
             _field(text.profileEmergency, _emergency, phone: true, last: true),
             const SizedBox(height: 16),
             Container(

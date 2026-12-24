@@ -16,7 +16,6 @@ typedef _Sent = ({
 });
 
 const _casesPath = '/rest/v1/rpc/get_my_cases';
-const _sharesPath = '/rest/v1/case_shares';
 
 Map<String, Object?> _row(
   String id, {
@@ -76,7 +75,7 @@ void main() {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     sent = [];
-    answers = {_sharesPath: json(const <Object>[])};
+    answers = {};
     server.listen((request) async {
       sent.add((
         method: request.method,
@@ -103,14 +102,11 @@ void main() {
       EarningsPeriod period = EarningsPeriod.allTime,
     ]) => repository.summary('owner', period);
 
-    test('lists the fee of every case and marks the shared ones', () async {
+    test('lists the fee of every case', () async {
       answers[_casesPath] = json([
         _row('a'),
         _row('b', payment: 'paid', paidAt: '2026-12-20T10:00:00+00:00'),
         _row('c', fee: 0, payment: 'free'),
-      ]);
-      answers[_sharesPath] = json([
-        {'case_id': 'b'},
       ]);
 
       final entries = (await read()).entries;
@@ -128,13 +124,8 @@ void main() {
         [for (final e in entries) e.status],
         [FeeStatus.unpaid, FeeStatus.paid, FeeStatus.free],
       );
-      expect([for (final e in entries) e.shared], [false, true, false]);
-      expect(sent.first.query, {
+      expect(sent.single.query, {
         'select': 'case_id,title,client_name,case_type,fee_amount_paisa,payment_status,paid_at,created_at',
-      });
-      expect(sent.last.query, {
-        'select': 'case_id',
-        'lawyer_user_id': 'eq.owner',
       });
       expect({for (final s in sent) s.auth}, {'Bearer synthetic'});
     });
@@ -199,9 +190,6 @@ void main() {
 
         await expectLater(read(), throwsA(anything), reason: '$bad');
       }
-      answers[_casesPath] = json([_row('a')]);
-      answers[_sharesPath] = badGateway;
-      await expectLater(read(), throwsA(anything));
       answers[_casesPath] = badGateway;
       await expectLater(read(), throwsA(anything));
     });
@@ -210,23 +198,22 @@ void main() {
   test(
     'an answer for another account is dropped, and none is asked for',
     () async {
-      // The account changes while the last of the two reads is answered.
-      answers[_casesPath] = json([_row('a')]);
-      answers[_sharesPath] = (request) async {
+      // The account changes while the read is answered.
+      answers[_casesPath] = (request) async {
         await signIn(client, 'someone-else');
-        await reply(request, 200, const <Object>[]);
+        await reply(request, 200, [_row('a')]);
       };
       await expectLater(
         repository.summary('owner', EarningsPeriod.allTime),
         throwsA(anything),
       );
-      expect(sent, hasLength(2));
+      expect(sent, hasLength(1));
 
       await expectLater(
         repository.summary('owner', EarningsPeriod.allTime),
         throwsA(anything),
       );
-      expect(sent, hasLength(2));
+      expect(sent, hasLength(1));
     },
   );
 }

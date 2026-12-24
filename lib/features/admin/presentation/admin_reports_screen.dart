@@ -642,8 +642,11 @@ class _ConfirmDialog extends StatelessWidget {
               ? '• یہ رپورٹ "کارروائی ہوئی" کے طور پر بند ہو جائے گی۔'
               : '• This report is closed as "Action taken".',
           ur
-              ? '• صرف ایڈمن وکیل کو بحال کر سکتا ہے، اور اس ایپ میں ابھی اس کا بٹن نہیں ہے۔'
-              : '• Only an admin can reinstate the lawyer, and this app has no button for that yet.',
+              ? '• وکیل کے ساتھ فون نمبر کی شیئرنگ بند ہو جائے گی، اور بحالی کے بعد بھی بند رہے گی۔'
+              : '• Phone sharing with them ends, and stays off if they come back.',
+          ur
+              ? '• صرف ایڈمن وکیل کو بحال کر سکتا ہے، لائسنس کے جائزے کی اسکرین پر۔'
+              : '• Only an admin can reinstate the lawyer, on the licence review screen.',
         ],
         ur ? 'وکیل معطل کریں' : 'Suspend Lawyer',
       ),

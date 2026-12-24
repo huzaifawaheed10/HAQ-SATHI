@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_client_provider.dart';
 import '../../cases/domain/case_fee.dart';
+import '../../cases/domain/case_progress.dart' show CaseSharing;
 
 final lawyerWorkRepositoryProvider = Provider<LawyerWorkRepository>(
   (ref) => LawyerWorkRepository(ref.watch(supabaseClientProvider)),
@@ -13,20 +14,21 @@ class LawyerWorkItem {
     required this.id,
     required this.title,
     required this.status,
-    this.hasShare = false,
+    this.sharing = CaseSharing.private,
     this.body,
     this.createdAt,
     this.articles = const [],
     this.clientName,
     this.court,
     this.hearingAt,
+    this.reminderMinutes,
     this.feePaisa = 0,
     this.feeStatus,
   });
   final String id;
   final String title;
   final String status;
-  final bool hasShare;
+  final CaseSharing sharing;
   // Request only: the citizen's situation text, when it was sent, and matched article numbers.
   final String? body;
   final DateTime? createdAt;
@@ -35,6 +37,7 @@ class LawyerWorkItem {
   final String? clientName;
   final String? court;
   final DateTime? hearingAt;
+  final int? reminderMinutes;
   final int feePaisa;
 
   /// Null when the server sent a status this app does not know.
@@ -110,24 +113,27 @@ class LawyerWorkRepository {
             .add('${link['article_no']}');
       }
     }
+    // A case keeps its share after sharing was stopped.
+    final sharing = <Object?, CaseSharing>{};
+    if (cases && rows.isNotEmpty) {
+      final shares = await client
+          .from('case_shares')
+          .select('case_id,withdrawn_at')
+          .eq('lawyer_user_id', owner)
+          .setHeader('Authorization', 'Bearer ${session.accessToken}')
+          .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
+      if (client.auth.currentSession?.user.id != owner) {
+        throw StateError('Session changed');
+      }
+      for (final share in shares) {
+        sharing[share['case_id']] = share['withdrawn_at'] == null
+            ? CaseSharing.shared
+            : CaseSharing.stopped;
+      }
+    }
     final result = <LawyerWorkItem>[];
     for (final row in rows) {
       final id = (cases ? row['case_id'] : row['id']) as String;
-      var hasShare = false;
-      if (cases) {
-        final share = await client
-            .from('case_shares')
-            .select('case_id')
-            .eq('lawyer_user_id', owner)
-            .eq('case_id', id)
-            .maybeSingle()
-            .setHeader('Authorization', 'Bearer ${session.accessToken}')
-            .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-        if (client.auth.currentSession?.user.id != owner) {
-          throw StateError('Session changed');
-        }
-        hasShare = share != null;
-      }
       final hearing = cases ? row['hearing_at'] as String? : null;
       final created = cases ? null : row['created_at'] as String?;
       result.add(
@@ -135,13 +141,14 @@ class LawyerWorkRepository {
           id: id,
           title: cases ? row['title'] as String : row['purpose'] as String,
           status: (cases ? row['stage'] : row['status']) as String,
-          hasShare: hasShare,
+          sharing: sharing[id] ?? CaseSharing.private,
           body: cases ? null : row['description'] as String?,
           createdAt: created == null ? null : DateTime.tryParse(created),
           articles: articlesByRequest[id] ?? const [],
           clientName: cases ? row['client_name'] as String? : null,
           court: cases ? row['court'] as String? : null,
           hearingAt: hearing == null ? null : DateTime.tryParse(hearing),
+          reminderMinutes: cases ? row['reminder_minutes'] as int? : null,
           feePaisa: cases ? row['fee_amount_paisa'] as int : 0,
           feeStatus: cases ? FeeStatus.parse(row['payment_status']) : null,
         ),
