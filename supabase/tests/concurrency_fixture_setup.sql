@@ -135,42 +135,42 @@ SELECT public.record_consent_acceptance('privacy-safety-v1');
 SELECT set_config('request.jwt.claim.sub', '11000000-0000-4000-8000-000000000011', true);
 UPDATE public.profiles SET display_name = 'Synthetic Concurrency Lawyer 01', city = 'Synthetic Test City'
 WHERE user_id = '11000000-0000-4000-8000-000000000011';
-SELECT public.submit_lawyer_application('SYNTHETIC-LICENSE-01', 'SYNTHETIC TEST BAR');
+SELECT public.submit_lawyer_application('Synthetic Concurrency Lawyer 01', 'SYNTHETIC-LICENSE-01', 'SYNTHETIC TEST BAR');
 UPDATE public.lawyer_public_profiles SET city = 'Synthetic Test City', available = true
 WHERE user_id = '11000000-0000-4000-8000-000000000011';
 
 SELECT set_config('request.jwt.claim.sub', '11000000-0000-4000-8000-000000000012', true);
 UPDATE public.profiles SET display_name = 'Synthetic Concurrency Lawyer 02', city = 'Synthetic Test City'
 WHERE user_id = '11000000-0000-4000-8000-000000000012';
-SELECT public.submit_lawyer_application('SYNTHETIC-LICENSE-02', 'SYNTHETIC TEST BAR');
+SELECT public.submit_lawyer_application('Synthetic Concurrency Lawyer 02', 'SYNTHETIC-LICENSE-02', 'SYNTHETIC TEST BAR');
 UPDATE public.lawyer_public_profiles SET city = 'Synthetic Test City', available = true
 WHERE user_id = '11000000-0000-4000-8000-000000000012';
 
 SELECT set_config('request.jwt.claim.sub', '11000000-0000-4000-8000-000000000013', true);
 UPDATE public.profiles SET display_name = 'Synthetic Concurrency Lawyer 03', city = 'Synthetic Test City'
 WHERE user_id = '11000000-0000-4000-8000-000000000013';
-SELECT public.submit_lawyer_application('SYNTHETIC-LICENSE-03', 'SYNTHETIC TEST BAR');
+SELECT public.submit_lawyer_application('Synthetic Concurrency Lawyer 03', 'SYNTHETIC-LICENSE-03', 'SYNTHETIC TEST BAR');
 UPDATE public.lawyer_public_profiles SET city = 'Synthetic Test City', available = true
 WHERE user_id = '11000000-0000-4000-8000-000000000013';
 
 SELECT set_config('request.jwt.claim.sub', '11000000-0000-4000-8000-000000000014', true);
 UPDATE public.profiles SET display_name = 'Synthetic Concurrency Lawyer 04', city = 'Synthetic Test City'
 WHERE user_id = '11000000-0000-4000-8000-000000000014';
-SELECT public.submit_lawyer_application('SYNTHETIC-LICENSE-04', 'SYNTHETIC TEST BAR');
+SELECT public.submit_lawyer_application('Synthetic Concurrency Lawyer 04', 'SYNTHETIC-LICENSE-04', 'SYNTHETIC TEST BAR');
 UPDATE public.lawyer_public_profiles SET city = 'Synthetic Test City', available = true
 WHERE user_id = '11000000-0000-4000-8000-000000000014';
 
 SELECT set_config('request.jwt.claim.sub', '11000000-0000-4000-8000-000000000015', true);
 UPDATE public.profiles SET display_name = 'Synthetic Concurrency Lawyer 05', city = 'Synthetic Test City'
 WHERE user_id = '11000000-0000-4000-8000-000000000015';
-SELECT public.submit_lawyer_application('SYNTHETIC-LICENSE-05', 'SYNTHETIC TEST BAR');
+SELECT public.submit_lawyer_application('Synthetic Concurrency Lawyer 05', 'SYNTHETIC-LICENSE-05', 'SYNTHETIC TEST BAR');
 UPDATE public.lawyer_public_profiles SET city = 'Synthetic Test City', available = true
 WHERE user_id = '11000000-0000-4000-8000-000000000015';
 
 SELECT set_config('request.jwt.claim.sub', '11000000-0000-4000-8000-000000000016', true);
 UPDATE public.profiles SET display_name = 'Synthetic Concurrency Lawyer 06', city = 'Synthetic Test City'
 WHERE user_id = '11000000-0000-4000-8000-000000000016';
-SELECT public.submit_lawyer_application('SYNTHETIC-LICENSE-06', 'SYNTHETIC TEST BAR');
+SELECT public.submit_lawyer_application('Synthetic Concurrency Lawyer 06', 'SYNTHETIC-LICENSE-06', 'SYNTHETIC TEST BAR');
 UPDATE public.lawyer_public_profiles SET city = 'Synthetic Test City', available = true
 WHERE user_id = '11000000-0000-4000-8000-000000000016';
 

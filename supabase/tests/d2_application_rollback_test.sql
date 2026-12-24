@@ -38,12 +38,12 @@ select is((select count(*)::integer from app_private.account_roles where user_id
 
 set local role authenticated;
 set local request.jwt.claim.sub='d2000000-0000-4000-8000-000000000001';
-select throws_ok($$select public.submit_lawyer_application('D2-SYNTHETIC-ONE','D2 SYNTHETIC BAR')$$,'42501',null,'submission requires current consent');
+select throws_ok($$select public.submit_lawyer_application('Synthetic applicant','D2-SYNTHETIC-ONE','D2 SYNTHETIC BAR')$$,'42501',null,'submission requires current consent');
 select lives_ok($$select public.record_consent_acceptance((select required_consent_version from public.get_my_account_status()))$$,'applicant accepts current consent');
-select lives_ok($$select public.submit_lawyer_application('D2-SYNTHETIC-ONE','D2 SYNTHETIC BAR')$$,'applicant submits');
+select lives_ok($$select public.submit_lawyer_application('Synthetic applicant','D2-SYNTHETIC-ONE','D2 SYNTHETIC BAR')$$,'applicant submits');
 select is((select status from public.get_my_lawyer_application()),'pending','submission is pending');
 select is((select account_role_text from public.get_my_account_status()),'citizen','pending applicant remains citizen');
-select throws_ok($$select public.submit_lawyer_application('D2-SYNTHETIC-ONE','D2 SYNTHETIC BAR')$$,'23505',null,'duplicate submission denied');
+select throws_ok($$select public.submit_lawyer_application('Synthetic applicant','D2-SYNTHETIC-ONE','D2 SYNTHETIC BAR')$$,'23505',null,'duplicate submission denied');
 select throws_ok($$update app_private.account_roles set role='admin' where user_id='d2000000-0000-4000-8000-000000000001'$$,'42501',null,'applicant cannot self-promote');
 select throws_ok($$select public.review_lawyer_application('d2000000-0000-4000-8000-000000000001','approve',null,'D2-SYNTHETIC-ONE')$$,'42501',null,'applicant cannot approve');
 select is((select count(*)::integer from public.lawyer_public_profiles where user_id='d2000000-0000-4000-8000-000000000001' and is_listed),0,'pending profile is not listed');
@@ -70,7 +70,7 @@ select is((select status from public.get_my_lawyer_application()),'rejected','ap
 select is((select rejection_reason from public.get_my_lawyer_application()),'Synthetic correction required','applicant sees reason');
 select is((select account_role_text from public.get_my_account_status()),'citizen','rejected applicant remains citizen');
 select lives_ok($$update public.profiles set display_name='Synthetic corrected' where user_id='d2000000-0000-4000-8000-000000000001'$$,'rejected applicant corrects profile');
-select lives_ok($$select public.submit_lawyer_application('D2-SYNTHETIC-CORRECTED','D2 SYNTHETIC BAR')$$,'applicant corrects credential and resubmits');
+select lives_ok($$select public.submit_lawyer_application('Synthetic corrected','D2-SYNTHETIC-CORRECTED','D2 SYNTHETIC BAR')$$,'applicant corrects credential and resubmits');
 select is((select status from public.get_my_lawyer_application()),'pending','resubmission is pending');
 select is((select rejection_reason from public.get_my_lawyer_application()),null::text,'resubmission clears old reason');
 select is((select submitted_license from public.get_my_lawyer_application()),'D2-SYNTHETIC-CORRECTED','corrected credential persisted in transaction');
