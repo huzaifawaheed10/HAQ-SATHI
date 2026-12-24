@@ -164,6 +164,35 @@ void main() {
     expect(server.courts, {'Synthetic High Court'});
   }
 
+  for (final (lost, message) in [(null, _saved), ('profile', _notSaved)]) {
+    testWidgets('on a phone "$message" shows without scrolling', (
+      tester,
+    ) async {
+      server.pin = '2026-12-01T09:00:00Z';
+      await start(tester);
+      tester.view.physicalSize = const Size(360, 640);
+      await settle(tester);
+      server.lost = lost;
+      // The save button is the last thing on the screen before the tap.
+      final button = find.text('Save profile changes');
+      await Scrollable.ensureVisible(tester.element(button), alignment: 1);
+      await settle(tester);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      expect(find.text(message).hitTestable(), findsOneWidget);
+      final list = tester.getRect(find.byType(Scrollable).first);
+      final shown = tester.getRect(find.text(message));
+      expect(shown.top, greaterThanOrEqualTo(list.top));
+      expect(shown.bottom, lessThanOrEqualTo(list.bottom));
+      // A screen reader says it when it appears.
+      expect(
+        tester.getSemantics(find.text(message)),
+        isSemantics(label: message, isLiveRegion: true),
+      );
+    });
+  }
+
   testWidgets('a save that did not arrive keeps the text and can be repeated', (
     tester,
   ) async {

@@ -113,6 +113,32 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
   bool requestingLocation = false;
   bool editing = false;
   OfficeLocationLifecycleGate? _locationGate;
+  final _result = GlobalKey();
+
+  @override
+  void didUpdateWidget(_LawyerProfileForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.ready.message != null && oldWidget.ready.message == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showResult());
+    }
+  }
+
+  /// Scrolls only as far as needed. The summary above the form can grow with
+  /// what was saved and push the message off the screen.
+  Future<void> _showResult() async {
+    for (final policy in const [
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ]) {
+      final shown = _result.currentContext;
+      if (shown == null || !shown.mounted) return;
+      await Scrollable.ensureVisible(
+        shown,
+        duration: const Duration(milliseconds: 200),
+        alignmentPolicy: policy,
+      );
+    }
+  }
 
   Future<void> shareOfficeLocation(LawyerProfileReady original, bool ur) async {
     if (requestingLocation || original.busy) return;
@@ -330,6 +356,46 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
         },
       ),
     );
+    // Next to the button that was pressed, not at the end of the page.
+    final result = Padding(
+      key: _result,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (ready.busy) const LinearProgressIndicator(),
+          switch (ready.message) {
+            null => const SizedBox.shrink(),
+            LawyerProfileMessage.saved => Semantics(
+              liveRegion: true,
+              child: Text(t('Changes saved.', 'تبدیلیاں محفوظ ہو گئیں۔')),
+            ),
+            LawyerProfileMessage.notSaved => HaqActionNotice(
+              message: t(
+                'Not everything was saved. Your text is kept. Save again.',
+                'تمام تبدیلیاں محفوظ نہیں ہوئیں۔ آپ کی تحریر موجود ہے۔ دوبارہ محفوظ کریں۔',
+              ),
+            ),
+            LawyerProfileMessage.pinNotChanged => HaqActionNotice(
+              message: t(
+                'The office location was not changed. Try again.',
+                'دفتر کا مقام تبدیل نہیں ہوا۔ دوبارہ کوشش کریں۔',
+              ),
+            ),
+            LawyerProfileMessage.unconfirmed => HaqActionNotice(
+              message: t(
+                'Could not confirm that everything was saved. Check your connection, then check again.',
+                'تصدیق نہیں ہو سکی کہ سب کچھ محفوظ ہوا۔ کنکشن دیکھیں، پھر دوبارہ چیک کریں۔',
+              ),
+              actionLabel: t('Check again', 'دوبارہ چیک کریں'),
+              onAction: () => ref
+                  .read(lawyerProfileControllerProvider.notifier)
+                  .checkAgain(ready),
+            ),
+          },
+        ],
+      ),
+    );
     return UnsavedEntries(
       hasEntries: () => _edited,
       busy: ready.busy,
@@ -515,6 +581,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                   t('Save profile changes', 'پروفائل کی تبدیلیاں محفوظ کریں'),
                 ),
               ),
+              result,
               if (ready.profile.hasOfficePin)
                 OutlinedButton(
                   onPressed: ready.busy || requestingLocation
@@ -576,36 +643,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                 ),
               ),
             ],
-            const SizedBox(height: 16),
-            if (ready.busy) const LinearProgressIndicator(),
-            switch (ready.message) {
-              null => const SizedBox.shrink(),
-              LawyerProfileMessage.saved => Text(
-                t('Changes saved.', 'تبدیلیاں محفوظ ہو گئیں۔'),
-              ),
-              LawyerProfileMessage.notSaved => HaqActionNotice(
-                message: t(
-                  'Not everything was saved. Your text is kept. Save again.',
-                  'تمام تبدیلیاں محفوظ نہیں ہوئیں۔ آپ کی تحریر موجود ہے۔ دوبارہ محفوظ کریں۔',
-                ),
-              ),
-              LawyerProfileMessage.pinNotChanged => HaqActionNotice(
-                message: t(
-                  'The office location was not changed. Try again.',
-                  'دفتر کا مقام تبدیل نہیں ہوا۔ دوبارہ کوشش کریں۔',
-                ),
-              ),
-              LawyerProfileMessage.unconfirmed => HaqActionNotice(
-                message: t(
-                  'Could not confirm that everything was saved. Check your connection, then check again.',
-                  'تصدیق نہیں ہو سکی کہ سب کچھ محفوظ ہوا۔ کنکشن دیکھیں، پھر دوبارہ چیک کریں۔',
-                ),
-                actionLabel: t('Check again', 'دوبارہ چیک کریں'),
-                onAction: () => ref
-                    .read(lawyerProfileControllerProvider.notifier)
-                    .checkAgain(ready),
-              ),
-            },
+            if (!editing) result,
           ],
         ),
       ),

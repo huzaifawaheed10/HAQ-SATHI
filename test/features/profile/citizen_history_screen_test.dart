@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import '../../support/fake_phone_sharing.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
+import '../../support/reading_order.dart';
 
 /// Synthetic history; never reaches Supabase.
 final class _History implements CitizenHistoryRepository {
@@ -118,6 +119,25 @@ void main() {
     expect(find.textContaining('+000000323'), findsOneWidget);
     await tapText(tester, 'Share my phone number with this lawyer');
     expect(sharing.sent, [true]);
+  });
+
+  testWidgets('an accepted request is read in the order of the screen', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      _synthetic,
+      sharing: FakePhoneSharing(otherPhone: '+000000323'),
+    );
+
+    expectReadInOrder(tester, [
+      'Synthetic accepted request',
+      'Phone numbers',
+      "Lawyer's phone number:",
+      '+000000323',
+      'Share my phone number with this lawyer',
+      'Only this lawyer can see it',
+    ]);
   });
 
   testWidgets('a failed load shows the error, and Try again loads again', (
