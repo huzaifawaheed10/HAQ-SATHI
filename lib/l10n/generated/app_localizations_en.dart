@@ -419,6 +419,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stored: your profile, requests and reports. Not stored: your questions and your location.';
 
   @override
+  String get profileArticleCountNote =>
+      'We count how often an article is opened, without your name or your question.';
+
+  @override
   String get profileGoogle => 'Google account';
 
   @override

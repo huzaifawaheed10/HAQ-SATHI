@@ -84,7 +84,7 @@ class CitizenProfileScreen extends ConsumerWidget {
             const _LawyerApplicationLink(),
             const SizedBox(height: 12),
             Text(
-              text.profileStorageNote,
+              '${text.profileStorageNote} ${text.profileArticleCountNote}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             TextButton(

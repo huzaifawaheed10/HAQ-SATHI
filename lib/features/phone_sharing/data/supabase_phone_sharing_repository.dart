@@ -10,7 +10,7 @@ final phoneSharingRepositoryProvider = Provider<PhoneSharingRepository>(
 
 /// Reads with get_my_phone_sharing, switches on with start_my_phone_sharing
 /// and off with withdraw_my_phone_sharing. A server without the first two has
-/// no sharing.
+/// no sharing. A request ends with end_consultation_request.
 final class SupabasePhoneSharingRepository implements PhoneSharingRepository {
   const SupabasePhoneSharingRepository(this.client);
   final SupabaseClient client;
@@ -40,13 +40,17 @@ final class SupabasePhoneSharingRepository implements PhoneSharingRepository {
 
   @override
   Future<PhoneSharing?> load(String userId, String requestId) async {
-    final Object? rows;
+    final Object? rows, canEnd;
     try {
-      rows = await _call(userId, 'get_my_phone_sharing', requestId, get: true);
+      [rows, canEnd] = await Future.wait([
+        _call(userId, 'get_my_phone_sharing', requestId, get: true),
+        _canEnd(userId, requestId),
+      ]);
     } on PostgrestException catch (error) {
       if (error.code == _unknownFunction) return null;
       rethrow;
     }
+    if (canEnd is! bool) throw const FormatException('Invalid phone sharing');
     if (rows case [
       {
         'can_share': final bool canShare,
@@ -60,11 +64,31 @@ final class SupabasePhoneSharingRepository implements PhoneSharingRepository {
         hasPhone: hasPhone,
         sharesPhone: sharesPhone,
         otherPhone: otherPhone,
+        canEnd: canEnd,
       );
     }
     // Without the rows: they can hold a phone number.
     throw const FormatException('Invalid phone sharing');
   }
+
+  /// A server without the function cannot end a request.
+  Future<Object?> _canEnd(String userId, String requestId) async {
+    try {
+      return await _call(
+        userId,
+        'can_end_consultation_request',
+        requestId,
+        get: true,
+      );
+    } on PostgrestException catch (error) {
+      if (error.code == _unknownFunction) return false;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> end(String userId, String requestId) =>
+      _call(userId, 'end_consultation_request', requestId);
 
   @override
   Future<void> setSharing(

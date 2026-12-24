@@ -21,6 +21,7 @@ void main() {
     Future<bool> Function(Uri uri)? openApp,
     bool withLawyer = true,
     Locale locale = const Locale('en'),
+    VoidCallback? onEnded,
   }) => pumpFeature(
     tester,
     locale: locale,
@@ -29,6 +30,7 @@ void main() {
         userId: 'u1',
         requestId: 'r1',
         withLawyer: withLawyer,
+        onEnded: onEnded ?? () {},
       ),
     ),
     overrides: [
@@ -199,16 +201,72 @@ void main() {
     expect(find.byType(Switch), findsNothing);
   });
 
-  testWidgets('an ended request offers no switch', (tester) async {
+  testWidgets('a request that cannot share offers no switch', (tester) async {
     await pump(tester, FakePhoneSharing(canShare: false));
 
     expect(find.byType(Switch), findsNothing);
     expect(
-      find.text(
-        'This request has ended, so phone numbers are no longer shared.',
-      ),
+      find.text('Phone numbers cannot be shared on this request now.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('ending a request asks first, then reads the list again', (
+    tester,
+  ) async {
+    final sharing = FakePhoneSharing(canEnd: true);
+    var ended = 0;
+    await pump(tester, sharing, onEnded: () => ended++);
+
+    await tapText(tester, 'End request');
+    expect(find.text('End this request?'), findsOneWidget);
+    expect(find.textContaining('This cannot be undone.'), findsOneWidget);
+    await tapText(tester, 'Cancel');
+    expect((sharing.ends, ended), (0, 0));
+
+    await tapText(tester, 'End request');
+    await tester.tap(find.widgetWithText(FilledButton, 'End request'));
+    await tester.pumpAndSettle();
+    expect((sharing.ends, ended), (1, 1));
+    expect(find.text('End request'), findsNothing);
+    expect(find.textContaining('Not ended'), findsNothing);
+  });
+
+  testWidgets('a request that did not end says so', (tester) async {
+    final sharing = FakePhoneSharing(canEnd: true)
+      ..onEnd = () async => throw StateError('no');
+    await pump(tester, sharing);
+    await tapText(tester, 'End request');
+    await tester.tap(find.widgetWithText(FilledButton, 'End request'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Not ended. Please try again.'), findsOneWidget);
+    expect(find.text('End request'), findsOneWidget);
+  });
+
+  testWidgets('without an answer it does not say that the request ended', (
+    tester,
+  ) async {
+    final sharing = FakePhoneSharing(canEnd: true);
+    sharing.onEnd = () async {
+      sharing.onLoad = () async => throw StateError('no');
+      throw StateError('no');
+    };
+    await pump(tester, sharing);
+    await tapText(tester, 'End request');
+    await tester.tap(find.widgetWithText(FilledButton, 'End request'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Could not confirm whether the request has ended.'),
+      findsOneWidget,
+    );
+    expect(find.text('End request'), findsNothing);
+  });
+
+  testWidgets('a request with a case cannot be ended here', (tester) async {
+    await pump(tester, FakePhoneSharing());
+    expect(find.text('End request'), findsNothing);
   });
 
   testWidgets('without a saved number it points to the profile', (

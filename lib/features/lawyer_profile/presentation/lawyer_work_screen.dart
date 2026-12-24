@@ -407,6 +407,9 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
               userId: widget.owner,
               requestId: item.id,
               withLawyer: false,
+              onEnded: () => ref.invalidate(
+                lawyerWorkProvider((owner: widget.owner, cases: false)),
+              ),
             ),
         ],
       ),

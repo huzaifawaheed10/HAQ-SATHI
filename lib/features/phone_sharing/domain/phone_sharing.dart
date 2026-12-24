@@ -6,9 +6,10 @@ final class PhoneSharing {
     required this.hasPhone,
     required this.sharesPhone,
     this.otherPhone,
+    this.canEnd = false,
   });
 
-  /// The request is accepted and has not ended.
+  /// The request is accepted and has not ended, and both accounts are active.
   final bool canShare;
 
   /// The signed-in person has saved a number that could be shared.
@@ -20,6 +21,9 @@ final class PhoneSharing {
   /// The other person's number, only while that person shares it. It is kept
   /// in memory only, and never logged.
   final String? otherPhone;
+
+  /// The signed-in person can end the request: it is accepted and has no case.
+  final bool canEnd;
 }
 
 abstract interface class PhoneSharingRepository {
@@ -33,4 +37,8 @@ abstract interface class PhoneSharingRepository {
     String requestId, {
     required bool share,
   });
+
+  /// Ends an accepted request that has no case, and with it phone sharing.
+  /// After an error the result is unknown, as with [setSharing].
+  Future<void> end(String userId, String requestId);
 }

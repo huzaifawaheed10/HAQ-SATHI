@@ -92,10 +92,38 @@ void main() {
     });
   });
 
+  test('reads how often articles were opened', () async {
+    answer = (request) => reply(request, 200, [
+      {'article_no': '10A', 'openings': 7},
+    ]);
+    expect(await repository.articleOpenings('admin'), [
+      (article: '10A', openings: 7),
+    ]);
+    expect(requests, [
+      ('GET', '/rest/v1/rpc/admin_get_article_openings', 'Bearer synthetic'),
+    ]);
+
+    answer = (request) => reply(request, 200, const <Object>[]);
+    expect(await repository.articleOpenings('admin'), isEmpty);
+    for (final rows in const [
+      {'article_no': '10'},
+      [
+        {'article_no': '10', 'openings': null},
+      ],
+    ]) {
+      answer = (request) => reply(request, 200, rows);
+      await expectLater(
+        repository.articleOpenings('admin'),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('a server without the function has no figures yet', () async {
     answer = refusal(404, 'PGRST202');
 
     expect(await repository.counts('admin'), isNull);
+    expect(await repository.articleOpenings('admin'), isNull);
   });
 
   test('every other problem stays an error', () async {

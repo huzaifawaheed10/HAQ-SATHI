@@ -797,6 +797,12 @@ abstract class AppLocalizations {
   /// **'Stored: your profile, requests and reports. Not stored: your questions and your location.'**
   String get profileStorageNote;
 
+  /// No description provided for @profileArticleCountNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We count how often an article is opened, without your name or your question.'**
+  String get profileArticleCountNote;
+
   /// No description provided for @profileGoogle.
   ///
   /// In en, this message translates to:

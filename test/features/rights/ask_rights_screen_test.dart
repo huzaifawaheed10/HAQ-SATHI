@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
+import 'package:haqsathi/features/rights/data/article_opening_repository.dart';
 import 'package:haqsathi/features/rights/data/draft_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
@@ -42,13 +43,26 @@ class FakeRights implements RightsContentRepository {
   }
 }
 
+class FakeOpenings implements ArticleOpeningRepository {
+  final counted = <String>[];
+  Object? error;
+
+  @override
+  Future<void> count(String articleNo) async {
+    counted.add(articleNo);
+    if (error case final failure?) throw failure;
+  }
+}
+
 void main() {
+  late FakeOpenings openings;
   late FakeCitizenSession auth;
   late FakeRights repo;
 
   setUp(() {
     auth = FakeCitizenSession();
     repo = FakeRights();
+    openings = FakeOpenings();
   });
   tearDown(() => auth.events.close());
 
@@ -58,6 +72,7 @@ void main() {
     overrides: [
       ...signedInOverrides(auth),
       rightsContentRepositoryProvider.overrideWithValue(repo),
+      articleOpeningRepositoryProvider.overrideWithValue(openings),
       onlineStatusProvider.overrideWith((ref) => Stream.value(true)),
     ],
   );
@@ -109,6 +124,22 @@ void main() {
     await settle(tester);
     expect(find.text(_privacy.title), findsOneWidget);
     expect(find.text(_arrest.title), findsNothing);
+  });
+
+  testWidgets('opening an article counts its number, and nothing else', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.enterText(find.byType(TextField), 'arrest');
+    await settle(tester);
+    expect(openings.counted, isEmpty);
+
+    openings.error = StateError('no connection');
+    await tapText(tester, _arrest.title);
+    expect(openings.counted, ['10']);
+    // It opens without the count, too.
+    expect(find.text('Keywords'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a search with no match shows the no-match state', (
