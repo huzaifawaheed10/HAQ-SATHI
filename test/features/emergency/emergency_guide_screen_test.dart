@@ -47,7 +47,7 @@ void main() {
           return true;
         },
       );
-      await tapText(tester, 'Police Madadgar: 15');
+      await tapText(tester, 'Police emergency: 15');
 
       expect(opened, [Uri(scheme: 'tel', path: '15')]);
       expect(find.textContaining('could not be opened'), findsNothing);
@@ -56,19 +56,22 @@ void main() {
     testWidgets('says so when no phone app opens', (tester) async {
       var works = false;
       await start(tester, open: (_) async => works);
-      await tapText(tester, 'Police Madadgar: 15');
+      await tapText(tester, 'Police emergency: 15');
 
       const failed = 'The phone app could not be opened. Dial 15 yourself.';
       expect(find.text(failed), findsOneWidget);
 
       works = true;
-      await tapText(tester, 'Police Madadgar: 15');
+      await tapText(tester, 'Police emergency: 15');
       expect(find.text(failed), findsNothing);
     });
 
     testWidgets('says so when opening the phone app fails', (tester) async {
       await start(tester, open: (_) async => throw StateError('no app'));
-      await tapText(tester, 'Ministry of Human Rights: 1099');
+      await tapText(
+        tester,
+        'Ministry of Human Rights, free legal advice: 1099',
+      );
 
       expect(
         find.text('The phone app could not be opened. Dial 1099 yourself.'),
@@ -78,7 +81,7 @@ void main() {
 
     testWidgets('says so in Urdu', (tester) async {
       await start(tester, locale: const Locale('ur'), open: (_) async => false);
-      await tapText(tester, 'پولیس مددگار: 15');
+      await tapText(tester, 'پولیس ایمرجنسی: 15');
 
       expect(
         find.text('فون ایپ نہیں کھل سکی۔ 15 خود ڈائل کریں۔'),
@@ -164,8 +167,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Keep a record'), findsOneWidget);
-    expect(find.text('Ministry of Human Rights: 1099'), findsOneWidget);
-    expect(find.text('Police Madadgar: 15'), findsOneWidget);
+    expect(
+      find.text('Ministry of Human Rights, free legal advice: 1099'),
+      findsOneWidget,
+    );
+    expect(find.text('Police emergency: 15'), findsOneWidget);
     expect(
       find.text('If you are in danger, call for help first.'),
       findsOneWidget,
@@ -198,15 +204,19 @@ void main() {
     expect(button.style?.backgroundColor?.resolve({}), HaqPalette.urgentRed);
   });
 
-  testWidgets('helpline numbers are labelled as not yet verified', (
+  testWidgets('the helplines say who answers and when 1099 is closed', (
     tester,
   ) async {
     await start(tester);
 
     expect(
-      find.text('These numbers are not yet verified against official sources.'),
+      find.text('Ministry of Human Rights, free legal advice: 1099'),
       findsOneWidget,
     );
-    expect(find.text('Police Madadgar: 15'), findsOneWidget);
+    expect(find.text('Not open at night'), findsOneWidget);
+    expect(find.textContaining('not yet verified'), findsNothing);
+    expect(find.text('Location link not included.'), findsOneWidget);
+    expect(find.text('Not connected yet'), findsNothing);
+    expect(find.text('Police emergency: 15'), findsOneWidget);
   });
 }

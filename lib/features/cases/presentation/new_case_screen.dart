@@ -15,17 +15,10 @@ import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../data/lawyer_case_repository.dart';
 import '../domain/lawyer_case_draft.dart';
+import 'case_actions.dart' show caseTypeLabel;
 
 /// Share with the client is not connected yet, so the footnote stays hidden.
 const _notifyClientOn = false;
-
-String _typeLabel(CaseType type, bool ur) => switch (type) {
-  CaseType.criminal => ur ? 'فوجداری' : 'Criminal',
-  CaseType.family => ur ? 'خاندانی' : 'Family',
-  CaseType.property => ur ? 'جائیداد' : 'Property',
-  CaseType.labour => ur ? 'لیبر' : 'Labour',
-  CaseType.civil => ur ? 'دیوانی' : 'Civil',
-};
 
 String _errorText(CaseFieldError error, CaseField field, bool ur) {
   return switch (error) {
@@ -75,7 +68,7 @@ String _errorText(CaseFieldError error, CaseField field, bool ur) {
 }
 
 /// S19 New Case (lawyer). Saves a private case through create_case; Notify
-/// client and the voice note are not connected yet.
+/// client is not connected yet.
 class NewCaseScreen extends ConsumerStatefulWidget {
   const NewCaseScreen({super.key, this.now = DateTime.now});
 
@@ -339,7 +332,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             children: [
               for (final type in CaseType.values)
                 ChoiceChip(
-                  label: Text(_typeLabel(type, ur)),
+                  label: Text(caseTypeLabel(type, ur)),
                   selected: _type == type,
                   onSelected: (_) => setState(() {
                     _type = type;
@@ -469,23 +462,12 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             ],
           ),
           const HaqNotConnectedNote(),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  ur ? 'موکل کے لیے صوتی نوٹ' : 'Voice note for the client',
-                ),
-              ),
-            ],
-          ),
-          const HaqNotConnectedNote(),
           if (_notifyClientOn) ...[
             const SizedBox(height: 8),
             Text(
               ur
-                  ? 'صرف مطلع کیا گیا موکل عنوان، تاریخ، عدالت، مرحلہ، شیئر شدہ اپڈیٹس اور صوتی نوٹ دیکھ سکے گا۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔'
-                  : 'Only the notified client will see the title, date, court, stage, shared updates and voice note. Private notes and fees stay with you.',
+                  ? 'صرف مطلع کیا گیا موکل عنوان، تاریخ، عدالت، مرحلہ اور شیئر شدہ اپڈیٹس دیکھ سکے گا۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔'
+                  : 'Only the notified client will see the title, date, court, stage and shared updates. Private notes and fees stay with you.',
               style: theme.textTheme.bodySmall,
             ),
           ],

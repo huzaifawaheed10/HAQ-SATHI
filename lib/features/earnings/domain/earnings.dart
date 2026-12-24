@@ -11,6 +11,8 @@ final class FeeEntry {
     required this.amountPaisa,
     required this.status,
     this.shared = false,
+    this.caseType = '',
+    this.day,
   });
 
   final String caseId;
@@ -25,15 +27,62 @@ final class FeeEntry {
   /// are not available yet.
   final bool shared;
 
+  /// A name of `CaseType`, as it was saved.
+  final String caseType;
+
+  /// The day a payment was received, or else the day the case was added, in
+  /// Pakistan's time.
+  final DateTime? day;
+
   bool get paid => status == FeeStatus.paid;
   bool get isFree => status == FeeStatus.free;
   bool get pending => status == FeeStatus.unpaid;
 }
 
+typedef MonthMoney = ({DateTime month, int paidPaisa, int duePaisa});
+typedef CaseTypeTotal = ({String type, int cases, int feePaisa});
+
 final class EarningsSummary {
-  const EarningsSummary({required this.entries});
+  const EarningsSummary({required this.entries, this.today});
 
   final List<FeeEntry> entries;
+
+  /// Today in Pakistan, on which [months] ends.
+  final DateTime? today;
+
+  /// The last four months, the oldest first: what was paid in each, and what is
+  /// still unpaid of the cases added in it. Empty without [today].
+  List<MonthMoney> get months => [
+    if (today case final today?)
+      for (var back = 3; back >= 0; back--)
+        _month(DateTime(today.year, today.month - back)),
+  ];
+
+  MonthMoney _month(DateTime month) {
+    final fees = entries.where(
+      (e) => e.day?.year == month.year && e.day?.month == month.month,
+    );
+    return (
+      month: month,
+      paidPaisa: _sum(fees.where((e) => e.paid)),
+      duePaisa: _sum(fees.where((e) => e.pending)),
+    );
+  }
+
+  /// The cases of each type with their fees, the most cases first.
+  List<CaseTypeTotal> get caseTypes {
+    final byType = <String, List<FeeEntry>>{};
+    for (final entry in entries) {
+      (byType[entry.caseType] ??= []).add(entry);
+    }
+    return [
+      for (final MapEntry(key: type, value: fees) in byType.entries)
+        (type: type, cases: fees.length, feePaisa: _sum(fees)),
+    ]..sort((a, b) {
+      final most = b.cases.compareTo(a.cases);
+      return most != 0 ? most : a.type.compareTo(b.type);
+    });
+  }
 
   static int _sum(Iterable<FeeEntry> fees) =>
       fees.fold(0, (sum, fee) => sum + fee.amountPaisa);

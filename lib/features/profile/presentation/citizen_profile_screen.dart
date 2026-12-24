@@ -8,7 +8,6 @@ import '../../../app/theme/app_theme_mode_controller.dart';
 import '../../../app/theme/app_text_size_controller.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
-import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -18,7 +17,6 @@ import '../../auth/domain/authentication_repository.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../domain/citizen_profile.dart';
 import 'citizen_profile_controller.dart';
-import 'question_history_controller.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
 
@@ -89,8 +87,6 @@ class CitizenProfileScreen extends ConsumerWidget {
               text.profileStorageNote,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const SizedBox(height: 8),
-            const _DeleteQuestionHistory(),
             TextButton(
               onPressed: () async {
                 if (await LeaveScope.confirm(context, signingOut: true)) {
@@ -184,65 +180,6 @@ class _LawyerApplicationLink extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _DeleteQuestionHistory extends ConsumerWidget {
-  const _DeleteQuestionHistory();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final text = AppLocalizations.of(context);
-    final state = ref.watch(questionHistoryControllerProvider);
-    final owner = citizenProfileOwner(
-      ref.watch(accountResolutionProvider),
-      ref.watch(authenticationControllerProvider),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (state == HistoryDeletion.deleting) const LinearProgressIndicator(),
-        if (state == HistoryDeletion.deleted) Text(text.questionHistoryDeleted),
-        if (state == HistoryDeletion.unconfirmed)
-          Text(text.questionHistoryUnconfirmed),
-        OutlinedButton(
-          onPressed: owner == null || state == HistoryDeletion.deleting
-              ? null
-              : () async {
-                  final confirmed = await showDialog<bool>(
-                    context: context,
-                    builder: (dialogContext) => AlertDialog(
-                      title: Text(text.deleteQuestionHistory),
-                      content: Text(text.deleteQuestionHistoryConfirmation),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(dialogContext, false),
-                          child: Text(
-                            MaterialLocalizations.of(context).cancelButtonLabel,
-                          ),
-                        ),
-                        FilledButton(
-                          onPressed: () => Navigator.pop(dialogContext, true),
-                          child: Text(text.deleteQuestionHistory),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (!context.mounted || confirmed != true) return;
-                  final current = citizenProfileOwner(
-                    ref.read(accountResolutionProvider),
-                    ref.read(authenticationControllerProvider),
-                  );
-                  if (current == owner) {
-                    await ref
-                        .read(questionHistoryControllerProvider.notifier)
-                        .delete();
-                  }
-                },
-          child: Text(text.deleteQuestionHistory),
-        ),
-      ],
     );
   }
 }
@@ -406,7 +343,6 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             ),
             _field(text.profileCity, _city),
             _field(text.profileEmergency, _emergency, phone: true, last: true),
-            const _FamilyAlertRow(),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
@@ -601,27 +537,6 @@ class _Identity extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _FamilyAlertRow extends StatelessWidget {
-  const _FamilyAlertRow();
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(text.profileFamilyAlert, style: theme.textTheme.labelLarge),
-          const SizedBox(height: 6),
-          const HaqNotConnectedNote(),
-        ],
-      ),
     );
   }
 }

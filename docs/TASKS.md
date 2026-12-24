@@ -6,14 +6,14 @@ Updated 2026-12-24. Items marked done are finished and committed, with the commi
 
 ### Build (not built yet)
 
-- **Voice notes (large).** FR-20's optional voice note on a case, a "Could have" in the PRD. Case cards show it as "Not connected yet". Voice-note storage is deferred by owner decision, so the storage and cost decision comes first; then a storage bucket with RLS, recording and playback.
+- **Voice notes: left out of this version (owner decision, 2026-12-24).** The two lines about them are gone from New Case and Cases. A lawyer can use the microphone of the phone's keyboard in the update field.
 - **New Case saving: done, committed as `466922a` (round 2).** "Save Case" now calls the existing `create_case` function through `SupabaseLawyerCaseRepository`, with the details the form collects, as a private case: it links to no request and is not shared with a client. A saved case returns to Cases, which lists it. When a save fails, the form keeps its entries and says either that the case was not saved or that the app could not confirm it; after an unconfirmed save, saving again first looks for the case in the lawyer's list, so it is not saved twice. Tested with fakes only; no case was saved on the phone, as that is a hosted write (see "Round 2" below).
 - **Case updates on private cases: done, committed as `104e872` (round 3).** On a private case, "Move to next stage" and "Quick case update" now call `advance_case_stage` and `post_case_update`. Success shows only after the server confirms; otherwise the app says "Not done" or "Could not confirm", and an unconfirmed action must be checked before another try. Checked on the phone with one test case (see "Round 3" below). Still to do:
   - **Shared cases** are unchanged and stay switched off until the case-sharing withdrawal rule is decided ("Shared-case changes are unavailable until withdrawal is supported").
   - **Reading updates back: done, committed as `2135708` (round 4).** "View updates" on a private case card, also on a closed case, lists its saved updates, newest first, each with its date (see "Round 4" below). Checked on the phone.
 - **Lawyer fees: done, committed as `e28fd32`.** Earnings shows the fees the lawyer entered, "Mark Paid" works on Earnings and on private case cards, and Cases lists the upcoming hearings (see "Away job" below). Shared cases count in the totals but have no "Mark Paid" until the case-sharing rule is decided. Tested with fakes only; no payment was recorded on the phone, as that is a hosted write.
-- **Two charts on Earnings (small).** "Money by month" and "Cases by practice area" (FR-25, frame S05) were left out for lack of data. Earnings has data now.
-- **Questions asked in Ask Rights are never saved (owner decision, then small).** FR-10 says each question and its matched articles is saved to the history. The app only reads and deletes `question_history`; nothing writes to it. So "My saved questions" in History stays empty, and the admin figure "Questions asked" stays at 0. The citizen's profile says that questions are not stored (`300b165`); that sentence has to change when they are.
+- **Two charts on Earnings: done (job 5, part 2).** "Money by month" shows the last four months, paid and due, on "All time" only. "Cases by type" counts the cases of each type with their fees.
+- **Questions asked in Ask Rights are not saved (owner decision, 2026-12-24).** "Delete question history", "Saved question" in History and the two admin figures about questions are gone. The table `question_history` stays, empty. So that part of FR-10 is not built, on purpose.
 - **Hearing reminders and the hearing banner (FR-22; owner decision, then medium).** A local notification needs a new package.
 - **Admin content and helplines (FR-39, large).** No function edits an article summary or a helpline, so the Content tab and those parts of Reports & Content say "Not connected yet".
 - **Distance sorting: replaced by city-first sorting (owner decision, 2026-12-23), done (see "Night job" below).** No GPS, no location permission and no distances. The distance filter of FR-31 and the city-centre fallback of FR-33 are therefore not built. The offline city list in the filter sheet stays a preview without effect.
@@ -63,7 +63,7 @@ Updated 2026-12-24. Items marked done are finished and committed, with the commi
 - **Urdu:** the changed screens and the status screen in Urdu ("1 درخواست زیرِ جائزہ", the Cases tab right to left). The language is a setting stored on the phone; switch it back afterwards.
 - **Offline: widget tests done; phone check not done.** Widget tests cover the offline banner, Ask Rights with the bundled articles (list and search), the Emergency guide when the saved contact cannot be loaded, and the error and retry states of Find a lawyer, History and Ask Rights (see "Requests tab spacing, offline and retry tests" below). The app has not been run on the phone with no connection: turning the network off would drop the wireless debugging connection.
 - **Older Android:** Android 7 to 10 (API 24–29), which the build supports (minSdk 24), including the location listener used before Android 11. No such phone is connected, and no emulator image is installed.
-- **Urdu copy review:** not done; reviewed Urdu is a release gate. No review of the app's Urdu is recorded. All 251 Urdu strings added since the screen-by-screen rebuild are now listed as unreviewed: 63 in the slice notes and 188 in "Unreviewed Urdu: strings not listed before" below. The phone-test fixes added 3 more, round 2 added 8, round 3 added 51 and round 4 added 4, listed in their entries. Round 2 also removed 2 New Case messages and round 3 removed 5 report messages that are no longer used. The lawyer fees part added 8 and removed 4 from Earnings. The texts of the night job are listed in its entry. **For the reviewer:** `docs/review/urdu_review.csv` lists all 627 Urdu texts of the app once each, with their screens, the English and empty columns for the answer.
+- **Urdu copy review:** not done; reviewed Urdu is a release gate. No review of the app's Urdu is recorded. All 251 Urdu strings added since the screen-by-screen rebuild are now listed as unreviewed: 63 in the slice notes and 188 in "Unreviewed Urdu: strings not listed before" below. The phone-test fixes added 3 more, round 2 added 8, round 3 added 51 and round 4 added 4, listed in their entries. Round 2 also removed 2 New Case messages and round 3 removed 5 report messages that are no longer used. The lawyer fees part added 8 and removed 4 from Earnings. The texts of the night job are listed in its entry. **For the reviewer:** `docs/review/urdu_review.csv` lists all Urdu texts of the app once each, with their screens, the English and empty columns for the answer.
 - **Legal review of the rights text:** needed before release. The Ask Rights articles and their English and Urdu summaries are unreviewed drafts, and so are the Emergency guide steps, which carry the same draft label. **For the reviewer:** `docs/review/legal_review.md` holds the 12 articles and the 7 Emergency Guide lines, each with room for a note. The official wording and the page number are empty in all 12 drafts.
 - **Live checks with several accounts:** partly done. On 2026-12-24 a citizen's request reached the lawyer, and the lawyer's answer and phone number reached the citizen, with the two accounts signed in one after the other on one phone (see "Job 3" below). Still open: two people signed in at the same time, and admin actions seen by a citizen (for example, an approval or rejection reaching the applicant). These need hosted writes and a second device or session.
 - **Engine crash seen once:** the phone's crash log holds one app crash, at 2026-12-22 16:34:57, from an earlier debug install: a segmentation fault (SIGSEGV) in the Flutter engine's raster thread (`libflutter.so`, 32-bit ARM). What the app was doing then is not known. The round 2 and round 3 installs have had no crash, including the real-data test; watch for it in later phone checks.
@@ -1419,6 +1419,24 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
   - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
 
+### 2026-12-24 Job 5: the owner's answers of 24 December
+
+- **Scope:** owner's request, in parts. Full report: `build/logs/job_5.md`.
+
+**Part 2: small changes**
+
+- **Emergency Guide:** the helplines are "Ministry of Human Rights, free legal advice: 1099" with "Not open at night", and "Police emergency: 15". The note that they are not verified is gone; the sources are in `docs/review/helplines.md`. "Not connected yet" by the location link is gone.
+- **Find a lawyer:** the "Location is off" card is gone. Without a city in the profile there is a small "Choose your city" field. It puts lawyers of that city first; it does not hide the others and is not saved.
+- **History:** a request shows the lawyer's name, "no name given", or "not listed now". A shared phone number has a "Call" button on both sides; it opens the phone app and never calls by itself.
+- **Earnings:** "Money by month" and "Cases by type".
+- **Gone:** the lines about voice notes, "Family Alert" and "Delete question history" in Profile, the "Review checklist" in the licence review, the questions figures in Admin, "Saved question" in History, and "Open a request to see the situation…" on Requests.
+- **Request Sent, step 3:** "Share documents directly with your lawyer, outside the app."
+- **Recent apps:** from Android 13 on, the recent-apps view shows no picture of the app, for all screens. Screenshots stay possible. Older Android has no such switch.
+- **Dark mode:** the phone's button bar is dark too.
+- **Kept, not used any more:** `question_history_controller.dart`, `question_history_repository.dart` and their texts. The owner decides whether to delete them.
+- **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,248 passed, 1 skipped (the development pin check), 0 failed.
+- **Unreviewed Urdu (my translations), all in `docs/review/urdu_review.csv`:** the new texts of the screens above, and the Urdu names of the 28 cities, keys `cities.…`.
+
 ### 2026-12-24 Job 4: the name on the lawyer application, and two small faults (committed as `e44cfa1`, `5de8640` and `490fe7f`)
 
 - **Scope:** owner's request, in approved steps. Full report: `build/logs/job_4.md`.
@@ -1428,9 +1446,12 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **My Profile** is read again after an application. Otherwise its next save would have replaced the new name with the old one.
 - **Database tests:** 35 new ones, 329 in all. Each rule was taken away once, and the tests noticed it every time. The workflow now also checks that every undo script brings back exactly the schema from before its migration. [Run 3](https://github.com/huzaifawaheed10/HAQ-SATHI/actions/runs/51608075537) passed.
 - **Dev project:** applied with `supabase db push`. Read-only checks before and after: one new helper function, the application call replaced, the review function changed, nothing else. All seven migrations match the local files. To undo it: `supabase/undo/lawyer_application_name.sql`, a hosted write that needs the owner's approval.
-- **The lawyer test account has no name.** It was approved before this rule, and its card shows none.
+- **The lawyer test account had no name,** because it was approved before this rule. The owner approved one write on the dev project, and it is called "Test Lawyer" now.
 - **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,242 passed, 1 skipped (the development pin check), 0 failed. Debug APK of `490fe7f`: SHA-256 `eaadef11982a4059a37a56ff50933bbd84d21c20bb8c8865e782ac520238dbab`.
-- **Phone:** not done yet, because the phone could not be reached. The APK is not installed, and the four phone checks of this job are open.
+- **Phone (2026-12-24, evening):** the APK is installed, with the same SHA-256.
+  - The emergency number was saved, and "Open Pre-Filled SMS" appeared on the Emergency Guide: passed. It was not pressed.
+  - Reporting the test lawyer: blocked. The app remembers on the phone that this account has reported this lawyer before, and keeps the form locked with "Report sent.", although that report is closed. So there was no new report for the admin to dismiss either. The same two steps passed in round 3.
+  - The lawyer's private case: open. The phone went out of reach.
 - **Unreviewed Urdu (my translations), also in `docs/review/urdu_review.csv`:**
   - "پورا نام" ("Full name")
   - "جائزے کے دوران یا منظوری کے بعد آپ یہ نام تبدیل نہیں کر سکتے۔" ("You cannot change this name during review or after approval.")

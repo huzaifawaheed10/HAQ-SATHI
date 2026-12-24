@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +8,7 @@ import 'locale/app_locale_controller.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme_mode_controller.dart';
 import 'theme/app_text_size_controller.dart';
+import 'widgets/entry_header.dart';
 
 class HaqSathiApp extends ConsumerWidget {
   const HaqSathiApp({super.key});
@@ -20,10 +22,14 @@ class HaqSathiApp extends ConsumerWidget {
       themeMode: ref.watch(appThemeModeProvider),
       builder: (context, child) {
         final media = MediaQuery.of(context);
-        if (!ref.watch(appLargeTextProvider)) return child ?? const SizedBox();
+        final page = AnnotatedRegion<SystemUiOverlayStyle>(
+          value: phoneButtonBar(context),
+          child: child ?? const SizedBox(),
+        );
+        if (!ref.watch(appLargeTextProvider)) return page;
         return MediaQuery(
           data: media.copyWith(textScaler: _LargeTextScaler(media.textScaler)),
-          child: child ?? const SizedBox(),
+          child: page,
         );
       },
       locale: ref.watch(appLocaleProvider),
@@ -32,6 +38,20 @@ class HaqSathiApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
     );
   }
+}
+
+/// The phone's own buttons under the app, in the colours of the app's theme.
+/// From Android 15 on the app is drawn behind them, so only the icons and the
+/// missing veil count there.
+SystemUiOverlayStyle phoneButtonBar(BuildContext context) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return SystemUiOverlayStyle(
+    systemNavigationBarColor: HaqPalette.of(context).card,
+    systemNavigationBarIconBrightness: dark
+        ? Brightness.light
+        : Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
+  );
 }
 
 class _LargeTextScaler extends TextScaler {

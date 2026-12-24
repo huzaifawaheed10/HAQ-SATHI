@@ -219,16 +219,6 @@ class _OverviewTab extends StatelessWidget {
           figure: (counts) => _CityBars(cities: counts.lawyersByCity, ur: ur),
         ),
         const SizedBox(height: 12),
-        _count(
-          ur ? 'پوچھے گئے سوالات' : 'Questions asked',
-          (counts) => counts.questionsAsked,
-        ),
-        const SizedBox(height: 12),
-        _count(
-          ur ? 'اس ہفتے کے سوالات' : 'Questions this week',
-          (counts) => counts.questionsThisWeek,
-        ),
-        const SizedBox(height: 12),
         _FigureCard(
           label: ur ? 'درخواستیں بذریعہ حیثیت' : 'Requests by status',
           value: counts,

@@ -42,17 +42,11 @@ final class _FlakyHistory implements CitizenHistoryRepository {
 // Far-future dates, so "upcoming" does not depend on when the test runs.
 final _synthetic = CitizenHistory(
   [
-    SavedQuestion(
-      'Synthetic saved question',
-      askedAt: DateTime.utc(2099, 1, 2, 9),
-      articleNos: const ['10'],
-    ),
-  ],
-  [
     SentRequest(
       'Synthetic accepted request',
       'accepted',
       id: 'r1',
+      lawyerName: 'Synthetic Lawyer',
       purpose: 'legal_issue',
       sentAt: DateTime.utc(2099, 1, 3, 9),
     ),
@@ -60,6 +54,7 @@ final _synthetic = CitizenHistory(
       'Synthetic sent request',
       'sent',
       id: 'r2',
+      lawyerName: '',
       purpose: 'emergency',
     ),
   ],
@@ -186,7 +181,7 @@ void main() {
     expect(find.textContaining('Synthetic older update'), findsOneWidget);
   });
 
-  testWidgets('request cards show status and purpose; missing data is marked', (
+  testWidgets('request cards show status, purpose and the lawyer', (
     tester,
   ) async {
     await open(tester, _synthetic);
@@ -196,22 +191,18 @@ void main() {
     expect(find.text('Request · Legal issue · 03 Jan 2099'), findsOneWidget);
     expect(find.text('Sent'), findsOneWidget);
     expect(find.text('Request · Emergency'), findsOneWidget);
-    // The lawyer's name on the case and both requests, plus contact actions
-    // and phone sharing on the accepted request, have no data or backend yet.
-    expect(find.text('Not connected yet'), findsNWidgets(5));
-    expect(find.textContaining('Call, WhatsApp'), findsOneWidget);
-    expect(find.text('Call Lawyer'), findsNothing);
+    expect(find.text('Lawyer: ${iso('Synthetic Lawyer')}'), findsOneWidget);
+    expect(find.text('Lawyer: no name given'), findsOneWidget);
+    // The lawyer of the case cannot be found in the list any more.
+    expect(find.text('Lawyer: not listed now'), findsOneWidget);
+    // Only phone sharing, which this server does not have.
+    expect(find.text('Not connected yet'), findsOneWidget);
+    expect(find.textContaining('WhatsApp'), findsNothing);
   });
 
-  testWidgets('saved question, upcoming dates and the help links', (
-    tester,
-  ) async {
+  testWidgets('upcoming dates and the help links', (tester) async {
     await open(tester, _synthetic);
 
-    expect(find.text('Saved question'), findsOneWidget);
-    expect(find.text('02 Jan 2099'), findsOneWidget);
-    expect(find.text(iso('Synthetic saved question')), findsOneWidget);
-    expect(find.text('Art. 10'), findsOneWidget);
     expect(find.text('Upcoming dates'), findsOneWidget);
     expect(find.text('Hearing · ${iso('Synthetic case')}'), findsOneWidget);
     expect(
@@ -224,7 +215,7 @@ void main() {
   });
 
   testWidgets('Ask Rights link opens the Rights tab', (tester) async {
-    await open(tester, const CitizenHistory([], [], []));
+    await open(tester, const CitizenHistory([], []));
 
     expect(find.text('Nothing here yet.'), findsOneWidget);
     expect(find.text('Upcoming dates'), findsNothing);
@@ -261,7 +252,6 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('سماعت · 20%'), findsOneWidget);
     expect(find.text('قبول شدہ'), findsOneWidget);
-    expect(find.text('آرٹیکل 10'), findsOneWidget);
-    expect(find.text('ابھی منسلک نہیں ہے'), findsNWidgets(5));
+    expect(find.text('ابھی منسلک نہیں ہے'), findsOneWidget);
   });
 }

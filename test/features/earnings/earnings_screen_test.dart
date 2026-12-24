@@ -229,4 +229,50 @@ void main() {
     expect(find.text(isolated('Synthetic unpaid case')), findsOneWidget);
     expect(find.text(isolated('Synthetic second case')), findsOneWidget);
   });
+
+  testWidgets('the months and the case types are drawn from the fees', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    repo.summary_ = EarningsSummary(
+      today: DateTime(2026, 12, 23),
+      entries: [
+        FeeEntry(
+          caseId: 'c1',
+          title: 'Synthetic paid case',
+          clientName: 'Hamza Tariq',
+          amountPaisa: 4500000,
+          status: FeeStatus.paid,
+          caseType: 'family',
+          day: DateTime(2026, 11, 2),
+        ),
+        FeeEntry(
+          caseId: 'c2',
+          title: 'Synthetic unpaid case',
+          clientName: 'Sara Khan',
+          amountPaisa: 1200000,
+          status: FeeStatus.unpaid,
+          caseType: 'family',
+          day: DateTime(2026, 11, 9),
+        ),
+      ],
+    );
+    await start(tester);
+
+    expect(find.text('Money by month'), findsOneWidget);
+    expect(find.text('Sep'), findsOneWidget);
+    expect(find.text('Dec'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('November 2026: Paid Rs. 45,000, Due Rs. 12,000'),
+      findsOneWidget,
+    );
+    expect(find.text('Cases by type'), findsOneWidget);
+    expect(find.text('2 cases · Rs. 57,000'), findsOneWidget);
+
+    // One month alone has nothing to compare it with.
+    await tapText(tester, 'This month');
+    expect(find.text('Money by month'), findsNothing);
+    expect(find.text('Cases by type'), findsOneWidget);
+    semantics.dispose();
+  });
 }

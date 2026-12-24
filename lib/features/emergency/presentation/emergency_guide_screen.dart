@@ -35,8 +35,8 @@ const _recordItems = <String>[
   'What was said and who saw it',
 ];
 
-/// S08 Emergency Guide. Steps are design text pending legal review; helpline
-/// numbers are shown as unverified until official verification.
+/// S08 Emergency Guide. Steps are design text pending legal review. The sources
+/// of the helpline numbers are in docs/review/helplines.md.
 class EmergencyGuideScreen extends ConsumerStatefulWidget {
   const EmergencyGuideScreen({super.key});
 
@@ -213,11 +213,10 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
                   Expanded(
                     child: Text(
                       ur
-                          ? 'لوکیشن لنک شامل نہیں۔ '
-                          : 'Location link not included. ',
+                          ? 'لوکیشن لنک شامل نہیں۔'
+                          : 'Location link not included.',
                     ),
                   ),
-                  const HaqNotConnectedNote(),
                 ],
               ),
             ],
@@ -232,24 +231,26 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
                 ur ? 'قانونی امداد کی ہیلپ لائنز' : 'Legal aid helplines',
                 style: theme.textTheme.titleMedium,
               ),
-              const SizedBox(height: 4),
-              Text(
-                ur ? 'یہ نمبر ابھی سرکاری طور پر تصدیق شدہ نہیں ہیں۔' : 'These numbers are not yet verified against official sources.',
-                style: theme.textTheme.bodySmall,
-              ),
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => _call('1099'),
                 child: Text(
                   ur
-                      ? 'وزارت انسانی حقوق: 1099'
-                      : 'Ministry of Human Rights: 1099',
+                      ? 'وزارت انسانی حقوق، مفت قانونی مشورہ: 1099'
+                      : 'Ministry of Human Rights, free legal advice: 1099',
+                  textAlign: TextAlign.center,
                 ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                ur ? 'رات کو بند ہوتی ہے' : 'Not open at night',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => _call('15'),
-                child: Text(ur ? 'پولیس مددگار: 15' : 'Police Madadgar: 15'),
+                child: Text(ur ? 'پولیس ایمرجنسی: 15' : 'Police emergency: 15'),
               ),
               if (_callError case final error?) ...[
                 const SizedBox(height: 8),

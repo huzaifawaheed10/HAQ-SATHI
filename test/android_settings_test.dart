@@ -8,6 +8,13 @@ void main() {
           .readAsStringSync()
           .replaceAll(RegExp('<!--.*?-->', dotAll: true), '');
 
+  test('the list of recent apps does not show the last screen', () {
+    // Android 13 and later. Screenshots are not blocked.
+    final activity = read('kotlin/com/example/haqsathi/MainActivity.kt');
+    expect(activity, contains('setRecentsScreenshotEnabled(false)'));
+    expect(activity, isNot(contains('FLAG_SECURE')));
+  });
+
   // The stored session signs a person in without a password, and the app
   // remembers which lawyer a request or a report was about.
   group('what the app stores stays on the phone:', () {

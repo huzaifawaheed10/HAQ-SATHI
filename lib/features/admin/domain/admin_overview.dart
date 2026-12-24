@@ -7,8 +7,6 @@ final class AdminOverviewCounts {
     required this.openReports,
     required this.verifiedLawyers,
     required this.lawyersByCity,
-    required this.questionsAsked,
-    required this.questionsThisWeek,
     required this.requestsByStatus,
   });
 
@@ -18,8 +16,6 @@ final class AdminOverviewCounts {
   /// The city with the most lawyers first. A null city stands for the
   /// lawyers who gave none.
   final List<({String? city, int lawyers})> lawyersByCity;
-  final int questionsAsked;
-  final int questionsThisWeek;
   final Map<RequestStatus, int> requestsByStatus;
 }
 
@@ -36,8 +32,6 @@ AdminOverviewCounts parseOverviewCounts(Object? rows) {
       'open_reports': final int openReports,
       'verified_lawyers': final int verifiedLawyers,
       'verified_lawyers_by_city': final List<Object?> cities,
-      'questions_asked': final int questionsAsked,
-      'questions_this_week': final int questionsThisWeek,
       'requests_by_status': final Map<String, Object?> requests,
     },
   ]) {
@@ -54,8 +48,6 @@ AdminOverviewCounts parseOverviewCounts(Object? rows) {
             _ => throw const FormatException('Invalid overview figures'),
           },
       ],
-      questionsAsked: questionsAsked,
-      questionsThisWeek: questionsThisWeek,
       requestsByStatus: {
         for (final status in RequestStatus.values)
           status: switch (requests[status.name]) {

@@ -105,8 +105,8 @@ class RequestSentScreen extends StatelessWidget {
         _Step(
           number: 3,
           text: ur
-              ? 'آپ واٹس ایپ یا ای میل کے ذریعے دستاویزات شیئر کر سکتے ہیں۔'
-              : 'You can share documents through WhatsApp or email.',
+              ? 'دستاویزات ایپ سے باہر براہِ راست اپنے وکیل کو دیں۔'
+              : 'Share documents directly with your lawyer, outside the app.',
         ),
         const SizedBox(height: 16),
         FilledButton(

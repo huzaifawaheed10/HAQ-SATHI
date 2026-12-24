@@ -270,7 +270,6 @@ void main() {
           for (final label in [
             'Move to next stage',
             'Quick case update',
-            'Voice note',
             'Fee and payment',
             'Reminder',
           ]) ...[label, 'Not connected yet'],
@@ -297,8 +296,9 @@ void main() {
       );
       expect(enabled(tester, find.text('Quick case update')), isTrue);
       expect(enabled(tester, find.text('View updates')), isTrue);
-      // Voice note and reminder are still not there.
-      expect(find.text('Not connected yet'), findsNWidgets(2));
+      // The reminder is still not there, and voice notes are left out.
+      expect(find.text('Not connected yet'), findsOneWidget);
+      expect(find.textContaining('Voice note'), findsNothing);
     });
 
     testWidgets('a closed private case can only be read', (tester) async {

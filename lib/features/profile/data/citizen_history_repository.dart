@@ -7,30 +7,20 @@ final citizenHistoryRepositoryProvider = Provider<CitizenHistoryRepository>(
   (ref) => CitizenHistoryRepository(ref.watch(supabaseClientProvider)),
 );
 
-/// A question the citizen saved from Ask Rights.
-class SavedQuestion {
-  const SavedQuestion(
-    this.question, {
-    this.askedAt,
-    this.articleNos = const [],
-  });
-  final String question;
-  final DateTime? askedAt;
-
-  /// Constitution article numbers matched when the question was saved.
-  final List<String> articleNos;
-}
-
 /// A consultation request the citizen sent to a lawyer.
 class SentRequest {
   const SentRequest(
     this.description,
     this.status, {
     required this.id,
+    this.lawyerName,
     this.purpose,
     this.sentAt,
   });
   final String id;
+
+  /// Null while the lawyer is not listed, empty for a lawyer without a name.
+  final String? lawyerName;
   final String description;
 
   /// sent, accepted, declined or cancelled.
@@ -55,6 +45,7 @@ class SharedCase {
     required this.court,
     required this.stage,
     required this.progressPercent,
+    this.lawyerName,
     this.hearingAt,
     this.updates = const [],
     this.withdrawn = false,
@@ -65,6 +56,9 @@ class SharedCase {
   /// filed, hearing, evidence, arguments, judgment or closed.
   final String stage;
   final int progressPercent;
+
+  /// As in [SentRequest].
+  final String? lawyerName;
   final DateTime? hearingAt;
 
   /// Newest first.
@@ -73,8 +67,7 @@ class SharedCase {
 }
 
 class CitizenHistory {
-  const CitizenHistory(this.questions, this.requests, this.cases);
-  final List<SavedQuestion> questions;
+  const CitizenHistory(this.requests, this.cases);
   final List<SentRequest> requests;
   final List<SharedCase> cases;
 }
@@ -103,17 +96,10 @@ class CitizenHistoryRepository {
       return result;
     }
 
-    final questions = await read(
-      client
-          .from('question_history')
-          .select('question,matched_article_nos,created_at')
-          .eq('citizen_id', owner)
-          .order('created_at', ascending: false),
-    );
     final requests = await read(
       client
           .from('consultation_requests')
-          .select('id,description,status,purpose,created_at')
+          .select('id,lawyer_id,description,status,purpose,created_at')
           .eq('citizen_id', owner)
           .order('created_at', ascending: false),
     );
@@ -121,11 +107,26 @@ class CitizenHistoryRepository {
       client
           .from('case_shares')
           .select(
-            'case_id,title,court,stage,progress_percent,hearing_at,withdrawn_at',
+            'case_id,lawyer_user_id,title,court,stage,progress_percent,hearing_at,withdrawn_at',
           )
           .eq('citizen_id', owner)
           .order('shared_at', ascending: false),
     );
+    // The server gives a name only for a lawyer who is listed.
+    final lawyerIds = {
+      for (final r in requests) r['lawyer_id'] as String,
+      for (final r in cases) r['lawyer_user_id'] as String,
+    };
+    final names = {
+      if (lawyerIds.isNotEmpty)
+        for (final r in await read(
+          client
+              .from('lawyer_public_profiles')
+              .select('user_id,display_name')
+              .inFilter('user_id', lawyerIds.toList()),
+        ))
+          r['user_id']: (r['display_name'] as String?)?.trim() ?? '',
+    };
     final sharedCases = <SharedCase>[];
     for (final r in cases) {
       final updates = await read(
@@ -142,6 +143,7 @@ class CitizenHistoryRepository {
           court: r['court'] as String,
           stage: r['stage'] as String,
           progressPercent: (r['progress_percent'] as num?)?.toInt() ?? 0,
+          lawyerName: names[r['lawyer_user_id']],
           hearingAt: _time(r['hearing_at']),
           updates: updates
               .map(
@@ -156,25 +158,13 @@ class CitizenHistoryRepository {
       );
     }
     return CitizenHistory(
-      questions
-          .map(
-            (r) => SavedQuestion(
-              r['question'] as String,
-              askedAt: _time(r['created_at']),
-              articleNos: [
-                for (final number
-                    in (r['matched_article_nos'] as List?) ?? const [])
-                  '$number',
-              ],
-            ),
-          )
-          .toList(growable: false),
       requests
           .map(
             (r) => SentRequest(
               r['description'] as String,
               r['status'] as String,
               id: r['id'] as String,
+              lawyerName: names[r['lawyer_id']],
               purpose: r['purpose'] as String?,
               sentAt: _time(r['created_at']),
             ),

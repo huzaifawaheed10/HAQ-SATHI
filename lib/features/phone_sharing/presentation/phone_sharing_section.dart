@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/platform/external_app.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_phone_sharing_repository.dart';
@@ -41,6 +42,7 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
     with AutomaticKeepAliveClientMixin {
   late final AppLifecycleListener _lifecycle;
   bool _sending = false;
+  bool _callFailed = false;
 
   /// What the last tap asked for. The server's state is compared with it.
   bool? _wanted;
@@ -69,8 +71,23 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
     super.dispose();
   }
 
+  /// Opens the phone app with the number. The call starts only there.
+  Future<void> _call(String number) async {
+    setState(() => _callFailed = false);
+    var opened = false;
+    try {
+      opened = await ref.read(externalAppProvider)(
+        Uri(scheme: 'tel', path: number.replaceAll(RegExp(r'[^0-9+]'), '')),
+      );
+    } catch (_) {
+      // No app for calls; said below.
+    }
+    if (!opened && mounted) setState(() => _callFailed = true);
+  }
+
   Future<void> _share(bool share) async {
     setState(() {
+      _callFailed = false;
       _sending = true;
       _wanted = share;
     });
@@ -177,16 +194,35 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
         if (other == null)
           Text('$label: ${t('Not shared', 'شیئر نہیں کیا گیا')}')
         else
-          // One node, high enough to press and hold for copying.
-          MergeSemantics(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: SelectableText('$label:\n${isolated(other)}'),
+          Row(
+            children: [
+              // One node, high enough to press and hold for copying.
+              Expanded(
+                child: MergeSemantics(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SelectableText('$label:\n${isolated(other)}'),
+                    ),
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: () => _call(other),
+                icon: const Icon(Icons.call_outlined, size: 18),
+                label: Text(t('Call', 'کال کریں')),
+              ),
+            ],
           ),
+      if (_callFailed)
+        _notice(
+          t(
+            'The phone app could not be opened. Dial the number yourself.',
+            'فون ایپ نہیں کھل سکی۔ نمبر خود ڈائل کریں۔',
+          ),
+        ),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(

@@ -5,6 +5,7 @@ import 'package:haqsathi/features/discovery/presentation/lawyer_directory_screen
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 
+import '../../support/choose_city.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -63,35 +64,45 @@ void main() {
     ],
   );
 
-  testWidgets('shows the location card and the profile city in the header', (
+  testWidgets('a saved city is in the header and is not asked for again', (
     tester,
   ) async {
     await start(tester);
 
-    expect(find.text('Location is off'), findsOneWidget);
     expect(find.text('City One'), findsOneWidget);
-    expect(find.text('Continue with city'), findsOneWidget);
+    expect(find.text('Choose your city'), findsNothing);
+    expect(find.text('Location is off'), findsNothing);
   });
 
-  testWidgets('Continue with city filters the directory by the profile city', (
+  testWidgets('without a saved city, choosing one puts its lawyers first', (
     tester,
   ) async {
+    profiles.first = const CitizenProfile(displayName: 'Test Citizen');
+    directory.lawyerCities = const ['Swabi', 'City Two'];
     await start(tester);
 
-    await tapText(tester, 'Continue with city');
+    await chooseCity(tester, 'Swabi');
+    // The list is asked for again a moment after the choice.
     await settle(tester);
 
-    expect(directory.searches.last.city, 'City One');
+    expect(directory.homeCities.last, 'Swabi');
+    // The list is put in order, not filtered, and the profile is not changed.
+    expect(directory.searches.last.city, isEmpty);
+    expect(
+      find.text('Lawyers in \u2068Swabi\u2069 appear first.'),
+      findsOneWidget,
+    );
+    expect(profiles.details, isEmpty);
   });
 
-  testWidgets('no profile city shows No city set and hides Continue', (
+  testWidgets('no profile city shows No city set and asks for one', (
     tester,
   ) async {
     profiles.first = const CitizenProfile(displayName: 'Test Citizen');
     await start(tester);
 
     expect(find.text('No city set'), findsOneWidget);
-    expect(find.text('Continue with city'), findsNothing);
+    expect(find.text('Choose your city'), findsOneWidget);
     expect(directory.homeCities, [null]);
     expect(find.textContaining('appear first'), findsNothing);
   });
@@ -109,11 +120,6 @@ void main() {
       find.text('Lawyers in \u2068City One\u2069 appear first.'),
       findsOneWidget,
     );
-
-    // With a city filter every lawyer is from that city.
-    await tapText(tester, 'Continue with city');
-    await settle(tester);
-    expect(find.textContaining('appear first'), findsNothing);
   });
 
   testWidgets('it does not say so when nobody is from that city', (

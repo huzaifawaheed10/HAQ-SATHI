@@ -6,7 +6,7 @@ import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
-  test('a sent request keeps its id, so that its card can act on it', () async {
+  test('a sent request has its id and the name of its lawyer', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     final selected = <String, String?>{};
@@ -19,11 +19,22 @@ void main() {
           if (table == 'consultation_requests')
             {
               'id': 'r1',
+              'lawyer_id': 'l1',
               'description': 'Synthetic request',
               'status': 'accepted',
               'purpose': 'consultation',
               'created_at': '2099-01-02T09:00:00Z',
             },
+          if (table == 'case_shares')
+            {
+              'case_id': 'k1',
+              'lawyer_user_id': 'l2',
+              'title': 'Synthetic case',
+              'court': 'Synthetic Court',
+              'stage': 'filed',
+            },
+          if (table == 'lawyer_public_profiles')
+            {'user_id': 'l1', 'display_name': ' Synthetic Lawyer '},
         ]),
       );
       await request.response.close();
@@ -47,5 +58,10 @@ void main() {
     expect(selected['consultation_requests'], startsWith('id,'));
     final request = history.requests.single;
     expect((request.id, request.status), ('r1', 'accepted'));
+    expect(request.lawyerName, 'Synthetic Lawyer');
+    // The server gave no name for this one: the lawyer is not listed.
+    expect(history.cases.single.lawyerName, isNull);
+    // Questions are not saved, so none are asked for.
+    expect(selected.keys, isNot(contains('question_history')));
   });
 }

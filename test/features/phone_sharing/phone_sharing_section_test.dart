@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
 import 'package:haqsathi/features/phone_sharing/presentation/phone_sharing_section.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     FakePhoneSharing sharing, {
+    Future<bool> Function(Uri uri)? openApp,
     bool withLawyer = true,
     Locale locale = const Locale('en'),
   }) => pumpFeature(
@@ -32,6 +34,7 @@ void main() {
     overrides: [
       ...signedInOverrides(auth),
       phoneSharingRepositoryProvider.overrideWithValue(sharing),
+      if (openApp != null) externalAppProvider.overrideWithValue(openApp),
     ],
   );
 
@@ -50,6 +53,39 @@ void main() {
       findsOneWidget,
     );
     expect(find.text("Lawyer's phone number: Not shared"), findsOneWidget);
+  });
+
+  testWidgets('a shared number can be called from the phone app', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    var works = true;
+    await pump(
+      tester,
+      FakePhoneSharing(otherPhone: '+00 000 000323'),
+      openApp: (uri) async {
+        opened.add(uri);
+        return works;
+      },
+    );
+
+    await tapText(tester, 'Call');
+    expect('${opened.single}', 'tel:+00000000323');
+    expect(find.textContaining('could not be opened'), findsNothing);
+
+    works = false;
+    await tapText(tester, 'Call');
+    expect(
+      find.text('The phone app could not be opened. Dial the number yourself.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('without a shared number there is nobody to call', (
+    tester,
+  ) async {
+    await pump(tester, FakePhoneSharing());
+    expect(find.text('Call'), findsNothing);
   });
 
   testWidgets('switching it on and off sends one call each', (tester) async {

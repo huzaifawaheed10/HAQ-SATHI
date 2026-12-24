@@ -13,13 +13,13 @@ Functional reference for the 25 frames in design/haqsathi_design_reference_final
 | 07 Ask Rights | /citizen/rights | Type or speak, match articles, browse, expand exact text, listen, history | 6–11 |
 | 08 Emergency Guide | /citizen/emergency | Reviewed checklist, contact input/fallback, confirmed SMS and dialer | 12–14 |
 | 09 Find Lawyers | /citizen/lawyers/results | Verified available list, city/local distance, profile, request, report | 15–19 |
-| 10 History & Case | /citizen/history | Saved questions, requests, shared case updates, accepted contacts, external share | 10,17,18,21,24,34 |
+| 10 History & Case | /citizen/history | Requests, shared case updates, accepted contacts, external share | 10,17,18,21,24,34 |
 | 11 Admin Overview | /admin/overview | Real count-only dashboard, tabs for lawyers/reports/content | 37 |
 | 12 License Review | /admin/lawyers/:id | Queue, checklist, evidence if approved, approve/reject with reason | 27,28,38 |
 | 13 Reports & Audit | /admin/reports and /admin/content | Resolve reports, suspend, edit reviewed content/helplines, audit | 29,39,40 |
 | 14 Discover Lawyers | /citizen/lawyers | Search, categories, nearby, top lawyers without fabricated ratings | 15,30 |
 | 15 Filter Lawyers | filter modal | Experience, fee, distance, category, language, pro bono, availability; rating hidden | 31 |
-| 16 Profile & Settings | /citizen/profile | Profile edit, language, theme, text size, delete history, logout | 3,5,35 |
+| 16 Profile & Settings | /citizen/profile | Profile edit, language, theme, text size, logout | 3,5,35 |
 | 17 Lawyer Portfolio | /citizen/lawyers/:id | Verified public profile, office directions, request/report, no phone before acceptance | 32,33 |
 | 18 Send Request | /citizen/lawyers/:id/request | Purpose, description, optional articles, phone consent, submit once | 16 |
 | 19 New Case | /lawyer/cases/new | Case details, optional accepted client, notes, fee, hearing/reminder, optional voice | 20–24 |
