@@ -40,12 +40,20 @@ String feeStatusLabel(FeeStatus status, bool ur) => switch (status) {
   FeeStatus.free => _pick(ur, 'Free', 'مفت'),
 };
 
-/// Shown where a shared case has nothing to press.
-String sharedCaseNote(bool ur) => _pick(
-  ur,
-  'Shared with the client. Changes are not available yet.',
-  'موکل کے ساتھ شیئر ہے۔ تبدیلیاں ابھی دستیاب نہیں۔',
-);
+/// Who can follow the case, or null for one that was never shared.
+String? caseSharingNote(CaseSharing sharing, bool ur) => switch (sharing) {
+  CaseSharing.private => null,
+  CaseSharing.shared => _pick(
+    ur,
+    'Shared with the client.',
+    'موکل کے ساتھ شیئر ہے۔',
+  ),
+  CaseSharing.stopped => _pick(
+    ur,
+    'Sharing was stopped. The client keeps what was shared before.',
+    'شیئرنگ روک دی گئی ہے۔ جو پہلے شیئر ہوا وہ موکل کے پاس رہتا ہے۔',
+  ),
+};
 
 String markPaidLabel(bool ur) => _pick(ur, 'Mark Paid', 'ادائیگی درج کریں');
 
@@ -91,12 +99,12 @@ final class UnconfirmedCaseUpdates extends Notifier<Map<String, CaseUpdate>> {
   void remove(String caseId) => state = {...state}..remove(caseId);
 }
 
-/// The fee of a private case, and what a lawyer can do on its card: move it to
-/// the next stage, add an update, read the saved ones and mark the fee as
-/// paid. [onChanged] runs when the list of cases may no longer show what the
+/// The fee of a case, and what a lawyer can do on its card: move it to the
+/// next stage, add an update, read the saved ones, mark the fee as paid and
+/// stop sharing it. [onChanged] runs when the list of cases may no longer show what the
 /// server holds.
-class PrivateCaseActions extends ConsumerWidget {
-  const PrivateCaseActions({
+class CaseActions extends ConsumerWidget {
+  const CaseActions({
     super.key,
     required this.lawyerId,
     required this.caseId,
@@ -104,6 +112,7 @@ class PrivateCaseActions extends ConsumerWidget {
     required this.stage,
     required this.feePaisa,
     required this.feeStatus,
+    required this.sharing,
     required this.onChanged,
   });
 
@@ -111,6 +120,7 @@ class PrivateCaseActions extends ConsumerWidget {
   final String caseId;
   final String title;
   final CaseStage stage;
+  final CaseSharing sharing;
   final int feePaisa;
 
   /// Null when the app does not know the status; the fee is then left out.
@@ -136,6 +146,12 @@ class PrivateCaseActions extends ConsumerWidget {
             'This case moves from $from to $to. A stage cannot be moved back.',
             'یہ مقدمہ "$from" سے "$to" کے مرحلے میں چلا جائے گا۔ مرحلہ واپس نہیں کیا جا سکتا۔',
           ),
+          if (sharing == CaseSharing.shared)
+            _pick(
+              ur,
+              'The client sees the new stage in their History.',
+              'موکل نیا مرحلہ اپنی تاریخ میں دیکھے گا۔',
+            ),
           if (closes)
             _pick(
               ur,
@@ -191,6 +207,56 @@ class PrivateCaseActions extends ConsumerWidget {
     );
   }
 
+  void _askToStopSharing(BuildContext context, WidgetRef ref) {
+    final repository = ref.read(caseProgressRepositoryProvider);
+    final ur = isUrduContext(context);
+    showDialog<void>(
+      context: context,
+      builder: (_) => _ConfirmActionDialog(
+        question: _pick(
+          ur,
+          'Stop sharing this case?',
+          'یہ مقدمہ شیئر کرنا روک دیں؟',
+        ),
+        caseTitle: title,
+        effects: [
+          _pick(
+            ur,
+            'The client will keep the history and updates already shared and may have saved or copied them. No future case changes or updates will be shared.',
+            'جو تاریخ اور اپڈیٹس پہلے شیئر ہو چکی ہیں وہ موکل کے پاس رہیں گی، اور ممکن ہے موکل انہیں محفوظ یا کاپی کر چکا ہو۔ آئندہ مقدمے کی کوئی تبدیلی یا اپڈیٹ شیئر نہیں ہوگی۔',
+          ),
+        ],
+        confirm: _pick(ur, 'Stop sharing', 'شیئرنگ روکیں'),
+        leave: _backToCases(ur),
+        success: _pick(ur, 'Sharing stopped.', 'شیئرنگ روک دی گئی۔'),
+        message: (step) => switch (step) {
+          ActionStep.ready || ActionStep.sending => null,
+          ActionStep.notDone || ActionStep.overtaken => _pick(
+            ur,
+            'Not done. The case is still shared. Try again.',
+            'کارروائی نہیں ہوئی۔ مقدمہ ابھی شیئر ہے۔ دوبارہ کوشش کریں۔',
+          ),
+          ActionStep.unconfirmed || ActionStep.checking => _pick(
+            ur,
+            'Could not confirm. Sharing may have stopped. Check the case before you try again.',
+            'تصدیق نہیں ہو سکی۔ ممکن ہے شیئرنگ رک چکی ہو۔ دوبارہ کوشش سے پہلے مقدمہ چیک کریں۔',
+          ),
+          ActionStep.checkFailed => _checkFailedText(ur),
+          ActionStep.checkedNotDone => _pick(
+            ur,
+            'Not done. The case is still shared, so you can try again.',
+            'کارروائی نہیں ہوئی۔ مقدمہ ابھی شیئر ہے، اس لیے آپ دوبارہ کوشش کر سکتے ہیں۔',
+          ),
+        },
+        send: () => repository.stopSharing(lawyerId, caseId),
+        check: () async => await repository.isShared(lawyerId, caseId)
+            ? ActionStep.checkedNotDone
+            : null,
+        onChanged: onChanged,
+      ),
+    );
+  }
+
   void _writeUpdate(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
@@ -202,6 +268,7 @@ class PrivateCaseActions extends ConsumerWidget {
         lawyerId: lawyerId,
         caseId: caseId,
         title: title,
+        sharing: sharing,
         onChanged: onChanged,
       ),
     );
@@ -271,6 +338,11 @@ class PrivateCaseActions extends ConsumerWidget {
                   onChanged: onChanged,
                 ),
                 child: Text(markPaidLabel(ur)),
+              ),
+            if (sharing == CaseSharing.shared)
+              OutlinedButton(
+                onPressed: () => _askToStopSharing(context, ref),
+                child: Text(_pick(ur, 'Stop sharing', 'شیئرنگ روکیں')),
               ),
           ],
         ),
@@ -540,11 +612,13 @@ class _CaseUpdateSheet extends ConsumerStatefulWidget {
     required this.lawyerId,
     required this.caseId,
     required this.title,
+    required this.sharing,
     required this.onChanged,
   });
   final String lawyerId;
   final String caseId;
   final String title;
+  final CaseSharing sharing;
   final VoidCallback onChanged;
 
   @override
@@ -558,11 +632,15 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
   /// The update last sent, which a check looks for.
   CaseUpdate? _sent;
 
+  /// Off at first, so that nothing reaches the client by mistake.
+  bool _visible = false;
+
   @override
   void initState() {
     super.initState();
     _sent = ref.read(unconfirmedCaseUpdatesProvider)[widget.caseId];
     if (_sent != null) _step = ActionStep.unconfirmed;
+    _visible = _sent?.visible ?? false;
     _text = TextEditingController(text: _sent?.body);
   }
 
@@ -587,6 +665,7 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
         widget.lawyerId,
         widget.caseId,
         _text.text,
+        visible: _visible,
       );
     } catch (_) {
       // Nothing was sent.
@@ -701,12 +780,35 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
                 style: theme.textTheme.titleMedium,
               ),
               Text(widget.title),
-              Text(
-                _pick(
-                  ur,
-                  'Only you can see this. The case is not shared with a client.',
-                  'یہ صرف آپ دیکھ سکتے ہیں۔ یہ مقدمہ کسی موکل کے ساتھ شیئر نہیں ہے۔',
+              if (widget.sharing == CaseSharing.shared)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    _pick(ur, 'Visible to client', 'موکل کو دکھائی دے گی'),
+                  ),
+                  value: _visible,
+                  onChanged: _step.isOpen
+                      ? (value) => setState(() => _visible = value)
+                      : null,
                 ),
+              Text(
+                _visible
+                    ? _pick(
+                        ur,
+                        'The client sees this update in their History. It cannot be taken back.',
+                        'موکل یہ اپڈیٹ اپنی تاریخ میں دیکھے گا۔ یہ واپس نہیں لی جا سکتی۔',
+                      )
+                    : widget.sharing == CaseSharing.private
+                    ? _pick(
+                        ur,
+                        'Only you can see this. The case is not shared with a client.',
+                        'یہ صرف آپ دیکھ سکتے ہیں۔ یہ مقدمہ کسی موکل کے ساتھ شیئر نہیں ہے۔',
+                      )
+                    : _pick(
+                        ur,
+                        'Only you can see this update.',
+                        'یہ اپڈیٹ صرف آپ دیکھ سکتے ہیں۔',
+                      ),
                 style: theme.textTheme.bodySmall,
               ),
               Padding(
@@ -831,6 +933,11 @@ class _SavedUpdatesSheet extends ConsumerWidget {
             const Divider(),
             Text(caseDateLabel(update.postedAt, ur), style: muted),
             Text(isolatedLines(update.body)),
+            if (update.visible)
+              Text(
+                _pick(ur, 'Visible to client', 'موکل کو دکھائی دے گی'),
+                style: muted,
+              ),
           ],
           if (updates.length == listedCaseUpdates) ...[
             const Divider(),

@@ -15,6 +15,16 @@ enum CaseStage {
   CaseStage? get next => this == closed ? null : values[index + 1];
 }
 
+/// Whether the client can follow a case.
+enum CaseSharing {
+  /// Never shared. A case can only be shared while it is being created.
+  private,
+  shared,
+
+  /// Sharing was stopped. The client keeps what was shared before.
+  stopped,
+}
+
 const caseUpdateMaxLength = 4000;
 
 /// Same rule as the server: 1 to 4000 characters after trimming.
@@ -51,6 +61,7 @@ final class CaseUpdate {
     required this.caseId,
     required this.body,
     required this.earlier,
+    this.visible = false,
   });
 
   final String caseId;
@@ -59,22 +70,31 @@ final class CaseUpdate {
   /// Ids of the newest updates the case had before this one was sent. A check
   /// uses them to tell this update from an older one with the same text.
   final Set<String> earlier;
+
+  /// Whether the client sees it too. Only on a shared case.
+  final bool visible;
 }
 
 /// An update the server holds.
 final class SavedCaseUpdate {
-  const SavedCaseUpdate({required this.body, required this.postedAt});
+  const SavedCaseUpdate({
+    required this.body,
+    required this.postedAt,
+    this.visible = false,
+  });
 
   final String body;
   final DateTime postedAt;
+
+  /// Whether the client sees it too.
+  final bool visible;
 }
 
 /// The most updates that are read for the list of a case.
 const listedCaseUpdates = 100;
 
-/// The two quick actions on a private case, and its saved updates. They are
-/// offered for private cases only: a stage move on a shared case also reaches
-/// its client.
+/// What a lawyer can do with a saved case. A stage move on a shared case also
+/// reaches its client.
 abstract interface class CaseProgressRepository {
   /// Moves the case from [from] to the next stage. Throws [CaseActionFailure].
   Future<void> moveToNextStage(String lawyerId, String caseId, CaseStage from);
@@ -85,10 +105,14 @@ abstract interface class CaseProgressRepository {
 
   /// Reads what a later check needs. Nothing is saved yet. Throws
   /// [CaseActionFailure].
-  Future<CaseUpdate> prepareUpdate(String lawyerId, String caseId, String body);
+  Future<CaseUpdate> prepareUpdate(
+    String lawyerId,
+    String caseId,
+    String body, {
+    bool visible = false,
+  });
 
-  /// Saves [update] so that only the lawyer can see it. Throws
-  /// [CaseActionFailure].
+  /// Saves [update]. Throws [CaseActionFailure].
   Future<void> postUpdate(String lawyerId, CaseUpdate update);
 
   /// Whether [update] was saved, read after an unconfirmed post. Throws
@@ -106,4 +130,16 @@ abstract interface class CaseProgressRepository {
   /// Whether the server holds the fee as paid, read after an unconfirmed
   /// [markPaid]. Throws [CaseActionFailure] when it cannot tell.
   Future<bool> isPaid(String lawyerId, String caseId);
+
+  /// Stops sharing the case. The client keeps what was shared before. Throws
+  /// [CaseActionFailure].
+  Future<void> stopSharing(String lawyerId, String caseId);
+
+  /// Whether the client still follows the case, read after an unconfirmed
+  /// [stopSharing]. Throws [CaseActionFailure] when it cannot tell.
+  Future<bool> isShared(String lawyerId, String caseId);
+
+  /// Sets the reminder of the hearing, or takes it away with null. Doing it
+  /// twice changes nothing more. Throws [CaseActionFailure].
+  Future<void> setReminder(String lawyerId, String caseId, int? minutes);
 }

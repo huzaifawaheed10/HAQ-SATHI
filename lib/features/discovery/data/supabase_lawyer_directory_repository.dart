@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/places/cities.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 import '../domain/lawyer_directory.dart';
 
@@ -160,7 +161,11 @@ final class SupabaseLawyerDirectoryRepository
       request = request.ilike('display_name', '%${_literal(query.name)}%');
     }
     if (query.city.isNotEmpty) {
-      request = request.ilike('city', _literal(query.city));
+      // Older profiles can hold the Urdu name of a city that is in the list.
+      request = switch (cityNamed(query.city)) {
+        null => request.ilike('city', _literal(query.city)),
+        final city => request.ilikeAnyOf('city', [city.en, city.ur]),
+      };
     }
     if (query.categoryId case final id?) {
       request = request.eq('lawyer_practice_areas.practice_area_id', id);

@@ -53,20 +53,11 @@ final class SupabaseEarningsRepository implements EarningsRepository {
     );
     final today = _inPakistan(now());
     if (cases.isEmpty) return EarningsSummary(entries: const [], today: today);
-    // A case keeps this row after its sharing is withdrawn.
-    final shares = await _read(
-      lawyerId,
-      client
-          .from('case_shares')
-          .select('case_id')
-          .eq('lawyer_user_id', lawyerId),
-    );
-    final shared = {for (final row in shares) row['case_id']};
     return EarningsSummary(
       today: today,
       entries: [
         for (final row in cases)
-          if (_entry(row, shared) case final entry
+          if (_entry(row) case final entry
               when period == EarningsPeriod.allTime ||
                   (entry.day!.year == today.year &&
                       entry.day!.month == today.month))
@@ -75,7 +66,7 @@ final class SupabaseEarningsRepository implements EarningsRepository {
     );
   }
 
-  static FeeEntry _entry(Map<String, dynamic> row, Set<Object?> shared) {
+  static FeeEntry _entry(Map<String, dynamic> row) {
     final status = FeeStatus.parse(row['payment_status']);
     if (status == null) throw const FormatException('Invalid fee');
     final day = status == FeeStatus.paid ? row['paid_at'] : row['created_at'];
@@ -86,7 +77,6 @@ final class SupabaseEarningsRepository implements EarningsRepository {
       caseType: row['case_type'] as String,
       amountPaisa: row['fee_amount_paisa'] as int,
       status: status,
-      shared: shared.contains(row['case_id']),
       day: _inPakistan(DateTime.parse(day as String)),
     );
   }

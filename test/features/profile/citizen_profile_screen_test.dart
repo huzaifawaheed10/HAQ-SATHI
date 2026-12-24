@@ -125,24 +125,29 @@ void main() {
       await tap(tester, 'Try again');
       expect(profiles.loads, hasLength(3));
       expect(find.text('Signed in with Google'), findsNothing);
-      for (var index = 0; index < 4; index++) {
+      // Without a city there is only the list, so three text fields.
+      expect(find.byType(TextFormField), findsNWidgets(3));
+      for (var index = 0; index < 3; index++) {
         expect(value(tester, index), isEmpty);
       }
+      expect(find.text('No city'), findsOneWidget);
       expect(profiles.contacts, isEmpty);
     },
   );
 
   testWidgets(
-    'validates all four fields, trims edits and explicitly clears a number',
+    'validates the fields, trims edits and explicitly clears a number',
     (tester) async {
       await start(tester);
       await tap(tester, 'My Profile');
       await edit(tester, 0, 'n' * 121);
       await edit(tester, 1, 'invalid');
       await edit(tester, 2, 'c' * 121);
+      // The city field takes no more than it can store.
+      expect(value(tester, 2), 'c' * 120);
       await edit(tester, 3, '12');
       await tap(tester, 'Save Profile');
-      expect(find.textContaining('up to 120 characters'), findsNWidgets(2));
+      expect(find.textContaining('up to 120 characters'), findsOneWidget);
       expect(find.textContaining('at least 3 digits'), findsNWidgets(2));
       expect(profiles.details, isEmpty);
       expect(profiles.contacts, isEmpty);
@@ -361,7 +366,8 @@ void main() {
       await edit(tester, 3, '۱۲۳۴۵');
       await tap(tester, 'پروفائل محفوظ کریں');
       expect(find.text('پروفائل محفوظ ہو گیا۔'), findsOneWidget);
-      expect(profiles.details.single.city, 'پشاور');
+      // Typed in Urdu, and stored so that it matches "Peshawar".
+      expect(profiles.details.single.city, 'Peshawar');
       expect(profiles.contacts.single.emergency, '۱۲۳۴۵');
       expect(tester.takeException(), isNull);
     },

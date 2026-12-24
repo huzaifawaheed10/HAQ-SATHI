@@ -1,21 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show listEquals, setEquals;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
-import '../../../app/router/route_access.dart';
 import '../../../app/router/office_location_lifecycle_gate.dart';
+import '../../../app/router/route_access.dart';
+import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../app/widgets/leave_scope.dart';
+import '../../../core/places/cities.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../account/presentation/account_resolution_controller.dart';
 import '../../account/data/supabase_account_status_repository.dart';
 import '../../account/domain/account_status.dart';
+import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../profile/domain/citizen_profile.dart';
 import 'lawyer_profile_controller.dart';
@@ -286,7 +288,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
   /// Whether the form differs from the profile the server sent.
   bool get _edited {
     final saved = widget.ready.profile;
-    return nullable(city.text) != saved.city ||
+    return nullable(cityToStore(city.text)) != saved.city ||
         nullable(bio.text) != saved.bio ||
         nullable(address.text) != saved.officeAddress ||
         nullable(hours.text) != saved.officeHours ||
@@ -432,7 +434,15 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                     ? null
                     : (v) => setState(() => proBono = v),
               ),
-              field(t('City', 'شہر'), city, limit: 120),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: CityField(
+                  controller: city,
+                  label: t('City', 'شہر'),
+                  maxLength: 120,
+                  enabled: !ready.busy && !requestingLocation,
+                ),
+              ),
               field(t('About', 'تعارف'), bio, limit: 4000),
               field(
                 t('Experience in years', 'تجربہ سالوں میں'),
@@ -560,7 +570,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                             .read(lawyerProfileControllerProvider.notifier)
                             .save(
                               ready,
-                              city: nullable(city.text),
+                              city: nullable(cityToStore(city.text)),
                               bio: nullable(bio.text),
                               officeAddress: nullable(address.text),
                               officeHours: nullable(hours.text),

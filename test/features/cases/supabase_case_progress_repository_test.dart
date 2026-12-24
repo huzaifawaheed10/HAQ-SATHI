@@ -393,8 +393,110 @@ void main() {
     });
   });
 
+  test('an update for the client is sent as one', () async {
+    answers = {
+      _updatesPath: json(const <Object>[]),
+      _postPath: json('update-3'),
+    };
+    final update = await repository.prepareUpdate(
+      'owner',
+      'case-1',
+      _text,
+      visible: true,
+    );
+    await repository.postUpdate('owner', update);
+
+    expect(
+      jsonDecode(sent.last.body),
+      containsPair('p_visible_to_client', true),
+    );
+  });
+
+  group('sharing', () {
+    test('stops with one call and needs its answer', () async {
+      const path = '/rest/v1/rpc/withdraw_case_sharing';
+      answers[path] = json('2026-12-24T05:00:00+00:00');
+      await repository.stopSharing('owner', 'case-1');
+      expect(jsonDecode(sent.single.body), {'p_case_id': 'case-1'});
+      expect(sent.single.auth, 'Bearer synthetic');
+
+      for (final answer in [json(null), badGateway]) {
+        answers[path] = answer;
+        await expectLater(
+          repository.stopSharing('owner', 'case-1'),
+          _fails(CaseActionProblem.unconfirmed),
+        );
+      }
+    });
+
+    test('is over once the share has an end', () async {
+      const path = '/rest/v1/case_shares';
+      for (final (end, shared) in const [
+        (null, true),
+        ('2026-12-24T05:00:00+00:00', false),
+      ]) {
+        answers[path] = json([
+          {'withdrawn_at': end},
+        ]);
+        expect(await repository.isShared('owner', 'case-1'), shared);
+      }
+      expect(sent.last.query, {
+        'select': 'withdrawn_at',
+        'lawyer_user_id': 'eq.owner',
+        'case_id': 'eq.case-1',
+      });
+      answers[path] = json(const <Object>[]);
+      await expectLater(
+        repository.isShared('owner', 'case-1'),
+        _fails(CaseActionProblem.unconfirmed),
+      );
+    });
+  });
+
+  group('setReminder', () {
+    const path = '/rest/v1/rpc/update_case';
+    const saved = {
+      'title': 'Synthetic case',
+      'client_name': 'Synthetic client',
+      'court': 'Synthetic court',
+      'case_type': 'civil',
+      'hearing_at': '2099-01-02T05:00:00+00:00',
+      'private_notes': 'Synthetic notes',
+      'fee_amount_paisa': 500000,
+    };
+
+    test('changes the reminder and keeps every other detail', () async {
+      answers
+        ..[_casesPath] = json([saved])
+        ..[path] = json(null);
+      for (final minutes in [1440, null]) {
+        await repository.setReminder('owner', 'case-1', minutes);
+        expect(jsonDecode(sent.last.body), {
+          'p_case_id': 'case-1',
+          for (final MapEntry(:key, :value) in saved.entries) 'p_$key': value,
+          'p_reminder_minutes': minutes,
+        });
+      }
+    });
+
+    test('without the other details nothing is sent', () async {
+      for (final answer in [json(const <Object>[]), badGateway]) {
+        answers[_casesPath] = answer;
+        await expectLater(
+          repository.setReminder('owner', 'case-1', 1440),
+          _fails(CaseActionProblem.notDone),
+        );
+      }
+      expect(sent.map((s) => s.path), isNot(contains(path)));
+    });
+  });
+
   group('savedUpdates', () {
-    const saved = {'body': _text, 'posted_at': '2026-12-23T12:52:00+00:00'};
+    const saved = {
+      'body': _text,
+      'posted_at': '2026-12-23T12:52:00+00:00',
+      'visible_to_client': false,
+    };
 
     Future<List<SavedCaseUpdate>> read() =>
         repository.savedUpdates('owner', 'case-1');
@@ -402,7 +504,11 @@ void main() {
     test('reads the newest updates of that case', () async {
       answers[_updatesPath] = json([
         saved,
-        {'body': 'Earlier text', 'posted_at': '2026-12-22T09:00:00.12+00:00'},
+        {
+          'body': 'Earlier text',
+          'posted_at': '2026-12-22T09:00:00.12+00:00',
+          'visible_to_client': true,
+        },
       ]);
 
       final updates = await read();
@@ -412,12 +518,13 @@ void main() {
         [_text, 'Earlier text'],
       );
       expect(updates.first.postedAt, DateTime.utc(2026, 12, 23, 12, 52));
+      expect([for (final u in updates) u.visible], [false, true]);
       final request = sent.single;
       expect(request.method, 'GET');
       expect(request.path, _updatesPath);
       expect(request.auth, 'Bearer synthetic');
       expect(request.query, {
-        'select': 'body,posted_at',
+        'select': 'body,posted_at,visible_to_client',
         'case_id': 'eq.case-1',
         'order': 'posted_at.desc.nullslast',
         'limit': '100',

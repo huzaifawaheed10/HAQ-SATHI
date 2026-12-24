@@ -15,6 +15,8 @@ NewCaseDraft _draft({
   int feePaisa = 1500000,
   int? reminderMinutes = caseReminderOneDayBefore,
   String notes = 'Synthetic note',
+  String? requestId,
+  bool share = false,
 }) => NewCaseDraft(
   title: 'State vs Khan',
   clientName: 'Hamza Tariq',
@@ -25,6 +27,8 @@ NewCaseDraft _draft({
   feePaisa: feePaisa,
   payment: payment,
   notes: notes,
+  requestId: requestId,
+  share: share,
 );
 
 /// A get_my_cases row for [draft], in the shape the function returns, with
@@ -144,6 +148,14 @@ void main() {
       // The hearing is sent in UTC, at the moment the lawyer picked.
       expect(hearing, endsWith('Z'));
       expect(DateTime.parse(hearing).isAtSameMomentAs(draft.hearingAt), isTrue);
+    });
+
+    test('a shared case names its request', () async {
+      await repository.create('owner', _draft(requestId: 'r1', share: true));
+
+      final body = jsonDecode(sent.single.body) as Map<String, dynamic>;
+      expect(body['p_accepted_request_id'], 'r1');
+      expect(body['p_share_with_client'], true);
     });
 
     test(

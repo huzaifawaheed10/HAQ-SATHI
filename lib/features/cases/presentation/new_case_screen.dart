@@ -10,15 +10,14 @@ import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../app/widgets/leave_scope.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../data/lawyer_case_repository.dart';
+import '../data/phone_hearing_reminders.dart';
 import '../domain/lawyer_case_draft.dart';
 import 'case_actions.dart' show caseTypeLabel;
-
-/// Share with the client is not connected yet, so the footnote stays hidden.
-const _notifyClientOn = false;
 
 String _errorText(CaseFieldError error, CaseField field, bool ur) {
   return switch (error) {
@@ -67,10 +66,14 @@ String _errorText(CaseFieldError error, CaseField field, bool ur) {
   };
 }
 
-/// S19 New Case (lawyer). Saves a private case through create_case; Notify
-/// client is not connected yet.
+/// S19 New Case (lawyer). Saves a case through create_case. One that comes
+/// from an accepted request can be shared with its citizen, and only here:
+/// the server offers no way to share a case later.
 class NewCaseScreen extends ConsumerStatefulWidget {
-  const NewCaseScreen({super.key, this.now = DateTime.now});
+  const NewCaseScreen({super.key, this.requestId, this.now = DateTime.now});
+
+  /// The accepted request the case comes from.
+  final String? requestId;
 
   /// The current time, on which the pickers open. Tests give a fixed one.
   final DateTime Function() now;
@@ -90,6 +93,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
   TimeOfDay? _hearingTime;
   int? _reminderMinutes;
   CasePayment _payment = CasePayment.unpaid;
+  bool _share = false;
   Map<CaseField, CaseFieldError> _errors = const {};
   bool _busy = false;
   String? _saveMessage;
@@ -173,7 +177,8 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       _hearingDate != null ||
       _hearingTime != null ||
       _reminderMinutes != null ||
-      _payment != CasePayment.unpaid;
+      _payment != CasePayment.unpaid ||
+      _share;
 
   /// Back to Cases after a save. Cases opened this screen and is told that a
   /// case was saved. With nothing under this screen, Cases is opened instead.
@@ -183,6 +188,37 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     } else {
       context.go(lawyerCasesPath);
     }
+  }
+
+  /// Asks once more before a case is shared.
+  Future<bool> _confirmSharing(bool ur, String client) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: Text(
+          ur
+              ? 'یہ مقدمہ ${isolated(client)} کے ساتھ شیئر کریں؟'
+              : 'Share this case with ${isolated(client)}?',
+        ),
+        content: Text(
+          ur
+              ? 'یہ مقدمہ اس شہری کو ملے گا جس کی درخواست آپ نے قبول کی۔ وہ عنوان، تاریخ، عدالت، مرحلہ اور وہ اپڈیٹس دیکھے گا جو آپ دکھانا چاہیں۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔'
+              : 'It goes to the citizen whose request you accepted. They will see the title, date, court, stage and the updates you choose to show. Private notes and the fee stay with you.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(ur ? 'منسوخ' : 'Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(ur ? 'محفوظ اور شیئر کریں' : 'Save and share'),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
   }
 
   Future<void> _save() async {
@@ -220,8 +256,20 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           : parseFeeRupees(_fee.text)! * 100,
       payment: _payment,
       notes: _notes.text.trim(),
+      requestId: widget.requestId,
+      share: _share,
     );
+    if (_share && !await _confirmSharing(ur, draft.clientName)) return;
+    if (!mounted) return;
     setState(() => _busy = true);
+    if (draft.reminderMinutes != null) {
+      // Whatever the answer, the case is saved. Its card says when the phone
+      // does not show reminders.
+      try {
+        await ref.read(hearingRemindersProvider).ask();
+      } catch (_) {}
+      if (!mounted) return;
+    }
     final repository = ref.read(lawyerCaseRepositoryProvider);
     final lawyerId = auth.identity.userId;
     try {
@@ -455,22 +503,24 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: Text(ur ? 'موکل کو اطلاع دیں' : 'Notify client')),
-              const Switch(value: false, onChanged: null),
-            ],
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(ur ? 'موکل کو اطلاع دیں' : 'Notify client'),
+            value: _share,
+            onChanged: widget.requestId == null || _busy
+                ? null
+                : (value) => setState(() => _share = value),
           ),
-          const HaqNotConnectedNote(),
-          if (_notifyClientOn) ...[
-            const SizedBox(height: 8),
-            Text(
-              ur
-                  ? 'صرف مطلع کیا گیا موکل عنوان، تاریخ، عدالت، مرحلہ اور شیئر شدہ اپڈیٹس دیکھ سکے گا۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔'
-                  : 'Only the notified client will see the title, date, court, stage and shared updates. Private notes and fees stay with you.',
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
+          Text(
+            widget.requestId == null
+                ? (ur
+                      ? 'صرف وہ مقدمہ شیئر ہو سکتا ہے جو قبول شدہ درخواست سے بنایا جائے۔'
+                      : 'Only a case made from an accepted request can be shared.')
+                : (ur
+                      ? 'صرف مطلع کیا گیا موکل عنوان، تاریخ، عدالت، مرحلہ اور شیئر شدہ اپڈیٹس دیکھ سکے گا۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔ یہ انتخاب صرف ابھی ہو سکتا ہے، بعد میں نہیں۔'
+                      : 'Only the notified client will see the title, date, court, stage and shared updates. Private notes and fees stay with you. You can only choose this now, not later.'),
+            style: theme.textTheme.bodySmall,
+          ),
           if (_saveMessage != null) ...[
             const SizedBox(height: 12),
             Text(

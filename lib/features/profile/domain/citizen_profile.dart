@@ -1,3 +1,4 @@
+import '../../../core/places/cities.dart';
 import '../../auth/domain/authentication_repository.dart';
 
 /// A private, in-memory snapshot. The linked provider is for display only.
@@ -28,7 +29,7 @@ final class CitizenProfile {
     required String emergencyPhone,
   }) => CitizenProfile(
     displayName: _optional(displayName),
-    city: _optional(city),
+    city: _optional(cityToStore(city)),
     phone: _optional(phone),
     emergencyPhone: _optional(emergencyPhone),
     linkedProvider: linkedProvider,

@@ -54,3 +54,7 @@ String cityLabel(String stored, {required bool urdu}) {
   if (city == null) return stored.trim();
   return urdu ? city.ur : city.en;
 }
+
+/// What to store for a [typed] city: the English name for one of the list, also
+/// when it was typed in Urdu.
+String cityToStore(String typed) => cityNamed(typed)?.en ?? typed.trim();

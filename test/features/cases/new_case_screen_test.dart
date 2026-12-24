@@ -9,12 +9,14 @@ import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/cases/data/lawyer_case_repository.dart';
+import 'package:haqsathi/features/cases/data/phone_hearing_reminders.dart';
 import 'package:haqsathi/features/cases/domain/lawyer_case_draft.dart';
 import 'package:haqsathi/features/cases/presentation/new_case_screen.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
+import '../../support/fake_hearing_reminders.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -101,19 +103,22 @@ const _verifiedLawyer = AccountStatus(
 void main() {
   late FakeCitizenSession auth;
   late FakeCases repo;
+  late FakeHearingReminders phone;
 
   setUp(() {
     auth = FakeCitizenSession();
     repo = FakeCases();
+    phone = FakeHearingReminders();
   });
   tearDown(() => auth.events.close());
 
-  Future<void> start(WidgetTester tester) => pumpFeature(
+  Future<void> start(WidgetTester tester, {String? requestId}) => pumpFeature(
     tester,
-    screen: const NewCaseScreen(),
+    screen: NewCaseScreen(requestId: requestId),
     overrides: [
       ...signedInOverrides(auth),
       lawyerCaseRepositoryProvider.overrideWithValue(repo),
+      hearingRemindersProvider.overrideWithValue(phone),
     ],
   );
 
@@ -210,15 +215,79 @@ void main() {
     expect(find.text('Stage'), findsNothing);
   });
 
-  testWidgets('notify client is shown as not connected, without voice notes', (
+  testWidgets('a case without a request cannot be shared', (tester) async {
+    await start(tester);
+
+    expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+    expect(
+      find.text('Only a case made from an accepted request can be shared.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Voice note'), findsNothing);
+    expect(find.text('Not connected yet'), findsNothing);
+  });
+
+  testWidgets('a case from a request is private unless sharing is chosen', (
+    tester,
+  ) async {
+    await start(tester, requestId: 'r1');
+    await fillValid(tester);
+    await save(tester);
+
+    expect(repo.created.single.requestId, 'r1');
+    expect(repo.created.single.share, isFalse);
+  });
+
+  testWidgets('sharing asks once more, with the name and what is seen', (
+    tester,
+  ) async {
+    await start(tester, requestId: 'r1');
+    await fillValid(tester);
+    await tapText(tester, 'Notify client');
+    await save(tester);
+
+    expect(
+      find.text('Share this case with ${isolated('Hamza Tariq')}?'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Private notes and the fee stay with you.'),
+      findsOneWidget,
+    );
+    expect(repo.created, isEmpty);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel').last);
+    await tester.pumpAndSettle();
+    expect(repo.created, isEmpty);
+
+    await save(tester);
+    await tester.tap(find.text('Save and share'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(repo.created.single.share, isTrue);
+  });
+
+  testWidgets('the phone is asked about notifications for a reminder only', (
     tester,
   ) async {
     await start(tester);
+    await fillValid(tester);
+    await save(tester);
+    expect(repo.created, hasLength(1));
+    expect(phone.asked, 0);
+  });
 
-    expect(find.text('Notify client'), findsOneWidget);
-    expect(find.textContaining('Voice note'), findsNothing);
-    expect(find.text('Not connected yet'), findsOneWidget);
-    expect(find.textContaining('Only the notified client'), findsNothing);
+  testWidgets('without the permission the case is saved all the same', (
+    tester,
+  ) async {
+    phone.isAllowed = false;
+    await start(tester);
+    await fillValid(tester);
+    await tapText(tester, 'None');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 day before').last);
+    await tester.pumpAndSettle();
+    await save(tester);
+    expect(phone.asked, 1);
+    expect(repo.created.single.reminderMinutes, caseReminderOneDayBefore);
   });
 
   testWidgets('saving an empty form says what to fix', (tester) async {

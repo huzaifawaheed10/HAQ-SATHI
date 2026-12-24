@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/features/cases/domain/case_fee.dart';
+import 'package:haqsathi/features/cases/domain/case_progress.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -25,9 +26,24 @@ void main() {
                     'hearing_at': '2026-12-28T05:00:00+00:00',
                     'fee_amount_paisa': 500000,
                     'payment_status': 'unpaid',
+                    'reminder_minutes': 1440,
                   },
+                  for (final id in ['case-2', 'case-3'])
+                    {
+                      'case_id': id,
+                      'title': 'Synthetic $id',
+                      'stage': 'filed',
+                      'fee_amount_paisa': 0,
+                      'payment_status': 'free',
+                    },
                 ]
-              : const <Object>[],
+              : const [
+                  {'case_id': 'case-2', 'withdrawn_at': null},
+                  {
+                    'case_id': 'case-3',
+                    'withdrawn_at': '2026-12-24T05:00:00+00:00',
+                  },
+                ],
         ),
       );
       await request.response.close();
@@ -48,10 +64,14 @@ void main() {
 
     final items = await LawyerWorkRepository(client).load('owner', cases: true);
 
-    final item = items.single;
+    final item = items.first;
     expect(item.feePaisa, 500000);
     expect(item.feeStatus, FeeStatus.unpaid);
     expect(item.hearingAt, DateTime.utc(2026, 12, 28, 5));
-    expect(item.hasShare, isFalse);
+    expect(item.reminderMinutes, 1440);
+    expect(
+      [for (final item in items) item.sharing],
+      [CaseSharing.private, CaseSharing.shared, CaseSharing.stopped],
+    );
   });
 }

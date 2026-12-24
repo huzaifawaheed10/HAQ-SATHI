@@ -10,6 +10,7 @@ import '../../../app/router/visited_screens.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_admin_overview_repository.dart';
@@ -386,7 +387,9 @@ class _CityBars extends StatelessWidget {
             spacing: 4,
             children: [
               _CountRow(
-                label: city ?? (ur ? 'شہر منتخب نہیں' : 'No city set'),
+                label: city != null
+                    ? cityLabel(city, urdu: ur)
+                    : (ur ? 'شہر منتخب نہیں' : 'No city set'),
                 count: lawyers,
               ),
               // The number above says the same.

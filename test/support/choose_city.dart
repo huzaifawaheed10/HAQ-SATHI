@@ -21,3 +21,10 @@ Future<void> chooseCity(WidgetTester tester, String name) async {
   await tester.tap(item.last);
   await tester.pumpAndSettle();
 }
+
+/// Types a city that is not in the list.
+Future<void> typeCity(WidgetTester tester, String name) async {
+  await chooseCity(tester, 'Other city');
+  await tester.enterText(find.widgetWithText(TextFormField, 'City name'), name);
+  await tester.pumpAndSettle();
+}

@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:haqsathi/features/admin/data/supabase_suspended_lawyers_repository.dart';
+import 'package:haqsathi/features/cases/data/phone_hearing_reminders.dart';
 import 'package:haqsathi/features/account/data/supabase_consent_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/domain/consent_repository.dart';
@@ -21,12 +23,13 @@ import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dar
 import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
 import 'package:haqsathi/features/phone_sharing/domain/phone_sharing.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart'
-    show
-        CitizenHistory,
-        CitizenHistoryRepository,
-        SentRequest,
-        citizenHistoryRepositoryProvider;
+    hide CaseUpdate;
+import 'package:haqsathi/features/profile/data/citizen_history_repository.dart'
+    as history
+    show CaseUpdate;
 
+import 'fake_hearing_reminders.dart';
+import 'nobody_suspended.dart';
 import 'profile_fakes.dart';
 
 final class FakeRequest {
@@ -44,6 +47,9 @@ final class FakeCase {
   final NewCaseDraft draft;
   CaseStage stage = CaseStage.filed;
   bool paid = false;
+  late CaseSharing sharing = draft.share
+      ? CaseSharing.shared
+      : CaseSharing.private;
   final updates = <SavedCaseUpdate>[];
 }
 
@@ -72,6 +78,8 @@ final class FakeServer {
     caseProgressRepositoryProvider.overrideWithValue(_Progress(this)),
     earningsRepositoryProvider.overrideWithValue(_Earnings(this)),
     adminReviewRepositoryProvider.overrideWithValue(_Review(this)),
+    suspendedLawyersRepositoryProvider.overrideWithValue(NobodySuspended()),
+    hearingRemindersProvider.overrideWithValue(FakeHearingReminders()),
     adminActivityRepositoryProvider.overrideWithValue(_Activity(this)),
     reportModerationRepositoryProvider.overrideWithValue(_Moderation(this)),
     phoneSharingRepositoryProvider.overrideWithValue(_PhoneSharing(this)),
@@ -173,16 +181,34 @@ class _History extends _Part implements CitizenHistoryRepository {
   _History(super.server);
 
   @override
-  Future<CitizenHistory> load(String owner) async => CitizenHistory([
-    for (final (id, request) in server.requests.indexed.toList().reversed)
-      SentRequest(
-        request.text,
-        request.status,
-        id: '$id',
-        purpose: request.purpose,
-        sentAt: DateTime.now(),
-      ),
-  ], const []);
+  Future<CitizenHistory> load(String owner) async => CitizenHistory(
+    [
+      for (final (id, request) in server.requests.indexed.toList().reversed)
+        SentRequest(
+          request.text,
+          request.status,
+          id: '$id',
+          purpose: request.purpose,
+          sentAt: DateTime.now(),
+        ),
+    ],
+    [
+      for (final item in server.cases)
+        if (item.sharing != CaseSharing.private)
+          SharedCase(
+            title: item.draft.title,
+            court: item.draft.court,
+            stage: item.stage.name,
+            progressPercent: 0,
+            withdrawn: item.sharing == CaseSharing.stopped,
+            updates: [
+              for (final update in item.updates)
+                if (update.visible)
+                  history.CaseUpdate(update.body, postedAt: update.postedAt),
+            ],
+          ),
+    ],
+  );
 }
 
 class _Work extends _Part implements LawyerWorkRepository {
@@ -210,6 +236,8 @@ class _Work extends _Part implements LawyerWorkRepository {
               hearingAt: item.draft.hearingAt,
               feePaisa: item.draft.feePaisa,
               feeStatus: item.paid ? FeeStatus.paid : FeeStatus.unpaid,
+              sharing: item.sharing,
+              reminderMinutes: item.draft.reminderMinutes,
             ),
         ]
       : [
@@ -289,14 +317,24 @@ class _Progress extends _Part implements CaseProgressRepository {
   Future<CaseUpdate> prepareUpdate(
     String lawyerId,
     String caseId,
-    String body,
-  ) async => CaseUpdate(caseId: caseId, body: body.trim(), earlier: const {});
+    String body, {
+    bool visible = false,
+  }) async => CaseUpdate(
+    caseId: caseId,
+    body: body.trim(),
+    earlier: const {},
+    visible: visible,
+  );
 
   @override
   Future<void> postUpdate(String lawyerId, CaseUpdate update) async =>
       _case(update.caseId).updates.insert(
         0,
-        SavedCaseUpdate(body: update.body, postedAt: DateTime.now()),
+        SavedCaseUpdate(
+          body: update.body,
+          postedAt: DateTime.now(),
+          visible: update.visible,
+        ),
       );
 
   @override
@@ -308,6 +346,10 @@ class _Progress extends _Part implements CaseProgressRepository {
   @override
   Future<void> markPaid(String lawyerId, String caseId) async =>
       _case(caseId).paid = true;
+
+  @override
+  Future<void> stopSharing(String lawyerId, String caseId) async =>
+      _case(caseId).sharing = CaseSharing.stopped;
 }
 
 class _Earnings extends _Part implements EarningsRepository {

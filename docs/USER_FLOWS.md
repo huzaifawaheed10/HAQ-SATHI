@@ -7,7 +7,7 @@ Functional reference for the 25 frames in design/haqsathi_design_reference_final
 | 01 Sign Up | /auth | Role selection (citizen/lawyer registration; admin sign-in only), real auth, validation, sign-in link | 1 |
 | 02 Onboarding | /consent | Explain privacy, legal limits, GPS option; record consent then role gate | 2 |
 | 03 Lawyer Requests | /lawyer/requests | New/accepted/declined tabs, availability/pro bono, request details, accept/decline, hearing banner | 17,18,22,26 |
-| 04 Lawyer Cases | /lawyer/cases | Owned cases, progress, hearing, shared updates, mark paid, new case | 20–24 |
+| 04 Lawyer Cases | /lawyer/cases | Owned cases, progress, hearing, reminder, shared updates, stop sharing, mark paid, new case | 20–24 |
 | 05 Earnings | /lawyer/earnings | All time/month, actual fee and case aggregates, charts | 25 |
 | 06 Lawyer Profile | /lawyer/profile | Edit permitted profile, office, hours, credentials status; settings entry | 4,26,33,38 |
 | 07 Ask Rights | /citizen/rights | Type or speak, match articles, browse, expand exact text, listen, history | 6–11 |

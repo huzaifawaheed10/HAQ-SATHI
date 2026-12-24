@@ -5,17 +5,18 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router/route_access.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
-import '../../../app/router/route_access.dart';
+import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../profile/presentation/citizen_profile_controller.dart';
 import '../domain/lawyer_directory.dart';
-import 'lawyer_directory_provider.dart';
 import 'discovery_style.dart';
+import 'lawyer_directory_provider.dart';
 import 'local_city_preview.dart';
 
 class LawyerDirectoryScreen extends ConsumerWidget {
@@ -184,7 +185,9 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
         title: text.directoryTitle,
         pill: switch (profileState) {
           ProfileReady() =>
-            hasHomeCity ? homeCity : (ur ? 'شہر منتخب نہیں' : 'No city set'),
+            hasHomeCity
+                ? cityLabel(homeCity, urdu: ur)
+                : (ur ? 'شہر منتخب نہیں' : 'No city set'),
           _ => null,
         },
       ),
@@ -296,8 +299,8 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
               page.lawyers.any((lawyer) => sameCity(lawyer.city, homeCity)))
             Text(
               ur
-                  ? '${isolated(homeCity)} کے وکلا پہلے دکھائے جاتے ہیں۔'
-                  : 'Lawyers in ${isolated(homeCity)} appear first.',
+                  ? '${isolated(cityLabel(homeCity, urdu: true))} کے وکلا پہلے دکھائے جاتے ہیں۔'
+                  : 'Lawyers in ${isolated(cityLabel(homeCity, urdu: false))} appear first.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           if (page.lawyers.isEmpty) ...[
@@ -462,6 +465,9 @@ class _DirectoryFilters extends StatefulWidget {
 class _DirectoryFiltersState extends State<_DirectoryFilters> {
   final form = GlobalKey<FormState>();
   late final city = TextEditingController(text: widget.initialCity);
+
+  /// A new field after a reset, so that an open "Other city" closes too.
+  int resets = 0;
   late final fee = TextEditingController(text: widget.initialFee);
   late int? categoryId = widget.initialCategory;
   late int experienceMask = widget.initialExperience;
@@ -540,13 +546,11 @@ class _DirectoryFiltersState extends State<_DirectoryFilters> {
                       }
                     }),
                   ),
-                TextFormField(
+                CityField(
+                  key: ValueKey(resets),
                   controller: city,
+                  label: text.directoryCity,
                   maxLength: 120,
-                  decoration: InputDecoration(
-                    labelText: text.directoryCity,
-                    border: const OutlineInputBorder(),
-                  ),
                 ),
                 const SizedBox(height: 8),
                 const LocalCityPreview(),
@@ -635,6 +639,7 @@ class _DirectoryFiltersState extends State<_DirectoryFilters> {
                           city.clear();
                           fee.clear();
                           setState(() {
+                            resets++;
                             categoryId = null;
                             experienceMask = 0;
                             languageMask = 0;
@@ -707,7 +712,9 @@ class _LawyerCard extends StatelessWidget {
                     ),
                     if (categories.isNotEmpty) Text(categories),
                     if (lawyer.city?.trim().isNotEmpty == true)
-                      Text(lawyer.city!),
+                      Text(
+                        cityLabel(lawyer.city!, urdu: isUrduContext(context)),
+                      ),
                   ],
                 ),
               ),

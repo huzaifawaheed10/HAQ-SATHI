@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart' show isUrduContext;
+import '../../../core/places/cities.dart';
 import '../../../core/platform/external_app.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/lawyer_directory.dart';
-import 'lawyer_directory_provider.dart';
 import 'discovery_style.dart';
+import 'lawyer_directory_provider.dart';
 
 /// Passes the lawyer's public display name to the request screen as plain text.
 String _lawyerQuery(String? name) {
@@ -110,7 +112,12 @@ class _PortfolioDetails extends ConsumerWidget {
                         Text(displayName, style: theme.textTheme.titleLarge),
                         DiscoveryStyle.badge(context, text.portfolioVerified),
                         if (lawyer.city?.trim().isNotEmpty == true)
-                          Text(lawyer.city!),
+                          Text(
+                            cityLabel(
+                              lawyer.city!,
+                              urdu: isUrduContext(context),
+                            ),
+                          ),
                       ],
                     ),
                   ),

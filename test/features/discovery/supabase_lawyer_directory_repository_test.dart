@@ -85,6 +85,23 @@ void main() {
     await server.close(force: true);
   });
 
+  test('a city of the list is found under both of its names', () async {
+    await repo.search('test-user', (
+      name: '',
+      city: 'Peshawar',
+      categoryId: null,
+      maximumFeePaisa: null,
+      experienceMask: 0,
+      languageMask: 0,
+      freeOnly: false,
+      offset: 0,
+    ));
+    expect(
+      requests.last.queryParameters['city'],
+      'ilike(any).{Peshawar,پشاور}',
+    );
+  });
+
   test('reads only listed available public profiles with scoped category, city, name and fee filters', () async {
     final page = await repo.search('test-user', (
       name: 'Syn',

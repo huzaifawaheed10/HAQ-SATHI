@@ -17,7 +17,9 @@ import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.da
 import 'package:haqsathi/features/admin/domain/admin_activity.dart';
 import 'package:haqsathi/features/admin/domain/admin_overview.dart';
 import 'package:haqsathi/features/admin/domain/admin_review.dart';
+import 'package:haqsathi/features/admin/data/supabase_suspended_lawyers_repository.dart';
 import 'package:haqsathi/features/admin/domain/report_moderation.dart';
+import 'package:haqsathi/features/admin/domain/suspended_lawyer.dart';
 import 'package:haqsathi/features/admin/presentation/admin_overview_screen.dart';
 import 'package:haqsathi/features/admin/presentation/admin_reports_screen.dart';
 import 'package:haqsathi/features/admin/presentation/admin_review_screen.dart';
@@ -584,7 +586,8 @@ final _cases = [
     id: 'c2',
     title: '2 shops: shared property case',
     status: 'evidence',
-    hasShare: true,
+    sharing: CaseSharing.shared,
+    reminderMinutes: 1440,
     clientName: 'Synthetic Noor & Co.',
     court: 'High Court',
     hearingAt: _now.add(const Duration(days: 9)),
@@ -639,8 +642,14 @@ class _Progress implements CaseProgressRepository {
   Future<progress.CaseUpdate> prepareUpdate(
     String lawyerId,
     String caseId,
-    String body,
-  ) async => progress.CaseUpdate(caseId: caseId, body: body, earlier: const {});
+    String body, {
+    bool visible = false,
+  }) async => progress.CaseUpdate(
+    caseId: caseId,
+    body: body,
+    earlier: const {},
+    visible: visible,
+  );
 
   @override
   Never noSuchMethod(Invocation invocation) =>
@@ -761,7 +770,6 @@ class _Earnings implements EarningsRepository {
         clientName: 'Synthetic Noor & Co.',
         amountPaisa: 500000,
         status: FeeStatus.unpaid,
-        shared: true,
       ),
       FeeEntry(
         caseId: 'c3',
@@ -989,9 +997,25 @@ List<Override> _adminData(AdminOverviewCounts? figures) {
   return [
     adminOverviewRepositoryProvider.overrideWithValue(data),
     adminReviewRepositoryProvider.overrideWithValue(data),
+    suspendedLawyersRepositoryProvider.overrideWithValue(_Suspended()),
     adminActivityRepositoryProvider.overrideWithValue(data),
     reportModerationRepositoryProvider.overrideWithValue(data),
   ];
+}
+
+class _Suspended implements SuspendedLawyersRepository {
+  @override
+  Future<List<SuspendedLawyer>> suspended(String adminId) async => const [
+    SuspendedLawyer(
+      id: 'l9',
+      name: 'Adv. Synthetic Yousafzai',
+      license: '2011-0456',
+      reason: 'Took a fee and did not appear at 2 hearings.',
+    ),
+  ];
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 class _Admin

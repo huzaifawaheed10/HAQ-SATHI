@@ -9,9 +9,7 @@ final lawyerCaseRepositoryProvider = Provider<LawyerCaseRepository>(
   (ref) => SupabaseLawyerCaseRepository(ref.watch(supabaseClientProvider)),
 );
 
-/// New cases through the create_case function. A case made here is private
-/// to the lawyer: it links to no request and is not shared with a client,
-/// because sharing is not connected yet.
+/// New cases through the create_case function.
 final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
   const SupabaseLawyerCaseRepository(this.client);
   final SupabaseClient client;
@@ -28,7 +26,7 @@ final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
   }
 
   static Map<String, Object?> _params(NewCaseDraft draft) => {
-    'p_accepted_request_id': null,
+    'p_accepted_request_id': draft.requestId,
     'p_title': draft.title,
     'p_client_name': draft.clientName,
     'p_court': draft.court,
@@ -38,7 +36,7 @@ final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
     'p_private_notes': draft.notes.isEmpty ? null : draft.notes,
     'p_fee_amount_paisa': draft.feePaisa,
     'p_payment_status': draft.payment.name,
-    'p_share_with_client': false,
+    'p_share_with_client': draft.share,
   };
 
   @override

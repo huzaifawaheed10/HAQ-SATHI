@@ -28,6 +28,20 @@ void main() {
     await settle(app.tester);
   }
 
+  Future<void> fillCase(RunningApp app) async {
+    await type(app, field('Case title'), 'State vs Khan');
+    await type(app, field('Client name'), 'Hamza Tariq');
+    await type(app, field('Court / place'), 'District Court');
+    await app.tapText('Criminal');
+    await app.tapText('Pick date');
+    await app.tap(find.byTooltip('Next month'));
+    await app.tapText('15');
+    await app.tapText('OK');
+    await app.tapText('Pick time');
+    await app.tapText('OK');
+    await type(app, field('Fee (Rs.)'), '15000');
+  }
+
   testWidgets('a citizen accepts the terms, asks a lawyer, reports, reads '
       'their rights and signs out', (tester) async {
     final profiles = FakeProfiles();
@@ -117,17 +131,7 @@ void main() {
     await app.tapText('Cases');
     expect(find.text('No cases yet.'), findsOneWidget);
     await app.tapText('+ New Case');
-    await type(app, field('Case title'), 'State vs Khan');
-    await type(app, field('Client name'), 'Hamza Tariq');
-    await type(app, field('Court / place'), 'District Court');
-    await app.tapText('Criminal');
-    await app.tapText('Pick date');
-    await app.tap(find.byTooltip('Next month'));
-    await app.tapText('15');
-    await app.tapText('OK');
-    await app.tapText('Pick time');
-    await app.tapText('OK');
-    await type(app, field('Fee (Rs.)'), '15000');
+    await fillCase(app);
     await app.tapText('Save Case');
     expect(app.path, lawyerCasesPath);
     expect(find.textContaining('State vs Khan'), findsWidgets);
@@ -161,6 +165,61 @@ void main() {
     expect(app.closed, 0);
     await app.back();
     expect(app.closed, 1);
+  });
+
+  testWidgets('a lawyer shares a case with the citizen of a request, and stops '
+      'again', (tester) async {
+    server.requests.add(
+      FakeRequest('legal_issue', 'A dispute about rent.')..status = 'accepted',
+    );
+    Future<RunningApp> openAs(AccountStatus account) async {
+      final app = await pumpApp(
+        tester,
+        account: account,
+        overrides: server.overrides,
+      );
+      server.session = app.session;
+      return app;
+    }
+
+    var app = await openAs(verifiedLawyer);
+    await app.tapText('Accepted (1)');
+    await app.tapText('New case from this request');
+    expect(app.path, lawyerNewCasePath);
+    await fillCase(app);
+    await app.tapText('Notify client');
+    await app.tapText('Save Case');
+    expect(server.cases, isEmpty);
+    await app.tapText('Save and share');
+    expect(server.cases.single.draft.requestId, '0');
+    expect(app.path, lawyerCasesPath);
+    expect(find.text('Shared with the client.'), findsOneWidget);
+    for (final (text, visible) in const [
+      ('For my own file.', false),
+      ('The hearing went well.', true),
+    ]) {
+      await app.tapText('Quick case update');
+      await type(app, find.byType(TextField).last, text);
+      if (visible) await app.tapText('Visible to client');
+      await app.tapText('Post Update');
+    }
+
+    app = await openAs(eligibleCitizen);
+    await app.tapText('History');
+    expect(find.textContaining('State vs Khan'), findsWidgets);
+    expect(find.textContaining('The hearing went well.'), findsOneWidget);
+    expect(find.textContaining('For my own file.'), findsNothing);
+
+    app = await openAs(verifiedLawyer);
+    await app.tapText('Cases');
+    await app.tapText('Stop sharing');
+    await app.tap(find.byType(FilledButton).last);
+    expect(find.text('Stop sharing'), findsNothing);
+
+    app = await openAs(eligibleCitizen);
+    await app.tapText('History');
+    expect(find.textContaining('The hearing went well.'), findsOneWidget);
+    expect(find.text('Future sharing withdrawn'), findsOneWidget);
   });
 
   testWidgets('a number shows to the other person only after acceptance, and '

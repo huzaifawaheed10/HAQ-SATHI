@@ -56,8 +56,9 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 
 - [ ] People can delete their account, in the app and on a web page. Google Play asks for both. Neither exists yet.
 - [ ] A privacy policy is on a public web page, in both languages.
-- [ ] The data safety form lists what is stored: name, email address, city, phone and emergency number, licence number, requests, reports, case details, and a lawyer's office location.
+- [ ] The data safety form lists what is stored: name, email address, city, phone and emergency number, licence number, requests, reports, case details, and a lawyer's office location. It also says that openings of an article are counted, without a person.
 - [ ] The location permission is explained: only for a lawyer who shares the office, never for a citizen.
+- [ ] The notification permission is explained: only for hearing reminders, and it is asked for when a lawyer sets the first one.
 - [ ] The store page says that the app gives information, not legal advice.
 
 ## 7. Tests on the release build

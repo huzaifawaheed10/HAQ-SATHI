@@ -15,6 +15,17 @@ void main() {
     expect(activity, isNot(contains('FLAG_SECURE')));
   });
 
+  test('reminders survive a restart and use no exact alarm', () {
+    final manifest = read('AndroidManifest.xml');
+    expect(manifest, contains('android.permission.POST_NOTIFICATIONS'));
+    expect(manifest, contains('ScheduledNotificationReceiver'));
+    expect(manifest, contains('ScheduledNotificationBootReceiver'));
+    expect(manifest, contains('android.intent.action.BOOT_COMPLETED'));
+    expect(manifest, isNot(contains('EXACT_ALARM')));
+    expect(read('res/drawable/ic_notification.xml'), contains('<vector'));
+    expect(read('res/raw/keep.xml'), contains('@drawable/ic_notification'));
+  });
+
   // The stored session signs a person in without a password, and the app
   // remembers which lawyer a request or a report was about.
   group('what the app stores stays on the phone:', () {

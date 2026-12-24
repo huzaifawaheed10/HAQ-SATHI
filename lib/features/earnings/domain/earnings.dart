@@ -10,7 +10,6 @@ final class FeeEntry {
     required this.clientName,
     required this.amountPaisa,
     required this.status,
-    this.shared = false,
     this.caseType = '',
     this.day,
   });
@@ -22,10 +21,6 @@ final class FeeEntry {
   /// 100 paisa are one rupee.
   final int amountPaisa;
   final FeeStatus status;
-
-  /// Whether the case was ever shared with a client. Changes to shared cases
-  /// are not available yet.
-  final bool shared;
 
   /// A name of `CaseType`, as it was saved.
   final String caseType;

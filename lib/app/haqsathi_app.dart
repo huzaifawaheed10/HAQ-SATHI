@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/app_theme.dart';
+import '../features/auth/presentation/authentication_controller.dart';
+import '../features/auth/presentation/authentication_state.dart';
+import '../features/cases/data/phone_hearing_reminders.dart';
+import '../features/cases/presentation/reminder_row.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'locale/app_locale_controller.dart';
 import 'router/app_router.dart';
@@ -15,6 +21,18 @@ class HaqSathiApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The next person on this phone must not get the reminders of this one.
+    ref.listen(authenticationControllerProvider, (_, auth) {
+      if (auth is AuthenticationUnauthenticated) {
+        unawaited(
+          setPhoneReminders(
+            ref.read(hearingRemindersProvider),
+            const [],
+            ur: false,
+          ),
+        );
+      }
+    });
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light,

@@ -1,3 +1,5 @@
+import '../../../core/places/cities.dart';
+
 const directoryPageSize = 20;
 
 /// Inclusive integer-year bounds. A null maximum means no upper limit.
@@ -147,10 +149,11 @@ final class DirectoryPage {
   final bool hasMore;
 }
 
-String _cityKey(String? city) => city?.trim().toLowerCase() ?? '';
+String _cityKey(String? city) =>
+    (cityNamed(city)?.en ?? city ?? '').trim().toLowerCase();
 
-/// Whether both are the same city, as written. Capital letters and spaces
-/// around it do not count, as in the city filter.
+/// Whether both are the same city. One of the list counts in English and in
+/// Urdu. Capital letters and spaces around a name do not count.
 bool sameCity(String? one, String? other) =>
     _cityKey(one).isNotEmpty && _cityKey(one) == _cityKey(other);
 

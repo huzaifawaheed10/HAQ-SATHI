@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
-import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
@@ -59,6 +58,28 @@ class _Progress implements CaseProgressRepository {
   /// be read.
   List<SavedCaseUpdate>? saved = const [];
   final reads = <(String lawyer, String id)>[];
+  final stops = <(String lawyer, String id)>[];
+  bool? sharedNow;
+  final reminders = <(String id, int? minutes)>[];
+
+  @override
+  Future<void> stopSharing(String lawyerId, String caseId) {
+    stops.add((lawyerId, caseId));
+    return _answer();
+  }
+
+  @override
+  Future<bool> isShared(String lawyerId, String caseId) async {
+    checks++;
+    return sharedNow ??
+        (throw const CaseActionFailure(CaseActionProblem.unconfirmed));
+  }
+
+  @override
+  Future<void> setReminder(String lawyerId, String caseId, int? minutes) {
+    reminders.add((caseId, minutes));
+    return _answer();
+  }
 
   Future<void> _answer() async {
     await hold?.future;
@@ -82,10 +103,16 @@ class _Progress implements CaseProgressRepository {
   Future<CaseUpdate> prepareUpdate(
     String lawyerId,
     String caseId,
-    String body,
-  ) async {
+    String body, {
+    bool visible = false,
+  }) async {
     if (prepareProblem case final problem?) throw CaseActionFailure(problem);
-    return CaseUpdate(caseId: caseId, body: body.trim(), earlier: const {});
+    return CaseUpdate(
+      caseId: caseId,
+      body: body.trim(),
+      earlier: const {},
+      visible: visible,
+    );
   }
 
   @override
@@ -93,7 +120,11 @@ class _Progress implements CaseProgressRepository {
     posts.add((lawyerId, update.caseId, update.body));
     await _answer();
     saved = [
-      SavedCaseUpdate(body: update.body, postedAt: DateTime(2026, 12, 30, 9)),
+      SavedCaseUpdate(
+        body: update.body,
+        postedAt: DateTime(2026, 12, 30, 9),
+        visible: update.visible,
+      ),
       ...?saved,
     ];
   }
@@ -143,7 +174,7 @@ LawyerWorkItem _case(String stage, {bool shared = false, FeeStatus? fee}) =>
       id: shared ? 'c-shared' : 'c1',
       title: shared ? 'Synthetic shared case' : 'Synthetic case',
       status: stage,
-      hasShare: shared,
+      sharing: shared ? CaseSharing.shared : CaseSharing.private,
       feePaisa: fee == null || fee == FeeStatus.free ? 0 : 500000,
       feeStatus: fee,
     );
@@ -245,43 +276,113 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).controller!.text;
 
   group('case card', () {
-    testWidgets('a shared case keeps its card and has nothing to press', (
-      tester,
-    ) async {
+    testWidgets('a shared case says so and can do the same', (tester) async {
       cases.items = [_case('filed', shared: true, fee: FeeStatus.unpaid)];
       await start(tester);
 
-      final card = find.ancestor(
-        of: find.text(isolated('Synthetic shared case')),
-        matching: find.byType(EntryCard),
-      );
+      expect(find.text('Shared with the client.'), findsOneWidget);
+      for (final label in const [
+        'Move to next stage: Hearing',
+        'Quick case update',
+        'View updates',
+        'Mark Paid',
+        'Stop sharing',
+      ]) {
+        expect(enabled(tester, find.text(label)), isTrue, reason: label);
+      }
+
+      await press(tester, find.text('Move to next stage: Hearing'));
       expect(
-        [
-          for (final text in tester.widgetList<Text>(
-            find.descendant(of: card, matching: find.byType(Text)),
-          ))
-            text.data,
-        ],
-        [
-          isolated('Synthetic shared case'),
-          'Stage: Filed (1 of 6)',
-          'Stage-based progress: 17%',
-          'Shared with the client. Changes are not available yet.',
-          for (final label in [
-            'Move to next stage',
-            'Quick case update',
-            'Fee and payment',
-            'Reminder',
-          ]) ...[label, 'Not connected yet'],
-        ],
+        inDialog('The client sees the new stage in their History.'),
+        findsOneWidget,
       );
+    });
+
+    testWidgets('stopping to share gives the approved warning first', (
+      tester,
+    ) async {
+      cases.items = [_case('filed', shared: true)];
+      await start(tester);
+      await press(tester, find.text('Stop sharing'));
+
+      expect(inDialog('Stop sharing this case?'), findsOneWidget);
       expect(
-        find.descendant(
-          of: card,
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        inDialog(
+          'The client will keep the history and updates already shared and may have saved or copied them. No future case changes or updates will be shared.',
         ),
-        findsNothing,
+        findsOneWidget,
       );
+      await press(tester, inDialog('Cancel'));
+      expect(progress.stops, isEmpty);
+
+      await press(tester, find.text('Stop sharing'));
+      await press(tester, inDialog('Stop sharing'));
+      expect(progress.stops, [('first', 'c-shared')]);
+      expect(find.text('Sharing stopped.'), findsOneWidget);
+    });
+
+    testWidgets('an unconfirmed stop is checked, not assumed', (tester) async {
+      cases.items = [_case('filed', shared: true)];
+      progress.problem = CaseActionProblem.unconfirmed;
+      await start(tester);
+      await press(tester, find.text('Stop sharing'));
+      await press(tester, inDialog('Stop sharing'));
+      expect(find.text('Sharing stopped.'), findsNothing);
+
+      progress.sharedNow = true;
+      await press(tester, inDialog('Check case'));
+      expect(
+        inDialog('Not done. The case is still shared, so you can try again.'),
+        findsOneWidget,
+      );
+      progress.sharedNow = false;
+      await press(tester, inDialog('Stop sharing'));
+      await press(tester, inDialog('Check case'));
+      expect(find.text('Sharing stopped.'), findsOneWidget);
+    });
+
+    testWidgets('after sharing has stopped there is nothing to stop', (
+      tester,
+    ) async {
+      cases.items = const [
+        LawyerWorkItem(
+          id: 'c1',
+          title: 'Synthetic case',
+          status: 'filed',
+          sharing: CaseSharing.stopped,
+        ),
+      ];
+      await start(tester);
+
+      expect(
+        find.text(
+          'Sharing was stopped. The client keeps what was shared before.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Stop sharing'), findsNothing);
+      await press(tester, find.text('Quick case update'));
+      expect(inSheet('Visible to client'), findsNothing);
+      expect(inSheet('Only you can see this update.'), findsOneWidget);
+    });
+
+    testWidgets('an update reaches the client only when it is switched on', (
+      tester,
+    ) async {
+      cases.items = [_case('filed', shared: true)];
+      await start(tester);
+
+      await post(tester, 'Synthetic private note.');
+      expect(progress.saved!.first.visible, isFalse);
+
+      await write(tester, 'Synthetic news.');
+      await press(tester, inSheet('Visible to client'));
+      expect(inSheet('Only you can see this update.'), findsNothing);
+      await press(tester, inSheet('Post Update'));
+      expect(progress.saved!.first.visible, isTrue);
+
+      await press(tester, find.text('View updates'));
+      expect(inSheet('Visible to client'), findsOneWidget);
     });
 
     testWidgets('a private case offers its next stage and an update', (
@@ -296,8 +397,8 @@ void main() {
       );
       expect(enabled(tester, find.text('Quick case update')), isTrue);
       expect(enabled(tester, find.text('View updates')), isTrue);
-      // The reminder is still not there, and voice notes are left out.
-      expect(find.text('Not connected yet'), findsOneWidget);
+      expect(find.text('Stop sharing'), findsNothing);
+      expect(find.text('Not connected yet'), findsNothing);
       expect(find.textContaining('Voice note'), findsNothing);
     });
 
