@@ -13,6 +13,10 @@ enum CaseStage {
 
   /// Null once the case is closed.
   CaseStage? get next => this == closed ? null : values[index + 1];
+
+  /// How far the case is, by its stage alone: 0 for filed, 100 for closed. The
+  /// same as case_stage_progress on the server, whose figure the client sees.
+  int get progressPercent => index * 100 ~/ (values.length - 1);
 }
 
 /// Whether the client can follow a case.
