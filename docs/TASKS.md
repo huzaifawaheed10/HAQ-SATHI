@@ -1422,7 +1422,7 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
   - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
 
-### 2026-12-24 Job 5: the owner's answers of 24 December
+### 2026-12-24 Job 5: the owner's answers of 24 December (committed as `1a0f099`, `d93884b`, `302886d`, `ddeee2f`, `ce46eb5` and `1adb535`)
 
 - **Scope:** owner's request, in parts. Full report: `build/logs/job_5.md`.
 
@@ -1464,6 +1464,12 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **New packages, approved by the owner:** `flutter_local_notifications` 23.2.0, and `timezone` 0.11.2, which it needs for the time. No other package changed. The app is now compiled against Android 17 (SDK 37), because the package asks for it. The Android versions it runs on did not change.
 - **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,298 passed, 1 skipped (the development pin check), 0 failed.
 - **Unreviewed Urdu (my translations), all in `docs/review/urdu_review.csv`:** 42 new texts, on Cases, New Case, Requests, the licence review and the Suspend question.
+
+**Part 5: phone check (open)**
+
+- The phone could not be reached. The debug APK of `ce46eb5` is built, SHA-256 `3acd7a3d18ce1f5d5915a6ff80e9102e975a52a72edab6aa24dc676e4684933a`, but not installed.
+- **Still to do on the phone:** a private case with an update and one stage move, the date picker in Urdu, a case shared with the citizen of the accepted test request, its update in the citizen's History, "Stop sharing", one hearing reminder, and the new look.
+- **On the dev project, as a guest and reading only:** the lawyer list, their practice areas, languages and courts are refused, and so are the new functions. The category names can still be read.
 
 **Part 6: the look of the design**
 
