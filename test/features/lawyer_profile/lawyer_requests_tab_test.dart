@@ -16,6 +16,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../support/fake_phone_sharing.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
+import '../../support/reading_order.dart';
 
 class _Requests implements LawyerWorkRepository {
   _Requests(this.items);
@@ -243,6 +244,33 @@ void main() {
 
     expect(find.text('Unable to load. Please try again.'), findsNothing);
     expect(find.text('No requests yet'), findsOneWidget);
+  });
+
+  testWidgets('an accepted request is read in the order of the screen', (
+    tester,
+  ) async {
+    sharing.otherPhone = '+000000323';
+    await start(
+      tester,
+      items: const [
+        LawyerWorkItem(
+          id: 'r2',
+          title: 'emergency',
+          status: 'accepted',
+          body: 'Synthetic situation',
+        ),
+      ],
+    );
+    await tapText(tester, 'Accepted (1)');
+
+    expectReadInOrder(tester, [
+      'Synthetic situation',
+      'Phone numbers',
+      "Citizen's phone number:",
+      '+000000323',
+      'Share my phone number with this citizen',
+      'Only this citizen can see it',
+    ]);
   });
 
   testWidgets('an accepted request offers phone sharing, a new one does not', (

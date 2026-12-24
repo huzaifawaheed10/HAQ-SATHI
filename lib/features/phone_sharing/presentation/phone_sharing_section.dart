@@ -96,40 +96,45 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
     final failed = !waiting && state.hasError;
     final sharing = failed ? null : state.value;
     // The switch draws its ink on the nearest Material, and the card's colour
-    // would cover the one of the page.
-    return Material(
-      type: MaterialType.transparency,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Divider(height: 24),
-          Text(
-            t('Phone numbers', 'فون نمبر'),
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          if (waiting)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: LinearProgressIndicator(),
+    // would cover the one of the page. Each part is read on its own: merged
+    // into the card, the number would be read before the card's title.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Divider(height: 24),
+            Text(
+              t('Phone numbers', 'فون نمبر'),
+              style: Theme.of(context).textTheme.titleSmall,
             ),
-          if (failed)
-            _notice(
-              _wanted == null
-                  ? t(
-                      'Phone sharing could not be loaded.',
-                      'فون نمبر کی شیئرنگ لوڈ نہیں ہو سکی۔',
-                    )
-                  : t(
-                      'Could not confirm whether your number is shared.',
-                      'تصدیق نہیں ہو سکی کہ آپ کا نمبر شیئر ہے یا نہیں۔',
-                    ),
-              retry: true,
-            )
-          else if (sharing != null)
-            ..._sharing(context, sharing, waiting: waiting)
-          else if (!waiting)
-            const HaqNotConnectedNote(),
-        ],
+            if (waiting)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: LinearProgressIndicator(),
+              ),
+            if (failed)
+              _notice(
+                _wanted == null
+                    ? t(
+                        'Phone sharing could not be loaded.',
+                        'فون نمبر کی شیئرنگ لوڈ نہیں ہو سکی۔',
+                      )
+                    : t(
+                        'Could not confirm whether your number is shared.',
+                        'تصدیق نہیں ہو سکی کہ آپ کا نمبر شیئر ہے یا نہیں۔',
+                      ),
+                retry: true,
+              )
+            else if (sharing != null)
+              ..._sharing(context, sharing, waiting: waiting)
+            else if (!waiting)
+              const HaqNotConnectedNote(),
+          ],
+        ),
       ),
     );
   }
@@ -169,11 +174,19 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
     return [
       // Hidden until the server has confirmed that it is still shared.
       if (!waiting)
-        SelectableText(
-          other == null
-              ? '$label: ${t('Not shared', 'شیئر نہیں کیا گیا')}'
-              : '$label:\n${isolated(other)}',
-        ),
+        if (other == null)
+          Text('$label: ${t('Not shared', 'شیئر نہیں کیا گیا')}')
+        else
+          // One node, high enough to press and hold for copying.
+          MergeSemantics(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SelectableText('$label:\n${isolated(other)}'),
+              ),
+            ),
+          ),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(
