@@ -57,18 +57,18 @@ Updated 2026-12-24. Items marked done are finished and committed, with the commi
 
 ### Check (still open)
 
-- **The "Away job" and "Night job" changes on the phone: mostly done** on 2026-12-23 (see "Night job" below). Still to look at: no internet, "Lawyers in … appear first." with a city in the profile, and in Urdu the emergency contact number, the date and time pickers and Settings.
+- **The "Away job" and "Night job" changes on the phone: mostly done** on 2026-12-23 (see "Night job" below). Still to look at: no internet, "Lawyers in … appear first." with a city in the profile, and in Urdu the emergency contact number, the time picker and Settings. The date picker in Urdu is done (2026-12-25).
 - **Database tests: done, they run on GitHub's machines since 2026-12-24.** The two drafts are migrations now, and all 294 tests passed (see "Database job 2" below); there are 329 since the name migration. The older `concurrency_*` scripts in `supabase/tests/` are run by hand and are not part of it.
 - **Rejected application:** the status screen's rejected state and its "Reviewed" date. Needs a rejected application in the dev project, a hosted write for the owner to approve. Rejecting the owner's own pending application keeps that account a citizen; approving it would make it a lawyer.
 - **Plural for 2 or more:** the Licenses tab with two or more pending applications. Needs a second pending application (another test account submitting one, a hosted write).
-- **Case cards: checked on the phone with one test case,** except the 12 px gap between two cards. Saving a private case, its card, one update and one stage move all work (see "Round 3" below). The gap needs a second case, a hosted write for the owner to approve.
+- **Case cards: done.** Saving a private case, its card, one update and one stage move work on the phone (round 3, and again on 2026-12-25). With several cases there, the gap between two cards measures 24 px on the phone, which is the planned 12 dp.
 - **Reports with data: checked on the phone with one test report,** except Suspend Lawyer. The report card, the report sheet and Dismiss work (see "Round 3" below). Suspend would really suspend the reported test lawyer, with no button to undo it (see "Reinstate a suspended lawyer" above).
 - **Urdu:** the changed screens and the status screen in Urdu ("1 درخواست زیرِ جائزہ", the Cases tab right to left). The language is a setting stored on the phone; switch it back afterwards.
 - **Offline: widget tests done; phone check not done.** Widget tests cover the offline banner, Ask Rights with the bundled articles (list and search), the Emergency guide when the saved contact cannot be loaded, and the error and retry states of Find a lawyer, History and Ask Rights (see "Requests tab spacing, offline and retry tests" below). The app has not been run on the phone with no connection: turning the network off would drop the wireless debugging connection.
 - **Older Android:** Android 7 to 10 (API 24–29), which the build supports (minSdk 24), including the location listener used before Android 11. No such phone is connected, and no emulator image is installed.
 - **Urdu copy review:** not done; reviewed Urdu is a release gate. No review of the app's Urdu is recorded. All 251 Urdu strings added since the screen-by-screen rebuild are now listed as unreviewed: 63 in the slice notes and 188 in "Unreviewed Urdu: strings not listed before" below. The phone-test fixes added 3 more, round 2 added 8, round 3 added 51 and round 4 added 4, listed in their entries. Round 2 also removed 2 New Case messages and round 3 removed 5 report messages that are no longer used. The lawyer fees part added 8 and removed 4 from Earnings. The texts of the night job are listed in its entry. **For the reviewer:** `docs/review/urdu_review.csv` lists all Urdu texts of the app once each, with their screens, the English and empty columns for the answer.
 - **Legal review of the rights text:** needed before release. The Ask Rights articles and their English and Urdu summaries are unreviewed drafts, and so are the Emergency guide steps, which carry the same draft label. **For the reviewer:** `docs/review/legal_review.md` holds the 12 articles and the 7 Emergency Guide lines, each with room for a note. The official wording and the page number are empty in all 12 drafts.
-- **Live checks with several accounts:** partly done. On 2026-12-24 a citizen's request reached the lawyer, and the lawyer's answer and phone number reached the citizen, with the two accounts signed in one after the other on one phone (see "Job 3" below). Still open: two people signed in at the same time, and admin actions seen by a citizen (for example, an approval or rejection reaching the applicant). These need hosted writes and a second device or session.
+- **Live checks with several accounts:** partly done. On 2026-12-24 a citizen's request reached the lawyer, and the lawyer's answer and phone number reached the citizen, with the two accounts signed in one after the other on one phone (see "Job 3" below). On 2026-12-25 a shared case, its update and the end of sharing reached the citizen in the same way (see "Job 5" below). Still open: two people signed in at the same time, and admin actions seen by a citizen (for example, an approval or rejection reaching the applicant). These need hosted writes and a second device or session.
 - **Engine crash seen once:** the phone's crash log holds one app crash, at 2026-12-22 16:34:57, from an earlier debug install: a segmentation fault (SIGSEGV) in the Flutter engine's raster thread (`libflutter.so`, 32-bit ARM). What the app was doing then is not known. The round 2 and round 3 installs have had no crash, including the real-data test; watch for it in later phone checks.
 
 ## Discovery design review (2026-12-20)
@@ -1422,7 +1422,7 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
   - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
 
-### 2026-12-24 Job 5: the owner's answers of 24 December (committed as `1a0f099`, `d93884b`, `302886d`, `ddeee2f`, `ce46eb5` and `1adb535`)
+### 2026-12-24 Job 5: the owner's answers of 24 December (committed as `1a0f099`, `d93884b`, `302886d`, `ddeee2f`, `ce46eb5`, `1adb535` and `4aaee5d`)
 
 - **Scope:** owner's request, in parts. Full report: `build/logs/job_5.md`.
 
@@ -1465,11 +1465,18 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,298 passed, 1 skipped (the development pin check), 0 failed.
 - **Unreviewed Urdu (my translations), all in `docs/review/urdu_review.csv`:** 42 new texts, on Cases, New Case, Requests, the licence review and the Suspend question.
 
-**Part 5: phone check (open)**
+**Part 5: phone check (2026-12-25, 00:43 to 01:18)**
 
-- The phone could not be reached. The debug APK of `ce46eb5` is built, SHA-256 `3acd7a3d18ce1f5d5915a6ff80e9102e975a52a72edab6aa24dc676e4684933a`, but not installed.
-- **Still to do on the phone:** a private case with an update and one stage move, the date picker in Urdu, a case shared with the citizen of the accepted test request, its update in the citizen's History, "Stop sharing", one hearing reminder, and the new look.
-- **On the dev project, as a guest and reading only:** the lawyer list, their practice areas, languages and courts are refused, and so are the new functions. The category names can still be read.
+- **Installed:** the debug APK of `ce46eb5`, SHA-256 `3acd7a3d18ce1f5d5915a6ff80e9102e975a52a72edab6aa24dc676e4684933a`, the same on the phone.
+- **A private case:** saved, one update posted and listed, and moved from Filed to Hearing. The date picker in Urdu fits; its weekday letters are English, which comes from Flutter.
+- **A shared case:** made from the accepted test request, with "Notify client" on. The question before sharing named the client. The citizen saw the case and its update in History, and "End request" was gone, because the request has a case now.
+- **Stop sharing:** the approved warning, then "Sharing was stopped…" on the lawyer's card and "Future sharing withdrawn" in the citizen's History, which keeps the case and the update.
+- **The reminder:** Android asked for the notification permission at the first reminder, not earlier. The phone then held one alarm, exactly one day before the hearing, with a window of one hour and no exact alarm. It was gone after the sign-out and back after the next sign-in. The notification itself has not been seen yet: it is due on 2026-12-30.
+- **The new look,** "Choose your city", the lawyer's name in History, the privacy sentence and the dark button bar of the phone: seen in dark mode, in English.
+- **On the server, reading only:** each step arrived as it should, and phone sharing stayed off.
+- **Found and fixed:** the lawyer's card counted the progress of a case differently from the server and the design (17% for Filed, 33% for Hearing). Lawyer and client read the same figure now: 0, 20, 40, 60, 80 and 100% (`4aaee5d`). `flutter analyze`: no issues found. `flutter test -j 8`: 1,347 passed, 1 skipped, 0 failed.
+- **Not possible:** a new report about the test lawyer, and so its dismissal, because the form stays locked after the first report (see "Fix" above). The empty picture in the recent-apps view was not checked, because a screenshot of it would show the owner's other apps.
+- **As a guest, reading only:** the lawyer list, their practice areas, languages and courts are refused, and so are the new functions. The category names can still be read.
 
 **Part 6: the look of the design**
 
