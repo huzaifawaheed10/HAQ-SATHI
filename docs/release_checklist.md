@@ -22,7 +22,7 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 - [ ] Who keeps the signing key and its password, and where the second copy is. Without the key, updates are not possible.
 - [ ] A separate Supabase project for real users, and its plan. The free plan has no automatic backups.
 - [ ] How long data is kept, and what happens when someone deletes their account.
-- [ ] The open points in [decisions.md](decisions.md).
+- [x] The product decisions of 24 December 2026: [decisions.md](decisions.md).
 - [x] Screenshots stay possible (2026-12-24). The picture in the recent-apps view is hidden from Android 13 on.
 
 ## 3. Database
