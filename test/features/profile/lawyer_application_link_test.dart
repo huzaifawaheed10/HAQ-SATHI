@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
+import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -10,6 +13,7 @@ import 'package:haqsathi/features/auth/data/supabase_authentication_repository.d
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
+import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
@@ -31,6 +35,32 @@ final class _NoHistory implements CitizenHistoryRepository {
   @override
   Future<CitizenHistory> load(String owner) async =>
       const CitizenHistory([], [], []);
+}
+
+/// Saves the name in the profile and makes the account an applicant, as the
+/// server does.
+final class _SavingApplications extends FakeApplications {
+  _SavingApplications(this.profiles, this.auth);
+  final FakeProfiles profiles;
+  final FakeCitizenSession auth;
+
+  @override
+  Future<void> submit(
+    String userId, {
+    required String fullName,
+    required String license,
+    required String barCouncil,
+  }) async {
+    await super.submit(
+      userId,
+      fullName: fullName,
+      license: license,
+      barCouncil: barCouncil,
+    );
+    profiles.first = CitizenProfile(displayName: fullName);
+    auth.status = citizenWith(LawyerApplicationStatus.pending);
+    current = pendingApplication();
+  }
 }
 
 AccountStatus _account({
@@ -185,5 +215,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Profile & Settings'), findsWidgets);
     expect(apps.submissions, 0);
+  });
+
+  testWidgets('My Profile shows the name that the application saved', (
+    tester,
+  ) async {
+    final profiles = FakeProfiles();
+    final apps = _SavingApplications(profiles, auth);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(auth),
+          accountStatusRepositoryProvider.overrideWithValue(auth),
+          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+          ...landingOverrides(profiles: profiles),
+          citizenHistoryRepositoryProvider.overrideWithValue(_NoHistory()),
+          lawyerApplicationRepositoryProvider.overrideWithValue(apps),
+        ],
+        child: const HaqSathiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(Navigator).first);
+    final router = ProviderScope.containerOf(context).read(appRouterProvider);
+    router.go(citizenProfilePath);
+    await tester.pumpAndSettle();
+    unawaited(router.push(lawyerApplicationPath));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'Newly Typed');
+    await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
+    await tester.enterText(find.byType(TextFormField).at(2), 'Test Council');
+    await tester.ensureVisible(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    expect(apps.submissions, 1);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'Newly Typed'), findsOneWidget);
   });
 }

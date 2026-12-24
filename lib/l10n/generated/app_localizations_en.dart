@@ -303,6 +303,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminReviewUnnamed => 'Name not provided';
 
   @override
+  String get adminReviewNameMissing =>
+      'Without a name this application cannot be approved. Reject it with a reason, so that the applicant can add the name.';
+
+  @override
   String get adminReviewSubmitted => 'Submitted';
 
   @override
@@ -337,7 +341,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applicationIntro =>
-      'Submit your license number and bar council for administrator review. You remain a Citizen until approved.';
+      'Submit your full name, license number and bar council for administrator review. You remain a Citizen until approved.';
+
+  @override
+  String get applicationName => 'Full name';
+
+  @override
+  String get applicationNameNote =>
+      'You cannot change this name during review or after approval.';
+
+  @override
+  String get applicationNameRequired =>
+      'Enter your full name in letters, on one line and with at most 120 characters.';
 
   @override
   String get applicationLicense => 'Submitted license number';

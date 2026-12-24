@@ -10,8 +10,10 @@ void main() {
   late SupabaseClient client;
   late SupabaseLawyerApplicationRepository repository;
   late HttpServer server;
-  Object response = [];
+  Object? response = [];
   String? method;
+  String? path;
+  String? body;
   Map<String, String>? query;
   setUp(() async {
     response = [];
@@ -21,6 +23,8 @@ void main() {
     server.listen((request) async {
       method = request.method;
       query = request.uri.queryParameters;
+      path = request.uri.path;
+      body = await utf8.decodeStream(request);
       request.response.headers.contentType = ContentType.json;
       request.response.write(jsonEncode(response));
       await request.response.close();
@@ -52,6 +56,45 @@ void main() {
       expect(query?['limit'], '2');
     },
   );
+  test('the name, licence and council go in one call', () async {
+    response = null;
+    await repository.submit(
+      'test-user',
+      fullName: 'عائشہ خان',
+      license: 'L-1',
+      barCouncil: 'Council',
+    );
+    expect(path, '/rest/v1/rpc/submit_lawyer_application');
+    expect(jsonDecode(body!), {
+      'p_full_name': 'عائشہ خان',
+      'p_submitted_license': 'L-1',
+      'p_bar_council': 'Council',
+    });
+  });
+  test('the saved name is read from the own profile', () async {
+    response = [
+      {'display_name': 'Synthetic Applicant'},
+    ];
+    expect(await repository.savedName('test-user'), 'Synthetic Applicant');
+    expect(path, '/rest/v1/profiles');
+    expect(query, containsPair('user_id', 'eq.test-user'));
+    response = [
+      {'display_name': null},
+    ];
+    expect(await repository.savedName('test-user'), isNull);
+    for (final wrong in [
+      <Object>[],
+      [
+        {'display_name': 5},
+      ],
+    ]) {
+      response = wrong;
+      await expectLater(
+        repository.savedName('test-user'),
+        throwsFormatException,
+      );
+    }
+  });
   test('one rejected row preserves reason and submitted credentials', () async {
     response = [
       {

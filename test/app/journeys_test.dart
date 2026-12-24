@@ -213,6 +213,7 @@ void main() {
       ..applications.add(
         PendingApplication(
           id: 'a1',
+          name: 'Synthetic Applicant',
           license: '2018-1123',
           council: 'Synthetic Bar Council',
           submittedAt: DateTime.now(),

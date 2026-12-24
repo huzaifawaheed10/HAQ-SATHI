@@ -694,6 +694,9 @@ class _Applications implements LawyerApplicationRepository {
   Future<LawyerApplication?> load(String userId) async => application;
 
   @override
+  Future<String?> savedName(String userId) async => _lawyerName;
+
+  @override
   Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 

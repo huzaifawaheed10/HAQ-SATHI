@@ -5,6 +5,7 @@ import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
+import 'package:haqsathi/features/admin/domain/admin_review.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,6 +60,57 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(repo.calls, 1);
+  });
+  testWidgets('an application without a name can only be rejected', (
+    tester,
+  ) async {
+    final auth = FakeCitizenSession()
+      ..status = const AccountStatus(
+        role: AccountRole.admin,
+        isActive: true,
+        lawyerStatus: null,
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: true,
+      );
+    final repo = FakeReview();
+    repo.item = PendingApplication(
+      id: 'applicant',
+      license: 'ABC',
+      council: 'Council',
+      submittedAt: DateTime.utc(2026),
+    );
+    addTearDown(() => auth.events.close());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(auth),
+          accountStatusRepositoryProvider.overrideWithValue(auth),
+          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+          adminReviewRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: const HaqSathiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openAccountHome(tester);
+    await tester.tap(find.text('Lawyer verification'));
+    await tester.pumpAndSettle();
+    expect(find.text('Name not provided'), findsOneWidget);
+    expect(
+      find.text(
+        'Without a name this application cannot be approved. Reject it with a '
+        'reason, so that the applicant can add the name.',
+      ),
+      findsOneWidget,
+    );
+    ButtonStyleButton button(String label) => tester.widget(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      ),
+    );
+    expect(button('Approve and publish profile').enabled, isFalse);
+    expect(button('Reject with reason').enabled, isTrue);
   });
   testWidgets('narrow Urdu dark review screen is RTL and scrollable', (
     tester,

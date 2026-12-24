@@ -7,6 +7,7 @@ import '../../../app/router/signed_in_user.dart';
 import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
+import '../../profile/presentation/citizen_profile_controller.dart';
 import '../data/supabase_lawyer_application_repository.dart';
 import '../domain/lawyer_application.dart';
 
@@ -24,8 +25,16 @@ final class ApplicationError extends LawyerApplicationState {
 }
 
 final class ApplicationReady extends LawyerApplicationState {
-  const ApplicationReady(this.application, {this.submitting = false});
+  const ApplicationReady(
+    this.application, {
+    this.savedName,
+    this.submitting = false,
+  });
   final LawyerApplication? application;
+
+  /// The name in the profile, for the form. Not read while the application is
+  /// pending, because there is no form then.
+  final String? savedName;
   final bool submitting;
 }
 
@@ -90,17 +99,22 @@ final class LawyerApplicationController
       if (actual != expected) {
         throw StateError('Account status must be refreshed');
       }
-      state = ApplicationReady(app);
+      final name = app?.status == ApplicationStatus.pending
+          ? null
+          : await repository.savedName(owner);
+      if (!_current(scope, owner)) return;
+      state = ApplicationReady(app, savedName: name);
     } catch (_) {
       if (_current(scope, owner)) state = const ApplicationError();
     }
   }
 
   Future<void> submit(
-    ApplicationReady original,
-    String license,
-    String council,
-  ) async {
+    ApplicationReady original, {
+    required String fullName,
+    required String license,
+    required String council,
+  }) async {
     final scope = ref;
     final owner = citizenProfileOwner(
       scope.read(accountResolutionProvider),
@@ -110,16 +124,27 @@ final class LawyerApplicationController
         !identical(state, original) ||
         original.submitting ||
         original.application?.status == ApplicationStatus.pending ||
+        !validFullName(fullName) ||
         !validApplicationField(license, 120) ||
         !validApplicationField(council, 160)) {
       return;
     }
-    state = ApplicationReady(original.application, submitting: true);
+    state = ApplicationReady(
+      original.application,
+      savedName: original.savedName,
+      submitting: true,
+    );
     try {
       await scope
           .read(lawyerApplicationRepositoryProvider)
-          .submit(owner, license.trim(), council.trim());
+          .submit(
+            owner,
+            fullName: fullName.trim(),
+            license: license.trim(),
+            barCouncil: council.trim(),
+          );
       if (!_current(scope, owner)) return;
+      _forgetProfile(scope);
       // A successful RPC alone does not create an applicant-side role grant.
       // The screen stays open and shows the status the server returns.
       await reload();
@@ -127,8 +152,14 @@ final class LawyerApplicationController
       // The RPC may have committed even if its reply was lost. Do not allow
       // a repeat submission until both account and application are reloaded.
       if (_current(scope, owner)) {
+        _forgetProfile(scope);
         state = const ApplicationError(uncertain: true);
       }
     }
   }
+
+  /// My Profile may be open below the form. With the name from before, its
+  /// next save would overwrite the one that was just sent.
+  void _forgetProfile(Ref scope) =>
+      scope.invalidate(citizenProfileControllerProvider);
 }

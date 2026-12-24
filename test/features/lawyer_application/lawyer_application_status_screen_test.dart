@@ -69,7 +69,10 @@ void main() {
 
     expect(find.text('Lawyer application'), findsOneWidget);
     expect(find.text('Not applied yet'), findsOneWidget);
-    expect(find.textContaining('Submit your license number'), findsOneWidget);
+    expect(
+      find.textContaining('Submit your full name, license number'),
+      findsOneWidget,
+    );
     expect(find.text('Submitted'), findsNothing);
     expect(find.text('Current account: Citizen'), findsOneWidget);
     await tapText(tester, 'Start your application');

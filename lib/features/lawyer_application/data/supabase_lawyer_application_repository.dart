@@ -93,12 +93,35 @@ final class SupabaseLawyerApplicationRepository
   }
 
   @override
-  Future<void> submit(String userId, String license, String barCouncil) async {
+  Future<String?> savedName(String userId) async {
+    final rows = await _request(
+      userId,
+      client
+          .from('profiles')
+          .select('display_name')
+          .eq('user_id', userId)
+          .limit(2),
+    );
+    if (rows case [{'display_name': final String? name}]) return name;
+    throw const FormatException('Invalid profile response');
+  }
+
+  @override
+  Future<void> submit(
+    String userId, {
+    required String fullName,
+    required String license,
+    required String barCouncil,
+  }) async {
     final result = await _request(
       userId,
       client.rpc<dynamic>(
         'submit_lawyer_application',
-        params: {'p_submitted_license': license, 'p_bar_council': barCouncil},
+        params: {
+          'p_full_name': fullName,
+          'p_submitted_license': license,
+          'p_bar_council': barCouncil,
+        },
       ),
     );
     if (result != null) {
