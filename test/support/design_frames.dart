@@ -129,6 +129,10 @@ final class DesignFrame {
   }
 }
 
+/// The day on which the pickers of New Case open: a Thursday in August, which
+/// has the longest name of all dates in Urdu.
+DateTime longestDate() => DateTime(2029, 8, 30, 22, 48);
+
 /// Data for every screen at once, for tests that walk through the whole app.
 /// An override in [replacedBy] takes the place of the one for its provider.
 List<Override> appData({List<Override> replacedBy = const []}) {
@@ -302,7 +306,11 @@ final designFrames = <DesignFrame>[
       consultationRepositoryProvider.overrideWithValue(_Consultation()),
     ],
   ),
-  const DesignFrame('S19 New Case', NewCaseScreen(), account: verifiedLawyer),
+  const DesignFrame(
+    'S19 New Case',
+    NewCaseScreen(now: longestDate),
+    account: verifiedLawyer,
+  ),
   DesignFrame(
     'S20 Report Lawyer',
     const ReportLawyerScreen(lawyerId: 'l1'),

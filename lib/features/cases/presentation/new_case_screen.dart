@@ -77,7 +77,10 @@ String _errorText(CaseFieldError error, CaseField field, bool ur) {
 /// S19 New Case (lawyer). Saves a private case through create_case; Notify
 /// client and the voice note are not connected yet.
 class NewCaseScreen extends ConsumerStatefulWidget {
-  const NewCaseScreen({super.key});
+  const NewCaseScreen({super.key, this.now = DateTime.now});
+
+  /// The current time, on which the pickers open. Tests give a fixed one.
+  final DateTime Function() now;
 
   @override
   ConsumerState<NewCaseScreen> createState() => _NewCaseScreenState();
@@ -132,9 +135,10 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
 
   Future<void> _pickDate() async {
     _dropTextFocus();
-    final now = DateTime.now();
+    final now = widget.now();
     final picked = await showDatePicker(
       context: context,
+      currentDate: now,
       initialDate: _hearingDate ?? now,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: DateTime(now.year + 5),
@@ -152,7 +156,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     _dropTextFocus();
     final picked = await showTimePicker(
       context: context,
-      initialTime: _hearingTime ?? TimeOfDay.now(),
+      initialTime: _hearingTime ?? TimeOfDay.fromDateTime(widget.now()),
       builder: AppTheme.picker,
     );
     if (picked != null && mounted) {
@@ -201,7 +205,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       payment: _payment,
       feeText: _fee.text,
       notes: _notes.text,
-      now: DateTime.now(),
+      now: widget.now(),
     );
     setState(() {
       _errors = errors;

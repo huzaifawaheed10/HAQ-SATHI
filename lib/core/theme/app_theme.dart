@@ -30,18 +30,19 @@ abstract final class AppTheme {
     final theme = Theme.of(context).brightness == Brightness.light
         ? light
         : dark;
+    final urdu = Localizations.localeOf(context).languageCode == 'ur';
     return Theme(
       data: theme.copyWith(
         typography: Typography.material2021(
           platform: defaultTargetPlatform,
           colorScheme: theme.colorScheme,
         ),
-        // One size smaller than Material's, so that the chosen date also fits
-        // a narrow phone with large text.
+        // Smaller than Material's, so that every date fits a narrow phone with
+        // large text. The Urdu dates are longer.
         datePickerTheme: DatePickerThemeData(
-          headerHeadlineStyle: Typography.englishLike2021.headlineMedium?.merge(
-            theme.textTheme.headlineMedium,
-          ),
+          headerHeadlineStyle: Typography.englishLike2021.headlineSmall
+              ?.merge(theme.textTheme.headlineSmall)
+              .copyWith(fontSize: urdu ? 21 : null),
         ),
       ),
       child: child!,
