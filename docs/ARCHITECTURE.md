@@ -7,6 +7,7 @@ Status: proposed implementation blueprint; owner confirmed Flutter and Supabase,
 - Proposed: flutter_riverpod (state and dependency injection), go_router (role shells and guarded routes), supabase_flutter (Auth/Postgres/Realtime), flutter_localizations + ARB + intl, local reviewed JSON, shared_preferences for non-sensitive settings. Evaluate SQLite/Drift only for approved offline history; sensitive cached text requires secure storage design and account isolation.
 - Feature-specific packages to verify before adding: geolocator, url_launcher, share_plus, speech_to_text, flutter_tts, flutter_local_notifications, timezone, file_picker (only if approved), chart package only if standard widgets cannot satisfy charts. No Dio/GetIt alongside Riverpod by default; no Firebase, React Native, NativeWind or WebView rendering of mockups.
 - Record resolved package versions and any changes here as installed; do not pre-pin unverified releases. Use free-tier services only; see backend decision gates.
+- Added on 2026-12-24 with the owner's approval, for hearing reminders: flutter_local_notifications 23.2.0 and timezone 0.11.2. The first one needs compile SDK 37 and core library desugaring, both set in `android/app/build.gradle.kts`. Reminders are set on the phone, without exact alarms.
 
 ## Phase 1 resolved baseline (2026-12-14)
 - Flutter 3.50.2 stable / Dart 3.14.2; JDK 17.0.21; Android SDK platforms 35, 36 and 37; Android Gradle Plugin 9.3.1 / Gradle 9.5.0 / Kotlin Gradle Plugin 2.4.20 (Flutter-generated baseline).

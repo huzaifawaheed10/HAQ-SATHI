@@ -1,13 +1,13 @@
-# Open product decisions
+# Product decisions
 
-Four features wait for the project owner. Each one has what exists today, the options, and a recommendation. None of them is built. When one is decided, write the answer and the date under it.
+The project owner decided all of these on 24 December 2026. The four larger ones come first, with the options as they were on the table: "Today" in them is the state before the decision. The other answers are in the list at the end. What was built is in [TASKS.md](TASKS.md), under "Job 5".
 
-| # | Decision | Recommendation |
+| # | Decision | Answer |
 |---|---|---|
-| 1 | Voice notes on a case | Leave them out of this version |
-| 2 | Withdrawing a shared case | Build it together with sharing, never sharing alone |
-| 3 | "Most searched articles" for the administrator | Count openings of an article, without a person or a question |
-| 4 | Lifting a suspension | Build a list of suspended lawyers with a "Reinstate" button |
+| 1 | Voice notes on a case | Left out of this version |
+| 2 | Withdrawing a shared case | The client keeps what was shared. Built together with sharing |
+| 3 | "Most searched articles" for the administrator | Openings of an article are counted, without a person or a question |
+| 4 | Lifting a suspension | A list of suspended lawyers with "Reinstate" |
 
 ## 1. Voice notes
 
@@ -23,7 +23,7 @@ Four features wait for the project owner. Each one has what exists today, the op
 
 **Recommendation: A.** A lawyer who does not want to type can already use the microphone on the phone's keyboard in the update field. That gives a text, which is easier to search, translate and delete. Remove the two "Voice note" lines, and look at C again after the first release.
 
-**Decision:** open
+**Decision (24 December 2026): A.** Voice notes are left out, and both "Voice note" lines are gone.
 
 ## 2. Withdrawing a shared case
 
@@ -41,7 +41,7 @@ Four features wait for the project owner. Each one has what exists today, the op
 
 **Recommendation: A, built together with sharing.** The button "Stop sharing" with the approved warning must be there on the first day that sharing works. To make mistakes rare, ask once more before sharing, and show the client's name and what they will see.
 
-**Decision:** open
+**Decision (24 December 2026): A.** Built together with sharing. A case can only be shared while it is being created, because the server offers no other way.
 
 ## 3. "Most searched articles"
 
@@ -58,7 +58,11 @@ Four features wait for the project owner. Each one has what exists today, the op
 
 **Recommendation: B.** Show an article only once it has at least five openings in the period, so that a number never points to one person. Say it in the privacy policy in one sentence: "We count how often an article is opened, without your name or your question." If questions are saved for History later, keep this count separate from them.
 
-**Decision:** open
+**Decision (24 December 2026): B.** The sentence is on Profile & Settings. Three details that the building brought up:
+
+- The daily limit is for each article, not for each person: at most 200 openings a day are counted. A limit for each person would need a list of who opened what, and that must never exist.
+- The number of the article is sent in the body of the request and not in its address, because servers keep a log of addresses.
+- The card is called "Most opened articles, last 30 days", because openings are counted and not searches.
 
 ## 4. Lifting a suspension
 
@@ -74,4 +78,52 @@ Four features wait for the project owner. Each one has what exists today, the op
 
 **Recommendation: B.** Put the list next to the licence applications. Each entry shows the name, the licence number and the reason for the suspension. "Reinstate" asks for a reason and has the switch "Show in Find a lawyer again", off at first. The confirmation says that cancelled requests do not come back. A lawyer who has not accepted the current consent text can be reinstated, but not listed. Move to C when there is more than one administrator.
 
-**Decision:** open
+**Decision (24 December 2026): B.** The list is on the licence review screen. It has not been tried with a real suspension.
+
+## Other answers of 24 December 2026
+
+**Requests and phone numbers**
+
+| Question | Answer |
+|---|---|
+| Are both numbers hidden when the last case of a request is closed? | Yes |
+| How does an accepted request without a case end? | Either person can end it with "End request". That also ends phone sharing |
+| Does a shared number get a call button? | Yes. It only opens the phone app |
+| What happens to shared numbers when a lawyer is suspended? | Sharing is switched off for good. Lifting the suspension does not switch it on again |
+
+**Privacy**
+
+| Question | Answer |
+|---|---|
+| Are screenshots of private screens blocked? | No. The recent-apps view hides them where Android supports it (from Android 13 on) |
+| Who can read the lawyer list and the profiles? | Only people who are signed in |
+| Are questions saved in History? | No. "Delete question history" and the two admin figures about questions are gone. The database table stays, empty |
+
+**Texts and screens**
+
+| Question | Answer |
+|---|---|
+| Step 3 on Request Sent | "Share documents directly with your lawyer, outside the app." |
+| "Open a request to see the situation…" on Requests | Removed. The card shows everything already |
+| The lawyer's name on a request in History | Shown |
+| "Family Alert" in the profile, and "Not connected yet" by the location link | Both removed. "Location link not included." stays |
+| The checklist on the licence review | Removed. The application does not ask for those details |
+| The helplines | "Ministry of Human Rights, free legal advice: 1099" with "Not open at night", and "Police emergency: 15", without the not-verified note. Sources: [review/helplines.md](review/helplines.md) |
+| "Location is off" on Find a lawyer | Removed. Without a saved city there is a small "Choose your city" field |
+| Cities | A list in both profiles and the filter, stored by the English name, with "Other city" for typing |
+| The look | White cards, the design's heading font and boxed fields on every screen |
+| The phone's button bar in dark mode | Dark |
+
+**Cases and earnings**
+
+| Question | Answer |
+|---|---|
+| Hearing reminders | Yes, with `flutter_local_notifications`. The permission is asked for with the first reminder, exact alarms are not, and a notification never shows a client's name or a case title |
+| The two charts on Earnings | Built: money by month, and cases by type |
+| "This month" counts an unpaid or free case in the month it was added | Yes, that is right |
+
+**Repository**
+
+| Question | Answer |
+|---|---|
+| Is the local folder `sql/` ignored by Git? | Yes |
