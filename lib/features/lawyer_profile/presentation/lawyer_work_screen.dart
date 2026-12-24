@@ -199,14 +199,6 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
           '$sent نئی · $accepted قبول · $declined مسترد',
         ),
       ),
-      Text(
-        _pick(
-          ur,
-          'Open a request to see the situation and the articles the citizen matched.',
-          'درخواست کھولیں تاکہ صورتِ حال اور شہری کے ملائے گئے آرٹیکل دیکھ سکیں۔',
-        ),
-      ),
-      const HaqNotConnectedNote(),
     ];
   }
 
@@ -502,7 +494,6 @@ class _CaseCard extends StatelessWidget {
               label: _pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ'),
             ),
           ],
-          _NotConnectedRow(label: _pick(ur, 'Voice note', 'صوتی نوٹ')),
           // Beside its other actions on a private case.
           if (item.hasShare)
             _NotConnectedRow(

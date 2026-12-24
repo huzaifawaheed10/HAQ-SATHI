@@ -210,14 +210,14 @@ void main() {
     expect(find.text('Stage'), findsNothing);
   });
 
-  testWidgets('notify client and voice note are shown as not connected', (
+  testWidgets('notify client is shown as not connected, without voice notes', (
     tester,
   ) async {
     await start(tester);
 
     expect(find.text('Notify client'), findsOneWidget);
-    expect(find.text('Voice note for the client'), findsOneWidget);
-    expect(find.text('Not connected yet'), findsNWidgets(2));
+    expect(find.textContaining('Voice note'), findsNothing);
+    expect(find.text('Not connected yet'), findsOneWidget);
     expect(find.textContaining('Only the notified client'), findsNothing);
   });
 

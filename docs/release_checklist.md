@@ -11,7 +11,7 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 - [ ] A qualified lawyer has checked the 12 articles and the Emergency Guide steps. Sheet: [review/legal_review.md](review/legal_review.md)
 - [ ] The official wording and the page number are filled in for every article.
 - [ ] The checked articles replace `articles_draft_UNREVIEWED.json`, and the draft is out of `pubspec.yaml`. Today it is inside every build.
-- [ ] The helpline numbers 1099 and 15 are confirmed with the authorities.
+- [ ] The helpline numbers 1099 and 15 are looked up once more on the official pages. Last checked on 2026-12-24: [review/helplines.md](review/helplines.md)
 - [ ] A fluent Urdu reader has checked every Urdu text. Sheet: [review/urdu_review.csv](review/urdu_review.csv)
 - [ ] The consent text is approved for real users, in English and in Urdu. Today's text is for development only and has no Urdu version. If its meaning changes, the version in the database changes too, and everyone is asked again.
 
@@ -23,7 +23,7 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 - [ ] A separate Supabase project for real users, and its plan. The free plan has no automatic backups.
 - [ ] How long data is kept, and what happens when someone deletes their account.
 - [ ] The open points in [decisions.md](decisions.md).
-- [ ] Whether to block screenshots of private screens.
+- [x] Screenshots stay possible (2026-12-24). The picture in the recent-apps view is hidden from Android 13 on.
 
 ## 3. Database
 
@@ -48,7 +48,7 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 - [ ] `lib/core/config/supabase_config.dart` names the project for real users and the fingerprint of its key.
 - [ ] The internet permission is in the main Android manifest. It is missing there now; only the debug and profile manifests have it.
 - [ ] Ask Rights shows the checked articles. In a release build it shows none today, on purpose.
-- [ ] The must-have features that are still missing are built, or the owner drops them from the PRD: the Listen button (FR-8), questions saved in History (FR-10), and the rest of Articles 8 to 28 (12 are drafted).
+- [ ] The must-have features that are still missing are built, or the owner drops them from the PRD: the Listen button (FR-8), and the rest of Articles 8 to 28 (12 are drafted).
 - [ ] Every "Not connected yet" is either connected or gone.
 - [ ] The version number in `pubspec.yaml` is right.
 

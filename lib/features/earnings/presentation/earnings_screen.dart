@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
@@ -7,9 +10,11 @@ import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../../cases/domain/case_fee.dart';
+import '../../cases/domain/lawyer_case_draft.dart' show CaseType;
 import '../../cases/presentation/case_actions.dart';
 import '../data/earnings_repository.dart';
 import '../domain/earnings.dart';
@@ -114,6 +119,14 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            // One month has nothing to compare it with.
+            if (_period == EarningsPeriod.allTime &&
+                data.months.isNotEmpty) ...[
+              _MonthsCard(months: data.months, ur: ur),
+              const SizedBox(height: 12),
+            ],
+            _CaseTypesCard(types: data.caseTypes, ur: ur),
+            const SizedBox(height: 12),
             _StatusBar(
               completed: data.completedCases,
               pending: data.pendingCases,
@@ -209,6 +222,181 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
           style: theme.textTheme.bodySmall,
         ),
       ],
+    );
+  }
+}
+
+TextStyle? _chartTitle(BuildContext context) =>
+    Theme.of(context).textTheme.labelLarge
+        ?.copyWith(fontWeight: FontWeight.w700);
+
+/// The design's "Money by month": what was paid and what is due, as two bars
+/// for each month.
+class _MonthsCard extends StatelessWidget {
+  const _MonthsCard({required this.months, required this.ur});
+  final List<MonthMoney> months;
+  final bool ur;
+
+  static const _barHeight = 64.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = HaqPalette.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final paid = ur ? 'ادا شدہ' : 'Paid';
+    final due = ur ? 'باقی' : 'Due';
+    final most = months.fold(
+      1,
+      (most, m) => math.max(most, math.max(m.paidPaisa, m.duePaisa)),
+    );
+    final small = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: p.mute);
+    Widget legend(Color color, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(label, style: small),
+      ],
+    );
+    Widget bar(Color color, int paisa) => Container(
+      width: 14,
+      height: _barHeight * paisa / most,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(2),
+      ),
+    );
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            children: [
+              Text(
+                ur ? 'مہینے کے حساب سے رقم' : 'Money by month',
+                style: _chartTitle(context),
+              ),
+              ExcludeSemantics(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    legend(p.green, paid),
+                    const SizedBox(width: 8),
+                    legend(AppTheme.antiqueGold, due),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final month in months)
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    label:
+                        '${DateFormat.yMMMM(locale).format(month.month)}: '
+                        '$paid ${rupeesLabel(month.paidPaisa)}, '
+                        '$due ${rupeesLabel(month.duePaisa)}',
+                    excludeSemantics: true,
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: _barHeight,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              bar(p.green, month.paidPaisa),
+                              const SizedBox(width: 2),
+                              bar(AppTheme.antiqueGold, month.duePaisa),
+                            ],
+                          ),
+                        ),
+                        Container(height: 1, color: p.line),
+                        const SizedBox(height: 4),
+                        Text(
+                          DateFormat.MMM(locale).format(month.month),
+                          style: small,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The design's "Cases by practice area". A case has a type, not an area. The
+/// bar is full for the type with the most cases.
+class _CaseTypesCard extends StatelessWidget {
+  const _CaseTypesCard({required this.types, required this.ur});
+  final List<CaseTypeTotal> types;
+  final bool ur;
+
+  String _name(String type) => switch (CaseType.values.asNameMap()[type]) {
+    final known? => caseTypeLabel(known, ur),
+    null when type.isEmpty => ur ? 'دیگر' : 'Other',
+    null => isolated(type),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final p = HaqPalette.of(context);
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            ur ? 'قسم کے حساب سے مقدمات' : 'Cases by type',
+            style: _chartTitle(context),
+          ),
+          for (final (:type, :cases, :feePaisa) in types) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              children: [
+                Text(_name(type)),
+                Text(
+                  ur
+                      ? '$cases مقدمات · ${isolated(rupeesLabel(feePaisa))}'
+                      : '$cases ${cases == 1 ? 'case' : 'cases'} · ${rupeesLabel(feePaisa)}',
+                  style: TextStyle(color: p.mute),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            // The line above says the same.
+            ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: cases / types.first.cases,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(3),
+                color: p.green,
+                backgroundColor: p.mint,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

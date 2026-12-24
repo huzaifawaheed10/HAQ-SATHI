@@ -47,11 +47,12 @@ final class SupabaseEarningsRepository implements EarningsRepository {
       client
           .rpc<dynamic>('get_my_cases', params: const {}, get: true)
           .select(
-            'case_id,title,client_name,fee_amount_paisa,payment_status,'
-            'paid_at,created_at',
+            'case_id,title,client_name,case_type,fee_amount_paisa,'
+            'payment_status,paid_at,created_at',
           ),
     );
-    if (cases.isEmpty) return const EarningsSummary(entries: []);
+    final today = _inPakistan(now());
+    if (cases.isEmpty) return EarningsSummary(entries: const [], today: today);
     // A case keeps this row after its sharing is withdrawn.
     final shares = await _read(
       lawyerId,
@@ -62,39 +63,33 @@ final class SupabaseEarningsRepository implements EarningsRepository {
     );
     final shared = {for (final row in shares) row['case_id']};
     return EarningsSummary(
+      today: today,
       entries: [
         for (final row in cases)
-          if (_entry(row, shared) case (final entry, final day)
-              when period == EarningsPeriod.allTime || _isThisMonth(day))
+          if (_entry(row, shared) case final entry
+              when period == EarningsPeriod.allTime ||
+                  (entry.day!.year == today.year &&
+                      entry.day!.month == today.month))
             entry,
       ],
     );
   }
 
-  /// The fee in [row], and the time that decides which month it counts in.
-  static (FeeEntry, DateTime) _entry(
-    Map<String, dynamic> row,
-    Set<Object?> shared,
-  ) {
+  static FeeEntry _entry(Map<String, dynamic> row, Set<Object?> shared) {
     final status = FeeStatus.parse(row['payment_status']);
     if (status == null) throw const FormatException('Invalid fee');
     final day = status == FeeStatus.paid ? row['paid_at'] : row['created_at'];
-    return (
-      FeeEntry(
-        caseId: row['case_id'] as String,
-        title: row['title'] as String,
-        clientName: row['client_name'] as String,
-        amountPaisa: row['fee_amount_paisa'] as int,
-        status: status,
-        shared: shared.contains(row['case_id']),
-      ),
-      DateTime.parse(day as String),
+    return FeeEntry(
+      caseId: row['case_id'] as String,
+      title: row['title'] as String,
+      clientName: row['client_name'] as String,
+      caseType: row['case_type'] as String,
+      amountPaisa: row['fee_amount_paisa'] as int,
+      status: status,
+      shared: shared.contains(row['case_id']),
+      day: _inPakistan(DateTime.parse(day as String)),
     );
   }
 
-  bool _isThisMonth(DateTime time) {
-    final there = time.toUtc().add(_pakistan);
-    final today = now().toUtc().add(_pakistan);
-    return there.year == today.year && there.month == today.month;
-  }
+  static DateTime _inPakistan(DateTime time) => time.toUtc().add(_pakistan);
 }

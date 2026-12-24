@@ -368,15 +368,16 @@ void main() {
   );
 
   testWidgets(
-    'profile uses the branded heading, citizen navigation, and shows Family Alert as not connected',
+    'profile uses the branded heading, citizen navigation, and nothing that does not work',
     (tester) async {
       await start(tester);
       await tap(tester, 'My Profile');
       expect(find.text('Profile & Settings'), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
       expect(find.byType(NavigationDestination), findsNWidgets(4));
-      expect(find.text('Family Alert'), findsOneWidget);
-      expect(find.text('Not connected yet'), findsOneWidget);
+      expect(find.text('Family Alert'), findsNothing);
+      expect(find.text('Delete question history'), findsNothing);
+      expect(find.text('Not connected yet'), findsNothing);
       expect(
         find.text(
           'Stored: your profile, requests and reports. Not stored: your questions and your location.',

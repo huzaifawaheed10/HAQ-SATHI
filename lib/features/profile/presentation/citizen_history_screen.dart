@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
-import '../../../app/widgets/feedback_states.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discovery/presentation/discovery_style.dart';
@@ -22,8 +21,8 @@ final citizenHistoryProvider = FutureProvider.autoDispose
       return ref.watch(citizenHistoryRepositoryProvider).load(owner);
     }, retry: (_, _) => null);
 
-/// History & Case (design frame S10): shared cases, sent requests, saved
-/// questions and upcoming hearing dates, as cards in the frame's order.
+/// History & Case (design frame S10): shared cases, sent requests and upcoming
+/// hearing dates, as cards in the frame's order. Questions are not saved.
 class CitizenHistoryScreen extends ConsumerWidget {
   const CitizenHistoryScreen({super.key});
   @override
@@ -78,9 +77,7 @@ class CitizenHistoryScreen extends ConsumerWidget {
           ),
         ],
         if (history != null) ...[
-          if (history.cases.isEmpty &&
-              history.requests.isEmpty &&
-              history.questions.isEmpty)
+          if (history.cases.isEmpty && history.requests.isEmpty)
             _gap(
               EntryCard(
                 child: Text(t('Nothing here yet.', 'ابھی کوئی اندراج نہیں۔')),
@@ -91,7 +88,6 @@ class CitizenHistoryScreen extends ConsumerWidget {
             _gap(
               _RequestCard(key: ValueKey(item.id), owner: owner, item: item),
             ),
-          for (final item in history.questions) _gap(_QuestionCard(item)),
           if (upcoming.isNotEmpty) _gap(_UpcomingDatesCard(upcoming)),
         ],
         _gap(const _DocumentsNote()),
@@ -189,14 +185,23 @@ Widget _spread(Widget start, Widget end) => SizedBox(
   ),
 );
 
-/// A field the design shows but the app has no data for yet.
-Widget _notConnected(BuildContext context, String label) => Wrap(
-  crossAxisAlignment: WrapCrossAlignment.center,
-  children: [
-    Text('$label: ', style: _muted(context)),
-    const HaqNotConnectedNote(),
-  ],
-);
+/// The lawyer of a request or a case.
+class _LawyerName extends StatelessWidget {
+  const _LawyerName(this.name);
+
+  /// See [SentRequest.lawyerName].
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    '${_t(context, 'Lawyer', 'وکیل')}: ${switch (name) {
+      null => _t(context, 'not listed now', 'اس وقت فہرست میں نہیں'),
+      '' => _t(context, 'no name given', 'نام درج نہیں'),
+      final name => isolated(name),
+    }}',
+    style: _muted(context),
+  );
+}
 
 /// The frame's "Live Case Stage Tracker" card.
 class _CaseCard extends StatelessWidget {
@@ -227,7 +232,7 @@ class _CaseCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(isolated(item.court), style: _muted(context)),
-          _notConnected(context, _t(context, 'Lawyer', 'وکیل')),
+          _LawyerName(item.lawyerName),
           const SizedBox(height: 8),
           LinearProgressIndicator(
             value: progress / 100,
@@ -291,8 +296,8 @@ class _CaseCard extends StatelessWidget {
   }
 }
 
-/// The frame's request card. The lawyer's name and the contact actions
-/// (call, WhatsApp, sharing a PDF or FIR) have no data or backend yet.
+/// The frame's request card. A shared number can be called from it; documents
+/// are given to the lawyer outside the app.
 class _RequestCard extends StatelessWidget {
   const _RequestCard({super.key, required this.owner, required this.item});
   final String owner;
@@ -330,68 +335,13 @@ class _RequestCard extends StatelessWidget {
             style: _cardTitle(context),
           ),
           const SizedBox(height: 4),
-          _notConnected(context, _t(context, 'Lawyer', 'وکیل')),
-          if (accepted) ...[
-            _notConnected(
-              context,
-              _t(
-                context,
-                'Call, WhatsApp and share a PDF or FIR',
-                'کال، واٹس ایپ اور پی ڈی ایف یا ایف آئی آر شیئر کرنا',
-              ),
-            ),
+          _LawyerName(item.lawyerName),
+          if (accepted)
             PhoneSharingSection(
               userId: owner,
               requestId: item.id,
               withLawyer: true,
             ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// The frame's "Saved question" card.
-class _QuestionCard extends StatelessWidget {
-  const _QuestionCard(this.item);
-  final SavedQuestion item;
-
-  @override
-  Widget build(BuildContext context) {
-    return EntryCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _spread(
-            Text(
-              _t(context, 'Saved question', 'محفوظ سوال'),
-              style: _muted(context),
-            ),
-            Text(
-              item.askedAt == null
-                  ? ''
-                  : _date(context, item.askedAt!, 'dd MMM yyyy'),
-              style: _muted(context),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            isolated(item.question),
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          if (item.articleNos.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final number in item.articleNos)
-                  _chip(context, _t(context, 'Art. $number', 'آرٹیکل $number')),
-              ],
-            ),
-          ],
         ],
       ),
     );

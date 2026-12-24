@@ -173,7 +173,7 @@ class _History extends _Part implements CitizenHistoryRepository {
   _History(super.server);
 
   @override
-  Future<CitizenHistory> load(String owner) async => CitizenHistory(const [], [
+  Future<CitizenHistory> load(String owner) async => CitizenHistory([
     for (final (id, request) in server.requests.indexed.toList().reversed)
       SentRequest(
         request.text,

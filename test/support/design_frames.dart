@@ -338,10 +338,16 @@ final designFrames = <DesignFrame>[
     const LawyerDirectoryScreen(),
     overrides: () => _directory(_Directory(null)),
   ),
+  // The app does not use the location, so it asks for the city instead.
   DesignFrame(
     'S24 Location Off',
     const LawyerDirectoryScreen(),
-    overrides: () => _directory(_Directory(const [])),
+    overrides: () => [
+      citizenProfileRepositoryProvider.overrideWithValue(
+        FakeProfiles()..first = const CitizenProfile(displayName: 'Synthetic'),
+      ),
+      lawyerDirectoryRepositoryProvider.overrideWithValue(_Directory(const [])),
+    ],
   ),
   const DesignFrame(
     'S25 Request Sent',
@@ -414,9 +420,6 @@ final otherViews = <DesignFrame>[
     _press('Fee dispute'),
     _type('Synthetic reason for a layout check'),
     _press('Suspend Lawyer', 'وکیل معطل کریں'),
-  ]),
-  _over('S16', 'delete questions', [
-    _press('Delete question history', 'سوالات کی تاریخ حذف کریں'),
   ]),
   _over('S19', 'date', [_pickDate], fromMaterial: true),
   _over('S19', 'year', [
@@ -738,10 +741,13 @@ class _Earnings implements EarningsRepository {
   Future<EarningsSummary> summary(
     String lawyerId,
     EarningsPeriod period,
-  ) async => const EarningsSummary(
+  ) async => EarningsSummary(
+    today: _now,
     entries: [
       FeeEntry(
         caseId: 'c1',
+        caseType: 'criminal',
+        day: _now,
         title: 'State vs Synthetic Khan, bail hearing',
         clientName: 'Synthetic Afridi',
         amountPaisa: 1200000,
@@ -749,6 +755,8 @@ class _Earnings implements EarningsRepository {
       ),
       FeeEntry(
         caseId: 'c2',
+        caseType: 'property',
+        day: DateTime(_now.year, _now.month - 1, 5),
         title: '2 shops: shared property case',
         clientName: 'Synthetic Noor & Co.',
         amountPaisa: 500000,
@@ -757,13 +765,16 @@ class _Earnings implements EarningsRepository {
       ),
       FeeEntry(
         caseId: 'c3',
+        caseType: 'property',
+        day: DateTime(_now.year, _now.month - 2, 5),
         title: 'Estate of Synthetic Gul',
         clientName: 'Synthetic Gul',
         amountPaisa: 4500000,
         status: FeeStatus.paid,
       ),
-      FeeEntry(
+      const FeeEntry(
         caseId: 'c4',
+        caseType: 'family',
         title: 'Free advice case',
         clientName: 'Synthetic Bibi',
         amountPaisa: 0,
@@ -919,17 +930,11 @@ class _History implements CitizenHistoryRepository {
   @override
   Future<CitizenHistory> load(String owner) async => CitizenHistory(
     [
-      SavedQuestion(
-        'What are my rights if the police stop me at night?',
-        askedAt: _now.subtract(const Duration(days: 21)),
-        articleNos: const ['10', '14'],
-      ),
-    ],
-    [
       SentRequest(
         'Police detained my brother without a warrant.',
         'accepted',
         id: 'r1',
+        lawyerName: _lawyerName,
         purpose: 'legal_issue',
         sentAt: _now.subtract(const Duration(days: 20)),
       ),
@@ -947,6 +952,7 @@ class _History implements CitizenHistoryRepository {
         court: 'District Court Peshawar',
         stage: 'hearing',
         progressPercent: 33,
+        lawyerName: _lawyerName,
         hearingAt: _now.add(const Duration(days: 5)),
         updates: [
           CaseUpdate(
@@ -970,8 +976,6 @@ const _figures = AdminOverviewCounts(
     (city: 'Islamabad', lawyers: 5),
     (city: null, lawyers: 4),
   ],
-  questionsAsked: 318,
-  questionsThisWeek: 47,
   requestsByStatus: {
     RequestStatus.sent: 24,
     RequestStatus.accepted: 61,

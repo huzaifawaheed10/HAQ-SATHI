@@ -41,7 +41,7 @@ A Flutter project built in small zip "milestones" delivered by Claude: Milestone
 ## 6. Content and legal issues
 
 - Summaries and article numbers were written from memory and are unreviewed. Only 12 of the Articles in scope exist in the draft JSON.
-- Helpline numbers in the design are unverified.
+- Helpline numbers in the design are unverified. The two in the app were checked on official pages on 2026-12-24 (`docs/review/helplines.md`).
 - The design's sample data is internally inconsistent (see PRD.md section 12).
 
 ## 7. Unverified assumptions (verify before relying on them)

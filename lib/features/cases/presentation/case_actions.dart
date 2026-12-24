@@ -13,6 +13,7 @@ import '../../auth/presentation/authentication_state.dart';
 import '../data/case_progress_repository.dart';
 import '../domain/case_fee.dart';
 import '../domain/case_progress.dart';
+import '../domain/lawyer_case_draft.dart' show CaseType;
 
 String _pick(bool ur, String en, String urdu) => ur ? urdu : en;
 
@@ -23,6 +24,14 @@ String caseStageLabel(CaseStage stage, bool ur) => switch (stage) {
   CaseStage.arguments => _pick(ur, 'Arguments', 'دلائل'),
   CaseStage.judgment => _pick(ur, 'Judgment', 'فیصلہ'),
   CaseStage.closed => _pick(ur, 'Closed', 'بند'),
+};
+
+String caseTypeLabel(CaseType type, bool ur) => switch (type) {
+  CaseType.criminal => _pick(ur, 'Criminal', 'فوجداری'),
+  CaseType.family => _pick(ur, 'Family', 'خاندانی'),
+  CaseType.property => _pick(ur, 'Property', 'جائیداد'),
+  CaseType.labour => _pick(ur, 'Labour', 'لیبر'),
+  CaseType.civil => _pick(ur, 'Civil', 'دیوانی'),
 };
 
 String feeStatusLabel(FeeStatus status, bool ur) => switch (status) {

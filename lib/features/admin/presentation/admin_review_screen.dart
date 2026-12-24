@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
-import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -72,16 +71,6 @@ class AdminReviewScreen extends ConsumerWidget {
                   Text(
                     '${text.adminReviewSubmitted}: ${DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.submittedAt.toLocal())}',
                   ),
-                  const SizedBox(height: 12),
-                  // The design's checks (bar council listing, courts and
-                  // city, education) need details the application does not
-                  // collect, so no item is ticked.
-                  Text(
-                    ur ? 'جائزے کی فہرست' : 'Review checklist',
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const HaqNotConnectedNote(),
                   const SizedBox(height: 12),
                   if (!validFullName(item.name ?? '')) ...[
                     Text(text.adminReviewNameMissing),

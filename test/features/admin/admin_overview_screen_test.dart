@@ -70,8 +70,6 @@ const _figures = AdminOverviewCounts(
     (city: 'Islamabad', lawyers: 5),
     (city: null, lawyers: 1),
   ],
-  questionsAsked: 318,
-  questionsThisWeek: 47,
   requestsByStatus: {
     RequestStatus.sent: 24,
     RequestStatus.accepted: 61,
@@ -182,15 +180,15 @@ void main() {
       'Open reports',
       'Verified lawyers',
       'Verified lawyers by city',
-      'Questions asked',
-      'Questions this week',
       'Requests by status',
       'Most searched articles',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
-    // Seven figures on this tab, each with the note.
-    expect(find.text('Not connected yet'), findsNWidgets(7));
+    // Five figures on this tab, each with the note.
+    expect(find.text('Not connected yet'), findsNWidgets(5));
+    // Questions are not saved, so nothing about them is shown.
+    expect(find.textContaining('Questions'), findsNothing);
     expect(find.text('Cases this month'), findsNothing);
   });
 
@@ -206,8 +204,6 @@ void main() {
       ...['Islamabad', '5'],
       ...['No city set', '1'],
     ]);
-    expect(card(tester, 'Questions asked'), ['Questions asked', '318']);
-    expect(card(tester, 'Questions this week'), ['Questions this week', '47']);
     expect(card(tester, 'Requests by status'), [
       'Requests by status',
       ...['Sent', '24'],
@@ -228,8 +224,6 @@ void main() {
       openReports: 0,
       verifiedLawyers: 0,
       lawyersByCity: [],
-      questionsAsked: 0,
-      questionsThisWeek: 0,
       requestsByStatus: {RequestStatus.sent: 0},
     );
     await start(tester);
@@ -246,8 +240,8 @@ void main() {
     overview.error = StateError('network');
     await start(tester);
 
-    // The six figures; most searched articles still has no source.
-    expect(find.text('Could not load'), findsNWidgets(6));
+    // The four figures; most searched articles still has no source.
+    expect(find.text('Could not load'), findsNWidgets(4));
     expect(find.text('Not connected yet'), findsOneWidget);
   });
 

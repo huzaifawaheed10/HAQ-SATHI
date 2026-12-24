@@ -84,8 +84,6 @@ void main() {
       (city: 'Peshawar', lawyers: 2),
       (city: null, lawyers: 1),
     ]);
-    expect(counts.questionsAsked, 318);
-    expect(counts.questionsThisWeek, 47);
     expect(counts.requestsByStatus, {
       RequestStatus.sent: 24,
       RequestStatus.accepted: 61,

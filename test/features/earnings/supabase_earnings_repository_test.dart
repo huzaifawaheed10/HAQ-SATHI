@@ -28,6 +28,7 @@ Map<String, Object?> _row(
   'case_id': id,
   'title': 'Title $id',
   'client_name': 'Client $id',
+  'case_type': 'criminal',
   'fee_amount_paisa': fee,
   'payment_status': payment,
   'paid_at': paidAt,
@@ -129,7 +130,7 @@ void main() {
       );
       expect([for (final e in entries) e.shared], [false, true, false]);
       expect(sent.first.query, {
-        'select': 'case_id,title,client_name,fee_amount_paisa,payment_status,paid_at,created_at',
+        'select': 'case_id,title,client_name,case_type,fee_amount_paisa,payment_status,paid_at,created_at',
       });
       expect(sent.last.query, {
         'select': 'case_id',

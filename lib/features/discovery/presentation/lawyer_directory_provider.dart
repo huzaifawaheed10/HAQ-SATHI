@@ -16,6 +16,22 @@ final directoryOwnerProvider = Provider<String?>(
   ),
 );
 
+/// The city a citizen without a saved one chose on Find a lawyer. It only puts
+/// that city's lawyers first and is forgotten when the app closes.
+final chosenCityProvider = NotifierProvider.family<ChosenCity, String, String>(
+  ChosenCity.new,
+);
+
+final class ChosenCity extends Notifier<String> {
+  ChosenCity(this.owner);
+  final String owner;
+
+  @override
+  String build() => '';
+
+  void choose(String city) => state = city.trim();
+}
+
 final lawyerDirectoryProvider = FutureProvider.autoDispose
     .family<DirectoryPage, ({String owner, DirectoryQuery query})>((
       ref,
@@ -37,7 +53,17 @@ final lawyerDirectoryProvider = FutureProvider.autoDispose
       if (waiting) return Completer<DirectoryPage>().future;
       return ref
           .watch(lawyerDirectoryRepositoryProvider)
-          .search(args.owner, args.query, homeCity: city);
+          .search(
+            args.owner,
+            args.query,
+            homeCity: switch (city?.trim()) {
+              null || '' => switch (ref.watch(chosenCityProvider(args.owner))) {
+                '' => null,
+                final chosen => chosen,
+              },
+              _ => city,
+            },
+          );
     }, retry: (_, _) => null);
 
 final lawyerPortfolioProvider = FutureProvider.autoDispose

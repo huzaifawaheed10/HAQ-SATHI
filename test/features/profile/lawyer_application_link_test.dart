@@ -34,7 +34,7 @@ final class _NoHistory implements CitizenHistoryRepository {
 
   @override
   Future<CitizenHistory> load(String owner) async =>
-      const CitizenHistory([], [], []);
+      const CitizenHistory([], []);
 }
 
 /// Saves the name in the profile and makes the account an applicant, as the

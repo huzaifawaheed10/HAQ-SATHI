@@ -26,6 +26,14 @@ class MainActivity : FlutterActivity() {
     private val locationPermissionRequest = 7431
     private var activityStarted = false
 
+    // The list of recent apps shows a blank card instead of the last screen,
+    // which can hold a case or a phone number. Screenshots stay possible.
+    // Android has this setting since version 13.
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "haqsathi/office_location")

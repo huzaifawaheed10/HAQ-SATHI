@@ -21,7 +21,7 @@ final class _NoHistory implements CitizenHistoryRepository {
 
   @override
   Future<CitizenHistory> load(String owner) async =>
-      const CitizenHistory([], [], []);
+      const CitizenHistory([], []);
 }
 
 void main() {
