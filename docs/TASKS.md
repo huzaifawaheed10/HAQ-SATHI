@@ -1468,6 +1468,7 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 **Part 5: phone check (2026-12-25, 00:43 to 01:18)**
 
 - **Installed:** the debug APK of `ce46eb5`, SHA-256 `3acd7a3d18ce1f5d5915a6ff80e9102e975a52a72edab6aa24dc676e4684933a`, the same on the phone.
+- **Installed after the checks,** with the fix below: the debug APK of `4aaee5d`, SHA-256 `78406153fabcc5e9f20445779d22c8c882014f90b0f7d797a57ae9bf7d2ab722`, the same on the phone. The owner's session and History were still there.
 - **A private case:** saved, one update posted and listed, and moved from Filed to Hearing. The date picker in Urdu fits; its weekday letters are English, which comes from Flutter.
 - **A shared case:** made from the accepted test request, with "Notify client" on. The question before sharing named the client. The citizen saw the case and its update in History, and "End request" was gone, because the request has a case now.
 - **Stop sharing:** the approved warning, then "Sharing was stopped…" on the lawyer's card and "Future sharing withdrawn" in the citizen's History, which keeps the case and the update.
