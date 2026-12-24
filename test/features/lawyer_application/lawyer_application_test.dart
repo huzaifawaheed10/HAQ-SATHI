@@ -20,6 +20,15 @@ class FakeApplications implements LawyerApplicationRepository {
   Completer<void>? sending;
   bool fail = false;
   int submissions = 0;
+
+  /// The name in the profile.
+  String? name;
+
+  /// What the last call carried.
+  ({String fullName, String license, String barCouncil})? sent;
+  @override
+  Future<String?> savedName(String userId) async => name;
+
   @override
   Future<LawyerApplication?> load(String userId) async {
     if (failLoad) throw Exception('private');
@@ -28,8 +37,14 @@ class FakeApplications implements LawyerApplicationRepository {
   }
 
   @override
-  Future<void> submit(String userId, String license, String barCouncil) async {
+  Future<void> submit(
+    String userId, {
+    required String fullName,
+    required String license,
+    required String barCouncil,
+  }) async {
     submissions++;
+    sent = (fullName: fullName, license: license, barCouncil: barCouncil);
     if (fail) throw Exception('private');
     await sending?.future;
   }
@@ -70,14 +85,60 @@ void main() {
     expect(validApplicationField('ا' * 121, 120), isFalse);
   });
 
+  test('a full name needs a letter, on one line, up to 120 characters', () {
+    expect(validFullName('Synthetic Applicant'), isTrue);
+    expect(validFullName('عائشہ خان'), isTrue);
+    expect(validFullName('ا' * 120), isTrue);
+    expect(validFullName('ا' * 121), isFalse);
+    expect(validFullName(''), isFalse);
+    expect(validFullName('   '), isFalse);
+    expect(validFullName('0300 0000000'), isFalse);
+    expect(validFullName('\u200b\u200e'), isFalse);
+    expect(validFullName('Synthetic\nApplicant'), isFalse);
+  });
+
+  test('the name from the profile comes with the application', () async {
+    apps.name = 'Synthetic Applicant';
+    await settle();
+    expect(ready().savedName, 'Synthetic Applicant');
+  });
+
+  test('the name goes in the same call as the licence and council', () async {
+    await settle();
+    await container
+        .read(provider.notifier)
+        .submit(
+          ready(),
+          fullName: ' Synthetic Applicant ',
+          license: ' ABC ',
+          council: ' Council ',
+        );
+    expect(apps.submissions, 1);
+    expect(apps.sent, (
+      fullName: 'Synthetic Applicant',
+      license: 'ABC',
+      barCouncil: 'Council',
+    ));
+  });
+
+  test('nothing is sent without a name', () async {
+    await settle();
+    await container
+        .read(provider.notifier)
+        .submit(ready(), fullName: ' ', license: 'ABC', council: 'Council');
+    expect(apps.submissions, 0);
+  });
+
   test('prevents duplicate submission while pending', () async {
     await settle();
     apps.sending = Completer<void>();
     final original = ready();
     final future = container
         .read(provider.notifier)
-        .submit(original, 'ABC', 'Council');
-    await container.read(provider.notifier).submit(original, 'ABC', 'Council');
+        .submit(original, fullName: 'Name', license: 'ABC', council: 'Council');
+    await container
+        .read(provider.notifier)
+        .submit(original, fullName: 'Name', license: 'ABC', council: 'Council');
     expect(ready().submitting, isTrue);
     expect(apps.submissions, 1);
     apps.sending!.complete();
@@ -92,11 +153,21 @@ void main() {
       final original = ready();
       await container
           .read(provider.notifier)
-          .submit(original, 'ABC', 'Council');
+          .submit(
+            original,
+            fullName: 'Name',
+            license: 'ABC',
+            council: 'Council',
+          );
       expect((container.read(provider) as ApplicationError).uncertain, isTrue);
       await container
           .read(provider.notifier)
-          .submit(original, 'ABC', 'Council');
+          .submit(
+            original,
+            fullName: 'Name',
+            license: 'ABC',
+            council: 'Council',
+          );
       expect(apps.submissions, 1);
     },
   );
@@ -139,7 +210,9 @@ void main() {
       barCouncil: 'Y',
     );
     await settle();
-    await container.read(provider.notifier).submit(ready(), 'ABC', 'Council');
+    await container
+        .read(provider.notifier)
+        .submit(ready(), fullName: 'Name', license: 'ABC', council: 'Council');
     expect(apps.submissions, 0);
   });
 }

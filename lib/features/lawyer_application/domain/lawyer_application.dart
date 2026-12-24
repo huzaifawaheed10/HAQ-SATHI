@@ -29,7 +29,23 @@ bool validApplicationField(String value, int maximum) {
       !trimmed.contains(RegExp(r'[\x00-\x1f]'));
 }
 
+final _letter = RegExp(r'\p{L}', unicode: true);
+
+/// The server refuses an application without a name by the same rule.
+bool validFullName(String value) =>
+    validApplicationField(value, 120) && value.contains(_letter);
+
 abstract interface class LawyerApplicationRepository {
   Future<LawyerApplication?> load(String userId);
-  Future<void> submit(String userId, String license, String barCouncil);
+
+  /// The name in the applicant's profile. Null when none is saved.
+  Future<String?> savedName(String userId);
+
+  /// Saves the name and the application together, or neither.
+  Future<void> submit(
+    String userId, {
+    required String fullName,
+    required String license,
+    required String barCouncil,
+  });
 }

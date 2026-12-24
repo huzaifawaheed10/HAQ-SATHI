@@ -167,8 +167,10 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
       SupabaseCitizenProfileRepository(c)
           .updateContacts(_user, phone: null, emergencyPhone: null),
   'the application': (c) => SupabaseLawyerApplicationRepository(c).load(_user),
-  'sending the application': (c) =>
-      SupabaseLawyerApplicationRepository(c).submit(_user, 'L-1', 'Council'),
+  'the name for the application': (c) =>
+      SupabaseLawyerApplicationRepository(c).savedName(_user),
+  'sending the application': (c) => SupabaseLawyerApplicationRepository(c)
+      .submit(_user, fullName: 'Name', license: 'L-1', barCouncil: 'Council'),
   'the lawyer profile': (c) => SupabaseLawyerProfileRepository(c).load(_user),
   'saving the lawyer profile': (c) =>
       SupabaseLawyerProfileRepository(c).updateProfile(

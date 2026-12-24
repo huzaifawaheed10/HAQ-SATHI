@@ -175,7 +175,7 @@ status and rejection reason. No document upload or administrator review is
 included in D2.
 
 The active, currently consented Citizen can open the lawyer application from
-the account screen. An explicit submit sends the license and council using
+the account screen. An explicit submit sends the full name, license and council using
 `submit_lawyer_application`. Pending applications cannot be resubmitted.
 Rejected applications display the reason and editable submitted credentials.
 After submission, account status is refreshed and application status is read
@@ -604,7 +604,7 @@ lawyer role or an application already submitted.
 
 **Registration intent decision:** the existing Auth trigger creates a citizen;
 `submit_lawyer_application` separately requires active citizen status, current
-consent, a license and a bar council. An authorized admin decides approval.
+consent, a full name, a license and a bar council. An authorized admin decides approval.
 The UI does not yet have a lawyer application screen, and no approved contract
 defines where and how a pending choice survives OAuth cancellation, app death,
 identity switching or an existing-account login. Before implementing the role

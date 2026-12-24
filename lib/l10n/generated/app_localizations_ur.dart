@@ -291,6 +291,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get adminReviewUnnamed => 'نام فراہم نہیں کیا گیا';
 
   @override
+  String get adminReviewNameMissing =>
+      'نام کے بغیر یہ درخواست منظور نہیں ہو سکتی۔ اسے وجہ کے ساتھ مسترد کریں تاکہ درخواست گزار نام شامل کر سکے۔';
+
+  @override
   String get adminReviewSubmitted => 'جمع کرائی گئی';
 
   @override
@@ -325,7 +329,18 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get applicationIntro =>
-      'منتظم کے جائزے کے لیے اپنا لائسنس نمبر اور بار کونسل جمع کرائیں۔ منظوری تک آپ شہری رہیں گے۔';
+      'منتظم کے جائزے کے لیے اپنا پورا نام، لائسنس نمبر اور بار کونسل جمع کرائیں۔ منظوری تک آپ شہری رہیں گے۔';
+
+  @override
+  String get applicationName => 'پورا نام';
+
+  @override
+  String get applicationNameNote =>
+      'جائزے کے دوران یا منظوری کے بعد آپ یہ نام تبدیل نہیں کر سکتے۔';
+
+  @override
+  String get applicationNameRequired =>
+      'اپنا پورا نام حروف میں، ایک ہی سطر پر لکھیں۔ زیادہ سے زیادہ 120 حروف۔';
 
   @override
   String get applicationLicense => 'جمع کردہ لائسنس نمبر';

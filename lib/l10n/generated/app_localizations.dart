@@ -605,6 +605,12 @@ abstract class AppLocalizations {
   /// **'Name not provided'**
   String get adminReviewUnnamed;
 
+  /// No description provided for @adminReviewNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a name this application cannot be approved. Reject it with a reason, so that the applicant can add the name.'**
+  String get adminReviewNameMissing;
+
   /// No description provided for @adminReviewSubmitted.
   ///
   /// In en, this message translates to:
@@ -656,8 +662,26 @@ abstract class AppLocalizations {
   /// No description provided for @applicationIntro.
   ///
   /// In en, this message translates to:
-  /// **'Submit your license number and bar council for administrator review. You remain a Citizen until approved.'**
+  /// **'Submit your full name, license number and bar council for administrator review. You remain a Citizen until approved.'**
   String get applicationIntro;
+
+  /// No description provided for @applicationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get applicationName;
+
+  /// No description provided for @applicationNameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change this name during review or after approval.'**
+  String get applicationNameNote;
+
+  /// No description provided for @applicationNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name in letters, on one line and with at most 120 characters.'**
+  String get applicationNameRequired;
 
   /// No description provided for @applicationLicense.
   ///

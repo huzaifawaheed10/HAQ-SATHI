@@ -6,6 +6,7 @@ import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
+import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 
 import 'profile_fakes.dart';
 
@@ -20,9 +21,11 @@ Future<void> openAccountHome(WidgetTester tester) async {
 
 /// Fakes for the landing screen a ready citizen opens first, so the app does
 /// not reach Supabase while the test is still starting.
-List<Override> landingOverrides() => [
+List<Override> landingOverrides({CitizenProfileRepository? profiles}) => [
   lawyerDirectoryRepositoryProvider.overrideWithValue(_EmptyDirectory()),
-  citizenProfileRepositoryProvider.overrideWithValue(FakeProfiles()),
+  citizenProfileRepositoryProvider.overrideWithValue(
+    profiles ?? FakeProfiles(),
+  ),
 ];
 
 final class _EmptyDirectory implements LawyerDirectoryRepository {

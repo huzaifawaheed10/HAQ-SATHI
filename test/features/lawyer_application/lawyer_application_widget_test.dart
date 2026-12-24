@@ -21,7 +21,7 @@ void main() {
   late FakeApplications apps;
   setUp(() {
     auth = FakeCitizenSession();
-    apps = FakeApplications();
+    apps = FakeApplications()..name = 'Synthetic Applicant';
   });
   tearDown(() => auth.events.close());
   Future<void> start(WidgetTester tester) async {
@@ -51,8 +51,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Enter a value'), findsNWidgets(2));
     expect(apps.submissions, 0);
-    await tester.enterText(find.byType(TextFormField).at(0), 'TEST-123');
-    await tester.enterText(find.byType(TextFormField).at(1), 'Test Council');
+    await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
+    await tester.enterText(find.byType(TextFormField).at(2), 'Test Council');
     apps.fail = true;
     await tester.tap(find.text('Submit application'));
     await tester.pumpAndSettle();
@@ -61,6 +61,60 @@ void main() {
     expect(find.textContaining('private'), findsNothing);
     expect(find.text('Submit application'), findsNothing);
     expect(find.text('Sign out'), findsOneWidget);
+  });
+
+  testWidgets('the name comes from the profile and is sent with the rest', (
+    tester,
+  ) async {
+    await start(tester);
+    const note = 'You cannot change this name during review or after approval.';
+    final name = find.widgetWithText(TextFormField, 'Synthetic Applicant');
+    expect(name, findsOneWidget);
+    expect(
+      find.descendant(of: name, matching: find.text('Full name')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: name, matching: find.text(note)),
+      findsOneWidget,
+    );
+    await tester.enterText(name, 'Synthetic Corrected');
+    await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
+    await tester.enterText(find.byType(TextFormField).at(2), 'Test Council');
+    await tester.ensureVisible(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    expect(apps.sent, (
+      fullName: 'Synthetic Corrected',
+      license: 'TEST-123',
+      barCouncil: 'Test Council',
+    ));
+  });
+
+  testWidgets('without a name nothing is sent, and the field says why', (
+    tester,
+  ) async {
+    apps.name = null;
+    await start(tester);
+    await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
+    await tester.enterText(find.byType(TextFormField).at(2), 'Test Council');
+    await tester.ensureVisible(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Enter your full name'), findsOneWidget);
+    expect(apps.submissions, 0);
+    // An unconfirmed submission keeps the typed name.
+    await tester.enterText(find.byType(TextFormField).at(0), 'Typed Name');
+    apps.fail = true;
+    await tester.ensureVisible(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit application'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'Typed Name'), findsOneWidget);
   });
 
   testWidgets(
@@ -75,6 +129,7 @@ void main() {
       });
       await start(tester);
       await tester.ensureVisible(find.text('Submit application'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Submit application'));
       await tester.pumpAndSettle();
       const english = 'Enter a value on one line within the allowed length.';
@@ -91,7 +146,7 @@ void main() {
           isFalse,
         );
       }
-      await tester.enterText(find.byType(TextFormField).first, 'TEST-123');
+      await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
       await tester.pumpAndSettle();
       expect(find.text(english), findsOneWidget);
       await tester.tap(find.text('اردو'));
@@ -136,14 +191,15 @@ void main() {
     expect(find.text('Check license'), findsOneWidget);
     expect(
       tester
-          .widget<TextFormField>(find.byType(TextFormField).first)
+          .widget<TextFormField>(find.byType(TextFormField).at(1))
           .controller!
           .text,
       'OLD',
     );
-    await tester.enterText(find.byType(TextFormField).first, 'CORRECTED');
+    await tester.enterText(find.byType(TextFormField).at(1), 'CORRECTED');
     apps.fail = true;
     await tester.ensureVisible(find.text('Resubmit application'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Resubmit application'));
     await tester.pumpAndSettle();
     expect(apps.submissions, 1);
@@ -168,7 +224,7 @@ void main() {
     await start(tester);
     expect(find.textContaining('pending administrator review'), findsOneWidget);
     expect(find.text('Current account: Citizen'), findsOneWidget);
-    expect(find.textContaining('Submit your license number'), findsNothing);
+    expect(find.textContaining('Submit your full name'), findsNothing);
     expect(find.byType(TextFormField), findsNothing);
     expect(apps.submissions, 0);
   });
@@ -221,8 +277,8 @@ void main() {
 
   testWidgets('an unconfirmed submission keeps what was typed', (tester) async {
     await start(tester);
-    await tester.enterText(find.byType(TextFormField).at(0), 'TEST-123');
-    await tester.enterText(find.byType(TextFormField).at(1), 'Test Council');
+    await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
+    await tester.enterText(find.byType(TextFormField).at(2), 'Test Council');
     apps.fail = true;
     await tester.tap(find.text('Submit application'));
     await tester.pumpAndSettle();
@@ -243,8 +299,8 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    await tester.enterText(find.byType(TextFormField).at(0), 'TEST-123');
-    await tester.enterText(find.byType(TextFormField).at(1), 'Test Council');
+    await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
+    await tester.enterText(find.byType(TextFormField).at(2), 'Test Council');
     // The server took it, and then the connection was lost.
     apps.current = const LawyerApplication(
       status: ApplicationStatus.pending,
@@ -291,15 +347,15 @@ void main() {
       await tester.tap(find.text('Lawyer application'));
       await tester.pumpAndSettle();
     }
-    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.byType(TextFormField), findsNWidgets(3));
   });
 
   testWidgets('successful explicit submission refreshes server status', (
     tester,
   ) async {
     await start(tester);
-    await tester.enterText(find.byType(TextFormField).at(0), 'TEST-123');
-    await tester.enterText(find.byType(TextFormField).at(1), 'Test Council');
+    await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
+    await tester.enterText(find.byType(TextFormField).at(2), 'Test Council');
     auth.status = const AccountStatus(
       role: AccountRole.citizen,
       isActive: true,

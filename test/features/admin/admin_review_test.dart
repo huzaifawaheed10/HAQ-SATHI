@@ -14,8 +14,9 @@ import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
 
 class FakeReview implements AdminReviewRepository {
-  final item = PendingApplication(
+  PendingApplication item = PendingApplication(
     id: 'applicant',
+    name: 'Synthetic Applicant',
     license: 'ABC',
     council: 'Council',
     city: 'Synthetic City',

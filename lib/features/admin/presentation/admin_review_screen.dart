@@ -11,6 +11,7 @@ import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
+import '../../lawyer_application/domain/lawyer_application.dart';
 import '../domain/admin_review.dart';
 import 'admin_review_controller.dart';
 
@@ -82,8 +83,12 @@ class AdminReviewScreen extends ConsumerWidget {
                   ),
                   const HaqNotConnectedNote(),
                   const SizedBox(height: 12),
+                  if (!validFullName(item.name ?? '')) ...[
+                    Text(text.adminReviewNameMissing),
+                    const SizedBox(height: 8),
+                  ],
                   FilledButton(
-                    onPressed: state.busy
+                    onPressed: state.busy || !validFullName(item.name ?? '')
                         ? null
                         : () => _approve(context, ref, state, item),
                     child: Text(text.adminReviewApprove),

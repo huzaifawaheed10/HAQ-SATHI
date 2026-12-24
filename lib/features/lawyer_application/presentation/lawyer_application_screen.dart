@@ -11,7 +11,7 @@ import 'lawyer_application_controller.dart';
 import 'lawyer_application_status_screen.dart';
 
 /// What the applicant typed.
-typedef _Entries = ({String license, String council});
+typedef _Entries = ({String fullName, String license, String council});
 
 class LawyerApplicationScreen extends ConsumerStatefulWidget {
   const LawyerApplicationScreen({super.key});
@@ -109,6 +109,9 @@ class _ApplicationForm extends ConsumerStatefulWidget {
 class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   final form = GlobalKey<FormState>();
   bool hasValidated = false;
+  late final fullName = TextEditingController(
+    text: widget.entries?.fullName ?? widget.ready.savedName,
+  );
   late final license = TextEditingController(
     text: widget.entries?.license ?? widget.ready.application?.license,
   );
@@ -131,6 +134,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
 
   @override
   void dispose() {
+    fullName.dispose();
     license.dispose();
     council.dispose();
     super.dispose();
@@ -144,6 +148,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     final sent = widget.ready.application;
     return UnsavedEntries(
       hasEntries: () =>
+          fullName.text.trim() != (widget.ready.savedName ?? '').trim() ||
           license.text.trim() != (sent?.license ?? '') ||
           council.text.trim() != (sent?.barCouncil ?? ''),
       busy: widget.ready.submitting,
@@ -179,6 +184,25 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
               ),
               const SizedBox(height: 16),
             ],
+            TextFormField(
+              controller: fullName,
+              onChanged: (_) => hasValidated = true,
+              enabled: !widget.ready.submitting,
+              decoration: InputDecoration(
+                labelText: text.applicationName,
+                helperText: text.applicationNameNote,
+                helperMaxLines: 8,
+                border: const OutlineInputBorder(),
+                errorMaxLines: 8,
+              ),
+              validator: (value) => validFullName(value ?? '')
+                  ? null
+                  : text.applicationNameRequired,
+              autocorrect: false,
+              enableSuggestions: false,
+              enableIMEPersonalizedLearning: false,
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: license,
               onChanged: (_) => hasValidated = true,
@@ -222,12 +246,18 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                       if (!form.currentState!.validate()) return;
                       FocusScope.of(context).unfocus();
                       widget.onSend((
+                        fullName: fullName.text,
                         license: license.text,
                         council: council.text,
                       ));
                       ref
                           .read(lawyerApplicationControllerProvider.notifier)
-                          .submit(widget.ready, license.text, council.text);
+                          .submit(
+                            widget.ready,
+                            fullName: fullName.text,
+                            license: license.text,
+                            council: council.text,
+                          );
                     },
               child: Text(
                 widget.ready.submitting
