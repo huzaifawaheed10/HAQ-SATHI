@@ -40,39 +40,57 @@ jobs:
           echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
           echo "Supabase CLI $(node_modules/.bin/supabase --version 2>/dev/null)" | tee "$RUNNER_TEMP/logs/0 CLI.log"
 
-      - name: Start a database with all migrations
-        run: supabase db start 2>&1 | tee "$RUNNER_TEMP/logs/1 Start.log"
+      # Every migration that has an undo script is applied on its own, after the
+      # others, so that the schema from before it is known.
+      - name: Start a database with the other migrations
+        run: |
+          mkdir "$RUNNER_TEMP/undoable"
+          for undo in supabase/undo/*.sql; do
+            mv supabase/migrations/*_"$(basename "$undo")" "$RUNNER_TEMP/undoable"
+          done
+          supabase db start 2>&1 | tee "$RUNNER_TEMP/logs/1 Start.log"
 
-      - name: Run all tests
-        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/2 All tests.log"
-
-      # The two newest migrations have an undo script each.
-      - name: Undo phone sharing and the admin figures
+      - name: Apply the migrations that have an undo script
         run: |
           {
-            supabase db dump --schema public,app_private --file "$RUNNER_TEMP/before.sql"
-            supabase db query --file supabase/undo/phone_sharing.sql
-            supabase db query --file supabase/undo/admin_overview_counts.sql
-            supabase migration repair --status reverted 20261223193100 20261223193000
-            supabase db dump --schema public,app_private --file "$RUNNER_TEMP/undone.sql"
+            for migration in "$RUNNER_TEMP"/undoable/*.sql; do
+              supabase db dump --schema public,app_private --file "$migration.before"
+              cp "$migration" supabase/migrations
+              supabase migration up
+            done
+            supabase db dump --schema public,app_private --file "$RUNNER_TEMP/all.sql"
+          } 2>&1 | tee "$RUNNER_TEMP/logs/2 Apply.log"
+
+      - name: Run all tests
+        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/3 All tests.log"
+
+      - name: Undo them, the newest first
+        run: |
+          for migration in $(ls -r "$RUNNER_TEMP"/undoable/*.sql); do
+            name=$(basename "$migration" .sql)
+            supabase db query --file "supabase/undo/${name#*_}.sql"
+            supabase migration repair --status reverted "${name%%_*}"
+            supabase db dump --schema public,app_private --file "$migration.undone"
             # The comparison below proves nothing if a dump does not show them.
-            if cmp -s "$RUNNER_TEMP/before.sql" "$RUNNER_TEMP/undone.sql"; then
-              echo "The undo scripts did not change the schema."
+            if cmp -s "$RUNNER_TEMP/all.sql" "$migration.undone"; then
+              echo "The undo script did not change the schema: ${name#*_}"
               exit 1
             fi
-          } 2>&1 | tee "$RUNNER_TEMP/logs/3 Undo.log"
+            diff "$migration.before" "$migration.undone"
+            echo "The schema is what it was before ${name#*_}."
+          done 2>&1 | tee "$RUNNER_TEMP/logs/4 Undo.log"
 
-      - name: Apply both again
+      - name: Apply them once more
         run: |
           {
             supabase migration up
             supabase db dump --schema public,app_private --file "$RUNNER_TEMP/again.sql"
-            diff "$RUNNER_TEMP/before.sql" "$RUNNER_TEMP/again.sql"
+            diff "$RUNNER_TEMP/all.sql" "$RUNNER_TEMP/again.sql"
             echo "The schema is what it was before the undo."
-          } 2>&1 | tee "$RUNNER_TEMP/logs/4 Applied again.log"
+          } 2>&1 | tee "$RUNNER_TEMP/logs/5 Applied again.log"
 
       - name: Run all tests once more
-        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/5 All tests again.log"
+        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/6 All tests again.log"
 
       # A log can only be read after signing in to GitHub, a note by everyone.
       - name: Show the results as notes on the run page

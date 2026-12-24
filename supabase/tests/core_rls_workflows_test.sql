@@ -173,7 +173,8 @@ select throws_ok(
   'private contact writes require current consent'
 );
 select throws_ok(
-  $$select public.submit_lawyer_application('SYNTHETIC-LICENSE-101', 'SYNTHETIC BAR')$$,
+  $$select public.submit_lawyer_application(
+    'Synthetic Citizen', 'SYNTHETIC-LICENSE-101', 'SYNTHETIC BAR')$$,
   '42501',
   null,
   'restricted lawyer application requires current consent'
@@ -223,7 +224,8 @@ select throws_ok(
 -- A pending/rejected applicant remains a citizen until approval.
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000103';
 select throws_ok(
-  $$select public.submit_lawyer_application('SYNTHETIC-LICENSE-103', 'SYNTHETIC BAR')$$,
+  $$select public.submit_lawyer_application(
+    'Synthetic Lawyer One', 'SYNTHETIC-LICENSE-103', 'SYNTHETIC BAR')$$,
   '42501',
   null,
   'lawyer application requires current consent'
@@ -236,7 +238,8 @@ update public.profiles
 set display_name = 'Synthetic Lawyer One', city = 'Synthetic City'
 where user_id = '00000000-0000-0000-0000-000000000103';
 select lives_ok(
-  $$select public.submit_lawyer_application('SYNTHETIC-LICENSE-103', 'SYNTHETIC BAR')$$,
+  $$select public.submit_lawyer_application(
+    'Synthetic Lawyer One', 'SYNTHETIC-LICENSE-103', 'SYNTHETIC BAR')$$,
   'citizen may submit a lawyer application'
 );
 select is((select account_role_text from public.get_my_account_status()), 'citizen',
@@ -321,7 +324,7 @@ select is((select display_name from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'),
   'Synthetic Lawyer Corrected', 'canonical profile name synchronizes to public lawyer profile');
 select lives_ok(
-  $$select public.submit_lawyer_application(
+  $$select public.submit_lawyer_application('Synthetic Lawyer Corrected',
     'SYNTHETIC-LICENSE-103-CORRECTED', 'SYNTHETIC BAR')$$,
   'rejected applicant can correct credentials and resubmit'
 );
@@ -374,7 +377,8 @@ update public.profiles
 set display_name = 'Synthetic Lawyer Two', city = 'Synthetic City'
 where user_id = '00000000-0000-0000-0000-000000000105';
 select lives_ok(
-  $$select public.submit_lawyer_application('SYNTHETIC-LICENSE-105', 'SYNTHETIC BAR')$$,
+  $$select public.submit_lawyer_application(
+    'Synthetic Lawyer Two', 'SYNTHETIC-LICENSE-105', 'SYNTHETIC BAR')$$,
   'second independent lawyer can submit credentials'
 );
 -- Availability defaults to false and must be enabled by the applicant; admin
