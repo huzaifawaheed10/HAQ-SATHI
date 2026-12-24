@@ -319,7 +319,8 @@ class _IdentityCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(_pick(ur, 'Verified Advocate', 'تصدیق شدہ وکیل')),
-            if (profile.displayName != null) Text(profile.displayName!),
+            if (profile.displayName case final name?)
+              Text(name, style: Theme.of(context).textTheme.titleMedium),
             if (details.isNotEmpty) Text(details.join(' · ')),
           ],
         ),

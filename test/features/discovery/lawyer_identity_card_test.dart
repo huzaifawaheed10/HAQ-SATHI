@@ -100,8 +100,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      // The calling step.
-      expect(find.text('Not connected yet'), findsOneWidget);
+      expect(
+        find.text(
+          'Share documents directly with your lawyer, outside the app.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Not connected yet'), findsNothing);
       expect(find.byType(Switch), findsNothing);
     },
   );
@@ -110,7 +115,11 @@ void main() {
     await openRequest(tester, locale: const Locale('ur'));
 
     expect(find.text('آگے کیا ہوگا'), findsOneWidget);
-    expect(find.text('ابھی منسلک نہیں ہے'), findsOneWidget);
+    expect(
+      find.text('دستاویزات ایپ سے باہر براہِ راست اپنے وکیل کو دیں۔'),
+      findsOneWidget,
+    );
+    expect(find.text('ابھی منسلک نہیں ہے'), findsNothing);
     expect(find.text('خاندانی · مفت مقدمات قبول کرتے ہیں'), findsOneWidget);
   });
 

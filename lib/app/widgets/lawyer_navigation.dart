@@ -5,6 +5,23 @@ import 'package:material_ui/material_ui.dart';
 import '../router/route_access.dart';
 import 'leave_scope.dart';
 
+/// The design's bottom bar has a thin line on top of it.
+class BottomBar extends StatelessWidget {
+  const BottomBar({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(
+      border: Border(
+        top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+    ),
+    child: child,
+  );
+}
+
 /// Lawyer bottom navigation. Index 2 is Earnings.
 class LawyerNavigation extends StatelessWidget {
   const LawyerNavigation({
@@ -17,34 +34,36 @@ class LawyerNavigation extends StatelessWidget {
   final bool ur;
 
   @override
-  Widget build(BuildContext context) => NavigationBar(
-    selectedIndex: selectedIndex,
-    onDestinationSelected: (index) {
-      final path = switch (index) {
-        0 => lawyerRequestsPath,
-        1 => lawyerCasesPath,
-        2 => lawyerEarningsPath,
-        _ => lawyerProfilePath,
-      };
-      unawaited(LeaveScope.openTab(context, path));
-    },
-    destinations: [
-      NavigationDestination(
-        icon: const Icon(Icons.inbox_outlined),
-        label: ur ? 'درخواستیں' : 'Requests',
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.work_outline),
-        label: ur ? 'مقدمات' : 'Cases',
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.bar_chart),
-        label: ur ? 'آمدنی' : 'Earnings',
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.person_outline),
-        label: ur ? 'پروفائل' : 'Profile',
-      ),
-    ],
+  Widget build(BuildContext context) => BottomBar(
+    child: NavigationBar(
+      selectedIndex: selectedIndex,
+      onDestinationSelected: (index) {
+        final path = switch (index) {
+          0 => lawyerRequestsPath,
+          1 => lawyerCasesPath,
+          2 => lawyerEarningsPath,
+          _ => lawyerProfilePath,
+        };
+        unawaited(LeaveScope.openTab(context, path));
+      },
+      destinations: [
+        NavigationDestination(
+          icon: const Icon(Icons.inbox_outlined),
+          label: ur ? 'درخواستیں' : 'Requests',
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.work_outline),
+          label: ur ? 'مقدمات' : 'Cases',
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.bar_chart),
+          label: ur ? 'آمدنی' : 'Earnings',
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.person_outline),
+          label: ur ? 'پروفائل' : 'Profile',
+        ),
+      ],
+    ),
   );
 }

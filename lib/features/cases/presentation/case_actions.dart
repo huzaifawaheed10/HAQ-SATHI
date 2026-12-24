@@ -577,7 +577,7 @@ class _ConfirmActionDialogState extends State<_ConfirmActionDialog> {
         spacing: 8,
         children: [
           Text(
-            widget.caseTitle,
+            isolated(widget.caseTitle),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           for (final effect in widget.effects) Text(effect),
@@ -779,7 +779,7 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
                 _pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ'),
                 style: theme.textTheme.titleMedium,
               ),
-              Text(widget.title),
+              Text(isolated(widget.title)),
               if (widget.sharing == CaseSharing.shared)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -830,7 +830,6 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
                             'اپڈیٹ $caseUpdateMaxLength حروف کے اندر رکھیں۔',
                           )
                         : null,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
               ),
@@ -910,7 +909,7 @@ class _SavedUpdatesSheet extends ConsumerWidget {
             style: textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          Text(title),
+          Text(isolated(title)),
           const SizedBox(height: 8),
           if (state.isLoading)
             const LinearProgressIndicator()

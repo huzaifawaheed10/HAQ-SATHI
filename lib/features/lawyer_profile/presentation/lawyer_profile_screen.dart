@@ -323,11 +323,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
         controller: controller,
         enableIMEPersonalizedLearning: !isPhone,
         enabled: !ready.busy && !requestingLocation,
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-          errorMaxLines: 4,
-        ),
+        decoration: InputDecoration(labelText: label, errorMaxLines: 4),
         keyboardType: isPhone
             ? TextInputType.phone
             : number || isFee
@@ -470,7 +466,6 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                         'زبانوں کے کوڈ، کاما سے جدا کریں',
                       ),
                     ),
-                    border: const OutlineInputBorder(),
                     errorMaxLines: 4,
                   ),
                   textDirection: TextDirection.ltr,
@@ -506,7 +501,6 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                       'Courts, one per line',
                       'عدالتیں، ہر سطر میں ایک',
                     ),
-                    border: const OutlineInputBorder(),
                     errorMaxLines: 4,
                   ),
                   validator: (value) {

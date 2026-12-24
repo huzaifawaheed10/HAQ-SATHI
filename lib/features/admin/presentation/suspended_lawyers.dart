@@ -246,7 +246,6 @@ class _ReinstateDialogState extends ConsumerState<_ReinstateDialog> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: _pick(ur, 'Reason', 'وجہ'),
-                border: const OutlineInputBorder(),
               ),
             ),
             SwitchListTile(

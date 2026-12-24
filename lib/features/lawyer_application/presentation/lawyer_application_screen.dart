@@ -192,7 +192,6 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                 labelText: text.applicationName,
                 helperText: text.applicationNameNote,
                 helperMaxLines: 8,
-                border: const OutlineInputBorder(),
                 errorMaxLines: 8,
               ),
               validator: (value) => validFullName(value ?? '')
@@ -209,7 +208,6 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
               enabled: !widget.ready.submitting,
               decoration: InputDecoration(
                 labelText: text.applicationLicense,
-                border: const OutlineInputBorder(),
                 errorMaxLines: 8,
               ),
               validator: (value) => validApplicationField(value ?? '', 120)
@@ -226,7 +224,6 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
               enabled: !widget.ready.submitting,
               decoration: InputDecoration(
                 labelText: text.applicationCouncil,
-                border: const OutlineInputBorder(),
                 errorMaxLines: 8,
               ),
               validator: (value) => validApplicationField(value ?? '', 160)

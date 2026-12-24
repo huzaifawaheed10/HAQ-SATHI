@@ -15,6 +15,7 @@ Updated 2026-12-24. Items marked done are finished and committed, with the commi
 - **Two charts on Earnings: done (job 5, part 2).** "Money by month" shows the last four months, paid and due, on "All time" only. "Cases by type" counts the cases of each type with their fees.
 - **Questions asked in Ask Rights are not saved (owner decision, 2026-12-24).** "Delete question history", "Saved question" in History and the two admin figures about questions are gone. The table `question_history` stays, empty. So that part of FR-10 is not built, on purpose.
 - **Hearing reminders: done (job 5, part 4).** One reminder a day before a hearing, set on the phone. The hearing banner of FR-22 and of the design ("Reminder: Hearing in 2 hours") is not built; Cases has the "Upcoming hearings" card.
+- **Notices in the app (FR-24, medium; found in job 5).** The server writes a notice when a request is answered, cancelled or ended, when a case is shared, changed or no longer shared, and when an application is decided. No screen reads them, so people only see the change itself, in History or on Requests.
 - **Admin content and helplines (FR-39, large).** No function edits an article summary or a helpline, so the Content tab and those parts of Reports & Content say "Not connected yet".
 - **Distance sorting: replaced by city-first sorting (owner decision, 2026-12-23), done (see "Night job" below).** No GPS, no location permission and no distances. The distance filter of FR-31 and the city-centre fallback of FR-33 are therefore not built. The "City location preview" in the filter sheet stays without effect; the filter itself uses the city list of job 5.
 - **Admin KPIs: done on the dev project (2026-12-24).** The app side is committed as `44f7484`. Six figures on Admin Overview (open reports, verified lawyers, verified lawyers by city, questions asked, questions this week, requests by status) come from `admin_get_overview_counts`, migration `20261223193000`, tested on GitHub and applied to the dev project (see "Database job 2" below). On the phone they show in English and in Urdu, and they match the counts taken straight from the tables. The two figures about questions are gone again, because questions are not saved. "Most searched articles" is now "Most opened articles, last 30 days" (see "Job 5" below).
@@ -51,6 +52,8 @@ Updated 2026-12-24. Items marked done are finished and committed, with the commi
 - **"Changes saved." could be out of sight on the lawyer's profile: done, committed as `490fe7f`.** The message stood at the very end of the page, and the card at the top could grow and push it off the screen. It now stands under the save button, the page scrolls to it, and a screen reader says it. Tests on a phone-sized screen failed before the fix. Not checked on the phone yet.
 - **An accepted request's card for screen readers: done, committed as `490fe7f`.** The phone number line was read before the request itself. Now the parts are read in the order of the screen, on the lawyer's and on the citizen's card. Tests on both screens failed before the fix. Not yet tried with TalkBack.
 - **Draft legal content in every build: release blocker, not started.** `assets/content/articles_draft_UNREVIEWED.json` is bundled in every build, against AGENTS.md's rule that only approved legal content is bundled. The app reads it in debug builds only, but the file is inside every APK. It must be removed or gated before release.
+- **A cancelled or ended request is missing on the lawyer's Requests (small; found in job 5).** The three lists are New, Accepted and Declined, so it disappears from the lawyer's screen. The citizen still sees it in History as "Cancelled". The owner decides where it belongs.
+- **A lawyer can be reported only once from one phone (small; found in job 5).** The app remembers a sent report and keeps the form locked, also after the administrator has closed that report. The owner decides.
 
 ### Check (still open)
 
@@ -1439,8 +1442,8 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 
 **Part 3: end a request, suspensions, the lawyer list, article counts**
 
-- **Server (migration `20261224213000`),** applied to the dev project on 2026-12-24 after [run 4](https://github.com/huzaifawaheed10/HAQ-SATHI/actions/runs/51619945609) passed: all database tests, the undo script and a second apply. Before and after were compared: 4 new functions, 3 changed, 1 new table, and 4 tables closed to guests. Nothing else changed. To undo it: `supabase/undo/end_request_and_counts.sql`, a hosted write that needs the owner's approval.
-- **End request:** on an accepted request without a case, both people see "End request", which asks first. The request becomes "Cancelled", phone sharing goes off, and the other person gets a notification. It works without a current consent, as switching sharing off does.
+- **Server (migration `20261224213000`),** applied to the dev project on 2026-12-24 after [run 4](https://github.com/huzaifawaheed10/HAQ-SATHI/actions/runs/51619945609) passed: all database tests, the undo script and a second apply. Before and after were compared: 4 new functions, 3 changed and 1 closed to guests, 1 new table, and 4 tables closed to guests. Nothing else changed. To undo it: `supabase/undo/end_request_and_counts.sql`, a hosted write that needs the owner's approval.
+- **End request:** on an accepted request without a case, both people see "End request", which asks first. The request becomes "Cancelled", phone sharing goes off, and the server writes a notice for the other person, which no screen shows yet (see "Notices in the app" above). It works without a current consent, as switching sharing off does.
 - **Suspension:** it switches phone sharing off on all of the lawyer's requests, on both sides. Lifting it does not switch it on again, and nobody can share while it lasts.
 - **The lawyer list and profiles** can only be read by people who are signed in. The app already asked for that; now the server does too.
 - **Article counts:** opening an article in Ask Rights adds one to the count of that article and day. No account, question or time is stored. At most 200 a day are counted for each article: a limit for each person would need a list of who opened what. Admin Overview shows the ten most opened of the last 30 days, and only those with five or more. The privacy sentence is on Profile & Settings.
@@ -1461,6 +1464,17 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **New packages, approved by the owner:** `flutter_local_notifications` 23.2.0, and `timezone` 0.11.2, which it needs for the time. No other package changed. The app is now compiled against Android 17 (SDK 37), because the package asks for it. The Android versions it runs on did not change.
 - **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,298 passed, 1 skipped (the development pin check), 0 failed.
 - **Unreviewed Urdu (my translations), all in `docs/review/urdu_review.csv`:** 42 new texts, on Cases, New Case, Requests, the licence review and the Suspend question.
+
+**Part 6: the look of the design**
+
+- **White cards:** cards, sheets, dialogs, menus and the bottom bar are white with the design's thin line, and #15221C in dark mode. They had a light green tint. The bottom bar has the design's line on top and reaches the end of the screen.
+- **Heading font:** the titles of screens, parts and cards are in Plus Jakarta Sans, bold. All of it comes from the theme, so a new screen gets it by itself.
+- **Boxed fields:** every field is a box with round corners. Send Request and Report Lawyer had underlined ones.
+- **Left as they are,** because they were not part of the decision: round buttons, the heading pills, the colour of the Emergency tab.
+- **Found by the design tests, and fixed:** in Urdu, a case title that starts with a number was drawn in the wrong order in the update sheet and in the questions about a case, and a chosen hearing time was drawn as "PM 10:48".
+- **Send Request, step 3** said that calling the lawyer is not connected yet. That was no longer true. It has the sentence of Request Sent now.
+- **Design tests:** the checks of the approve and the reject question had stopped opening them. They fail now if their question does not open. New: "Reinstate", "End request", "Stop sharing", the question before a case is shared, an update for the client, and the rule that every field is a box. All frames run in English and Urdu, light and dark, at two text sizes.
+- **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,341 passed, 1 skipped (the development pin check), 0 failed.
 
 ### 2026-12-24 Job 4: the name on the lawyer application, and two small faults (committed as `e44cfa1`, `5de8640` and `490fe7f`)
 

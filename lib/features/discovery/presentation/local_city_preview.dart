@@ -88,10 +88,7 @@ class _LocalCityPreviewState extends ConsumerState<LocalCityPreview> {
         TextField(
           controller: name,
           maxLength: 120,
-          decoration: InputDecoration(
-            label: FieldLabel(text.localCityInput),
-            border: const OutlineInputBorder(),
-          ),
+          decoration: InputDecoration(label: FieldLabel(text.localCityInput)),
           onChanged: (_) {
             generation++;
             setState(() {
