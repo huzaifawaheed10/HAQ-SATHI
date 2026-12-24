@@ -1,6 +1,17 @@
-import '../core/config/supabase_config.dart';
+import 'dart:io';
 
-enum BootstrapFailure { missingConfig, project, publishableKey, initialization }
+import 'package:flutter/foundation.dart';
+
+import '../core/config/supabase_config.dart';
+import '../core/network/request_limit.dart';
+
+enum BootstrapFailure {
+  missingConfig,
+  project,
+  publishableKey,
+  initialization,
+  unsupportedBuild,
+}
 
 /// Validates before initialization and does not propagate SDK error details.
 Future<BootstrapFailure?> initializeAppSupabase({
@@ -8,7 +19,9 @@ Future<BootstrapFailure?> initializeAppSupabase({
   required String publishableKey,
   required Future<void> Function(SupabaseConfig config) initialize,
   SupabaseConfigValidator validator = const SupabaseConfigValidator(),
+  bool developmentBuild = kDebugMode,
 }) async {
+  if (!developmentBuild) return BootstrapFailure.unsupportedBuild;
   final SupabaseConfig config;
   try {
     config = validator.validate(url: url, publishableKey: publishableKey);
@@ -20,6 +33,8 @@ Future<BootstrapFailure?> initializeAppSupabase({
     };
   }
 
+  // Before the SDK makes its HTTP client.
+  HttpOverrides.global = ConnectionLimit();
   try {
     await initialize(config);
     return null;

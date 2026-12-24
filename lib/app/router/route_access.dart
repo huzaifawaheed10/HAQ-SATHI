@@ -1,0 +1,285 @@
+import '../../features/account/domain/account_status.dart';
+import '../../features/account/presentation/account_resolution_controller.dart';
+import '../../features/auth/presentation/authentication_state.dart';
+
+enum RouteRequirement { public, citizen, lawyer, admin }
+
+// The text for this version is approved for development testing only.
+const reviewedDevelopmentConsentVersion = 'privacy-safety-v1';
+const citizenProfilePath = '/citizen/profile';
+const citizenHistoryPath = '/citizen/history';
+const lawyerProfilePath = '/lawyer/profile';
+const lawyerRequestsPath = '/lawyer/requests';
+const lawyerCasesPath = '/lawyer/cases';
+const lawyerApplicationPath = '/citizen/lawyer-application';
+const lawyerApplicationStatusPath = '/citizen/lawyer-application/status';
+const lawyerDirectoryPath = '/citizen/lawyers';
+const adminReviewPath = '/admin/lawyer-applications';
+const citizenRightsPath = '/citizen/rights';
+const citizenEmergencyPath = '/citizen/emergency';
+const citizenRequestSentPath = '/citizen/request-sent';
+const lawyerEarningsPath = '/lawyer/earnings';
+const lawyerNewCasePath = '/lawyer/cases/new';
+const adminOverviewPath = '/admin/overview';
+const adminReportsPath = '/admin/reports';
+
+/// Gate for the feature screens added after the first routing slice. Each one
+/// reuses the same owner check as its existing peers.
+bool featureRouteAllowed(
+  String path,
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  if (path == citizenRightsPath ||
+      path == citizenEmergencyPath ||
+      path == citizenRequestSentPath) {
+    return citizenProfileOwner(resolution, auth) != null;
+  }
+  if (path == lawyerEarningsPath || path == lawyerNewCasePath) {
+    return lawyerProfileOwner(resolution, auth) != null;
+  }
+  if (path == adminOverviewPath || path == adminReportsPath) {
+    return adminReviewOwner(resolution, auth) != null;
+  }
+  return false;
+}
+
+String? adminReviewOwner(
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  if (resolution is! AccountReady ||
+      auth is! AuthenticationAuthenticated ||
+      auth.identity.userId != resolution.userId ||
+      resolution.userId.isEmpty ||
+      auth.attempt != null ||
+      routeAccessRedirect(
+            adminReviewPath,
+            RouteRequirement.admin,
+            resolution,
+          ) !=
+          null) {
+    return null;
+  }
+  return resolution.userId;
+}
+
+bool hasReviewedCurrentConsent(AccountStatus account) =>
+    account.hasCurrentConsent &&
+    account.requiredConsentVersion == reviewedDevelopmentConsentVersion;
+
+/// Client-side routing gate; database authorization remains authoritative.
+String? lawyerProfileOwner(
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  if (resolution is! AccountReady ||
+      auth is! AuthenticationAuthenticated ||
+      auth.identity.userId != resolution.userId ||
+      resolution.userId.isEmpty ||
+      auth.attempt != null ||
+      routeAccessRedirect(
+            lawyerProfilePath,
+            RouteRequirement.lawyer,
+            resolution,
+          ) !=
+          null) {
+    return null;
+  }
+  return resolution.userId;
+}
+
+/// One gate for the route, its entry button and all profile operations.
+String? citizenProfileOwner(
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  if (resolution is! AccountReady ||
+      auth is! AuthenticationAuthenticated ||
+      auth.identity.userId != resolution.userId ||
+      resolution.userId.isEmpty ||
+      auth.attempt != null ||
+      routeAccessRedirect(
+            citizenProfilePath,
+            RouteRequirement.citizen,
+            resolution,
+          ) !=
+          null) {
+    return null;
+  }
+  return resolution.userId;
+}
+
+/// The screen the app opens first for this account, and the only one Back
+/// closes the app from: the home tab or, before there is one, the start,
+/// consent or account screen.
+String homePath(AccountResolutionState resolution, AuthenticationState auth) =>
+    entryRedirect('/', resolution, auth) ?? '/';
+
+String? entryRedirect(
+  String path,
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  final isPortfolio =
+      path.startsWith('$lawyerDirectoryPath/') &&
+      path.split('/').length == 4 &&
+      path.split('/').last.isNotEmpty;
+  final isReport =
+      path.startsWith('$lawyerDirectoryPath/') &&
+      path.split('/').length == 5 &&
+      path.split('/')[3].isNotEmpty &&
+      path.split('/').last == 'report';
+  final isRequest =
+      path.startsWith('$lawyerDirectoryPath/') &&
+      path.split('/').length == 5 &&
+      path.split('/')[3].isNotEmpty &&
+      path.split('/').last == 'request';
+  const routes = {
+    '/',
+    '/auth',
+    '/account',
+    '/consent',
+    citizenProfilePath,
+    citizenHistoryPath,
+    lawyerProfilePath,
+    lawyerRequestsPath,
+    lawyerCasesPath,
+    lawyerApplicationPath,
+    lawyerApplicationStatusPath,
+    lawyerDirectoryPath,
+    adminReviewPath,
+    citizenRightsPath,
+    citizenEmergencyPath,
+    citizenRequestSentPath,
+    lawyerEarningsPath,
+    lawyerNewCasePath,
+    adminOverviewPath,
+    adminReportsPath,
+  };
+  if (featureRouteAllowed(path, resolution, auth)) return null;
+  if (path == adminReviewPath && adminReviewOwner(resolution, auth) != null) {
+    return null;
+  }
+  // The application and its status are for citizens only: with no
+  // application, or a pending or rejected one (the citizen gate's statuses).
+  if ((path == lawyerApplicationPath || path == lawyerApplicationStatusPath) &&
+      citizenProfileOwner(resolution, auth) != null) {
+    return null;
+  }
+  if ((path == lawyerDirectoryPath || isPortfolio || isReport || isRequest) &&
+      citizenProfileOwner(resolution, auth) != null) {
+    return null;
+  }
+  if (!routes.contains(path) && !isPortfolio && !isReport && !isRequest) {
+    return '/';
+  }
+  if ((path == citizenProfilePath || path == citizenHistoryPath) &&
+      citizenProfileOwner(resolution, auth) != null) {
+    return null;
+  }
+  if ((path == lawyerProfilePath ||
+          path == lawyerRequestsPath ||
+          path == lawyerCasesPath) &&
+      lawyerProfileOwner(resolution, auth) != null) {
+    return null;
+  }
+  if (resolution is AccountLoading) {
+    // Until the account is known, wait on the start screen. Once it is ready
+    // the rules below choose the first screen, so no one is left on Account.
+    return path == '/' ? null : '/';
+  }
+  if (resolution is AccountResolutionError &&
+      auth is! AuthenticationRecoverableFailure) {
+    return path == '/account' ? null : '/account';
+  }
+  if (resolution is AccountReady) {
+    final account = resolution.account;
+    final restricted =
+        !account.isActive ||
+        (account.role == AccountRole.lawyer &&
+            account.lawyerStatus != LawyerApplicationStatus.verified);
+    final activeSuspendedLawyer =
+        account.isActive &&
+        account.role == AccountRole.lawyer &&
+        account.lawyerStatus == LawyerApplicationStatus.suspended;
+    final consentRequired = !hasReviewedCurrentConsent(account);
+    final String destination;
+    if ((!restricted || activeSuspendedLawyer) && consentRequired) {
+      destination = '/consent';
+    } else if (restricted || _registrationPending(resolution, auth)) {
+      destination = '/account';
+    } else {
+      destination = _landingPath(resolution, auth);
+    }
+    if (path == destination) return null;
+    // A ready account is never sent to the holding page and no screen links
+    // to it. One already there is not moved; the registration choice on that
+    // page sends the user on when it is used.
+    if (path == '/account' && destination != '/consent') return null;
+    return destination;
+  }
+  if (path == '/' || path == '/auth') return null;
+  return '/auth';
+}
+
+/// A registration choice that is still waiting on the Account screen. Such an
+/// attempt is only kept for the signed-in user it was bound to, and only while
+/// it is valid.
+bool _registrationPending(AccountReady resolution, AuthenticationState auth) {
+  if (auth is! AuthenticationAuthenticated) return false;
+  final attempt = auth.attempt;
+  return attempt != null &&
+      !attempt.abandoned &&
+      attempt.userId == resolution.userId &&
+      attempt.validAt(DateTime.now());
+}
+
+/// The first screen for a ready, consented, unrestricted account. Each landing
+/// must pass the same owner gate as its route; anything else stays on Account.
+String _landingPath(AccountReady resolution, AuthenticationState auth) {
+  if (citizenProfileOwner(resolution, auth) != null) {
+    // An applicant keeps the Citizen role; while the application is pending
+    // or rejected, its status is their home. Without one: Find a lawyer.
+    return switch (resolution.account.lawyerStatus) {
+      LawyerApplicationStatus.pending ||
+      LawyerApplicationStatus.rejected => lawyerApplicationStatusPath,
+      _ => lawyerDirectoryPath,
+    };
+  }
+  if (lawyerProfileOwner(resolution, auth) != null) {
+    return lawyerRequestsPath;
+  }
+  if (adminReviewOwner(resolution, auth) != null) {
+    return adminOverviewPath;
+  }
+  return '/account';
+}
+
+/// RLS and server RPCs remain the security boundary.
+String? routeAccessRedirect(
+  String path,
+  RouteRequirement requirement,
+  AccountResolutionState resolution,
+) {
+  if (requirement == RouteRequirement.public) return null;
+  if (path == '/') throw StateError('The fallback route must remain public');
+  if (resolution is! AccountReady) return '/';
+  final account = resolution.account;
+  final allowed =
+      account.isActive &&
+      hasReviewedCurrentConsent(account) &&
+      switch (requirement) {
+        RouteRequirement.public => true,
+        RouteRequirement.citizen =>
+          account.role == AccountRole.citizen &&
+              (account.lawyerStatus == null ||
+                  account.lawyerStatus == LawyerApplicationStatus.pending ||
+                  account.lawyerStatus == LawyerApplicationStatus.rejected),
+        RouteRequirement.lawyer =>
+          account.role == AccountRole.lawyer &&
+              account.lawyerStatus == LawyerApplicationStatus.verified,
+        RouteRequirement.admin => account.role == AccountRole.admin,
+      };
+  return allowed ? null : '/';
+}

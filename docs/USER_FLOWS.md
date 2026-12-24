@@ -13,13 +13,13 @@ Functional reference for the 25 frames in design/haqsathi_design_reference_final
 | 07 Ask Rights | /citizen/rights | Type or speak, match articles, browse, expand exact text, listen, history | 6–11 |
 | 08 Emergency Guide | /citizen/emergency | Reviewed checklist, contact input/fallback, confirmed SMS and dialer | 12–14 |
 | 09 Find Lawyers | /citizen/lawyers/results | Verified available list, city/local distance, profile, request, report | 15–19 |
-| 10 History & Case | /citizen/history | Saved questions, requests, shared case updates, accepted contacts, external share | 10,17,18,21,24,34 |
+| 10 History & Case | /citizen/history | Requests, shared case updates, accepted contacts, external share | 10,17,18,21,24,34 |
 | 11 Admin Overview | /admin/overview | Real count-only dashboard, tabs for lawyers/reports/content | 37 |
 | 12 License Review | /admin/lawyers/:id | Queue, checklist, evidence if approved, approve/reject with reason | 27,28,38 |
 | 13 Reports & Audit | /admin/reports and /admin/content | Resolve reports, suspend, edit reviewed content/helplines, audit | 29,39,40 |
 | 14 Discover Lawyers | /citizen/lawyers | Search, categories, nearby, top lawyers without fabricated ratings | 15,30 |
 | 15 Filter Lawyers | filter modal | Experience, fee, distance, category, language, pro bono, availability; rating hidden | 31 |
-| 16 Profile & Settings | /citizen/profile | Profile edit, language, theme, text size, delete history, logout | 3,5,35 |
+| 16 Profile & Settings | /citizen/profile | Profile edit, language, theme, text size, logout | 3,5,35 |
 | 17 Lawyer Portfolio | /citizen/lawyers/:id | Verified public profile, office directions, request/report, no phone before acceptance | 32,33 |
 | 18 Send Request | /citizen/lawyers/:id/request | Purpose, description, optional articles, phone consent, submit once | 16 |
 | 19 New Case | /lawyer/cases/new | Case details, optional accepted client, notes, fee, hearing/reminder, optional voice | 20–24 |
@@ -31,7 +31,7 @@ Functional reference for the 25 frames in design/haqsathi_design_reference_final
 | 25 Request Sent | request success state | Only after committed response; view History/back to lawyers | 36 |
 
 ## End-to-end paths
-- Auth: restore session -> trusted role/status -> current-version consent if missing or outdated -> appropriate shell. A consent version change requires renewed acceptance before consent-gated actions. Pending/rejected lawyers see status and resubmit; no self-approval. Suspended users get a clear restricted state. Logout clears private data. Provider cancel/error returns to auth. Confirm whether rights/emergency remain available before login.
+- Auth: Google or Facebook sign-in may create a Citizen account for a person without an existing account. Restore session -> trusted role/status -> current-version consent if missing or outdated -> appropriate shell. Existing roles and application status take precedence; registration interest never assigns a role or submits an application. A consent version change requires renewed acceptance before consent-gated actions. Pending/rejected lawyers see status and resubmit; no self-approval. Suspended users get a clear restricted state. Logout clears private data. Provider cancel/error returns to auth. Confirm whether rights/emergency remain available before login.
 - Citizen rights: enter text or permission-gated speech -> editable transcript -> match reviewed local articles -> result cards -> exact source + audio -> save/reopen/delete history. No match: browse articles or seek lawyer; no fabricated answer. Optional AI separately approved; never send situation text.
 - Emergency: open from Rights banner/tab -> reviewed steps -> saved contact or manually enter -> optionally get current location in memory -> preview SMS and recipient -> OS composer; user sends. If denied, compose without location; no success claim for delivery. Verified helpline opens dialer. No automatic transmission.
 - Discovery: Lawyers tab -> Discover -> category/search/filter -> Nearby results -> Portfolio -> request. Only listed, verified, active and currently consented lawyers appear; requests require availability. City works without GPS; distance filtering is unavailable without an allowed location; preserve filters on back. No emergency required.

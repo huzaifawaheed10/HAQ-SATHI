@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(212);
+select plan(214);
 
 -- Synthetic fixtures only. The transaction is rolled back at the end.
 insert into auth.users (
@@ -68,8 +68,8 @@ select is(
    join pg_namespace as schema on schema.oid = relation.relnamespace
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')),
-  22,
-  'the expected 22 public and private application tables exist'
+  23,
+  'the expected 23 public and private application tables exist'
 );
 select is(
   (select count(*)::integer from pg_class as relation
@@ -77,8 +77,8 @@ select is(
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')
      and relation.relrowsecurity),
-  22,
-  'RLS is enabled on all 22 public and private application tables'
+  23,
+  'RLS is enabled on all 23 public and private application tables'
 );
 select is(
   (select count(*)::integer
@@ -173,7 +173,8 @@ select throws_ok(
   'private contact writes require current consent'
 );
 select throws_ok(
-  $$select public.submit_lawyer_application('SYNTHETIC-LICENSE-101', 'SYNTHETIC BAR')$$,
+  $$select public.submit_lawyer_application(
+    'Synthetic Citizen', 'SYNTHETIC-LICENSE-101', 'SYNTHETIC BAR')$$,
   '42501',
   null,
   'restricted lawyer application requires current consent'
@@ -223,7 +224,8 @@ select throws_ok(
 -- A pending/rejected applicant remains a citizen until approval.
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000103';
 select throws_ok(
-  $$select public.submit_lawyer_application('SYNTHETIC-LICENSE-103', 'SYNTHETIC BAR')$$,
+  $$select public.submit_lawyer_application(
+    'Synthetic Lawyer One', 'SYNTHETIC-LICENSE-103', 'SYNTHETIC BAR')$$,
   '42501',
   null,
   'lawyer application requires current consent'
@@ -236,7 +238,8 @@ update public.profiles
 set display_name = 'Synthetic Lawyer One', city = 'Synthetic City'
 where user_id = '00000000-0000-0000-0000-000000000103';
 select lives_ok(
-  $$select public.submit_lawyer_application('SYNTHETIC-LICENSE-103', 'SYNTHETIC BAR')$$,
+  $$select public.submit_lawyer_application(
+    'Synthetic Lawyer One', 'SYNTHETIC-LICENSE-103', 'SYNTHETIC BAR')$$,
   'citizen may submit a lawyer application'
 );
 select is((select account_role_text from public.get_my_account_status()), 'citizen',
@@ -321,7 +324,7 @@ select is((select display_name from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'),
   'Synthetic Lawyer Corrected', 'canonical profile name synchronizes to public lawyer profile');
 select lives_ok(
-  $$select public.submit_lawyer_application(
+  $$select public.submit_lawyer_application('Synthetic Lawyer Corrected',
     'SYNTHETIC-LICENSE-103-CORRECTED', 'SYNTHETIC BAR')$$,
   'rejected applicant can correct credentials and resubmit'
 );
@@ -374,7 +377,8 @@ update public.profiles
 set display_name = 'Synthetic Lawyer Two', city = 'Synthetic City'
 where user_id = '00000000-0000-0000-0000-000000000105';
 select lives_ok(
-  $$select public.submit_lawyer_application('SYNTHETIC-LICENSE-105', 'SYNTHETIC BAR')$$,
+  $$select public.submit_lawyer_application(
+    'Synthetic Lawyer Two', 'SYNTHETIC-LICENSE-105', 'SYNTHETIC BAR')$$,
   'second independent lawyer can submit credentials'
 );
 -- Availability defaults to false and must be enabled by the applicant; admin
@@ -396,11 +400,15 @@ select lives_ok(
   'administrator approves the independent second lawyer account'
 );
 
-set local role anon;
-set local request.jwt.claim.sub = '';
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000102';
 select is((select count(*)::integer from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'), 1,
-  'listed verified active lawyer is visible in the public directory');
+  'listed verified active lawyer is visible in the directory');
+set local role anon;
+set local request.jwt.claim.sub = '';
+select throws_ok(
+  $$select count(*) from public.lawyer_public_profiles$$,
+  '42501', null, 'the directory is closed to anonymous visitors');
 select is((select count(*)::integer from public.article_versions where article_no = '8B'), 1,
   'anonymous visitor sees published reviewed content');
 select is((select count(*)::integer from public.article_versions where article_no = '8A'), 0,
@@ -424,11 +432,11 @@ select throws_ok(
 reset role;
 delete from public.consent_acceptances
 where user_id = '00000000-0000-0000-0000-000000000103';
-set local role anon;
-set local request.jwt.claim.sub = '';
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000102';
 select is((select count(*)::integer from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'), 0,
-  'verified lawyer without current consent is hidden from public discovery');
+  'verified lawyer without current consent is hidden from the directory');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000101';
 select throws_ok(
@@ -498,7 +506,7 @@ begin
     '00000000-0000-0000-0000-000000000103',
     'consultation',
     'Synthetic request description for isolated testing.',
-    true,
+    false,
     '00000000-0000-0000-0000-000000000201',
     array['8', '10']
   )::text, true);
@@ -508,7 +516,7 @@ select is(public.submit_consultation_request(
   '00000000-0000-0000-0000-000000000103',
   'consultation',
   'Synthetic request description for isolated testing.',
-  true,
+  false,
   '00000000-0000-0000-0000-000000000201',
   array['10', '8', '8']
 )::text, current_setting('haqsathi_test.request_id'),
@@ -516,7 +524,7 @@ select is(public.submit_consultation_request(
 select throws_ok(
   $$select public.submit_consultation_request(
     '00000000-0000-0000-0000-000000000103', 'consultation',
-    'Different payload', true, '00000000-0000-0000-0000-000000000201', array['8', '10'])$$,
+    'Different payload', false, '00000000-0000-0000-0000-000000000201', array['8', '10'])$$,
   '22023',
   null,
   'idempotency key cannot be reused for different request data'
@@ -617,6 +625,13 @@ select throws_ok(
   null,
   'a consultation decision cannot be replayed'
 );
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000101';
+select lives_ok(
+  $$select public.start_my_phone_sharing(
+    current_setting('haqsathi_test.request_id')::uuid)$$,
+  'citizen explicitly consents to phone sharing after acceptance'
+);
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000103';
 select is((select count(*)::integer from public.get_accepted_contact(
   current_setting('haqsathi_test.request_id')::uuid)), 1,
   'lawyer sees the citizen phone after acceptance and citizen consent');
@@ -986,11 +1001,11 @@ $$;
 reset role;
 update app_private.account_roles set is_active = false
 where user_id = '00000000-0000-0000-0000-000000000103';
-set local role anon;
-set local request.jwt.claim.sub = '';
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000102';
 select is((select count(*)::integer from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'), 0,
-  'inactive verified lawyer disappears from the public directory');
+  'inactive verified lawyer disappears from the directory');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000103';
 select throws_ok(
@@ -1146,11 +1161,11 @@ select isnt((select event_id::text from public.admin_get_audit_events(
   current_setting('haqsathi_test.audit_id'),
   'audit keyset page does not repeat the prior event');
 
-set local role anon;
-set local request.jwt.claim.sub = '';
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000102';
 select is((select count(*)::integer from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'), 0,
-  'suspended lawyer disappears from public discovery');
+  'suspended lawyer disappears from the directory');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000101';
 select throws_ok(

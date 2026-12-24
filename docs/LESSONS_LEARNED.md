@@ -41,7 +41,7 @@ A Flutter project built in small zip "milestones" delivered by Claude: Milestone
 ## 6. Content and legal issues
 
 - Summaries and article numbers were written from memory and are unreviewed. Only 12 of the Articles in scope exist in the draft JSON.
-- Helpline numbers in the design are unverified.
+- Helpline numbers in the design are unverified. The two in the app were checked on official pages on 2026-12-24 (`docs/review/helplines.md`).
 - The design's sample data is internally inconsistent (see PRD.md section 12).
 
 ## 7. Unverified assumptions (verify before relying on them)
@@ -115,4 +115,22 @@ The Kotlin incremental cache failure was caused by the project on `D:` and the d
 - Cleanup safeguards should verify exact generated notification and audit IDs and reviewed row contents, not only aggregate counts or recipients. Capture Auth child dependencies and preserve platform migration metadata. Lock the relevant tables before checking mutable state; a lock privilege inventory and read-only preview cannot establish that a destructive transaction will execute or commit. A client disconnect during commit requires read-only investigation rather than automatic retry.
 - On this Windows setup, direct `.ps1` execution is blocked by execution policy. A verified `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ...` invocation limits the override to that process and does not alter machine policy.
 
+- OAuth browser launch success is not a successful login; only a later SDK
+  session event establishes authentication. Dismissing a waiting state cannot
+  cancel an external browser, so later session events must still be handled.
+  Control asynchronous restoration explicitly in tests instead of assuming a
+  completed future will remain in its initializing state until the assertion.
+
 - The approved atomic synthetic cleanup completed with expected DELETE counts and a recorded COMMIT. Independently compare before/after platform migration-record fingerprints as well as application schema/privilege fingerprints; checking Auth user and application row counts alone does not establish platform metadata preservation. A successful destructive operation still needs separate read-only verification and retained evidence.
+
+# OAuth review follow-up — 17 December 2026
+
+- A callback's exact scheme and path alone do not imply a PKCE-only response.
+  Inspect the installed SDK parser and validate allowed response shapes before
+  forwarding a URI. Do not log callback URLs or token-bearing parameters.
+- Clearing a persisted OAuth choice is insufficient if a stateful widget still
+  displays the old selection. Exercise cancellation and expiry through the UI.
+- Local time-based expiry cannot physically delete data while a process is
+  stopped. Distinguish logical expiry, retained bytes and platform backup rules.
+- A development URL pin is not a release guard. Test the Android variant gate
+  and independently prevent non-debug initialization of development services.

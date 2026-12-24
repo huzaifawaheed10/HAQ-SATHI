@@ -1,0 +1,619 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
+import '../../../app/widgets/entry_header.dart';
+import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/lawyer_navigation.dart';
+import '../../../core/text/bidi_isolate.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/presentation/authentication_controller.dart';
+import '../../cases/domain/case_progress.dart';
+import '../../cases/presentation/case_actions.dart';
+import '../../phone_sharing/presentation/phone_sharing_section.dart';
+import '../data/lawyer_work_repository.dart';
+import 'lawyer_profile_controller.dart';
+
+final lawyerWorkProvider = FutureProvider.autoDispose
+    .family<List<LawyerWorkItem>, ({String owner, bool cases})>((ref, args) {
+      final owner = ref.watch(lawyerOwnerProvider);
+      if (owner != args.owner) throw StateError('Account unavailable');
+      return ref
+          .watch(lawyerWorkRepositoryProvider)
+          .load(owner!, cases: args.cases);
+    }, retry: (_, _) => null);
+
+/// Request filters. The names match the consultation_requests status values.
+enum _RequestFilter { sent, accepted, declined }
+
+String _pick(bool ur, String en, String urdu) => ur ? urdu : en;
+
+String _purposeLabel(bool ur, String raw) => switch (raw) {
+  'emergency' => _pick(ur, 'Emergency', 'ہنگامی'),
+  'legal_issue' => _pick(ur, 'Legal issue', 'قانونی مسئلہ'),
+  'consultation' => _pick(ur, 'Consultation', 'مشاورت'),
+  _ => raw,
+};
+
+String _requestStatusLabel(bool ur, String raw) => switch (raw) {
+  'sent' => _pick(ur, 'New', 'نیا'),
+  'accepted' => _pick(ur, 'Accepted', 'قبول شدہ'),
+  'declined' => _pick(ur, 'Declined', 'مسترد'),
+  'cancelled' => _pick(ur, 'Cancelled', 'منسوخ'),
+  _ => raw,
+};
+
+class LawyerWorkScreen extends ConsumerStatefulWidget {
+  const LawyerWorkScreen({super.key, required this.cases});
+  final bool cases;
+
+  @override
+  ConsumerState<LawyerWorkScreen> createState() => _LawyerWorkScreenState();
+}
+
+class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
+  _RequestFilter _filter = _RequestFilter.sent;
+
+  @override
+  Widget build(BuildContext context) {
+    final owner = ref.watch(lawyerOwnerProvider);
+    if (owner == null) return const SizedBox.shrink();
+    final ur = isUrduContext(context);
+    final provider = lawyerWorkProvider((owner: owner, cases: widget.cases));
+    final state = ref.watch(provider);
+    final items = state.value;
+    final title = _pick(
+      ur,
+      widget.cases ? 'Cases' : 'Requests',
+      widget.cases ? 'مقدمات' : 'درخواستیں',
+    );
+    // On Requests the identity card sits above the list and loads the
+    // profile, which takes longer than the list. The list waits for it, so
+    // the card never appears late and pushes the list down.
+    final identityLoading =
+        !widget.cases &&
+        ref.watch(lawyerProfileControllerProvider) is LawyerProfileLoading;
+    final waiting = state.isLoading || identityLoading;
+    final loaded = items != null && !waiting && !state.hasError;
+
+    return EntryPage(
+      title: title,
+      compactHeader: true,
+      brandedAppBar: true,
+      showBackButton: false,
+      header: EntryScreenHeader.neutral(title: title, pill: null),
+      bottomNavigationBar: LawyerNavigation(
+        selectedIndex: widget.cases ? 1 : 0,
+        ur: ur,
+      ),
+      children: [
+        if (!widget.cases) const _IdentityCard(),
+        if (waiting) const LinearProgressIndicator(),
+        if (!waiting && state.hasError) ...[
+          Text(
+            _pick(
+              ur,
+              'Unable to load. Please try again.',
+              'فہرست لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
+            ),
+          ),
+          OutlinedButton(
+            onPressed: () => ref.invalidate(provider),
+            child: Text(AppLocalizations.of(context).retry),
+          ),
+        ],
+        if (loaded)
+          if (widget.cases)
+            ..._caseSection(
+              items,
+              owner,
+              ur,
+              onChanged: () {
+                if (mounted) ref.invalidate(provider);
+              },
+            )
+          else
+            ..._requestSection(items, owner, ur),
+        if (widget.cases)
+          FilledButton(
+            // Opened over Cases, so Back returns here instead of closing the
+            // app. A saved case comes back as true and the list is reloaded.
+            onPressed: () async {
+              final saved = await context.push<bool>(lawyerNewCasePath);
+              if (saved == true && mounted) ref.invalidate(provider);
+            },
+            child: Text(_pick(ur, '+ New Case', '+ نیا مقدمہ')),
+          ),
+        TextButton(
+          onPressed: () =>
+              ref.read(authenticationControllerProvider.notifier).signOut(),
+          child: Text(_pick(ur, 'Sign out', 'سائن آؤٹ')),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _requestSection(
+    List<LawyerWorkItem> items,
+    String owner,
+    bool ur,
+  ) {
+    if (items.isEmpty) return _noRequests(ur);
+    final sent = items.where((i) => i.status == 'sent').length;
+    final accepted = items.where((i) => i.status == 'accepted').length;
+    final declined = items.where((i) => i.status == 'declined').length;
+    final shown = items.where((i) => i.status == _filter.name).toList();
+    final filterLabels = {
+      _RequestFilter.sent: _pick(ur, 'New ($sent)', 'نیا ($sent)'),
+      _RequestFilter.accepted: _pick(
+        ur,
+        'Accepted ($accepted)',
+        'قبول ($accepted)',
+      ),
+      _RequestFilter.declined: _pick(
+        ur,
+        'Declined ($declined)',
+        'مسترد ($declined)',
+      ),
+    };
+    return [
+      SegmentedButton<_RequestFilter>(
+        showSelectedIcon: false,
+        segments: [
+          for (final MapEntry(key: filter, value: label)
+              in filterLabels.entries)
+            ButtonSegment(
+              value: filter,
+              label: _SegmentLabel(label, all: filterLabels.values),
+            ),
+        ],
+        selected: {_filter},
+        onSelectionChanged: (selection) =>
+            setState(() => _filter = selection.first),
+      ),
+      const SizedBox(height: 8),
+      if (shown.isEmpty)
+        Text(
+          _pick(
+            ur,
+            'No requests in this list.',
+            'اس فہرست میں کوئی درخواست نہیں۔',
+          ),
+        ),
+      // The same 12 px gap between request cards as between case cards.
+      for (final (index, item) in shown.indexed) ...[
+        if (index > 0) const SizedBox(height: 12),
+        _RequestCard(key: ValueKey((owner, item.id)), owner: owner, item: item),
+      ],
+      const SizedBox(height: 12),
+      Text(
+        _pick(
+          ur,
+          '$sent New · $accepted Accepted · $declined Declined',
+          '$sent نئی · $accepted قبول · $declined مسترد',
+        ),
+      ),
+    ];
+  }
+
+  /// Zero requests in total: the design's empty state and a read-only
+  /// profile checklist. Each row opens the profile; nothing is written here.
+  List<Widget> _noRequests(bool ur) => [
+    HaqEmptyState(
+      icon: Icons.inbox_outlined,
+      title: _pick(ur, 'No requests yet', 'ابھی کوئی درخواست نہیں'),
+      body: _pick(
+        ur,
+        'When a citizen sends you a request, it appears here. Keep your availability on to receive them.',
+        'جب کوئی شہری آپ کو درخواست بھیجے گا تو وہ یہاں دکھائی دے گی۔ درخواستیں وصول کرنے کے لیے اپنی دستیابی آن رکھیں۔',
+      ),
+    ),
+    const SizedBox(height: 12),
+    Text(
+      _pick(ur, 'Complete my profile', 'میری پروفائل مکمل کریں'),
+      style: Theme.of(context).textTheme.titleMedium,
+    ),
+    for (final label in [
+      _pick(
+        ur,
+        'Add your office location and hours',
+        'دفتر کا مقام اور اوقات شامل کریں',
+      ),
+      _pick(
+        ur,
+        'Add practice areas and languages',
+        'مشق کے شعبے اور زبانیں شامل کریں',
+      ),
+      _pick(
+        ur,
+        'Turn on free cases if you take them',
+        'اگر آپ مفت مقدمات لیتے ہیں تو اسے آن کریں',
+      ),
+    ])
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(label),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.go(lawyerProfilePath),
+      ),
+  ];
+
+  /// Each block is followed by the 12 px gap this screen leaves below a card
+  /// (the Requests empty state), so the last gap sits above "+ New Case".
+  List<Widget> _caseSection(
+    List<LawyerWorkItem> items,
+    String owner,
+    bool ur, {
+    required VoidCallback onChanged,
+  }) => [
+    if (items.isEmpty)
+      Text(_pick(ur, 'No cases yet.', 'ابھی کوئی مقدمہ نہیں۔')),
+    for (final item in items)
+      _CaseCard(item: item, owner: owner, onChanged: onChanged),
+    _UpcomingHearings(items: items),
+    Text(
+      _pick(
+        ur,
+        'Shared-case changes are unavailable until withdrawal is supported.',
+        'شیئر شدہ مقدمے میں تبدیلی فی الحال دستیاب نہیں۔',
+      ),
+    ),
+  ].expand((block) => [block, const SizedBox(height: 12)]).toList();
+}
+
+/// Read-only identity from the lawyer's existing profile. Availability toggles are left out.
+class _IdentityCard extends ConsumerWidget {
+  const _IdentityCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(lawyerProfileControllerProvider);
+    if (state is! LawyerProfileReady) return const SizedBox.shrink();
+    final ur = isUrduContext(context);
+    final profile = state.profile;
+    final areas = [
+      for (final area in profile.chosenPracticeAreas)
+        ur ? area.urdu : area.english,
+    ];
+    final details = [
+      if (areas.isNotEmpty) areas.join(' · '),
+      if (profile.city != null) profile.city!,
+    ];
+    // A 12 px gap below the card, as between the cards on this screen. It
+    // goes with the card, so there is no extra space when the card is hidden.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: EntryCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_pick(ur, 'Verified Advocate', 'تصدیق شدہ وکیل')),
+            if (profile.displayName != null) Text(profile.displayName!),
+            if (details.isNotEmpty) Text(details.join(' · ')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _requestDate(DateTime time, bool ur) {
+  final date = DateFormat('d MMM, h:mm a').format(time.toLocal());
+  return ur ? isolated(date) : date;
+}
+
+class _RequestCard extends ConsumerStatefulWidget {
+  const _RequestCard({super.key, required this.owner, required this.item});
+  final String owner;
+  final LawyerWorkItem item;
+
+  @override
+  ConsumerState<_RequestCard> createState() => _RequestCardState();
+}
+
+class _RequestCardState extends ConsumerState<_RequestCard> {
+  bool busy = false;
+  bool uncertain = false;
+
+  Future<void> _decide(bool accept) async {
+    if (busy || uncertain) return;
+    setState(() => busy = true);
+    try {
+      await ref
+          .read(lawyerWorkRepositoryProvider)
+          .decide(widget.owner, widget.item.id, accept);
+      if (!mounted) return;
+      ref.invalidate(lawyerWorkProvider((owner: widget.owner, cases: false)));
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          uncertain = true;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final theme = Theme.of(context);
+    final item = widget.item;
+    final created = item.createdAt;
+    final meta = [
+      _requestStatusLabel(ur, item.status),
+      if (created != null) _requestDate(created, ur),
+    ].join(' · ');
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _purposeLabel(ur, item.title),
+            style: theme.textTheme.titleMedium,
+          ),
+          Text(meta),
+          if (item.body != null && item.body!.trim().isNotEmpty)
+            Text(isolatedLines(item.body!)),
+          if (item.articles.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final article in item.articles)
+                  Chip(
+                    label: Text(_pick(ur, 'Art. $article', 'آرٹیکل $article')),
+                  ),
+              ],
+            ),
+          ],
+          if (busy) const LinearProgressIndicator(),
+          if (uncertain) ...[
+            Text(
+              _pick(
+                ur,
+                'The result could not be confirmed. Reload before trying again.',
+                'نتیجے کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش سے پہلے فہرست لوڈ کریں۔',
+              ),
+            ),
+            TextButton(
+              onPressed: () => ref.invalidate(
+                lawyerWorkProvider((owner: widget.owner, cases: false)),
+              ),
+              child: Text(_pick(ur, 'Reload', 'دوبارہ لوڈ کریں')),
+            ),
+          ] else if (item.status == 'sent')
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton(
+                  onPressed: busy ? null : () => _decide(true),
+                  child: Text(_pick(ur, 'Accept', 'قبول کریں')),
+                ),
+                OutlinedButton(
+                  onPressed: busy ? null : () => _decide(false),
+                  child: Text(_pick(ur, 'Decline', 'انکار کریں')),
+                ),
+              ],
+            )
+          else if (item.status == 'accepted')
+            PhoneSharingSection(
+              userId: widget.owner,
+              requestId: item.id,
+              withLawyer: false,
+              onEnded: () => ref.invalidate(
+                lawyerWorkProvider((owner: widget.owner, cases: false)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CaseCard extends StatelessWidget {
+  const _CaseCard({
+    required this.item,
+    required this.owner,
+    required this.onChanged,
+  });
+  final LawyerWorkItem item;
+  final String owner;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final theme = Theme.of(context);
+    final stage = CaseStage.parse(item.status);
+    final stageCount = CaseStage.values.length;
+    final position = stage == null ? null : stage.index + 1;
+    final stageLabel = stage == null ? item.status : caseStageLabel(stage, ur);
+    final details = [
+      if (item.clientName case final client?) isolated(client),
+      if (item.court case final court?) isolated(court),
+    ];
+    final hearing = item.hearingAt;
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(isolated(item.title), style: theme.textTheme.titleMedium),
+          if (details.isNotEmpty) Text(details.join(' · ')),
+          if (hearing != null)
+            Text(
+              _pick(
+                ur,
+                'Hearing: ${caseDateLabel(hearing, ur)}',
+                'سماعت: ${caseDateLabel(hearing, ur)}',
+              ),
+            ),
+          Text(
+            position == null
+                ? _pick(ur, 'Stage: $stageLabel', 'مرحلہ: $stageLabel')
+                : _pick(
+                    ur,
+                    'Stage: $stageLabel ($position of $stageCount)',
+                    'مرحلہ: $stageLabel ($position از $stageCount)',
+                  ),
+          ),
+          if (position != null) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: LinearProgressIndicator(value: position / stageCount),
+            ),
+            Text(
+              _pick(
+                ur,
+                'Stage-based progress: ${(position * 100 / stageCount).round()}%',
+                'مرحلے کی بنیاد پر پیش رفت: ${(position * 100 / stageCount).round()}%',
+              ),
+            ),
+          ],
+          if (item.hasShare) Text(sharedCaseNote(ur)),
+          // A stage move on a shared case also reaches its client, so shared
+          // cases keep both actions switched off.
+          if (stage != null && !item.hasShare)
+            PrivateCaseActions(
+              lawyerId: owner,
+              caseId: item.id,
+              title: item.title,
+              stage: stage,
+              feePaisa: item.feePaisa,
+              feeStatus: item.feeStatus,
+              onChanged: onChanged,
+            )
+          else ...[
+            _NotConnectedRow(
+              label: _pick(ur, 'Move to next stage', 'اگلے مرحلے میں لے جائیں'),
+            ),
+            _NotConnectedRow(
+              label: _pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ'),
+            ),
+          ],
+          // Beside its other actions on a private case.
+          if (item.hasShare)
+            _NotConnectedRow(
+              label: _pick(ur, 'Fee and payment', 'فیس اور ادائیگی'),
+            ),
+          _NotConnectedRow(label: _pick(ur, 'Reminder', 'یاد دہانی')),
+        ],
+      ),
+    );
+  }
+}
+
+/// The hearings still to come in open cases, the soonest first. Shared cases
+/// are in it too: their dates are the lawyer's own.
+class _UpcomingHearings extends StatelessWidget {
+  const _UpcomingHearings({required this.items});
+  final List<LawyerWorkItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    final theme = Theme.of(context);
+    final now = DateTime.now();
+    final hearings = [
+      for (final item in items)
+        if (item.hearingAt case final at?
+            when at.isAfter(now) &&
+                CaseStage.parse(item.status) != CaseStage.closed)
+          (at: at, title: item.title),
+    ]..sort((a, b) => a.at.compareTo(b.at));
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Text(
+            _pick(ur, 'Upcoming hearings', 'آنے والی سماعتیں'),
+            style: theme.textTheme.titleMedium,
+          ),
+          if (hearings.isEmpty)
+            Text(
+              _pick(ur, 'No upcoming hearings.', 'کوئی آنے والی سماعت نہیں۔'),
+            ),
+          for (final hearing in hearings)
+            // The title goes below its date when both do not fit on a line.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              children: [
+                Text(
+                  caseDateLabel(hearing.at, ur),
+                  style: TextStyle(color: HaqPalette.of(context).mute),
+                ),
+                Text(
+                  isolated(hearing.title),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Keeps a segment label on one line, shrinking it to fit. Every label is laid
+/// out as wide as the widest one in [all], as on the Admin tabs, so the labels
+/// shrink by the same amount and keep one text size.
+class _SegmentLabel extends StatelessWidget {
+  const _SegmentLabel(this.text, {required this.all});
+  final String text;
+  final Iterable<String> all;
+
+  @override
+  Widget build(BuildContext context) {
+    // The style Text itself would use here, so the widths match its own.
+    var style = DefaultTextStyle.of(context).style;
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final locale = Localizations.maybeLocaleOf(context);
+    var widest = 0.0;
+    for (final label in all) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style, locale: locale),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+        locale: locale,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: widest.ceilToDouble(),
+        child: Text(
+          text,
+          softWrap: false,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+}
+
+class _NotConnectedRow extends StatelessWidget {
+  const _NotConnectedRow({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: Text(label)),
+      const HaqNotConnectedNote(),
+    ],
+  );
+}

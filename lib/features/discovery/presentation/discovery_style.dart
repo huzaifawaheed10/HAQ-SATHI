@@ -1,0 +1,122 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router/route_access.dart';
+import '../../../app/widgets/leave_scope.dart';
+import '../../../l10n/generated/app_localizations.dart';
+
+/// Destinations without implemented routes are shown disabled, never fabricated.
+class CitizenDiscoveryNavigation extends StatelessWidget {
+  const CitizenDiscoveryNavigation({super.key, this.selectedIndex = 2});
+
+  /// 0 Rights, 1 Emergency, 2 Lawyers, 3 History. Null selects no tab.
+  final int? selectedIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final bar = NavigationBar(
+      // NavigationBar needs an index in range. With no tab selected, index 0 is
+      // passed and the selected look is removed below.
+      selectedIndex: selectedIndex ?? 0,
+      onDestinationSelected: (index) {
+        final path = switch (index) {
+          0 => citizenRightsPath,
+          1 => citizenEmergencyPath,
+          2 => lawyerDirectoryPath,
+          _ => citizenHistoryPath,
+        };
+        unawaited(LeaveScope.openTab(context, path));
+      },
+      destinations: [
+        NavigationDestination(
+          icon: const Icon(Icons.chat_bubble_outline),
+          label: text.citizenNavRights,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.warning_amber_outlined),
+          label: text.citizenNavEmergency,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.balance),
+          label: text.citizenNavLawyers,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.person_outline),
+          label: text.citizenNavHistory,
+        ),
+      ],
+    );
+    if (selectedIndex != null) {
+      return SafeArea(top: false, child: bar);
+    }
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return SafeArea(
+      top: false,
+      child: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          indicatorColor: Colors.transparent,
+          iconTheme: WidgetStatePropertyAll(IconThemeData(color: muted)),
+          labelTextStyle: WidgetStatePropertyAll(
+            TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: muted),
+          ),
+        ),
+        child: bar,
+      ),
+    );
+  }
+}
+
+/// Palette from the approved discovery and portfolio frames.
+abstract final class DiscoveryStyle {
+  static Color green(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xff67c49e)
+      : const Color(0xff134e3a);
+  static Color mint(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xff1a2e25)
+      : const Color(0xffe3efe9);
+
+  static Widget initials(BuildContext context, String? name) {
+    final words = (name ?? '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty);
+    final letters = words
+        .take(2)
+        .map((word) => String.fromCharCode(word.runes.first))
+        .join();
+    return Container(
+      width: 48,
+      height: 48,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: green(context),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        letters.isEmpty ? '?' : letters,
+        style: TextStyle(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xff0c1411)
+              : Colors.white,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+
+  static Widget badge(BuildContext context, String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: mint(context),
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(color: green(context), fontWeight: FontWeight.w700),
+    ),
+  );
+}

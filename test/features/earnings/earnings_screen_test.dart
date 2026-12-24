@@ -1,0 +1,278 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/entry_header.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
+import 'package:haqsathi/features/cases/data/case_progress_repository.dart';
+import 'package:haqsathi/features/cases/domain/case_fee.dart';
+import 'package:haqsathi/features/cases/domain/case_progress.dart';
+import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
+import 'package:haqsathi/features/earnings/domain/earnings.dart';
+import 'package:haqsathi/features/earnings/presentation/earnings_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/feature_test_harness.dart';
+import '../../support/profile_fakes.dart';
+
+class FakeEarnings implements EarningsRepository {
+  Completer<EarningsSummary>? hold;
+  Object? error;
+  EarningsSummary summary_ = const EarningsSummary(entries: []);
+  final periods = <EarningsPeriod>[];
+
+  @override
+  Future<EarningsSummary> summary(
+    String lawyerId,
+    EarningsPeriod period,
+  ) async {
+    periods.add(period);
+    if (error case final failure?) throw failure;
+    return hold == null ? summary_ : hold!.future;
+  }
+}
+
+/// Only the payment is used on this screen; the case tests cover its answers.
+class _Payments implements CaseProgressRepository {
+  final paid = <(String lawyer, String id)>[];
+
+  @override
+  Future<void> markPaid(String lawyerId, String caseId) async =>
+      paid.add((lawyerId, caseId));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('Not used in tests');
+}
+
+const _received = FeeEntry(
+  caseId: 'c1',
+  title: 'Synthetic paid case',
+  clientName: 'Hamza Tariq',
+  amountPaisa: 4500000,
+  status: FeeStatus.paid,
+);
+const _owed = FeeEntry(
+  caseId: 'c2',
+  title: 'Synthetic unpaid case',
+  clientName: 'Sara Khan',
+  amountPaisa: 1200000,
+  status: FeeStatus.unpaid,
+);
+const _free = FeeEntry(
+  caseId: 'c3',
+  title: 'Synthetic free case',
+  clientName: 'Pro bono client',
+  amountPaisa: 0,
+  status: FeeStatus.free,
+);
+
+void main() {
+  late FakeCitizenSession auth;
+  late FakeEarnings repo;
+  late _Payments payments;
+
+  setUp(() {
+    auth = FakeCitizenSession();
+    repo = FakeEarnings();
+    payments = _Payments();
+  });
+  tearDown(() => auth.events.close());
+
+  Future<void> start(WidgetTester tester) => pumpFeature(
+    tester,
+    screen: const EarningsScreen(),
+    overrides: [
+      ...signedInOverrides(auth),
+      earningsRepositoryProvider.overrideWithValue(repo),
+      caseProgressRepositoryProvider.overrideWithValue(payments),
+    ],
+  );
+
+  testWidgets('loading shows progress', (tester) async {
+    repo.hold = Completer<EarningsSummary>();
+    await start(tester);
+
+    expect(find.text('Loading earnings…'), findsOneWidget);
+  });
+
+  testWidgets('a real failure offers a retry', (tester) async {
+    repo.error = StateError('network');
+    await start(tester);
+
+    expect(find.text('Earnings could not be loaded'), findsOneWidget);
+    repo.error = null;
+    await tapText(tester, 'Try again');
+
+    expect(repo.periods.length, 2);
+  });
+
+  testWidgets('no fees shows the empty state', (tester) async {
+    await start(tester);
+
+    expect(find.text('No fees yet'), findsOneWidget);
+  });
+
+  testWidgets('success shows totals, pending and paid lists', (tester) async {
+    repo.summary_ = const EarningsSummary(entries: [_received, _owed, _free]);
+    await start(tester);
+
+    expect(find.text('Money received'), findsOneWidget);
+    expect(find.text('Rs. 45,000'), findsWidgets);
+    expect(find.text('Rs. 12,000'), findsWidgets);
+    // Completed means paid or free: one paid and one free of three cases.
+    expect(find.text('2 / 3'), findsOneWidget);
+    expect(find.text(isolated('Sara Khan')), findsOneWidget);
+    expect(find.text('Free cases'), findsOneWidget);
+    // Done / pending / free bar: completed includes the free case.
+    expect(find.text('Completed 2'), findsOneWidget);
+    expect(find.text('Pending 1'), findsOneWidget);
+    expect(find.text('Free 1'), findsOneWidget);
+  });
+
+  testWidgets('Earnings uses the branded heading row without a back arrow', (
+    tester,
+  ) async {
+    await start(tester);
+
+    expect(find.byType(EntryScreenHeader), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
+  });
+
+  testWidgets('the period filter reloads for this month', (tester) async {
+    repo.summary_ = const EarningsSummary(entries: [_received]);
+    await start(tester);
+
+    await tapText(tester, 'This month');
+
+    expect(repo.periods.last, EarningsPeriod.thisMonth);
+  });
+
+  testWidgets('Mark Paid asks first, then shows what the server holds', (
+    tester,
+  ) async {
+    repo.summary_ = const EarningsSummary(entries: [_owed]);
+    await start(tester);
+
+    await tapText(tester, 'Mark Paid');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Mark this fee as paid?'), findsOneWidget);
+    expect(
+      find.text(
+        'Rs. 12,000 will be recorded as received. This cannot be undone.',
+      ),
+      findsOneWidget,
+    );
+    expect(payments.paid, isEmpty);
+
+    repo.summary_ = const EarningsSummary(
+      entries: [
+        FeeEntry(
+          caseId: 'c2',
+          title: 'Synthetic unpaid case',
+          clientName: 'Sara Khan',
+          amountPaisa: 1200000,
+          status: FeeStatus.paid,
+        ),
+      ],
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Mark Paid').last);
+    await settle(tester);
+
+    expect(payments.paid, [('first', 'c2')]);
+    expect(find.text('Fee marked as paid.'), findsOneWidget);
+    expect(repo.periods, hasLength(2));
+    expect(find.text('No pending payments.'), findsOneWidget);
+  });
+
+  testWidgets('a shared case counts, but its fee cannot be changed here', (
+    tester,
+  ) async {
+    repo.summary_ = const EarningsSummary(
+      entries: [
+        FeeEntry(
+          caseId: 'c4',
+          title: 'Synthetic shared case',
+          clientName: 'Sara Khan',
+          amountPaisa: 1200000,
+          status: FeeStatus.unpaid,
+          shared: true,
+        ),
+      ],
+    );
+    await start(tester);
+
+    // In the total and on its own row.
+    expect(find.text('Rs. 12,000'), findsNWidgets(2));
+    expect(
+      find.text('Shared with the client. Changes are not available yet.'),
+      findsOneWidget,
+    );
+    expect(find.text('Mark Paid'), findsNothing);
+  });
+
+  testWidgets('two cases of one client can be told apart', (tester) async {
+    repo.summary_ = const EarningsSummary(
+      entries: [
+        _owed,
+        FeeEntry(
+          caseId: 'c5',
+          title: 'Synthetic second case',
+          clientName: 'Sara Khan',
+          amountPaisa: 1200000,
+          status: FeeStatus.unpaid,
+        ),
+      ],
+    );
+    await start(tester);
+
+    expect(find.text(isolated('Sara Khan')), findsNWidgets(2));
+    expect(find.text(isolated('Synthetic unpaid case')), findsOneWidget);
+    expect(find.text(isolated('Synthetic second case')), findsOneWidget);
+  });
+
+  testWidgets('the months and the case types are drawn from the fees', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    repo.summary_ = EarningsSummary(
+      today: DateTime(2026, 12, 23),
+      entries: [
+        FeeEntry(
+          caseId: 'c1',
+          title: 'Synthetic paid case',
+          clientName: 'Hamza Tariq',
+          amountPaisa: 4500000,
+          status: FeeStatus.paid,
+          caseType: 'family',
+          day: DateTime(2026, 11, 2),
+        ),
+        FeeEntry(
+          caseId: 'c2',
+          title: 'Synthetic unpaid case',
+          clientName: 'Sara Khan',
+          amountPaisa: 1200000,
+          status: FeeStatus.unpaid,
+          caseType: 'family',
+          day: DateTime(2026, 11, 9),
+        ),
+      ],
+    );
+    await start(tester);
+
+    expect(find.text('Money by month'), findsOneWidget);
+    expect(find.text('Sep'), findsOneWidget);
+    expect(find.text('Dec'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('November 2026: Paid Rs. 45,000, Due Rs. 12,000'),
+      findsOneWidget,
+    );
+    expect(find.text('Cases by type'), findsOneWidget);
+    expect(find.text('2 cases · Rs. 57,000'), findsOneWidget);
+
+    // One month alone has nothing to compare it with.
+    await tapText(tester, 'This month');
+    expect(find.text('Money by month'), findsNothing);
+    expect(find.text('Cases by type'), findsOneWidget);
+    semantics.dispose();
+  });
+}

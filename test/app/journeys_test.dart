@@ -1,0 +1,267 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/admin/domain/admin_review.dart';
+import 'package:haqsathi/features/admin/domain/report_moderation.dart';
+import 'package:haqsathi/features/cases/domain/case_progress.dart';
+import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/app_harness.dart';
+import '../support/design_frames.dart';
+import '../support/fake_server.dart';
+import '../support/feature_test_harness.dart';
+import '../support/profile_fakes.dart';
+
+/// Each kind of user, from the first screen to signing out. What one screen
+/// saves has to show on the next.
+void main() {
+  late FakeServer server;
+  setUp(() => server = FakeServer());
+
+  Finder field(String label) =>
+      find.ancestor(of: find.text(label), matching: find.byType(TextField));
+
+  Future<void> type(RunningApp app, Finder target, String text) async {
+    await app.tester.ensureVisible(target);
+    await app.tester.enterText(target, text);
+    await settle(app.tester);
+  }
+
+  testWidgets('a citizen accepts the terms, asks a lawyer, reports, reads '
+      'their rights and signs out', (tester) async {
+    final profiles = FakeProfiles();
+    final app = await pumpApp(
+      tester,
+      account: const AccountStatus(
+        role: AccountRole.citizen,
+        isActive: true,
+        lawyerStatus: null,
+        requiredConsentVersion: 'privacy-safety-v1',
+        hasCurrentConsent: false,
+      ),
+      overrides: [
+        ...server.overrides,
+        citizenProfileRepositoryProvider.overrideWithValue(profiles),
+      ],
+    );
+    server.session = app.session;
+    expect(app.path, '/consent');
+    await app.tapText('Accept and continue');
+    expect(app.path, lawyerDirectoryPath);
+
+    // A request to a lawyer.
+    await app.tapText('Profile');
+    await app.tapText('Send Request');
+    await app.tapText('Legal issue');
+    await type(app, find.byType(TextField), 'My landlord kept the deposit.');
+    await app.tap(find.widgetWithText(FilledButton, 'Send Request'));
+    expect(app.path, citizenRequestSentPath);
+    expect(server.requests.single.text, 'My landlord kept the deposit.');
+    await app.tapText('View in History');
+    expect(app.path, citizenHistoryPath);
+    expect(find.textContaining('My landlord kept the deposit.'), findsWidgets);
+
+    // A report about the same lawyer.
+    await app.tapText('Lawyers');
+    await app.tapText('Profile');
+    await app.tap(find.textContaining('Report'));
+    await app.tapText('Rude or unprofessional');
+    await app.tap(find.widgetWithText(FilledButton, 'Send to Admin'));
+    await app.tapText('Send');
+    expect(find.text('Report sent.'), findsOneWidget);
+    expect(server.reports.single.reason, 'Rude or unprofessional');
+    await app.back();
+    await app.back();
+    expect(app.path, lawyerDirectoryPath);
+
+    // Rights and the emergency guide.
+    await app.tapText('Rights');
+    await type(app, find.byType(TextField), 'arrest');
+    await app.tapText('Synthetic title about arrest and detention');
+    expect(
+      find.text('Synthetic summary for a layout check. It is not legal text.'),
+      findsWidgets,
+    );
+    await app.back();
+    expect(app.path, citizenRightsPath);
+    await app.tapText('Emergency');
+    expect(app.path, citizenEmergencyPath);
+
+    // The profile, then out.
+    await app.tapText('History');
+    await app.tapText('My Profile');
+    await type(app, find.byType(TextField).first, 'New Name');
+    await app.tapText('Save Profile');
+    expect(find.text('Profile saved.'), findsOneWidget);
+    expect(profiles.details.single.name, 'New Name');
+    await app.tapText('Sign out');
+    expect(app.path, '/auth');
+    expect(app.closed, 0);
+  });
+
+  testWidgets('a lawyer accepts a request, adds a case, works on it and is '
+      'paid', (tester) async {
+    server.requests.add(FakeRequest('legal_issue', 'A dispute about rent.'));
+    final app = await pumpApp(
+      tester,
+      account: verifiedLawyer,
+      overrides: server.overrides,
+    );
+    expect(app.path, lawyerRequestsPath);
+    await app.tapText('Accept');
+    expect(server.requests.single.status, 'accepted');
+    expect(find.text('Accepted (1)'), findsOneWidget);
+
+    // A new case.
+    await app.tapText('Cases');
+    expect(find.text('No cases yet.'), findsOneWidget);
+    await app.tapText('+ New Case');
+    await type(app, field('Case title'), 'State vs Khan');
+    await type(app, field('Client name'), 'Hamza Tariq');
+    await type(app, field('Court / place'), 'District Court');
+    await app.tapText('Criminal');
+    await app.tapText('Pick date');
+    await app.tap(find.byTooltip('Next month'));
+    await app.tapText('15');
+    await app.tapText('OK');
+    await app.tapText('Pick time');
+    await app.tapText('OK');
+    await type(app, field('Fee (Rs.)'), '15000');
+    await app.tapText('Save Case');
+    expect(app.path, lawyerCasesPath);
+    expect(find.textContaining('State vs Khan'), findsWidgets);
+    expect(server.cases.single.draft.feePaisa, 1500000);
+
+    // Work on it.
+    await app.tap(find.textContaining('Move to next stage'));
+    await app.tap(find.byType(FilledButton).last);
+    expect(server.cases.single.stage, CaseStage.hearing);
+    await app.tapText('Quick case update');
+    await type(app, find.byType(TextField).last, 'Adjourned to Monday.');
+    await app.tapText('Post Update');
+    await app.tapText('View updates');
+    expect(find.textContaining('Adjourned to Monday.'), findsOneWidget);
+    await app.back();
+    expect(app.path, lawyerCasesPath);
+
+    // The fee, recorded on Earnings.
+    await app.tapText('Earnings');
+    expect(app.path, lawyerEarningsPath);
+    await app.tapText('Mark Paid');
+    await app.tap(find.byType(FilledButton).last);
+    expect(server.cases.single.paid, isTrue);
+    expect(find.text('Mark Paid'), findsNothing);
+
+    // Back through the tabs to the home tab, and only then out of the app.
+    await app.back();
+    expect(app.path, lawyerCasesPath);
+    await app.back();
+    expect(app.path, lawyerRequestsPath);
+    expect(app.closed, 0);
+    await app.back();
+    expect(app.closed, 1);
+  });
+
+  testWidgets('a number shows to the other person only after acceptance, and '
+      'only until its owner switches it off', (tester) async {
+    server.requests.add(FakeRequest('legal_issue', 'A dispute about rent.'));
+    const share = 'Share my phone number with this';
+    const lawyersNumber = '+000000323';
+
+    Future<RunningApp> openAs(AccountStatus account) async {
+      final app = await pumpApp(
+        tester,
+        account: account,
+        overrides: server.overrides,
+      );
+      server.session = app.session;
+      return app;
+    }
+
+    // Before acceptance neither side has the switch.
+    var app = await openAs(eligibleCitizen);
+    await app.tapText('History');
+    expect(find.textContaining('A dispute about rent.'), findsOneWidget);
+    expect(find.textContaining(share), findsNothing);
+
+    app = await openAs(verifiedLawyer);
+    expect(find.textContaining(share), findsNothing);
+    await app.tapText('Accept');
+    await app.tapText('Accepted (1)');
+    expect(server.requests.single.sharing, isEmpty);
+    await app.tapText('$share citizen');
+    expect(server.requests.single.sharing, {AccountRole.lawyer});
+
+    app = await openAs(eligibleCitizen);
+    await app.tapText('History');
+    expect(find.textContaining(lawyersNumber), findsOneWidget);
+    expect(server.requests.single.sharing, {AccountRole.lawyer});
+
+    app = await openAs(verifiedLawyer);
+    await app.tapText('Accepted (1)');
+    await app.tapText('$share citizen');
+    app = await openAs(eligibleCitizen);
+    await app.tapText('History');
+    expect(find.textContaining(lawyersNumber), findsNothing);
+    expect(find.text("Lawyer's phone number: Not shared"), findsOneWidget);
+  });
+
+  testWidgets('an admin approves a lawyer, dismisses a report and sees both '
+      'in the activity list', (tester) async {
+    server
+      ..applications.add(
+        PendingApplication(
+          id: 'a1',
+          name: 'Synthetic Applicant',
+          license: '2018-1123',
+          council: 'Synthetic Bar Council',
+          submittedAt: DateTime.now(),
+        ),
+      )
+      ..reports.add(
+        ModerationReport(
+          id: 'p1',
+          lawyerName: 'Adv. Synthetic Khan',
+          reason: 'Fee dispute',
+          status: ReportStatus.open,
+          reportedAt: DateTime.now(),
+        ),
+      );
+    final app = await pumpApp(
+      tester,
+      account: administrator,
+      overrides: server.overrides,
+    );
+    expect(app.path, adminOverviewPath);
+    await app.tapText('Licenses');
+    expect(find.text('1 application pending'), findsOneWidget);
+    await app.tapText('Open licence review');
+    await app.tapText('Approve and publish profile');
+    await app.tap(find.byType(FilledButton).last);
+    expect(server.applications, isEmpty);
+    expect(find.text('No applications are waiting for review.'), findsOne);
+
+    // The overview is up to date after going back.
+    await app.back();
+    expect(app.path, adminOverviewPath);
+    expect(find.text('0 applications pending'), findsOneWidget);
+
+    await app.tapText('Reports');
+    await app.tapText('Open reports');
+    await app.tapText('Fee dispute');
+    await type(app, find.byType(TextField).last, 'No evidence was given.');
+    await app.tapText('Dismiss');
+    await app.tap(find.byType(FilledButton).last);
+    expect(server.reports.single.status, ReportStatus.dismissed);
+    expect(find.text('Report dismissed.'), findsOneWidget);
+    expect(server.audit, hasLength(2));
+    await app.back();
+    expect(app.path, adminOverviewPath);
+    await app.tapText('Overview');
+    expect(find.textContaining('No evidence was given.'), findsOneWidget);
+    expect(app.closed, 0);
+    await app.back();
+    expect(app.closed, 1);
+  });
+}

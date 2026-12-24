@@ -1,0 +1,116 @@
+name: Database tests
+
+# Builds the database from supabase/migrations on GitHub's own machine, which is
+# thrown away afterwards, and runs the tests on it. It uses no secrets and never
+# connects to a hosted Supabase project.
+on:
+  push:
+    branches: [feature/authentication]
+    paths:
+      - supabase/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/database-tests.yml
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Named like this, bash also stops when the command before a `| tee` fails.
+    shell: bash
+
+env:
+  SUPABASE_TELEMETRY_DISABLED: 1
+
+jobs:
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Supabase CLI, in the version of package-lock.json
+        run: |
+          mkdir "$RUNNER_TEMP/logs"
+          npm ci --ignore-scripts --no-audit --no-fund
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+          echo "Supabase CLI $(node_modules/.bin/supabase --version 2>/dev/null)" | tee "$RUNNER_TEMP/logs/0 CLI.log"
+
+      # Every migration that has an undo script is applied on its own, after the
+      # others, so that the schema from before it is known.
+      - name: Start a database with the other migrations
+        run: |
+          mkdir "$RUNNER_TEMP/undoable"
+          for undo in supabase/undo/*.sql; do
+            mv supabase/migrations/*_"$(basename "$undo")" "$RUNNER_TEMP/undoable"
+          done
+          supabase db start 2>&1 | tee "$RUNNER_TEMP/logs/1 Start.log"
+
+      - name: Apply the migrations that have an undo script
+        run: |
+          {
+            for migration in "$RUNNER_TEMP"/undoable/*.sql; do
+              supabase db dump --schema public,app_private --file "$migration.before"
+              cp "$migration" supabase/migrations
+              supabase migration up
+            done
+            supabase db dump --schema public,app_private --file "$RUNNER_TEMP/all.sql"
+          } 2>&1 | tee "$RUNNER_TEMP/logs/2 Apply.log"
+
+      - name: Run all tests
+        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/3 All tests.log"
+
+      - name: Undo them, the newest first
+        run: |
+          for migration in $(ls -r "$RUNNER_TEMP"/undoable/*.sql); do
+            name=$(basename "$migration" .sql)
+            supabase db query --file "supabase/undo/${name#*_}.sql"
+            supabase migration repair --status reverted "${name%%_*}"
+            supabase db dump --schema public,app_private --file "$migration.undone"
+            # The comparison below proves nothing if a dump does not show them.
+            if cmp -s "$RUNNER_TEMP/all.sql" "$migration.undone"; then
+              echo "The undo script did not change the schema: ${name#*_}"
+              exit 1
+            fi
+            diff "$migration.before" "$migration.undone"
+            echo "The schema is what it was before ${name#*_}."
+          done 2>&1 | tee "$RUNNER_TEMP/logs/4 Undo.log"
+
+      - name: Apply them once more
+        run: |
+          {
+            supabase migration up
+            supabase db dump --schema public,app_private --file "$RUNNER_TEMP/again.sql"
+            diff "$RUNNER_TEMP/all.sql" "$RUNNER_TEMP/again.sql"
+            echo "The schema is what it was before the undo."
+          } 2>&1 | tee "$RUNNER_TEMP/logs/5 Applied again.log"
+
+      - name: Run all tests once more
+        run: supabase test db supabase/tests/*_test.sql 2>&1 | tee "$RUNNER_TEMP/logs/6 All tests again.log"
+
+      # A log can only be read after signing in to GitHub, a note by everyone.
+      - name: Show the results as notes on the run page
+        if: always()
+        run: |
+          note() { # level, title; the text comes from standard input
+            local text
+            text=$(cut -c1-300 | head -c 3900)
+            text=${text//'%'/'%25'}
+            text=${text//$'\r'/}
+            echo "::$1 title=$2::${text//$'\n'/'%0A'}"
+          }
+          plain() { sed 's/\x1b\[[0-9;]*[A-Za-z]//g' "$1"; }
+
+          cd "$RUNNER_TEMP/logs"
+          last=""
+          for log in *.log; do
+            plain "$log" | tail -n 25 | note notice "${log%.log}"
+            last=$log
+          done
+          if [ "${{ job.status }}" != success ]; then
+            plain "$last" | grep -E -A4 'not ok|Failed test|ERROR|rror:|did not|^[<>]' | note error "First failures in ${last%.log}" || true
+          fi

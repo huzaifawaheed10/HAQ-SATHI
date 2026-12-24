@@ -53,6 +53,7 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 ### 6.1 Accounts and profiles
 
 - **FR-1:** Sign in with Google, Facebook or phone number (one-time code). A user may request Citizen or Lawyer registration. Admin sign-in is reserved for manually provisioned accounts; selecting a card never grants privileges. Phone OTP is deferred until provider availability, country support and cost are confirmed; do not silently replace the required method.
+- **FR-1 owner decision:** A person choosing Google or Facebook sign-in who has no existing account may receive a new Citizen account. Existing server roles and lawyer-application status take precedence; registration interest never grants a role or automatically submits an application. Live provider behavior and the development project's signup settings still require separate verification and approval.
 - **FR-2:** Show the current Privacy & Safety consent before restricted account features. Record its version and acceptance time; require renewed consent when the required version changes.
 - **FR-3:** Citizen profile: name, phone, city, emergency contact, sign-in method, simple activity summary.
 - **FR-4:** Lawyer profile: specialization, years of experience, languages, consultation fee, short bio, city, phone, license number (read-only, set by the admin), verification status.

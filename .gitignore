@@ -31,6 +31,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+# Old local build projects kept out of build/ (owner decision, round 2).
+/build_old/
 /coverage/
 
 # Symbolication related
@@ -64,5 +66,11 @@ app.*.map.json
 /supabase/diagnostics/*_output.txt
 /supabase/diagnostics/*_error.txt
 
+# Local device-review screenshots (never committed)
+/local-evidence/device-review-2026-12/
+
 # Local Supabase configuration
 /supabase.local.json
+
+# Local SQL with test accounts (never committed)
+/sql/

@@ -1,25 +1,217 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/account/presentation/account_resolution_controller.dart';
+import '../../features/account/presentation/account_screen.dart';
+import '../../features/account/presentation/consent_screen.dart';
+import '../../features/auth/presentation/authentication_controller.dart';
+import '../../features/auth/presentation/authentication_screen.dart';
+import '../../features/profile/presentation/citizen_profile_screen.dart';
+import '../../features/lawyer_profile/presentation/lawyer_profile_screen.dart';
+import '../../features/lawyer_profile/presentation/lawyer_work_screen.dart';
+import '../../features/profile/presentation/citizen_history_screen.dart';
+import '../../features/lawyer_application/presentation/lawyer_application_screen.dart';
+import '../../features/lawyer_application/presentation/lawyer_application_status_screen.dart';
+import '../../features/admin/presentation/admin_review_screen.dart';
+import '../../features/discovery/presentation/lawyer_directory_screen.dart';
+import '../../features/discovery/presentation/lawyer_portfolio_screen.dart';
+import '../../features/discovery/presentation/report_lawyer_screen.dart';
+import '../../features/discovery/presentation/consultation_request_screen.dart';
+import '../../features/discovery/presentation/request_sent_screen.dart';
+import '../../features/rights/presentation/ask_rights_screen.dart';
+import '../../features/emergency/presentation/emergency_guide_screen.dart';
+import '../../features/admin/presentation/admin_overview_screen.dart';
+import '../../features/admin/presentation/admin_reports_screen.dart';
+import '../../features/earnings/presentation/earnings_screen.dart';
+import '../../features/cases/presentation/new_case_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'route_access.dart';
+import 'office_location_lifecycle_gate.dart';
+import 'visited_screens.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final locationGate = ref.read(officeLocationLifecycleGateProvider);
+  locationGate.onRelease = () => scheduleMicrotask(() {
+    if (ref.mounted) {
+      ref.read(accountResolutionProvider.notifier).refreshCurrentAccount();
+    }
+  });
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(accountResolutionProvider, (_, _) => refresh.value++);
+  ref.listen(authenticationControllerProvider, (_, _) => refresh.value++);
+  final lifecycle = _AccountResumeObserver(() {
+    if (!locationGate.pending) {
+      // Recheck the account on return without leaving the screen in use.
+      ref.read(accountResolutionProvider.notifier).refreshCurrentAccount();
+    }
+  });
+  WidgetsBinding.instance.addObserver(lifecycle);
   final router = GoRouter(
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      return entryRedirect(
+        state.uri.path,
+        ref.read(accountResolutionProvider),
+        ref.read(authenticationControllerProvider),
+      );
+    },
     routes: [
+      GoRoute(
+        path: citizenHistoryPath,
+        builder: (_, _) => const CitizenHistoryScreen(),
+      ),
+      GoRoute(
+        path: lawyerRequestsPath,
+        builder: (_, _) => const LawyerWorkScreen(cases: false),
+      ),
+      GoRoute(
+        path: lawyerCasesPath,
+        builder: (_, _) => const LawyerWorkScreen(cases: true),
+      ),
+      GoRoute(
+        path: lawyerProfilePath,
+        builder: (_, _) => const LawyerProfileScreen(),
+      ),
+      GoRoute(
+        path: adminReviewPath,
+        builder: (_, _) => const AdminReviewScreen(),
+      ),
+      GoRoute(
+        path: citizenRightsPath,
+        builder: (_, _) => const AskRightsScreen(),
+      ),
+      GoRoute(
+        path: citizenEmergencyPath,
+        builder: (_, _) => const EmergencyGuideScreen(),
+      ),
+      GoRoute(
+        path: citizenRequestSentPath,
+        builder: (_, state) => RequestSentScreen(
+          lawyerName: state.uri.queryParameters['lawyer'],
+          purpose: state.uri.queryParameters['purpose'],
+        ),
+      ),
+      GoRoute(
+        path: lawyerEarningsPath,
+        builder: (_, _) => const EarningsScreen(),
+      ),
+      GoRoute(
+        path: lawyerNewCasePath,
+        builder: (_, _) => const NewCaseScreen(),
+      ),
+      GoRoute(
+        path: adminOverviewPath,
+        builder: (_, _) => const AdminOverviewScreen(),
+      ),
+      GoRoute(
+        path: adminReportsPath,
+        builder: (_, _) => const AdminReportsScreen(),
+      ),
       GoRoute(path: '/', builder: (context, _) => const AppStartScreen()),
+      GoRoute(
+        path: '/auth',
+        builder: (context, _) => const AuthenticationScreen(),
+      ),
+      GoRoute(path: '/account', builder: (context, _) => const AccountScreen()),
+      GoRoute(path: '/consent', builder: (context, _) => const ConsentScreen()),
+      GoRoute(
+        path: lawyerDirectoryPath,
+        builder: (_, _) => const LawyerDirectoryScreen(),
+        routes: [
+          GoRoute(
+            path: ':lawyerId',
+            builder: (_, state) => LawyerPortfolioScreen(
+              lawyerId: state.pathParameters['lawyerId']!,
+            ),
+            routes: [
+              GoRoute(
+                path: 'request',
+                builder: (_, state) => ConsultationRequestScreen(
+                  lawyerId: state.pathParameters['lawyerId']!,
+                  lawyerName: state.uri.queryParameters['lawyer'],
+                ),
+              ),
+              GoRoute(
+                path: 'report',
+                builder: (_, state) => ReportLawyerScreen(
+                  lawyerId: state.pathParameters['lawyerId']!,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: lawyerApplicationPath,
+        pageBuilder: (_, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: const LawyerApplicationScreen(),
+        ),
+      ),
+      GoRoute(
+        // Opened from Profile & Settings, so it opens the same way.
+        path: lawyerApplicationStatusPath,
+        pageBuilder: (_, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: const LawyerApplicationStatusScreen(),
+        ),
+      ),
+      GoRoute(
+        path: citizenProfilePath,
+        pageBuilder: (_, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: const CitizenProfileScreen(),
+        ),
+      ),
     ],
   );
 
-  ref.onDispose(router.dispose);
+  // Screens opened over another one do not change this location.
+  void rememberScreen() {
+    final location = router.routerDelegate.currentConfiguration.uri;
+    ref
+        .read(visitedScreensProvider)
+        .opened(
+          location.toString(),
+          isHome:
+              location.path ==
+              homePath(
+                ref.read(accountResolutionProvider),
+                ref.read(authenticationControllerProvider),
+              ),
+        );
+  }
+
+  router.routerDelegate.addListener(rememberScreen);
+
+  ref.onDispose(() {
+    router.routerDelegate.removeListener(rememberScreen);
+    locationGate.onRelease = null;
+    WidgetsBinding.instance.removeObserver(lifecycle);
+    router.dispose();
+    refresh.dispose();
+  });
   return router;
 });
 
-class AppStartScreen extends StatelessWidget {
+final class _AccountResumeObserver extends WidgetsBindingObserver {
+  _AccountResumeObserver(this.onResume);
+  final VoidCallback onResume;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) onResume();
+  }
+}
+
+class AppStartScreen extends ConsumerWidget {
   const AppStartScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final title = AppLocalizations.of(context).appTitle;
 
@@ -52,6 +244,14 @@ class AppStartScreen extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
+            const SizedBox(height: 24),
+            if (ref.watch(accountResolutionProvider) is AccountLoading)
+              const CircularProgressIndicator()
+            else
+              FilledButton(
+                onPressed: () => context.go('/auth'),
+                child: Text(AppLocalizations.of(context).getStarted),
+              ),
           ],
         ),
       ),
