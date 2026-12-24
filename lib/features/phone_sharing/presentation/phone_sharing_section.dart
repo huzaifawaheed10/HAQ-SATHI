@@ -17,21 +17,25 @@ final phoneSharingProvider = FutureProvider.autoDispose
     );
 
 /// The part of an accepted request's card where each person can share their
-/// own phone number (FR-18). It is off until its owner switches it on. What it
-/// shows always comes from the server, so a switch that failed is never shown
-/// as done.
+/// own phone number (FR-18), and end the request as long as it has no case.
+/// Sharing is off until its owner switches it on. What it shows always comes
+/// from the server, so a switch that failed is never shown as done.
 class PhoneSharingSection extends ConsumerStatefulWidget {
   const PhoneSharingSection({
     super.key,
     required this.userId,
     required this.requestId,
     required this.withLawyer,
+    required this.onEnded,
   });
   final String userId;
   final String requestId;
 
   /// Whether the other person is the lawyer. Otherwise it is the citizen.
   final bool withLawyer;
+
+  /// Reads the list again after the request has ended, or may have.
+  final VoidCallback onEnded;
 
   @override
   ConsumerState<PhoneSharingSection> createState() =>
@@ -46,6 +50,9 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
 
   /// What the last tap asked for. The server's state is compared with it.
   bool? _wanted;
+
+  /// Whether the last tap was to end the request.
+  bool _ending = false;
 
   /// Keeps the card's height, and so the list's position, while scrolling.
   @override
@@ -90,6 +97,7 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
       _callFailed = false;
       _sending = true;
       _wanted = share;
+      _ending = false;
     });
     try {
       await ref
@@ -101,6 +109,56 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
     if (!mounted) return;
     ref.invalidate(_provider);
     setState(() => _sending = false);
+  }
+
+  Future<void> _end() async {
+    final ur = isUrduContext(context);
+    String t(String en, String urdu) => ur ? urdu : en;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(t('End this request?', 'یہ درخواست ختم کریں؟')),
+        content: Text(
+          widget.withLawyer
+              ? t(
+                  'Phone numbers are no longer shared on it, and the lawyer can no longer make a case from it. This cannot be undone.',
+                  'اس پر فون نمبر مزید شیئر نہیں ہوں گے، اور وکیل اس سے مقدمہ نہیں بنا سکے گا۔ یہ عمل واپس نہیں ہو سکتا۔',
+                )
+              : t(
+                  'Phone numbers are no longer shared on it, and you can no longer make a case from it. This cannot be undone.',
+                  'اس پر فون نمبر مزید شیئر نہیں ہوں گے، اور آپ اس سے مقدمہ نہیں بنا سکیں گے۔ یہ عمل واپس نہیں ہو سکتا۔',
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(t('End request', 'درخواست ختم کریں')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _callFailed = false;
+      _sending = true;
+      _wanted = null;
+      _ending = true;
+    });
+    try {
+      await ref
+          .read(phoneSharingRepositoryProvider)
+          .end(widget.userId, widget.requestId);
+    } catch (_) {
+      // Refused or not answered. The state read below settles it.
+    }
+    if (!mounted) return;
+    ref.invalidate(_provider);
+    setState(() => _sending = false);
+    widget.onEnded();
   }
 
   @override
@@ -135,7 +193,12 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
               ),
             if (failed)
               _notice(
-                _wanted == null
+                _ending
+                    ? t(
+                        'Could not confirm whether the request has ended.',
+                        'تصدیق نہیں ہو سکی کہ درخواست ختم ہوئی یا نہیں۔',
+                      )
+                    : _wanted == null
                     ? t(
                         'Phone sharing could not be loaded.',
                         'فون نمبر کی شیئرنگ لوڈ نہیں ہو سکی۔',
@@ -146,9 +209,10 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
                       ),
                 retry: true,
               )
-            else if (sharing != null)
-              ..._sharing(context, sharing, waiting: waiting)
-            else if (!waiting)
+            else if (sharing != null) ...[
+              ..._sharing(context, sharing, waiting: waiting),
+              ..._endRequest(sharing, waiting: waiting),
+            ] else if (!waiting)
               const HaqNotConnectedNote(),
           ],
         ),
@@ -165,6 +229,24 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
     ),
   );
 
+  List<Widget> _endRequest(PhoneSharing sharing, {required bool waiting}) {
+    if (!sharing.canEnd) return const [];
+    final ur = isUrduContext(context);
+    return [
+      const SizedBox(height: 8),
+      if (_ending && !waiting)
+        _notice(
+          ur
+              ? 'ختم نہیں ہوئی۔ دوبارہ کوشش کریں۔'
+              : 'Not ended. Please try again.',
+        ),
+      OutlinedButton(
+        onPressed: waiting ? null : _end,
+        child: Text(ur ? 'درخواست ختم کریں' : 'End request'),
+      ),
+    ];
+  }
+
   List<Widget> _sharing(
     BuildContext context,
     PhoneSharing sharing, {
@@ -177,8 +259,8 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
       return [
         Text(
           t(
-            'This request has ended, so phone numbers are no longer shared.',
-            'یہ درخواست ختم ہو چکی ہے، اس لیے فون نمبر اب شیئر نہیں ہوتے۔',
+            'Phone numbers cannot be shared on this request now.',
+            'اس درخواست پر اس وقت فون نمبر شیئر نہیں کیے جا سکتے۔',
           ),
         ),
       ];

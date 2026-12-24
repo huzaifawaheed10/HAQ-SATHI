@@ -7,12 +7,16 @@ final class FakePhoneSharing implements PhoneSharingRepository {
     this.canShare = true,
     this.hasPhone = true,
     this.otherPhone,
+    this.canEnd = false,
   });
   final bool connected;
   final bool canShare;
   final bool hasPhone;
   String? otherPhone;
+  bool canEnd;
   bool shares = false;
+  int ends = 0;
+  Future<void> Function()? onEnd;
   int loads = 0;
 
   /// Who asked about which request, as 'user/request', each once.
@@ -32,7 +36,15 @@ final class FakePhoneSharing implements PhoneSharingRepository {
       hasPhone: hasPhone,
       sharesPhone: shares,
       otherPhone: otherPhone,
+      canEnd: canEnd,
     );
+  }
+
+  @override
+  Future<void> end(String userId, String requestId) async {
+    ends++;
+    if (onEnd case final end?) return end();
+    canEnd = false;
   }
 
   @override

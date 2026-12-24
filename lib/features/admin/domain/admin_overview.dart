@@ -19,10 +19,33 @@ final class AdminOverviewCounts {
   final Map<RequestStatus, int> requestsByStatus;
 }
 
+/// An article, and how often it was opened in the last 30 days.
+typedef ArticleOpenings = ({String article, int openings});
+
 abstract interface class AdminOverviewRepository {
   /// Null while the server does not have the function for these figures.
   Future<AdminOverviewCounts?> counts(String adminId);
+
+  /// The articles that were opened most, the first one most often. Null while
+  /// the server does not count them.
+  Future<List<ArticleOpenings>?> articleOpenings(String adminId);
 }
+
+/// Checks the answer of admin_get_article_openings, as [parseOverviewCounts]
+/// does with its own.
+List<ArticleOpenings> parseArticleOpenings(Object? rows) => [
+  for (final row
+      in rows is List<Object?>
+          ? rows
+          : throw const FormatException('Invalid article openings'))
+    switch (row) {
+      {'article_no': final String article, 'openings': final int openings} => (
+        article: article,
+        openings: openings,
+      ),
+      _ => throw const FormatException('Invalid article openings'),
+    },
+];
 
 /// Checks the answer of admin_get_overview_counts. One bad value fails all of
 /// it, so the screen never shows a wrong or invented figure.

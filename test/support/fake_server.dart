@@ -243,7 +243,15 @@ class _PhoneSharing extends _Part implements PhoneSharingRepository {
       hasPhone: true,
       sharesPhone: request.sharing.contains(_me),
       otherPhone: request.sharing.contains(_other) ? _phones[_other] : null,
+      canEnd: request.status == 'accepted',
     );
+  }
+
+  @override
+  Future<void> end(String userId, String requestId) async {
+    server.requests[int.parse(requestId)]
+      ..status = 'cancelled'
+      ..sharing.clear();
   }
 
   @override

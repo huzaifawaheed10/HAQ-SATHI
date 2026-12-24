@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../discovery/presentation/discovery_style.dart';
+import '../data/article_opening_repository.dart';
 import '../data/draft_rights_content_repository.dart';
 import '../domain/rights_article.dart';
 
@@ -30,6 +33,24 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
   final _search = TextEditingController();
   String _query = '';
   String? _articleChip;
+
+  void _open(RightsArticle article) {
+    unawaited(_count(article));
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) =>
+          _ArticleSheet(article: article, ur: isUrduContext(context)),
+    );
+  }
+
+  /// Reading works without a connection, so a count that fails is left out
+  /// without a word.
+  Future<void> _count(RightsArticle article) async {
+    try {
+      await ref.read(articleOpeningRepositoryProvider).count(article.no);
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
@@ -98,7 +119,11 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final article in filtered) ...[
-              _ArticleTile(article: article, ur: ur),
+              _ArticleTile(
+                article: article,
+                ur: ur,
+                onOpen: () => _open(article),
+              ),
               const SizedBox(height: 10),
             ],
           ],
@@ -257,20 +282,21 @@ class _LoadingCopy extends StatelessWidget {
 }
 
 class _ArticleTile extends StatelessWidget {
-  const _ArticleTile({required this.article, required this.ur});
+  const _ArticleTile({
+    required this.article,
+    required this.ur,
+    required this.onOpen,
+  });
   final RightsArticle article;
   final bool ur;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return InkWell(
       borderRadius: BorderRadius.circular(16),
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => _ArticleSheet(article: article, ur: ur),
-      ),
+      onTap: onOpen,
       child: EntryCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

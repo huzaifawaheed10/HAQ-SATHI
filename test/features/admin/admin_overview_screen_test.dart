@@ -52,7 +52,12 @@ class FakeOverview implements AdminOverviewRepository {
 
   /// Null while the server does not have the function.
   AdminOverviewCounts? figures;
+  List<ArticleOpenings>? openings;
   int loads = 0;
+
+  @override
+  Future<List<ArticleOpenings>?> articleOpenings(String adminId) async =>
+      openings;
 
   @override
   Future<AdminOverviewCounts?> counts(String adminId) async {
@@ -181,7 +186,7 @@ void main() {
       'Verified lawyers',
       'Verified lawyers by city',
       'Requests by status',
-      'Most searched articles',
+      'Most opened articles, last 30 days',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
@@ -211,12 +216,37 @@ void main() {
       ...['Declined', '9'],
       ...['Cancelled', '3'],
     ]);
-    // Searches are not counted anywhere.
-    expect(card(tester, 'Most searched articles'), [
-      'Most searched articles',
-      'Not connected yet',
-    ]);
+    // The server does not count the openings yet.
+    const opened = 'Most opened articles, last 30 days';
+    expect(card(tester, opened), [opened, 'Not connected yet']);
     expect(find.text('Not connected yet'), findsOneWidget);
+  });
+
+  testWidgets('the articles that were opened most are listed', (tester) async {
+    overview.figures = _figures;
+    overview.openings = const [
+      (article: '10', openings: 41),
+      (article: '10A', openings: 5),
+    ];
+    await start(tester);
+
+    const opened = 'Most opened articles, last 30 days';
+    expect(card(tester, opened), [
+      opened,
+      ...['Article 10', '41'],
+      ...['Article 10A', '5'],
+    ]);
+  });
+
+  testWidgets('no article may have been opened often enough', (tester) async {
+    overview.figures = _figures;
+    overview.openings = const [];
+    await start(tester);
+
+    expect(
+      find.text('No article has been opened five times yet.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('without a verified lawyer the city card says 0', (tester) async {

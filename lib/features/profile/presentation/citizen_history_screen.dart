@@ -298,13 +298,13 @@ class _CaseCard extends StatelessWidget {
 
 /// The frame's request card. A shared number can be called from it; documents
 /// are given to the lawyer outside the app.
-class _RequestCard extends StatelessWidget {
+class _RequestCard extends ConsumerWidget {
   const _RequestCard({super.key, required this.owner, required this.item});
   final String owner;
   final SentRequest item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final accepted = item.status == 'accepted';
     final details = [
       _t(context, 'Request', 'درخواست'),
@@ -341,6 +341,7 @@ class _RequestCard extends StatelessWidget {
               userId: owner,
               requestId: item.id,
               withLawyer: true,
+              onEnded: () => ref.invalidate(citizenHistoryProvider(owner)),
             ),
         ],
       ),

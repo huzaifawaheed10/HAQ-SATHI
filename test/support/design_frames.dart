@@ -1007,6 +1007,10 @@ class _Admin
   Future<AdminOverviewCounts?> counts(String adminId) async => figures;
 
   @override
+  Future<List<ArticleOpenings>?> articleOpenings(String adminId) async =>
+      const [(article: '10', openings: 41), (article: '14', openings: 12)];
+
+  @override
   Future<List<PendingApplication>> pending(String userId) async => [
     PendingApplication(
       id: 'a1',

@@ -10,6 +10,7 @@ import '../../../app/router/visited_screens.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_admin_overview_repository.dart';
 import '../data/supabase_admin_review_repository.dart';
@@ -34,6 +35,14 @@ final overviewCountsProvider = FutureProvider.autoDispose<AdminOverviewCounts?>(
   },
   retry: (_, _) => null,
 );
+
+/// The articles that were opened most, or null while the server does not count.
+final articleOpeningsProvider =
+    FutureProvider.autoDispose<List<ArticleOpenings>?>((ref) async {
+      final admin = ref.watch(signedInUserProvider);
+      if (admin == null) throw StateError('Session unavailable');
+      return ref.read(adminOverviewRepositoryProvider).articleOpenings(admin);
+    }, retry: (_, _) => null);
 
 enum _AdminTab { overview, licenses, reports, content }
 
@@ -70,11 +79,13 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
     ref.invalidate(pendingLawyerCountProvider);
     ref.invalidate(recentActivityProvider);
     ref.invalidate(overviewCountsProvider);
+    ref.invalidate(articleOpeningsProvider);
     // Errors are already shown per card; refresh only waits for the reloads.
     await Future.wait([
       ref.read(pendingLawyerCountProvider.future).then((_) {}, onError: (_) {}),
       ref.read(recentActivityProvider.future).then((_) {}, onError: (_) {}),
       ref.read(overviewCountsProvider.future).then((_) {}, onError: (_) {}),
+      ref.read(articleOpeningsProvider.future).then((_) {}, onError: (_) {}),
     ]);
   }
 
@@ -90,6 +101,7 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
     final ur = isUrduContext(context);
     final pending = ref.watch(pendingLawyerCountProvider);
     final counts = ref.watch(overviewCountsProvider);
+    final openings = ref.watch(articleOpeningsProvider);
     final title = ur ? 'ایڈمن کنسول' : 'Admin Console';
     final tabLabels = {
       _AdminTab.overview: ur ? 'جائزہ' : 'Overview',
@@ -121,7 +133,8 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
           ),
           const SizedBox(height: 16),
           if (switch (_tab) {
-            _AdminTab.overview => _failed(pending) || _failed(counts),
+            _AdminTab.overview =>
+              _failed(pending) || _failed(counts) || _failed(openings),
             _AdminTab.licenses => _failed(pending),
             _AdminTab.reports || _AdminTab.content => false,
           }) ...[
@@ -139,6 +152,7 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
               ur: ur,
               pending: pending,
               counts: counts,
+              openings: openings,
             ),
             _AdminTab.licenses => _LicensesTab(
               ur: ur,
@@ -165,10 +179,12 @@ class _OverviewTab extends StatelessWidget {
     required this.ur,
     required this.pending,
     required this.counts,
+    required this.openings,
   });
   final bool ur;
   final AsyncValue<int> pending;
   final AsyncValue<AdminOverviewCounts?> counts;
+  final AsyncValue<List<ArticleOpenings>?> openings;
 
   /// A card with one of the figures in [counts].
   Widget _count(String label, int Function(AdminOverviewCounts counts) of) =>
@@ -231,8 +247,28 @@ class _OverviewTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _NotConnectedKpi(
-          label: ur ? 'سب سے زیادہ تلاش شدہ آرٹیکل' : 'Most searched articles',
+        _FigureCard(
+          label: ur
+              ? 'سب سے زیادہ کھولے گئے آرٹیکل، گزشتہ 30 دن'
+              : 'Most opened articles, last 30 days',
+          value: openings,
+          figure: (openings) => openings.isEmpty
+              ? Text(
+                  ur
+                      ? 'ابھی کوئی آرٹیکل پانچ بار نہیں کھولا گیا۔'
+                      : 'No article has been opened five times yet.',
+                )
+              : Column(
+                  children: [
+                    for (final row in openings)
+                      _CountRow(
+                        label: ur
+                            ? 'آرٹیکل ${isolated(row.article)}'
+                            : 'Article ${row.article}',
+                        count: row.openings,
+                      ),
+                  ],
+                ),
         ),
         const SizedBox(height: 16),
         Text(
@@ -415,23 +451,6 @@ class _SegmentLabel extends StatelessWidget {
 }
 
 /// A figure the design shows but no backend source exists for yet.
-class _NotConnectedKpi extends StatelessWidget {
-  const _NotConnectedKpi({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => EntryCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 8),
-        const HaqNotConnectedNote(),
-      ],
-    ),
-  );
-}
-
 class _LicensesTab extends StatelessWidget {
   const _LicensesTab({
     required this.ur,

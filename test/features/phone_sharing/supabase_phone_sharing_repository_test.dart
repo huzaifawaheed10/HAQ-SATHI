@@ -16,6 +16,7 @@ void main() {
   late SupabaseClient client;
   late SupabasePhoneSharingRepository repository;
   late Future<void> Function(HttpRequest request) answer;
+  late Future<void> Function(HttpRequest request) canEnd;
   final requests =
       <({String method, String url, String? auth, Object? body})>[];
 
@@ -52,8 +53,10 @@ void main() {
         auth: request.headers.value(HttpHeaders.authorizationHeader),
         body: body.isEmpty ? null : jsonDecode(body),
       ));
-      await answer(request);
+      final ending = request.uri.path.endsWith('/can_end_consultation_request');
+      await (ending ? canEnd : answer)(request);
     });
+    canEnd = (request) => reply(request, 200, true);
     client = SupabaseClient(
       'http://127.0.0.1:${server.port}',
       'synthetic',
@@ -69,12 +72,20 @@ void main() {
 
     final sharing = (await repository.load('u1', 'r1'))!;
 
-    expect(requests.single.method, 'GET');
     expect(
-      requests.single.url,
-      '/rest/v1/rpc/get_my_phone_sharing?p_request_id=r1',
+      {
+        for (final request in requests)
+          (request.method, request.url, request.auth),
+      },
+      {
+        for (final function in const [
+          'get_my_phone_sharing',
+          'can_end_consultation_request',
+        ])
+          ('GET', '/rest/v1/rpc/$function?p_request_id=r1', 'Bearer synthetic'),
+      },
     );
-    expect(requests.single.auth, 'Bearer synthetic');
+    expect(sharing.canEnd, isTrue);
     expect(sharing.canShare, isTrue);
     expect(sharing.hasPhone, isTrue);
     expect(sharing.sharesPhone, isFalse);
@@ -95,6 +106,31 @@ void main() {
     answer = refusal(404, 'PGRST202');
 
     expect(await repository.load('u1', 'r1'), isNull);
+  });
+
+  test('a server that cannot end a request still shares', () async {
+    answer = (request) => reply(request, 200, [_row]);
+    canEnd = refusal(404, 'PGRST202');
+
+    expect((await repository.load('u1', 'r1'))!.canEnd, isFalse);
+
+    canEnd = refusal(502, 'GATEWAY');
+    await expectLater(
+      repository.load('u1', 'r1'),
+      throwsA(isA<PostgrestException>()),
+    );
+    canEnd = (request) => reply(request, 200, 'yes');
+    await expectLater(repository.load('u1', 'r1'), throwsFormatException);
+  });
+
+  test('ending a request is one call', () async {
+    answer = (request) => reply(request, 200, '2099-01-01T00:00:00Z');
+    await repository.end('u1', 'r1');
+
+    expect(requests.single.method, 'POST');
+    expect(requests.single.url, '/rest/v1/rpc/end_consultation_request');
+    expect(requests.single.body, {'p_request_id': 'r1'});
+    expect(requests.single.auth, 'Bearer synthetic');
   });
 
   test('every other problem stays an error', () async {

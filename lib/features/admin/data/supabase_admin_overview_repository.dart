@@ -8,8 +8,8 @@ final adminOverviewRepositoryProvider = Provider<AdminOverviewRepository>(
   (ref) => SupabaseAdminOverviewRepository(ref.watch(supabaseClientProvider)),
 );
 
-/// The figures from admin_get_overview_counts. A server without that function
-/// has no figures.
+/// The figures from admin_get_overview_counts and admin_get_article_openings.
+/// A server without such a function has no figures of it.
 final class SupabaseAdminOverviewRepository implements AdminOverviewRepository {
   const SupabaseAdminOverviewRepository(this.client);
   final SupabaseClient client;
@@ -18,7 +18,18 @@ final class SupabaseAdminOverviewRepository implements AdminOverviewRepository {
   static const _unknownFunction = 'PGRST202';
 
   @override
-  Future<AdminOverviewCounts?> counts(String adminId) async {
+  Future<AdminOverviewCounts?> counts(String adminId) =>
+      _read(adminId, 'admin_get_overview_counts', parseOverviewCounts);
+
+  @override
+  Future<List<ArticleOpenings>?> articleOpenings(String adminId) =>
+      _read(adminId, 'admin_get_article_openings', parseArticleOpenings);
+
+  Future<T?> _read<T extends Object>(
+    String adminId,
+    String function,
+    T Function(Object? rows) parse,
+  ) async {
     final session = client.auth.currentSession;
     if (session == null || session.isExpired || session.user.id != adminId) {
       throw StateError('Session unavailable');
@@ -26,11 +37,7 @@ final class SupabaseAdminOverviewRepository implements AdminOverviewRepository {
     final Object? rows;
     try {
       rows = await client
-          .rpc<dynamic>(
-            'admin_get_overview_counts',
-            params: const {},
-            get: true,
-          )
+          .rpc<dynamic>(function, params: const {}, get: true)
           .setHeader('Authorization', 'Bearer ${session.accessToken}')
           .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
     } on PostgrestException catch (error) {
@@ -40,6 +47,6 @@ final class SupabaseAdminOverviewRepository implements AdminOverviewRepository {
     if (client.auth.currentSession?.user.id != adminId) {
       throw StateError('Session changed');
     }
-    return parseOverviewCounts(rows);
+    return parse(rows);
   }
 }

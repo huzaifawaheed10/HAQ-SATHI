@@ -380,7 +380,7 @@ void main() {
       expect(find.text('Not connected yet'), findsNothing);
       expect(
         find.text(
-          'Stored: your profile, requests and reports. Not stored: your questions and your location.',
+          'Stored: your profile, requests and reports. Not stored: your questions and your location. We count how often an article is opened, without your name or your question.',
         ),
         findsOneWidget,
       );

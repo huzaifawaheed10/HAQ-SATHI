@@ -122,6 +122,7 @@
   "profileFamilyAlert": "Family Alert",
   "profilePhoneHelper": "A lawyer can see it only after accepting your request, and only if you share it.",
   "profileStorageNote": "Stored: your profile, requests and reports. Not stored: your questions and your location.",
+  "profileArticleCountNote": "We count how often an article is opened, without your name or your question.",
   "profileGoogle": "Google account",
   "profileFacebook": "Facebook account",
   "profileName": "Name",

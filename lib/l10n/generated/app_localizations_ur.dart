@@ -406,6 +406,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'محفوظ: آپ کی پروفائل، درخواستیں اور شکایات۔ محفوظ نہیں: آپ کے سوالات اور آپ کا مقام۔';
 
   @override
+  String get profileArticleCountNote =>
+      'ہم گنتے ہیں کہ کوئی آرٹیکل کتنی بار کھولا گیا، آپ کے نام اور آپ کے سوال کے بغیر۔';
+
+  @override
   String get profileGoogle => 'گوگل اکاؤنٹ';
 
   @override
