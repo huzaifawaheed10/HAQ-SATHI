@@ -48,6 +48,7 @@ void checkDesign(Iterable<DesignFrame> frames) {
               expect(_low(tester), isEmpty, reason: 'too low at $reason');
               expect(_tight(tester), isEmpty, reason: 'tight at $reason');
             }
+            if (!frame.fromMaterial) expect(_notBoxed(), isEmpty);
           });
         }
 
@@ -112,6 +113,20 @@ List<String> _tight(WidgetTester tester) {
   }
   return tight;
 }
+
+/// Fields that are not a box with the design's round corners.
+List<String> _notBoxed() => [
+  for (final field in find.byType(InputDecorator).evaluate())
+    if ((field.widget as InputDecorator).decoration.applyDefaults(
+          Theme.of(field).inputDecorationTheme,
+        )
+        case final look)
+      if (look.border case OutlineInputBorder(:final borderRadius)
+          when borderRadius == BorderRadius.circular(12))
+        ...const <String>[]
+      else
+        look.labelText ?? look.hintText ?? '${look.label}',
+];
 
 /// Texts that start or end at the edge of the screen.
 List<String> _atTheEdge(WidgetTester tester) => [

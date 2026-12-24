@@ -292,11 +292,9 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                 'If they accept, the request shows as accepted in History.',
                 'اگر وکیل قبول کر لے تو تاریخچہ میں درخواست قبول شدہ دکھائی دے گی۔',
               ),
-            ],
-            notConnected: [
               t(
-                'Calling the lawyer, sharing documents and sending more details',
-                'وکیل کو کال کرنا، دستاویزات شیئر کرنا اور مزید تفصیل بھیجنا',
+                'Share documents directly with your lawyer, outside the app.',
+                'دستاویزات ایپ سے باہر براہِ راست اپنے وکیل کو دیں۔',
               ),
             ],
           ),

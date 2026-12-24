@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/router/route_access.dart';
 import '../../../app/connectivity/connectivity_status.dart';
+import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
@@ -216,7 +216,6 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
                   : 'Search situation or article',
             ),
             prefixIcon: const Icon(Icons.search),
-            border: const OutlineInputBorder(),
           ),
           onChanged: (value) => setState(() => _query = value),
         ),

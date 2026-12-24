@@ -11,7 +11,7 @@ class CityField extends StatefulWidget {
   const CityField({
     super.key,
     required this.controller,
-    required this.label,
+    this.label,
     this.enabled = true,
     this.maxLength,
     this.validator,
@@ -19,7 +19,9 @@ class CityField extends StatefulWidget {
   });
 
   final TextEditingController controller;
-  final String label;
+
+  /// Null where the label stands above the field.
+  final String? label;
   final bool enabled;
   final int? maxLength;
 
@@ -78,11 +80,14 @@ class _CityFieldState extends State<CityField> {
           // The form field keeps its first value; a new one needs a new field.
           key: ValueKey(value),
           initialValue: value,
+          style: Theme.of(context).textTheme.bodyLarge,
           isExpanded: true,
           menuMaxHeight: 400,
           decoration: InputDecoration(
-            label: FieldLabel(widget.label),
-            border: const OutlineInputBorder(),
+            label: switch (widget.label) {
+              final label? => FieldLabel(label),
+              null => null,
+            },
           ),
           items: [
             DropdownMenuItem(
@@ -116,7 +121,6 @@ class _CityFieldState extends State<CityField> {
             decoration: InputDecoration(
               label: FieldLabel(ur ? 'شہر کا نام' : 'City name'),
               errorMaxLines: 8,
-              border: const OutlineInputBorder(),
             ),
           ),
         ],

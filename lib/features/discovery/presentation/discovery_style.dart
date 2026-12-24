@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/lawyer_navigation.dart' show BottomBar;
 import '../../../app/widgets/leave_scope.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -16,6 +17,7 @@ class CitizenDiscoveryNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
+    // It reaches the end of the screen, also under the phone's own buttons.
     final bar = NavigationBar(
       // NavigationBar needs an index in range. With no tab selected, index 0 is
       // passed and the selected look is removed below.
@@ -49,11 +51,10 @@ class CitizenDiscoveryNavigation extends StatelessWidget {
       ],
     );
     if (selectedIndex != null) {
-      return SafeArea(top: false, child: bar);
+      return BottomBar(child: bar);
     }
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return SafeArea(
-      top: false,
+    return BottomBar(
       child: NavigationBarTheme(
         data: NavigationBarThemeData(
           indicatorColor: Colors.transparent,

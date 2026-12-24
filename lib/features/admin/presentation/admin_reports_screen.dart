@@ -507,7 +507,6 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                                 ? 'وجہ $reportResolutionReasonMaxLength حروف کے اندر رکھیں۔'
                                 : 'Keep the reason within $reportResolutionReasonMaxLength characters.')
                           : null,
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                 if (_step.isWaiting) ...[

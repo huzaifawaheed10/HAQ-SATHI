@@ -404,6 +404,26 @@ final otherViews = <DesignFrame>[
     _type('Bring a copy of the FIR'),
     _pressLast(FilledButton),
   ]),
+  _over('S04', 'update for the client', [
+    _tap(
+      () => find
+          .textContaining(RegExp('Quick case update|فوری مقدمہ اپڈیٹ'))
+          .last,
+    ),
+    _press('Visible to client', 'موکل کو دکھائی'),
+  ]),
+  _over('S04', 'stop sharing', [
+    _press('Stop sharing', 'شیئرنگ روکیں'),
+  ], dialog: true),
+  _over('S10', 'end request', [
+    _press('End request', 'درخواست ختم کریں'),
+  ], dialog: true),
+  DesignFrame(
+    'S19 share',
+    NewCaseScreen(requestId: 'r1', now: longestDate),
+    account: verifiedLawyer,
+    open: _fillAndShare,
+  ),
   _over('S04', 'saved updates', [_press('View updates', 'اپڈیٹس دیکھیں')]),
   _over('S04', 'mark paid, not confirmed', [
     _press('Mark Paid', 'ادائیگی درج کریں'),
@@ -415,8 +435,13 @@ final otherViews = <DesignFrame>[
     _press('Stop sharing office pin', 'دفتر کا مقام شیئر کرنا بند کریں'),
   ]),
   _over('S07', 'article', [_press('Synthetic title about arrest')]),
-  _over('S12', 'approve', [_pressLast(FilledButton)]),
-  _over('S12', 'reject', [_pressLast(OutlinedButton)]),
+  _over('S12', 'approve', [
+    _press('Approve and publish', 'منظور کریں اور'),
+  ], dialog: true),
+  _over('S12', 'reject', [
+    _press('Reject with reason', 'وجہ کے ساتھ مسترد'),
+  ], dialog: true),
+  _over('S12', 'reinstate', [_press('Reinstate', 'بحال کریں')], dialog: true),
   _over('S13', 'report', [_press('Fee dispute')]),
   _over('S13', 'suspend', [
     _press('Fee dispute'),
@@ -475,6 +500,7 @@ DesignFrame _over(
   String what,
   List<_Step> steps, {
   bool fromMaterial = false,
+  bool dialog = false,
 }) {
   final frame = designFrames.firstWhere(
     (frame) => frame.name.startsWith(number),
@@ -493,8 +519,38 @@ DesignFrame _over(
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
       }
+      // Without its dialog the frame would check the screen behind it again.
+      if (dialog) expect(find.byType(AlertDialog), findsOneWidget);
     },
   );
+}
+
+/// Fills in New Case and stops at the question before it is shared.
+Future<void> _fillAndShare(WidgetTester tester) async {
+  for (final (index, text) in const [
+    'State vs Synthetic Khan, bail hearing',
+    'Synthetic Afridi',
+    'District Court Peshawar',
+  ].indexed) {
+    await tester.enterText(find.byType(TextField).at(index), text);
+  }
+  Future<void> press(Finder target) async {
+    await tester.ensureVisible(target);
+    await tester.pump();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  await press(find.byType(ChoiceChip).first);
+  for (final pick in [_pickDate, _pickTime]) {
+    await pick(tester);
+    await tester.pumpAndSettle();
+    await press(find.byType(TextButton).last);
+  }
+  await press(find.textContaining(RegExp(r'^(Free|مفت)$')));
+  await press(find.byType(Switch));
+  await press(find.textContaining(RegExp('Save Case|مقدمہ محفوظ کریں')));
+  expect(find.byType(AlertDialog), findsOneWidget);
 }
 
 _Step _tap(Finder Function() target) => (tester) async {
@@ -931,7 +987,7 @@ class _NoReportAttempt extends ReportAttemptStore {
 }
 
 Override _phoneSharing() => phoneSharingRepositoryProvider.overrideWithValue(
-  FakePhoneSharing(otherPhone: '+00 000 000321'),
+  FakePhoneSharing(otherPhone: '+00 000 000321', canEnd: true),
 );
 
 class _History implements CitizenHistoryRepository {
@@ -1036,6 +1092,14 @@ class _Admin
 
   @override
   Future<List<PendingApplication>> pending(String userId) async => [
+    PendingApplication(
+      id: 'a0',
+      name: 'Adv. Synthetic Gul Rehman',
+      license: '2015-0789',
+      council: 'Islamabad Bar Council',
+      city: 'Islamabad',
+      submittedAt: _now.subtract(const Duration(days: 4)),
+    ),
     PendingApplication(
       id: 'a1',
       license: '2018-1123',

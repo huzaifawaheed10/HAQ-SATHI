@@ -42,15 +42,32 @@ abstract final class AppTheme {
         datePickerTheme: DatePickerThemeData(
           headerHeadlineStyle: Typography.englishLike2021.headlineSmall
               ?.merge(theme.textTheme.headlineSmall)
-              .copyWith(fontSize: urdu ? 21 : null),
+              .copyWith(fontSize: urdu ? 20 : null),
         ),
       ),
       child: child!,
     );
   }
 
+  /// The design's headings (font-display): the titles of screens, of their
+  /// parts and of cards.
+  static const _heading = TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontFamilyFallback: ['NotoNastaliqUrdu'],
+    fontWeight: FontWeight.w700,
+  );
+
+  /// The design's fields are boxes with round corners.
+  static const _field = OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+  );
+
   static ThemeData _buildTheme(Brightness brightness) {
     final light = brightness == Brightness.light;
+    // The design's cards, sheets and bars (white, haq-cardDark) and the lines
+    // around them (haq-line, haq-lineDark), the same values as in HaqPalette.
+    final card = light ? const Color(0xFFFFFFFF) : const Color(0xFF15221C);
+    final line = light ? const Color(0xFFD9E3DD) : const Color(0xFF273930);
     final colorScheme =
         ColorScheme.fromSeed(
           seedColor: forestGreen,
@@ -61,6 +78,12 @@ abstract final class AppTheme {
           // HaqPalette.green. The seed alone gives a lighter tone, so default
           // buttons and links did not match the screens that set it by hand.
           primary: light ? forestGreen : const Color(0xFF67C49E),
+          // The seed gives all of these a light green tint.
+          surface: card,
+          surfaceContainerLow: card,
+          surfaceContainer: card,
+          surfaceContainerHigh: card,
+          outlineVariant: line,
         );
 
     return ThemeData(
@@ -78,6 +101,20 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: light
           ? const Color(0xFFF5F7F5)
           : const Color(0xFF0C1411),
+      textTheme: const TextTheme(
+        headlineLarge: _heading,
+        headlineMedium: _heading,
+        headlineSmall: _heading,
+        titleLarge: _heading,
+        titleMedium: _heading,
+        titleSmall: _heading,
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        // In a field for several lines the label stands on the first one.
+        alignLabelWithHint: true,
+        border: _field,
+        enabledBorder: _field.copyWith(borderSide: BorderSide(color: line)),
+      ),
       filledButtonTheme: const FilledButtonThemeData(style: _roomForLabel),
       outlinedButtonTheme: const OutlinedButtonThemeData(style: _roomForLabel),
     );

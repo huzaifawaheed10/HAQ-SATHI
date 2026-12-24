@@ -210,7 +210,6 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
                   counterText: '',
                   label: FieldLabel(text.directorySearch),
                   prefixIcon: const Icon(Icons.search),
-                  border: const OutlineInputBorder(),
                 ),
               ),
             ),
@@ -561,7 +560,6 @@ class _DirectoryFiltersState extends State<_DirectoryFilters> {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     label: FieldLabel(text.directoryMaximumFee),
-                    border: const OutlineInputBorder(),
                     errorMaxLines: 3,
                   ),
                   validator: (value) =>

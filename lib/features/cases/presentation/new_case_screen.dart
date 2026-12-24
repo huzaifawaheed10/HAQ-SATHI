@@ -312,7 +312,8 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
         : DateFormat.yMMMd(locale).format(_hearingDate!);
     final timeText = _hearingTime == null
         ? (ur ? 'وقت چنیں' : 'Choose a time')
-        : _hearingTime!.format(context);
+        // In one piece: in Urdu, "PM" would stand in front of the numbers.
+        : isolated(_hearingTime!.format(context));
 
     String? err(CaseField field) =>
         _errors[field] == null ? null : _errorText(_errors[field]!, field, ur);
@@ -340,7 +341,6 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             decoration: InputDecoration(
               labelText: ur ? 'مقدمے کا عنوان' : 'Case title',
               errorText: err(CaseField.title),
-              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => _clearError(CaseField.title),
           ),
@@ -352,7 +352,6 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             decoration: InputDecoration(
               labelText: ur ? 'موکل کا نام' : 'Client name',
               errorText: err(CaseField.clientName),
-              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => _clearError(CaseField.clientName),
           ),
@@ -364,7 +363,6 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             decoration: InputDecoration(
               labelText: ur ? 'عدالت / مقام' : 'Court / place',
               errorText: err(CaseField.court),
-              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => _clearError(CaseField.court),
           ),
@@ -402,7 +400,6 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             decoration: InputDecoration(
               labelText: ur ? 'اگلی سماعت کی تاریخ' : 'Next hearing date',
               errorText: err(CaseField.hearingDate),
-              border: const OutlineInputBorder(),
             ),
             child: Row(
               children: [
@@ -419,7 +416,6 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             decoration: InputDecoration(
               labelText: ur ? 'سماعت کا وقت' : 'Hearing time',
               errorText: err(CaseField.hearingTime),
-              border: const OutlineInputBorder(),
             ),
             child: Row(
               children: [
@@ -434,9 +430,9 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           const SizedBox(height: 12),
           DropdownButtonFormField<int?>(
             initialValue: _reminderMinutes,
+            style: Theme.of(context).textTheme.bodyLarge,
             decoration: InputDecoration(
               labelText: ur ? 'یاد دہانی' : 'Remind me',
-              border: const OutlineInputBorder(),
             ),
             items: [
               DropdownMenuItem<int?>(
@@ -480,7 +476,6 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
               decoration: InputDecoration(
                 labelText: ur ? 'فیس (روپے)' : 'Fee (Rs.)',
                 errorText: err(CaseField.fee),
-                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => _clearError(CaseField.fee),
             ),
@@ -499,7 +494,6 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
                     : 'Private notes (only you can see)',
               ),
               errorText: err(CaseField.notes),
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),

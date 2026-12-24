@@ -342,11 +342,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               phone: true,
               helper: text.profilePhoneHelper,
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: CityField(
+            _labelled(
+              text.profileCity,
+              CityField(
                 controller: _city,
-                label: text.profileCity,
                 enabled: !saving,
                 maxLength: 120,
                 validator: (value) => CitizenProfile.validText(value)
@@ -408,6 +407,21 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     );
   }
 
+  /// A field with its label above it, which a screen reader reads with it.
+  Widget _labelled(String label, Widget field) => Padding(
+    padding: const EdgeInsets.only(top: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+        ),
+        const SizedBox(height: 6),
+        Semantics(label: label, child: field),
+      ],
+    ),
+  );
+
   Widget _field(
     String label,
     TextEditingController controller, {
@@ -416,62 +430,36 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     String? helper,
   }) {
     final text = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ExcludeSemantics(
-            child: Text(label, style: theme.textTheme.labelLarge),
+    return _labelled(
+      label,
+      TextFormField(
+        controller: controller,
+        enabled: widget.ready.save != ProfileSave.saving,
+        keyboardType: phone ? TextInputType.phone : TextInputType.text,
+        textDirection: phone ? TextDirection.ltr : null,
+        textInputAction: last ? TextInputAction.done : TextInputAction.next,
+        autocorrect: false,
+        enableSuggestions: false,
+        enableIMEPersonalizedLearning: false,
+        onChanged: (_) => setState(() {}),
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        validator: (value) {
+          if (phone) {
+            return CitizenProfile.validPhone(value)
+                ? null
+                : text.profilePhoneError;
+          }
+          return CitizenProfile.validText(value) ? null : text.profileTextError;
+        },
+        decoration: InputDecoration(
+          helperText: helper,
+          helperMaxLines: 4,
+          errorMaxLines: 8,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 14,
           ),
-          const SizedBox(height: 6),
-          Semantics(
-            label: label,
-            child: TextFormField(
-              controller: controller,
-              enabled: widget.ready.save != ProfileSave.saving,
-              keyboardType: phone ? TextInputType.phone : TextInputType.text,
-              textDirection: phone ? TextDirection.ltr : null,
-              textInputAction: last
-                  ? TextInputAction.done
-                  : TextInputAction.next,
-              autocorrect: false,
-              enableSuggestions: false,
-              enableIMEPersonalizedLearning: false,
-              onChanged: (_) => setState(() {}),
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: (value) {
-                if (phone) {
-                  return CitizenProfile.validPhone(value)
-                      ? null
-                      : text.profilePhoneError;
-                }
-                return CitizenProfile.validText(value)
-                    ? null
-                    : text.profileTextError;
-              },
-              decoration: InputDecoration(
-                helperText: helper,
-                helperMaxLines: 4,
-                errorMaxLines: 8,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(
-                    color: theme.colorScheme.outlineVariant,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

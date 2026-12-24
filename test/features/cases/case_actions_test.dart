@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -424,7 +425,7 @@ void main() {
       await pressTwice(tester, find.text('Move to next stage: Hearing'));
 
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(inDialog('Synthetic case'), findsOneWidget);
+      expect(inDialog(isolated('Synthetic case')), findsOneWidget);
       expect(
         inDialog(
           'This case moves from Filed to Hearing. A stage cannot be moved back.',
@@ -614,7 +615,7 @@ void main() {
 
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(inDialog('Mark this fee as paid?'), findsOneWidget);
-      expect(inDialog('Synthetic case'), findsOneWidget);
+      expect(inDialog(isolated('Synthetic case')), findsOneWidget);
       expect(
         inDialog(
           'Rs. 5,000 will be recorded as received. This cannot be undone.',
