@@ -18,7 +18,7 @@ Every screen exists in English and Urdu, in light and dark. Only the consent tex
 
 The app says "Not connected yet" where the server part is missing.
 
-- **Phone sharing:** built, but not yet tried on a phone with a real request. There is no button to call yet.
+- **Calling from the app:** on an accepted request, both people can share their phone number, but there is no button to call it yet.
 - **The admin figure "Most searched articles":** searches are not recorded, so there is nothing to count.
 - **Not built:** reading an article aloud, saving questions in History, sharing a case with a client, hearing reminders, voice notes, editing content in the app, lifting a suspension. Some of these wait for a decision, see [docs/decisions.md](docs/decisions.md).
 
@@ -70,7 +70,7 @@ $env:PUB_CACHE = Join-Path (Get-Location).Path '.pub-cache'
 | `lib/features/<name>/` | One feature each: `domain` (rules), `data` (server calls), `presentation` (screens) |
 | `test/` | Same layout as `lib/`. `test/app/` tests the whole app, `test/support/` has the made-up server |
 | `supabase/migrations/` | What the development database has now |
-| `supabase/undo/` | Takes the two newest migrations out again |
+| `supabase/undo/` | Takes the newest migrations out again, one script for each |
 | `supabase/tests/` | Database tests. GitHub runs the `*_test.sql` files on each push to `feature/authentication` that changes database files. On your own computer they need Docker |
 | `content/sources/` | The Constitution and other official sources. Do not change them |
 | `design/` | The design. It is the only source for how screens look |
