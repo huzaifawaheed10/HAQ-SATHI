@@ -29,7 +29,6 @@ import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart'
     show CitizenHistoryRepository;
-import 'package:haqsathi/features/profile/data/question_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/rights/data/article_opening_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -157,9 +156,9 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
   'a report': (c) => SupabaseReportRepository(c).submit(_user, 'l1', 'x', null),
   'the reports sent before': (c) =>
       SupabaseReportRepository(c).count(_user, 'l1'),
+  'whether a report is open': (c) =>
+      SupabaseReportRepository(c).hasOpen(_user, 'l1'),
   'the history': (c) => CitizenHistoryRepository(c).load(_user),
-  'deleting the questions': (c) =>
-      SupabaseQuestionHistoryRepository(c).deleteForCitizen(_user),
   'the citizen profile': (c) => SupabaseCitizenProfileRepository(c).load(_user),
   'saving the citizen details': (c) =>
       SupabaseCitizenProfileRepository(c)

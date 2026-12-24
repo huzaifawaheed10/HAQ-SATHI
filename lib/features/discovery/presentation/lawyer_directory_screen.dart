@@ -15,9 +15,9 @@ import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../profile/presentation/citizen_profile_controller.dart';
 import '../domain/lawyer_directory.dart';
+import 'choose_city_field.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
-import 'local_city_preview.dart';
 
 class LawyerDirectoryScreen extends ConsumerWidget {
   const LawyerDirectoryScreen({super.key});
@@ -40,39 +40,16 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
   final name = TextEditingController();
   final city = TextEditingController();
   final fee = TextEditingController();
-
-  /// Only for the order of this list. The profile keeps its own city.
-  final chosenCity = TextEditingController();
   DirectoryQuery query = initialDirectoryQuery;
   Timer? _typingDelay;
-  Timer? _cityDelay;
-
-  @override
-  void initState() {
-    super.initState();
-    chosenCity.text = ref.read(chosenCityProvider(widget.owner));
-  }
 
   @override
   void dispose() {
     _typingDelay?.cancel();
-    _cityDelay?.cancel();
     name.dispose();
     city.dispose();
     fee.dispose();
-    chosenCity.dispose();
     super.dispose();
-  }
-
-  void _chooseCityWhenTyped() {
-    _cityDelay?.cancel();
-    _cityDelay = Timer(const Duration(milliseconds: 400), () {
-      if (mounted) {
-        ref
-            .read(chosenCityProvider(widget.owner).notifier)
-            .choose(chosenCity.text);
-      }
-    });
   }
 
   void _search(
@@ -167,13 +144,10 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
     final state = ref.watch(provider);
     final page = state.isLoading || state.hasError ? null : state.value;
     final profileState = ref.watch(citizenProfileControllerProvider);
-    final savedCity = switch (profileState) {
+    final homeCity = switch (profileState) {
       ProfileReady(:final profile) => profile.city?.trim() ?? '',
       _ => '',
     };
-    final homeCity = savedCity.isNotEmpty
-        ? savedCity
-        : ref.watch(chosenCityProvider(widget.owner));
     final hasHomeCity = homeCity.isNotEmpty;
     final ur = isUrduContext(context);
     return EntryPage(
@@ -223,15 +197,7 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
         const SizedBox(height: 8),
         EntryCard(child: Text(text.directoryIntro)),
         const SizedBox(height: 12),
-        if (profileState is ProfileReady && savedCity.isEmpty) ...[
-          CityField(
-            controller: chosenCity,
-            label: ur ? 'اپنا شہر منتخب کریں' : 'Choose your city',
-            maxLength: 120,
-            onChanged: _chooseCityWhenTyped,
-          ),
-          const SizedBox(height: 12),
-        ],
+        const ChooseCityField(),
         if (state.isLoading) ...[
           // Design frame S23: placeholder lawyer cards and a note while the
           // directory loads.
@@ -551,8 +517,6 @@ class _DirectoryFiltersState extends State<_DirectoryFilters> {
                   label: text.directoryCity,
                   maxLength: 120,
                 ),
-                const SizedBox(height: 8),
-                const LocalCityPreview(),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: fee,

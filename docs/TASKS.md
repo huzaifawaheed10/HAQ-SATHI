@@ -2,7 +2,7 @@
 
 ## Remaining work
 
-Updated 2026-12-24. Items marked done are finished and committed, with the commit named. The others have not been started, unless their text says what part is done. Sizes are rough: **small** is one screen and app code only; **medium** is app work on backend functions that already exist, or one new database function; **large** is new backend storage or rules across several screens.
+Updated 2026-12-25. Items marked done are finished and committed, with the commit named. The others have not been started, unless their text says what part is done. Sizes are rough: **small** is one screen and app code only; **medium** is app work on backend functions that already exist, or one new database function; **large** is new backend storage or rules across several screens.
 
 ### Build (not built yet)
 
@@ -17,7 +17,7 @@ Updated 2026-12-24. Items marked done are finished and committed, with the commi
 - **Hearing reminders: done (job 5, part 4).** One reminder a day before a hearing, set on the phone. The hearing banner of FR-22 and of the design ("Reminder: Hearing in 2 hours") is not built; Cases has the "Upcoming hearings" card.
 - **Notices in the app (FR-24, medium; found in job 5).** The server writes a notice when a request is answered, cancelled or ended, when a case is shared, changed or no longer shared, and when an application is decided. No screen reads them, so people only see the change itself, in History or on Requests.
 - **Admin content and helplines (FR-39, large).** No function edits an article summary or a helpline, so the Content tab and those parts of Reports & Content say "Not connected yet".
-- **Distance sorting: replaced by city-first sorting (owner decision, 2026-12-23), done (see "Night job" below).** No GPS, no location permission and no distances. The distance filter of FR-31 and the city-centre fallback of FR-33 are therefore not built. The "City location preview" in the filter sheet stays without effect; the filter itself uses the city list of job 5.
+- **Distance sorting: replaced by city-first sorting (owner decision, 2026-12-23), done (see "Night job" below).** No GPS, no location permission and no distances. The distance filter of FR-31 and the city-centre fallback of FR-33 are therefore not built. The filter uses the city list of job 5. The old "City location preview" in it is gone, and so is its 14 MB of city data in the app (job 6).
 - **Admin KPIs: done on the dev project (2026-12-24).** The app side is committed as `44f7484`. Six figures on Admin Overview (open reports, verified lawyers, verified lawyers by city, questions asked, questions this week, requests by status) come from `admin_get_overview_counts`, migration `20261223193000`, tested on GitHub and applied to the dev project (see "Database job 2" below). On the phone they show in English and in Urdu, and they match the counts taken straight from the tables. The two figures about questions are gone again, because questions are not saved. "Most searched articles" is now "Most opened articles, last 30 days" (see "Job 5" below).
 - **Admin Reports: done, committed as `fb85b16` (round 3).** Reports & Content loads the real reports, and Dismiss and Suspend Lawyer call `admin_resolve_report`, each with a reason of 1 to 1000 characters and a confirmation. On the phone, one test report was opened and dismissed (see "Round 3" below). Suspend Lawyer is tested with fakes only (see "Reports with data" under Check).
 - **Reinstate a suspended lawyer: done (job 5, part 4).** The suspended lawyers are listed under the licence applications, each with "Reinstate". Tested with fakes only: trying it for real would need a real suspension.
@@ -52,8 +52,8 @@ Updated 2026-12-24. Items marked done are finished and committed, with the commi
 - **"Changes saved." could be out of sight on the lawyer's profile: done, committed as `490fe7f`.** The message stood at the very end of the page, and the card at the top could grow and push it off the screen. It now stands under the save button, the page scrolls to it, and a screen reader says it. Tests on a phone-sized screen failed before the fix. Not checked on the phone yet.
 - **An accepted request's card for screen readers: done, committed as `490fe7f`.** The phone number line was read before the request itself. Now the parts are read in the order of the screen, on the lawyer's and on the citizen's card. Tests on both screens failed before the fix. Not yet tried with TalkBack.
 - **Draft legal content in every build: release blocker, not started.** `assets/content/articles_draft_UNREVIEWED.json` is bundled in every build, against AGENTS.md's rule that only approved legal content is bundled. The app reads it in debug builds only, but the file is inside every APK. It must be removed or gated before release.
-- **A cancelled or ended request is missing on the lawyer's Requests (small; found in job 5).** The three lists are New, Accepted and Declined, so it disappears from the lawyer's screen. The citizen still sees it in History as "Cancelled". The owner decides where it belongs.
-- **A lawyer can be reported only once from one phone (small; found in job 5).** The app remembers a sent report and keeps the form locked, also after the administrator has closed that report. The owner decides.
+- **A cancelled or ended request on the lawyer's Requests: done (job 6).** The third list is called "Closed" now. It has the declined and the cancelled requests, each with its status.
+- **A second report about the same lawyer: done (job 6).** The form stays locked while the administrator has the first report open, and opens again once that is closed.
 
 ### Check (still open)
 
@@ -1422,6 +1422,20 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
   - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
 
+### 2026-12-25 Job 6: the owner's answers of 25 December
+
+- **Scope:** the owner said yes to the eight open questions of job 5. They are in [decisions.md](decisions.md). Full report: `build/logs/job_6.md`.
+
+**Part 1: small changes**
+
+- **Requests:** the third list is "Closed" and has the declined and the cancelled requests, each with its status. A request that one side ended was missing before.
+- **Report Lawyer:** after a report, the form says that another one can be sent once the administrator has closed this one. When the form opens, the app asks the server whether the report is still open. Without an answer the form stays locked and offers to check again.
+- **Find a lawyer:** "Choose your city" saves the city in the profile and says so, before and after. A city of the list is saved at once, a typed one with "Save city". The profile is read again first, so a name or a number that was changed elsewhere is not replaced.
+- **Removed: the "City location preview"** in the filter, with its texts and its Android part. The app does not carry its city data any more, 14 MB. The data file moved to `content/geonames_pk_candidate/`; the list of eight names next to it was a copy of `reviewed_aliases.json` there.
+- **Removed: the question history code** that nothing used, with its test and texts.
+- **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,391 passed, 1 skipped (the development pin check), 0 failed.
+- **Unreviewed Urdu (my translations), in `docs/review/urdu_review.csv`:** 7 new texts on Requests, Find a lawyer and Report Lawyer. 14 texts of the removed parts are gone from the list.
+
 ### 2026-12-24 Job 5: the owner's answers of 24 December (committed as `1a0f099`, `d93884b`, `302886d`, `ddeee2f`, `ce46eb5`, `1adb535` and `4aaee5d`)
 
 - **Scope:** owner's request, in parts. Full report: `build/logs/job_5.md`.
@@ -1429,14 +1443,14 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 **Part 2: small changes**
 
 - **Emergency Guide:** the helplines are "Ministry of Human Rights, free legal advice: 1099" with "Not open at night", and "Police emergency: 15". The note that they are not verified is gone; the sources are in `docs/review/helplines.md`. "Not connected yet" by the location link is gone.
-- **Find a lawyer:** the "Location is off" card is gone. Without a city in the profile there is a small "Choose your city" field. It puts lawyers of that city first; it does not hide the others and is not saved.
+- **Find a lawyer:** the "Location is off" card is gone. Without a city in the profile there is a small "Choose your city" field. It puts lawyers of that city first; it does not hide the others and is not saved. (It is saved in the profile since job 6.)
 - **History:** a request shows the lawyer's name, "no name given", or "not listed now". A shared phone number has a "Call" button on both sides; it opens the phone app and never calls by itself.
 - **Earnings:** "Money by month" and "Cases by type".
 - **Gone:** the lines about voice notes, "Family Alert" and "Delete question history" in Profile, the "Review checklist" in the licence review, the questions figures in Admin, "Saved question" in History, and "Open a request to see the situation…" on Requests.
 - **Request Sent, step 3:** "Share documents directly with your lawyer, outside the app."
 - **Recent apps:** from Android 13 on, the recent-apps view shows no picture of the app, for all screens. Screenshots stay possible. Older Android has no such switch.
 - **Dark mode:** the phone's button bar is dark too.
-- **Kept, not used any more:** `question_history_controller.dart`, `question_history_repository.dart` and their texts. The owner decides whether to delete them.
+- **Kept, not used any more:** `question_history_controller.dart`, `question_history_repository.dart` and their texts. Deleted in job 6.
 - **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,248 passed, 1 skipped (the development pin check), 0 failed.
 - **Unreviewed Urdu (my translations), all in `docs/review/urdu_review.csv`:** the new texts of the screens above, and the Urdu names of the 28 cities, keys `cities.…`.
 

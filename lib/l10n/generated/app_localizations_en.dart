@@ -10,21 +10,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get deleteQuestionHistory => 'Delete question history';
-
-  @override
-  String get deleteQuestionHistoryConfirmation =>
-      'Delete your saved questions? Consultation requests and shared cases will not be deleted. This cannot be undone.';
-
-  @override
-  String get questionHistoryDeleted =>
-      'Saved questions were deleted. Questions added during deletion may remain.';
-
-  @override
-  String get questionHistoryUnconfirmed =>
-      'Deletion could not be confirmed. Your history may already be empty, or access may have changed. Please check your account and try again.';
-
-  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -41,42 +26,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDarkMode => 'Dark mode';
-
-  @override
-  String get localCityTitle => 'City location preview';
-
-  @override
-  String get localCityNotice =>
-      'Local preview only. Four source-checked cities are provisional; distance is unavailable and this does not change your search.';
-
-  @override
-  String get localCityInput => 'Exact city name (English or Urdu)';
-
-  @override
-  String get localCityCheck => 'Check city locally';
-
-  @override
-  String get localCityLoading => 'Checking…';
-
-  @override
-  String get localCityUnavailable =>
-      'No provisional city match is available. Distance remains unavailable.';
-
-  @override
-  String get localCityError =>
-      'The local city reference could not be opened. Try again; distance remains unavailable.';
-
-  @override
-  String get localCityAmbiguous =>
-      'This name matches more than one place. Select the provisional city explicitly.';
-
-  @override
-  String get localCitySelected =>
-      'Provisional city selected for this preview. Distance is unavailable.';
-
-  @override
-  String get localCityAttribution =>
-      'City data: GeoNames (geonames.org), CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Modified: selected Pakistani places and aliases; approximate and not independently verified.';
 
   @override
   String get directoryExperienceFilter => 'Work experience';

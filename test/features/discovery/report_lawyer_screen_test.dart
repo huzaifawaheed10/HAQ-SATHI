@@ -19,6 +19,10 @@ class _Reports implements ReportRepository {
   int held = 0;
   Object? countError;
 
+  /// Whether the admin still has a report open.
+  bool open = false;
+  Object? openError;
+
   /// What each try brings: null when it arrives, or an error.
   final tries = <Object?>[];
 
@@ -30,6 +34,12 @@ class _Reports implements ReportRepository {
   Future<int> count(String owner, String lawyer) async {
     if (countError case final error?) throw error;
     return held;
+  }
+
+  @override
+  Future<bool> hasOpen(String owner, String lawyer) async {
+    if (openError case final error?) throw error;
+    return open;
   }
 
   @override
@@ -263,6 +273,75 @@ void main() {
       await open(tester, locale: const Locale('ur'));
       expect(find.textContaining('اب بھی تصدیق نہیں ہو سکی۔'), findsOneWidget);
       expect(find.text('شکایت چیک کریں'), findsOneWidget);
+    });
+
+    group('and after a report was sent,', () {
+      const waits =
+          'You can send another report about this lawyer once the admin has '
+          'closed this one.';
+      const notChecked =
+          'Could not check whether the admin has closed this report. Check '
+          'your connection, then check the report again.';
+      setUp(() => attempts.saved = 'sent');
+
+      testWidgets('the form stays closed while the admin still has it', (
+        tester,
+      ) async {
+        server.open = true;
+        await open(tester);
+        await tapText(tester, 'Other');
+
+        expect(find.text('Report sent.'), findsOneWidget);
+        expect(find.text(waits), findsOneWidget);
+        expect(canSend(tester), isFalse);
+        expect(attempts.saved, 'sent');
+      });
+
+      testWidgets('it is free again once the admin has closed it', (
+        tester,
+      ) async {
+        server
+          ..held = 1
+          ..tries.add(null);
+        await open(tester);
+
+        expect(find.text('Report sent.'), findsNothing);
+        expect(attempts.saved, isNull);
+        await send(tester, text: 'It happened again');
+        expect(server.texts, ['It happened again']);
+        expect(find.text('Report sent.'), findsOneWidget);
+        expect(find.text(waits), findsOneWidget);
+      });
+
+      testWidgets('it stays closed without an answer, and can check again', (
+        tester,
+      ) async {
+        server.openError = StateError('offline');
+        await open(tester);
+        await tapText(tester, 'Other');
+        expect(find.text('Report sent.'), findsOneWidget);
+        expect(find.text(notChecked), findsOneWidget);
+        expect(canSend(tester), isFalse);
+        expect(attempts.saved, 'sent');
+
+        server.openError = null;
+        await tapText(tester, 'Check report');
+        expect(find.text(notChecked), findsNothing);
+        expect(find.text('Report sent.'), findsNothing);
+        await tapText(tester, 'Other');
+        expect(canSend(tester), isTrue);
+      });
+
+      testWidgets('the Urdu app says so in Urdu', (tester) async {
+        server.open = true;
+        await open(tester, locale: const Locale('ur'));
+        expect(
+          find.text(
+            'جب منتظم یہ شکایت بند کر دے گا تو آپ اس وکیل کی دوسری شکایت بھیج سکیں گے۔',
+          ),
+          findsOneWidget,
+        );
+      });
     });
   });
 }

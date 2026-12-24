@@ -95,30 +95,6 @@ abstract class AppLocalizations {
     Locale('ur'),
   ];
 
-  /// No description provided for @deleteQuestionHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete question history'**
-  String get deleteQuestionHistory;
-
-  /// No description provided for @deleteQuestionHistoryConfirmation.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete your saved questions? Consultation requests and shared cases will not be deleted. This cannot be undone.'**
-  String get deleteQuestionHistoryConfirmation;
-
-  /// No description provided for @questionHistoryDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved questions were deleted. Questions added during deletion may remain.'**
-  String get questionHistoryDeleted;
-
-  /// No description provided for @questionHistoryUnconfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Deletion could not be confirmed. Your history may already be empty, or access may have changed. Please check your account and try again.'**
-  String get questionHistoryUnconfirmed;
-
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
@@ -154,66 +130,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark mode'**
   String get settingsDarkMode;
-
-  /// No description provided for @localCityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'City location preview'**
-  String get localCityTitle;
-
-  /// No description provided for @localCityNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Local preview only. Four source-checked cities are provisional; distance is unavailable and this does not change your search.'**
-  String get localCityNotice;
-
-  /// No description provided for @localCityInput.
-  ///
-  /// In en, this message translates to:
-  /// **'Exact city name (English or Urdu)'**
-  String get localCityInput;
-
-  /// No description provided for @localCityCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Check city locally'**
-  String get localCityCheck;
-
-  /// No description provided for @localCityLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking…'**
-  String get localCityLoading;
-
-  /// No description provided for @localCityUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'No provisional city match is available. Distance remains unavailable.'**
-  String get localCityUnavailable;
-
-  /// No description provided for @localCityError.
-  ///
-  /// In en, this message translates to:
-  /// **'The local city reference could not be opened. Try again; distance remains unavailable.'**
-  String get localCityError;
-
-  /// No description provided for @localCityAmbiguous.
-  ///
-  /// In en, this message translates to:
-  /// **'This name matches more than one place. Select the provisional city explicitly.'**
-  String get localCityAmbiguous;
-
-  /// No description provided for @localCitySelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Provisional city selected for this preview. Distance is unavailable.'**
-  String get localCitySelected;
-
-  /// No description provided for @localCityAttribution.
-  ///
-  /// In en, this message translates to:
-  /// **'City data: GeoNames (geonames.org), CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Modified: selected Pakistani places and aliases; approximate and not independently verified.'**
-  String get localCityAttribution;
 
   /// No description provided for @directoryExperienceFilter.
   ///

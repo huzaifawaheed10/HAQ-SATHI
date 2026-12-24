@@ -204,6 +204,63 @@ void main() {
     },
   );
 
+  test('a new city keeps the name and the numbers the server has', () async {
+    await settle();
+    // My Profile sent a phone number and got no answer, but it arrived.
+    profiles.contactsError = StateError('no answer');
+    await controller().save(
+      ready(),
+      ready().profile.edited(
+        displayName: 'Test Citizen',
+        city: 'City One',
+        phone: '555',
+        emergencyPhone: '000-222',
+      ),
+    );
+    expect(ready().save, ProfileSave.contactsUnconfirmed);
+    profiles
+      ..contacts.clear()
+      ..contactsError = null
+      ..first = const CitizenProfile(displayName: 'Now', phone: '555');
+
+    await controller().saveCity(' پشاور ');
+
+    expect(profiles.details, [(id: 'first', name: 'Now', city: 'Peshawar')]);
+    expect(profiles.contacts, isEmpty);
+    expect(ready().save, ProfileSave.saved);
+    expect(ready().profile.city, 'Peshawar');
+    expect(ready().profile.phone, '555');
+  });
+
+  test('a city without an answer stays unconfirmed', () async {
+    await settle();
+    profiles.loadError = ProfileFailure.offline;
+    await controller().saveCity('Swabi');
+    expect(profiles.details, isEmpty);
+    expect(ready().save, ProfileSave.detailsUnconfirmed);
+    expect(ready().profile.city, 'City One');
+
+    profiles
+      ..loadError = null
+      ..detailsError = ProfileFailure.denied;
+    await controller().saveCity('Swabi');
+    expect(container.read(provider), isA<ProfileUnavailable>());
+  });
+
+  test('a city is sent once, and never one that is too long', () async {
+    await settle();
+    await controller().saveCity('x' * 121);
+    expect(profiles.details, isEmpty);
+
+    profiles.pendingDetails = Completer<void>();
+    final first = controller().saveCity('Swabi');
+    await settle();
+    await controller().saveCity('Lahore');
+    profiles.pendingDetails!.complete();
+    await first;
+    expect(profiles.details.single.city, 'Swabi');
+  });
+
   test('access denial removes the private snapshot', () async {
     await settle();
     profiles.contactsError = ProfileFailure.denied;

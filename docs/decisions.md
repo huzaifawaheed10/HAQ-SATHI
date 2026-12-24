@@ -1,6 +1,6 @@
 # Product decisions
 
-The project owner decided all of these on 24 December 2026. The four larger ones come first, with the options as they were on the table: "Today" in them is the state before the decision. The other answers are in the list at the end. What was built is in [TASKS.md](TASKS.md), under "Job 5".
+The project owner decided all of these on 24 December 2026. The four larger ones come first, with the options as they were on the table: "Today" in them is the state before the decision. The other answers are in the list at the end. What was built is in [TASKS.md](TASKS.md), under "Job 5". The answers of 25 December 2026 are at the end.
 
 | # | Decision | Answer |
 |---|---|---|
@@ -127,3 +127,18 @@ The project owner decided all of these on 24 December 2026. The four larger ones
 | Question | Answer |
 |---|---|
 | Is the local folder `sql/` ignored by Git? | Yes |
+
+## Answers of 25 December 2026
+
+What was built is in [TASKS.md](TASKS.md), under "Job 6".
+
+| Question | Answer |
+|---|---|
+| Can a citizen report the same lawyer again? | Yes, once the administrator has closed the first report |
+| Where does a lawyer see declined and cancelled requests? | In the third list on Requests, called "Closed" |
+| Are the notices that the server writes shown in the app? | Yes, in a simple list |
+| The old "City location preview" in the filter | Removed |
+| The unused question history files | Deleted, with their test and texts |
+| Does "Choose your city" save the city in the profile? | Yes, and it says so |
+| The design's line "Reminder: Hearing in 2 hours" | Built, for hearings in the next 24 hours |
+| May the test lawyer be suspended, to try "Reinstate" for real? | Yes, once, on the dev project, and reinstated right away |

@@ -10,21 +10,6 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
-  String get deleteQuestionHistory => 'سوالات کی تاریخ حذف کریں';
-
-  @override
-  String get deleteQuestionHistoryConfirmation =>
-      'اپنے محفوظ سوالات حذف کریں؟ مشاورت کی درخواستیں اور مشترکہ مقدمات حذف نہیں ہوں گے۔ اس عمل کو واپس نہیں لیا جا سکتا۔';
-
-  @override
-  String get questionHistoryDeleted =>
-      'محفوظ سوالات حذف کر دیے گئے ہیں۔ حذف کرنے کے دوران شامل کیے گئے سوالات باقی رہ سکتے ہیں۔';
-
-  @override
-  String get questionHistoryUnconfirmed =>
-      'حذف ہونے کی تصدیق نہیں ہو سکی۔ ممکن ہے تاریخ پہلے ہی خالی ہو یا رسائی بدل گئی ہو۔ اپنا اکاؤنٹ چیک کر کے دوبارہ کوشش کریں۔';
-
-  @override
   String get settingsTitle => 'ترتیبات';
 
   @override
@@ -41,42 +26,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get settingsDarkMode => 'ڈارک موڈ';
-
-  @override
-  String get localCityTitle => 'شہر کے مقام کا پیش نظارہ';
-
-  @override
-  String get localCityNotice =>
-      'صرف مقامی پیش نظارہ۔ ماخذ سے جانچے گئے چار شہر عارضی ہیں؛ فاصلہ دستیاب نہیں اور آپ کی تلاش تبدیل نہیں ہوتی۔';
-
-  @override
-  String get localCityInput => 'شہر کا درست نام (انگریزی یا اردو)';
-
-  @override
-  String get localCityCheck => 'شہر مقامی طور پر دیکھیں';
-
-  @override
-  String get localCityLoading => 'جانچ جاری ہے…';
-
-  @override
-  String get localCityUnavailable =>
-      'کوئی عارضی شہر نہیں ملا۔ فاصلہ دستیاب نہیں۔';
-
-  @override
-  String get localCityError =>
-      'شہروں کا مقامی ریکارڈ نہیں کھل سکا۔ دوبارہ کوشش کریں؛ فاصلہ دستیاب نہیں۔';
-
-  @override
-  String get localCityAmbiguous =>
-      'اس نام کے کئی مقامات ہیں۔ عارضی شہر واضح طور پر منتخب کریں۔';
-
-  @override
-  String get localCitySelected =>
-      'پیش نظارے کے لیے عارضی شہر منتخب ہے۔ فاصلہ دستیاب نہیں۔';
-
-  @override
-  String get localCityAttribution =>
-      'شہری معلومات: GeoNames (geonames.org)، CC BY 4.0 (creativecommons.org/licenses/by/4.0/)۔ ترمیم: پاکستانی مقامات اور نام منتخب کیے گئے؛ تخمینی اور آزادانہ طور پر غیر تصدیق شدہ۔';
 
   @override
   String get directoryExperienceFilter => 'کام کا تجربہ';

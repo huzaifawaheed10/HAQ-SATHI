@@ -1,7 +1,9 @@
 # Pakistan populated-place reference — review candidate
 
-**The derived SQLite index is bundled for a provisional Android-only local
-preview; it is not approved for production distance use.** The original JSONL
+**The app does not use this data (since 2026-12-25).** The derived SQLite index
+was bundled for a provisional Android-only local preview, which is removed. The
+index is kept here as `geonames_pk_candidate.sqlite`; it is not approved for
+production distance use. The original JSONL
 snapshot remains a candidate for evaluation, not an authoritative or complete list of
 Pakistani cities and not a collection of lawyer office locations. Its points are
 approximate source-provided place coordinates; they have not been surveyed or
@@ -125,8 +127,8 @@ The checks do not establish real-world coordinate accuracy or app integration.
 
 `compact_lookup.py` streams the unchanged compressed snapshot into an indexed
 SQLite file, retaining all 150,427 source places and their name collision keys.
-The generated review file is 14,065,664 bytes in ignored `build/`; a copy is
-now packaged for the provisional Android preview described below. Lookups use
+The generated review file is 14,065,664 bytes in ignored `build/`; a copy was
+packaged for the provisional Android preview described below. Lookups use
 an indexed key and fetch at most two IDs to
 detect ambiguity instead of loading the full 42 MB JSONL into memory. Actual
 mobile disk, startup and peak-memory costs remain unmeasured; SQLite cache and
@@ -222,7 +224,10 @@ The Android benchmark used the Java approach for ASCII examples only and is
 not evidence of Unicode parity. A compatible, tested normalization strategy
 and explicit review status are required before the app uses the index.
 
-## Provisional local preview (2026-12-21)
+## Provisional local preview (2026-12-21, removed 2026-12-25)
+
+The owner had the preview removed from the app. This section describes it as it
+was.
 
 The owner approved using the four source-cross-checked city aliases as
 **provisional local choices**. The Screen 15 preview sends typed names only to

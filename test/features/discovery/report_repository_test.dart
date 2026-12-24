@@ -54,6 +54,23 @@ void main() {
     );
   });
 
+  test('asks whether the admin still has a report open', () async {
+    answer = (
+      200,
+      [
+        {'id': 'p1'},
+      ],
+    );
+    expect(await repository.hasOpen('c1', 'l1'), isTrue);
+    expect(
+      urls.single,
+      'GET /rest/v1/reports?select=id&reporter_id=eq.c1&lawyer_id=eq.l1'
+      '&status=eq.open&limit=1',
+    );
+    answer = (200, <Object>[]);
+    expect(await repository.hasOpen('c1', 'l1'), isFalse);
+  });
+
   test('a refusal says that nothing was sent', () async {
     answer = (403, {'code': '42501', 'message': 'Synthetic'});
     await expectLater(

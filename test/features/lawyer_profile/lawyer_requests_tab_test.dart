@@ -291,6 +291,39 @@ void main() {
     expect(sharing.sent, [true]);
   });
 
+  for (final (locale, list, declined, cancelled, summary) in const [
+    (
+      'en',
+      'Closed (2)',
+      'Declined',
+      'Cancelled',
+      '1 New · 0 Accepted · 2 Closed',
+    ),
+    ('ur', 'بند (2)', 'مسترد', 'منسوخ', '1 نئی · 0 قبول · 2 بند'),
+  ]) {
+    testWidgets('Closed holds declined and cancelled requests ($locale)', (
+      tester,
+    ) async {
+      await start(
+        tester,
+        locale: Locale(locale),
+        items: const [
+          LawyerWorkItem(id: 'r1', title: 'emergency', status: 'sent'),
+          LawyerWorkItem(id: 'r2', title: 'emergency', status: 'declined'),
+          LawyerWorkItem(id: 'r3', title: 'emergency', status: 'cancelled'),
+        ],
+      );
+      expect(find.text(summary), findsOneWidget);
+      expect(find.text(cancelled), findsNothing);
+
+      await tapText(tester, list);
+
+      expect(find.text(declined), findsOneWidget);
+      expect(find.text(cancelled), findsOneWidget);
+      expect(find.byType(EntryCard), findsNWidgets(3));
+    });
+  }
+
   testWidgets('the three filter labels keep one text size on a phone screen', (
     tester,
   ) async {
@@ -299,8 +332,8 @@ void main() {
       LawyerWorkItem(id: 'r2', title: 'emergency', status: 'accepted'),
     ];
     for (final (locale, labels) in const [
-      ('en', ['New (1)', 'Accepted (1)', 'Declined (0)']),
-      ('ur', ['نیا (1)', 'قبول (1)', 'مسترد (0)']),
+      ('en', ['New (1)', 'Accepted (1)', 'Closed (0)']),
+      ('ur', ['نیا (1)', 'قبول (1)', 'بند (0)']),
     ]) {
       await tester.pumpWidget(const SizedBox());
       await start(tester, items: requests, locale: Locale(locale));

@@ -18,6 +18,9 @@ abstract interface class ReportRepository {
   /// is sent, and again when it is not clear whether it arrived.
   Future<int> count(String owner, String lawyer);
 
+  /// Whether the admin still has a report of [owner] about [lawyer] open.
+  Future<bool> hasOpen(String owner, String lawyer);
+
   /// Throws [ReportRefused] when nothing was sent. After any other error the
   /// report may have arrived.
   Future<void> submit(
@@ -72,6 +75,22 @@ final class SupabaseReportRepository implements ReportRepository {
         .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
     _session(owner);
     return rows.length;
+  }
+
+  @override
+  Future<bool> hasOpen(String owner, String lawyer) async {
+    final session = _session(owner);
+    final rows = await client
+        .from('reports')
+        .select('id')
+        .eq('reporter_id', owner)
+        .eq('lawyer_id', lawyer)
+        .eq('status', 'open')
+        .limit(1)
+        .setHeader('Authorization', 'Bearer ${session.accessToken}')
+        .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
+    _session(owner);
+    return rows.isNotEmpty;
   }
 
   @override

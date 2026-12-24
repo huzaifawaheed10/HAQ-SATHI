@@ -16,6 +16,7 @@ class CityField extends StatefulWidget {
     this.maxLength,
     this.validator,
     this.onChanged,
+    this.onChosen,
   });
 
   final TextEditingController controller;
@@ -28,6 +29,9 @@ class CityField extends StatefulWidget {
   /// Checks a typed city.
   final FormFieldValidator<String>? validator;
   final VoidCallback? onChanged;
+
+  /// A city of the list was chosen, not one that is still being typed.
+  final VoidCallback? onChosen;
 
   @override
   State<CityField> createState() => _CityFieldState();
@@ -67,6 +71,7 @@ class _CityFieldState extends State<CityField> {
       widget.controller.text = _typing ? '' : value ?? _none;
     });
     widget.onChanged?.call();
+    if (cityNamed(value) != null) widget.onChosen?.call();
   }
 
   @override
