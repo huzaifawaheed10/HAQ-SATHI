@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(213);
+select plan(214);
 
 -- Synthetic fixtures only. The transaction is rolled back at the end.
 insert into auth.users (
@@ -68,8 +68,8 @@ select is(
    join pg_namespace as schema on schema.oid = relation.relnamespace
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')),
-  22,
-  'the expected 22 public and private application tables exist'
+  23,
+  'the expected 23 public and private application tables exist'
 );
 select is(
   (select count(*)::integer from pg_class as relation
@@ -77,8 +77,8 @@ select is(
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')
      and relation.relrowsecurity),
-  22,
-  'RLS is enabled on all 22 public and private application tables'
+  23,
+  'RLS is enabled on all 23 public and private application tables'
 );
 select is(
   (select count(*)::integer
@@ -400,11 +400,15 @@ select lives_ok(
   'administrator approves the independent second lawyer account'
 );
 
-set local role anon;
-set local request.jwt.claim.sub = '';
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000102';
 select is((select count(*)::integer from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'), 1,
-  'listed verified active lawyer is visible in the public directory');
+  'listed verified active lawyer is visible in the directory');
+set local role anon;
+set local request.jwt.claim.sub = '';
+select throws_ok(
+  $$select count(*) from public.lawyer_public_profiles$$,
+  '42501', null, 'the directory is closed to anonymous visitors');
 select is((select count(*)::integer from public.article_versions where article_no = '8B'), 1,
   'anonymous visitor sees published reviewed content');
 select is((select count(*)::integer from public.article_versions where article_no = '8A'), 0,
@@ -428,11 +432,11 @@ select throws_ok(
 reset role;
 delete from public.consent_acceptances
 where user_id = '00000000-0000-0000-0000-000000000103';
-set local role anon;
-set local request.jwt.claim.sub = '';
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000102';
 select is((select count(*)::integer from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'), 0,
-  'verified lawyer without current consent is hidden from public discovery');
+  'verified lawyer without current consent is hidden from the directory');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000101';
 select throws_ok(
@@ -997,11 +1001,11 @@ $$;
 reset role;
 update app_private.account_roles set is_active = false
 where user_id = '00000000-0000-0000-0000-000000000103';
-set local role anon;
-set local request.jwt.claim.sub = '';
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000102';
 select is((select count(*)::integer from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'), 0,
-  'inactive verified lawyer disappears from the public directory');
+  'inactive verified lawyer disappears from the directory');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000103';
 select throws_ok(
@@ -1157,11 +1161,11 @@ select isnt((select event_id::text from public.admin_get_audit_events(
   current_setting('haqsathi_test.audit_id'),
   'audit keyset page does not repeat the prior event');
 
-set local role anon;
-set local request.jwt.claim.sub = '';
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000102';
 select is((select count(*)::integer from public.lawyer_public_profiles
   where user_id = '00000000-0000-0000-0000-000000000103'), 0,
-  'suspended lawyer disappears from public discovery');
+  'suspended lawyer disappears from the directory');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000101';
 select throws_ok(
