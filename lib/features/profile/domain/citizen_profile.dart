@@ -35,6 +35,15 @@ final class CitizenProfile {
     linkedProvider: linkedProvider,
   );
 
+  /// This profile with another [city].
+  CitizenProfile withCity(String city) => CitizenProfile(
+    displayName: displayName,
+    city: _optional(cityToStore(city)),
+    phone: phone,
+    emergencyPhone: emergencyPhone,
+    linkedProvider: linkedProvider,
+  );
+
   // PostgreSQL char_length counts Unicode code points, not UTF-16 code units.
   static bool validText(String? input) =>
       input == null ||

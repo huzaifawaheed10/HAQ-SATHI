@@ -68,6 +68,7 @@ import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'choose_city.dart';
 import 'fake_oauth_attempt_store.dart';
 import 'fake_phone_sharing.dart';
 import 'feature_test_harness.dart';
@@ -376,6 +377,32 @@ final otherViews = <DesignFrame>[
     open: _press(r'Accepted \(', r'قبول \('),
   ),
   DesignFrame(
+    'S03 closed requests',
+    const LawyerWorkScreen(cases: false),
+    account: verifiedLawyer,
+    overrides: () => [
+      lawyerWorkRepositoryProvider.overrideWithValue(
+        _Work([
+          LawyerWorkItem(
+            id: 'r4',
+            title: 'emergency',
+            status: 'declined',
+            body: _situation,
+            createdAt: _now,
+          ),
+          LawyerWorkItem(
+            id: 'r5',
+            title: 'legal_issue',
+            status: 'cancelled',
+            createdAt: _now,
+          ),
+        ]),
+      ),
+      lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
+    ],
+    open: _press(r'Closed \(', r'بند \('),
+  ),
+  DesignFrame(
     'S10 no phone number saved',
     const CitizenHistoryScreen(),
     overrides: () => [
@@ -471,6 +498,24 @@ final otherViews = <DesignFrame>[
     _pressLast(RadioListTile<int>),
     _pressLast(FilledButton),
   ]),
+  for (final (what, answers) in const [
+    ('sent before', true),
+    ('sent before, not checked', false),
+  ])
+    DesignFrame(
+      'S20 $what',
+      const ReportLawyerScreen(lawyerId: 'l1'),
+      overrides: () => [
+        ..._directory(_Directory(_lawyers)),
+        reportAttemptStoreProvider.overrideWithValue(_SentReport(answers)),
+        reportRepositoryProvider.overrideWithValue(_SentReport(answers)),
+      ],
+    ),
+  _over('S24', 'typed city', [
+    _chooseCity('Other city', 'دوسرا شہر'),
+    _type('Mardan Khel'),
+  ]),
+  _over('S24', 'saved city', [_chooseCity('Swabi', 'صوابی')]),
   const DesignFrame('Start', AppStartScreen()),
   const DesignFrame('Account', AccountScreen()),
   _application('Lawyer application form', const LawyerApplicationScreen()),
@@ -572,6 +617,16 @@ _Step _pressLast(Type button) => _tap(
 /// Types into the last field, which is the one in what opened last.
 _Step _type(String text) =>
     (tester) => tester.enterText(find.byType(TextField).last, text);
+
+/// Picks a city by its name in the language of the app.
+_Step _chooseCity(String en, String ur) =>
+    (tester) => chooseCity(
+      tester,
+      Localizations.localeOf(tester.element(find.byType(Scaffold))) ==
+              const Locale('ur')
+          ? ur
+          : en,
+    );
 
 final _pickDate = _press('Pick date', 'تاریخ منتخب کریں');
 final _pickTime = _press('Pick time', 'وقت منتخب کریں');
@@ -984,6 +1039,23 @@ class _Consultation implements ConsultationRepository {
 class _NoReportAttempt extends ReportAttemptStore {
   @override
   Future<String?> read(String owner, String lawyer) async => null;
+}
+
+/// A report was sent before. The admin has not closed it, or that cannot be
+/// checked.
+class _SentReport extends ReportAttemptStore implements ReportRepository {
+  _SentReport(this.answers);
+  final bool answers;
+
+  @override
+  Future<String?> read(String owner, String lawyer) async => 'sent';
+
+  @override
+  Future<bool> hasOpen(String owner, String lawyer) async =>
+      answers || (throw StateError('offline'));
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 Override _phoneSharing() => phoneSharingRepositoryProvider.overrideWithValue(

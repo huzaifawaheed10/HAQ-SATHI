@@ -148,4 +148,39 @@ final class CitizenProfileController extends Notifier<CitizenProfileState> {
           : ProfileReady(confirmed, failure);
     }
   }
+
+  /// Saves [city] and nothing else. The rest is read again first, since a
+  /// change on My Profile may have arrived without an answer.
+  Future<void> saveCity(String city) async {
+    final scope = ref;
+    final owner = citizenProfileOwner(
+      scope.read(accountResolutionProvider),
+      scope.read(authenticationControllerProvider),
+    );
+    final before = state;
+    if (owner == null ||
+        before is! ProfileReady ||
+        before.save == ProfileSave.saving ||
+        !CitizenProfile.validText(city)) {
+      return;
+    }
+    final repository = scope.read(citizenProfileRepositoryProvider);
+    state = ProfileReady(before.profile, ProfileSave.saving);
+    try {
+      final draft = (await repository.load(owner)).withCity(city);
+      if (!_current(scope, owner)) return;
+      await repository.updateDetails(
+        owner,
+        displayName: draft.displayName,
+        city: draft.city,
+      );
+      if (!_current(scope, owner)) return;
+      state = ProfileReady(draft, ProfileSave.saved);
+    } catch (error) {
+      if (!_current(scope, owner)) return;
+      state = error == ProfileFailure.denied
+          ? const ProfileUnavailable(ProfileFailure.denied)
+          : ProfileReady(before.profile, ProfileSave.detailsUnconfirmed);
+    }
+  }
 }

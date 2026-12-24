@@ -34,8 +34,20 @@ final lawyerWorkProvider = FutureProvider.autoDispose
           .load(owner!, cases: args.cases);
     }, retry: (_, _) => null);
 
-/// Request filters. The names match the consultation_requests status values.
-enum _RequestFilter { sent, accepted, declined }
+/// The three lists of requests.
+enum _RequestFilter {
+  sent,
+  accepted,
+
+  /// Nothing is left to do: the lawyer declined, or one side ended it.
+  closed;
+
+  static _RequestFilter of(LawyerWorkItem request) => switch (request.status) {
+    'sent' => sent,
+    'accepted' => accepted,
+    _ => closed,
+  };
+}
 
 String _pick(bool ur, String en, String urdu) => ur ? urdu : en;
 
@@ -177,10 +189,14 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     bool ur,
   ) {
     if (items.isEmpty) return _noRequests(ur);
-    final sent = items.where((i) => i.status == 'sent').length;
-    final accepted = items.where((i) => i.status == 'accepted').length;
-    final declined = items.where((i) => i.status == 'declined').length;
-    final shown = items.where((i) => i.status == _filter.name).toList();
+    List<LawyerWorkItem> list(_RequestFilter filter) => [
+      for (final item in items)
+        if (_RequestFilter.of(item) == filter) item,
+    ];
+    final sent = list(_RequestFilter.sent).length;
+    final accepted = list(_RequestFilter.accepted).length;
+    final closed = list(_RequestFilter.closed).length;
+    final shown = list(_filter);
     final filterLabels = {
       _RequestFilter.sent: _pick(ur, 'New ($sent)', 'نیا ($sent)'),
       _RequestFilter.accepted: _pick(
@@ -188,11 +204,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
         'Accepted ($accepted)',
         'قبول ($accepted)',
       ),
-      _RequestFilter.declined: _pick(
-        ur,
-        'Declined ($declined)',
-        'مسترد ($declined)',
-      ),
+      _RequestFilter.closed: _pick(ur, 'Closed ($closed)', 'بند ($closed)'),
     };
     return [
       SegmentedButton<_RequestFilter>(
@@ -227,8 +239,8 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       Text(
         _pick(
           ur,
-          '$sent New · $accepted Accepted · $declined Declined',
-          '$sent نئی · $accepted قبول · $declined مسترد',
+          '$sent New · $accepted Accepted · $closed Closed',
+          '$sent نئی · $accepted قبول · $closed بند',
         ),
       ),
     ];

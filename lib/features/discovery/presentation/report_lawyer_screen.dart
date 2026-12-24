@@ -39,7 +39,12 @@ class _ReportForm extends ConsumerStatefulWidget {
 class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
   final details = TextEditingController();
   int? reason;
+
+  /// The admin has the report: sent just now, or before and not closed yet.
   bool finished = false;
+
+  /// Whether the admin has closed it could not be read.
+  bool notChecked = false;
   bool confirming = false;
   bool loading = true;
   bool storageFailure = false;
@@ -57,7 +62,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     _restore();
   }
 
-  /// A report that had no answer is checked before another one can be sent.
+  /// An earlier report is checked before another one can be sent.
   Future<void> _restore() async {
     final String? saved;
     try {
@@ -73,15 +78,42 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
       return;
     }
     if (!mounted) return;
-    if (saved != null && saved != 'sent') {
+    if (saved == 'sent') return _checkClosed();
+    if (saved != null) {
       _before = int.tryParse(saved.split(':').last) ?? 0;
       step = ActionStep.unconfirmed;
       await _check();
       if (!mounted) return;
     }
+    setState(() => loading = false);
+  }
+
+  /// A report that was sent keeps the form closed until the admin has closed
+  /// the report.
+  Future<void> _checkClosed() async {
+    setState(() {
+      loading = true;
+      finished = true;
+      notChecked = false;
+    });
+    bool? open;
+    try {
+      open = await ref
+          .read(reportRepositoryProvider)
+          .hasOpen(widget.owner, widget.lawyerId);
+      if (!open) {
+        await ref
+            .read(reportAttemptStoreProvider)
+            .remove(widget.owner, widget.lawyerId);
+      }
+    } catch (_) {
+      // Without an answer the form stays closed.
+    }
+    if (!mounted) return;
     setState(() {
       loading = false;
-      if (saved == 'sent') finished = true;
+      finished = open ?? true;
+      notChecked = open == null;
     });
   }
 
@@ -161,6 +193,15 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
 
   Widget? _notice() {
     final ur = isUrduContext(context);
+    if (notChecked) {
+      return HaqActionNotice(
+        message: ur
+            ? 'یہ معلوم نہیں ہو سکا کہ منتظم نے یہ شکایت بند کی ہے یا نہیں۔ کنکشن دیکھیں، پھر شکایت دوبارہ چیک کریں۔'
+            : 'Could not check whether the admin has closed this report. Check your connection, then check the report again.',
+        actionLabel: ur ? 'شکایت چیک کریں' : 'Check report',
+        onAction: _checkClosed,
+      );
+    }
     final message = switch (step) {
       ActionStep.ready || ActionStep.sending || ActionStep.overtaken => null,
       ActionStep.notDone when denied => null,
@@ -286,6 +327,13 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
           const SizedBox(height: 8),
           if (waiting) const LinearProgressIndicator(),
           if (finished) Text(t('Report sent.', 'شکایت بھیج دی گئی۔')),
+          if (finished && !loading && !notChecked)
+            Text(
+              t(
+                'You can send another report about this lawyer once the admin has closed this one.',
+                'جب منتظم یہ شکایت بند کر دے گا تو آپ اس وکیل کی دوسری شکایت بھیج سکیں گے۔',
+              ),
+            ),
           if (denied)
             Text(
               t(

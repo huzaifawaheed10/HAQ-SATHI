@@ -3,12 +3,8 @@ package com.example.haqsathi
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import android.database.sqlite.SQLiteDatabase
 import android.os.Handler
 import android.os.Looper
-import java.io.File
-import java.util.concurrent.Executors
-import org.json.JSONObject
 import android.Manifest
 import android.content.pm.PackageManager
 import android.location.LocationManager
@@ -19,7 +15,6 @@ import android.os.Bundle
 import android.os.CancellationSignal
 
 class MainActivity : FlutterActivity() {
-    private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private var locationResult: MethodChannel.Result? = null
     private var locationCancellation: CancellationSignal? = null
@@ -53,42 +48,6 @@ class MainActivity : FlutterActivity() {
                     } else {
                         requestOfficeLocation()
                     }
-                }
-            }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "haqsathi/local_city_preview")
-            .setMethodCallHandler { call, result ->
-                if (call.method != "find") { result.notImplemented(); return@setMethodCallHandler }
-                val input = call.argument<String>("name") ?: ""
-                worker.execute {
-                    try {
-                        // Only these source-cross-checked aliases are candidates. Exact
-                        // matching intentionally avoids unverified Unicode folding.
-                        val source = assets.open("geonames_pk_reviewed_aliases.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-                        val aliases = JSONObject(source).getJSONArray("aliases")
-                        val reviewed = (0 until aliases.length()).map { i ->
-                            val item = aliases.getJSONObject(i)
-                            Triple(item.getLong("id"), item.getString("en"), item.getString("ur"))
-                        }
-                        val clean = input.trim()
-                        val candidate = reviewed.singleOrNull { clean == it.second || clean == it.third }
-                        if (candidate == null) { main.post { result.success(null) }; return@execute }
-                        val file = File(cacheDir, "geonames-pk-review-2026-12-20.sqlite")
-                        if (!file.exists()) {
-                            val tmp = File(cacheDir, "geonames-pk-review-2026-12-20.tmp")
-                            assets.open("geonames_pk_candidate.sqlite").use { source ->
-                                tmp.outputStream().use { target -> source.copyTo(target) }
-                            }
-                            check(tmp.renameTo(file))
-                        }
-                        val key = if (clean == candidate.second) candidate.second.lowercase(java.util.Locale.ROOT) else candidate.third
-                        val db = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
-                        val answer = try {
-                            val verified = db.rawQuery("SELECT 1 FROM reviewed WHERE name=? AND id=?", arrayOf(key, candidate.first.toString())).use { it.moveToFirst() }
-                            val count = db.rawQuery("SELECT id FROM names WHERE name=? LIMIT 2", arrayOf(key)).use { it.count }
-                            if (verified) mapOf("id" to candidate.first, "en" to candidate.second, "ur" to candidate.third, "ambiguous" to (count > 1)) else null
-                        } finally { db.close() }
-                        main.post { result.success(answer) }
-                    } catch (_: Exception) { main.post { result.error("unavailable", "Local city lookup unavailable", null) } }
                 }
             }
     }
@@ -161,7 +120,6 @@ class MainActivity : FlutterActivity() {
     }
     override fun onDestroy() {
         if (locationResult != null) finishLocationError("cancelled")
-        worker.shutdown()
         super.onDestroy()
     }
 }

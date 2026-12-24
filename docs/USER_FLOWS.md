@@ -6,7 +6,7 @@ Functional reference for the 25 frames in design/haqsathi_design_reference_final
 |---|---|---|---|
 | 01 Sign Up | /auth | Role selection (citizen/lawyer registration; admin sign-in only), real auth, validation, sign-in link | 1 |
 | 02 Onboarding | /consent | Explain privacy, legal limits, GPS option; record consent then role gate | 2 |
-| 03 Lawyer Requests | /lawyer/requests | New/accepted/declined tabs, availability/pro bono, request details, accept/decline, hearing banner | 17,18,22,26 |
+| 03 Lawyer Requests | /lawyer/requests | New/accepted/closed tabs, availability/pro bono, request details, accept/decline, hearing banner | 17,18,22,26 |
 | 04 Lawyer Cases | /lawyer/cases | Owned cases, progress, hearing, reminder, shared updates, stop sharing, mark paid, new case | 20–24 |
 | 05 Earnings | /lawyer/earnings | All time/month, actual fee and case aggregates, charts | 25 |
 | 06 Lawyer Profile | /lawyer/profile | Edit permitted profile, office, hours, credentials status; settings entry | 4,26,33,38 |
@@ -23,7 +23,7 @@ Functional reference for the 25 frames in design/haqsathi_design_reference_final
 | 17 Lawyer Portfolio | /citizen/lawyers/:id | Verified public profile, office directions, request/report, no phone before acceptance | 32,33 |
 | 18 Send Request | /citizen/lawyers/:id/request | Purpose, description, optional articles, phone consent, submit once | 16 |
 | 19 New Case | /lawyer/cases/new | Case details, optional accepted client, notes, fee, hearing/reminder, optional voice | 20–24 |
-| 20 Report Lawyer | /citizen/lawyers/:id/report | Reason, optional details, confirm and submit | 19 |
+| 20 Report Lawyer | /citizen/lawyers/:id/report | Reason, optional details, confirm and submit; locked while the admin has an earlier report open | 19 |
 | 21 Empty State | requests/list state | Zero items, availability/profile CTA | 36 |
 | 22 Offline Mode | rights/offline state | Approved bundled content, history, emergency; online actions disabled | 36 |
 | 23 Loading | discovery state | Progress, no fake results; error/retry if fetch fails | 36 |

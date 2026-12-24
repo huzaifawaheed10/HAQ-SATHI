@@ -148,6 +148,10 @@ final class _Reports extends _Part implements ReportRepository {
   Future<int> count(String owner, String lawyer) async => server.reports.length;
 
   @override
+  Future<bool> hasOpen(String owner, String lawyer) async =>
+      server.reports.any((report) => report.status == ReportStatus.open);
+
+  @override
   Future<void> submit(
     String owner,
     String lawyer,
