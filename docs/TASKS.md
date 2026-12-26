@@ -2,7 +2,7 @@
 
 ## Remaining work
 
-Updated 2026-12-25. Items marked done are finished and committed, with the commit named. The others have not been started, unless their text says what part is done. Sizes are rough: **small** is one screen and app code only; **medium** is app work on backend functions that already exist, or one new database function; **large** is new backend storage or rules across several screens.
+Updated 2026-12-27. Items marked done are finished and committed, with the commit named. The others have not been started, unless their text says what part is done. Sizes are rough: **small** is one screen and app code only; **medium** is app work on backend functions that already exist, or one new database function; **large** is new backend storage or rules across several screens.
 
 ### Build (not built yet)
 
@@ -16,7 +16,7 @@ Updated 2026-12-25. Items marked done are finished and committed, with the commi
 - **Questions asked in Ask Rights are not saved (owner decision, 2026-12-24).** "Delete question history", "Saved question" in History and the two admin figures about questions are gone. The table `question_history` stays, empty. So that part of FR-10 is not built, on purpose.
 - **Hearing reminders: done (job 5, part 4; the line on Requests in job 6).** One reminder a day before a hearing, set on the phone. Requests shows "Reminder: Hearing in 2 hours" for each open case with a hearing in the next 24 hours, as FR-22 and the design ask; Cases has the "Upcoming hearings" card.
 - **Notices in the app (FR-24): done (job 6).** A bell on Find a lawyer, History and Requests shows the number of new notices and opens the list. No push notifications; the list is read when a screen opens.
-- **Admin content and helplines (FR-39, large).** No function edits an article summary or a helpline, so the Content tab and those parts of Reports & Content say "Not connected yet".
+- **Admin content and helplines (FR-39, large): not built; plan in [admin_content_plan.md](admin_content_plan.md) (job 7).** No function edits an article summary or a helpline, so the Content tab and those parts of Reports & Content say "Not connected yet". Waiting for the owner's choice.
 - **Distance sorting: replaced by city-first sorting (owner decision, 2026-12-23), done (see "Night job" below).** No GPS, no location permission and no distances. The distance filter of FR-31 and the city-centre fallback of FR-33 are therefore not built. The filter uses the city list of job 5. The old "City location preview" in it is gone, and so is its 14 MB of city data in the app (job 6).
 - **Admin KPIs: done on the dev project (2026-12-24).** The app side is committed as `44f7484`. Six figures on Admin Overview (open reports, verified lawyers, verified lawyers by city, questions asked, questions this week, requests by status) come from `admin_get_overview_counts`, migration `20261223193000`, tested on GitHub and applied to the dev project (see "Database job 2" below). On the phone they show in English and in Urdu, and they match the counts taken straight from the tables. The two figures about questions are gone again, because questions are not saved. "Most searched articles" is now "Most opened articles, last 30 days" (see "Job 5" below).
 - **Admin Reports: done, committed as `fb85b16` (round 3).** Reports & Content loads the real reports, and Dismiss and Suspend Lawyer call `admin_resolve_report`, each with a reason of 1 to 1000 characters and a confirmation. On the phone, one test report was opened and dismissed (see "Round 3" below). Suspend Lawyer is tested with fakes only (see "Reports with data" under Check).
@@ -1421,6 +1421,21 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
   - "سنگین یا بار بار کی شکایات کو نمایاں کرنا" ("Flagging serious or repeated reports")
 - **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
   - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
+
+### 2026-12-27 Job 7: the PRD check, the official text, Listen, verified lawyers, earnings
+
+- **Scope:** owner's request. No hosted writes. Full report: `build/logs/job_7.md`. PRD check: [prd_coverage.md](prd_coverage.md) (`724e815`).
+- **Official text (FR-7, FR-9), `8285e9e`:** all 25 articles have the English text and PDF page from the official copy amended up to the 27th Amendment; each card has "Exact text". The second copy named by the owner is the same file, byte for byte, so it is not an independent check.
+- **Draft summaries, `8285e9e`:** 13 new ones (8, 9A, 11, 12, 17, 20 to 24, 26 to 28), English and Urdu with keywords, all unreviewed and in [review/legal_review.md](review/legal_review.md). The 12 earlier ones are unchanged; differences from the official text are reported in job_7.md.
+- **Listen (FR-8), `9f68c52`:** flutter_tts, in the article sheet. Says when the phone has no voice.
+- **Verified lawyers (FR-28), `dc2a5fb`:** list, search and Suspend on the licence review screen.
+- **Earnings (FR-25), `fefe3e4`:** average fee and cases by court.
+- **FR-39, `11dab18`:** plan only.
+- **Build setting, `c5c8f10`:** `kotlin.incremental=false` in `android/gradle.properties`; without it the debug build fails with flutter_tts (pub cache on C:, project on D:).
+- **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,523 passed, 1 skipped (the development pin check), 0 failed.
+- **Unreviewed Urdu (my translations), in `docs/review/urdu_review.csv`:** the 13 summaries and their search words, and the texts of Exact text, Listen, verified lawyers and earnings.
+- **Debug APK:** built from `c5c8f10`, SHA-256 `8ea2369218be54de743d7672a33a72955f01e873f8a0fdd9ad82b491e540d0de`, not installed.
+- **Not checked on the phone:** `build/logs/phone_checks_waiting.md`.
 
 ### 2026-12-25 Job 6: the owner's answers of 25 December (committed as `181d0b1` and `1311075`)
 
