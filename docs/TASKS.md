@@ -1422,7 +1422,7 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
   - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
 
-### 2026-12-25 Job 6: the owner's answers of 25 December
+### 2026-12-25 Job 6: the owner's answers of 25 December (committed as `181d0b1` and `1311075`)
 
 - **Scope:** the owner said yes to the eight open questions of job 5. They are in [decisions.md](decisions.md). Full report: `build/logs/job_6.md`.
 
@@ -1443,6 +1443,7 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Found while testing:** Cases could show an old list after Requests had loaded the cases, and History's header did not fit in Urdu with large text. Both are fixed.
 - **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,459 passed, 1 skipped (the development pin check), 0 failed.
 - **Unreviewed Urdu (my translations), in `docs/review/urdu_review.csv`:** 19 new texts, under "Notices" and "S03 Lawyer Requests".
+- **Not checked on the phone yet (26 December, not connected):** the changes of both parts, the two checks left from job 4 (a second report, and dismissing it), and suspending and reinstating the test lawyer. The debug APK of `1311075` is built.
 
 ### 2026-12-24 Job 5: the owner's answers of 24 December (committed as `1a0f099`, `d93884b`, `302886d`, `ddeee2f`, `ce46eb5`, `1adb535` and `4aaee5d`)
 
