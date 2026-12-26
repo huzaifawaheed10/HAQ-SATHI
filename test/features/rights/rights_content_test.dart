@@ -54,16 +54,78 @@ void main() {
     }
   });
 
-  test('the twelve earlier summaries are as they were', () {
-    final earlier = _read('content/articles_draft_UNREVIEWED.json');
-    expect(earlier, hasLength(12));
-    for (final old in earlier) {
-      final now = shipped.singleWhere((a) => a['no'] == old['no']);
-      for (final key in ['title', 'simpleEn', 'simpleUr']) {
-        expect(now[key], old[key], reason: '${old['no']} $key');
+  test('the summaries keep the limits the owner asked for', () {
+    final en = {for (final a in articles) a.no: a.simpleEn};
+    final ur = {for (final a in articles) a.no: a.simpleUr};
+    void has(String no, List<String> english, List<String> urdu) {
+      for (final words in english) {
+        expect(en[no], contains(words), reason: no);
       }
-      // Search words were added to them, and none was taken away.
-      expect(now['keywords'], containsAll(old['keywords']! as List));
+      for (final words in urdu) {
+        expect(ur[no], contains(words), reason: no);
+      }
     }
+
+    has(
+      '10',
+      [
+        "without a magistrate's order",
+        'Preventive detention',
+        'enemy aliens',
+      ],
+      ['مجسٹریٹ کے حکم کے بغیر', 'احتیاطی نظربندی', 'دشمن'],
+    );
+    has('13', ['tried or punished', 'accused of an offence'], ['الزام']);
+    has('14', ['subject to law'], ['قانون کے تابع']);
+    has('15', ['Every citizen', 'remain'], ['ہر شہری']);
+    has('16', ['Every citizen', 'public order'], ['ہر شہری', 'امنِ عامہ']);
+    has(
+      '18',
+      ['every citizen', 'qualifications', 'licen', 'competition', 'government'],
+      ['ہر شہری', 'اہلیت', 'لائسنس', 'مقابلے', 'حکومت'],
+    );
+    has(
+      '19',
+      [
+        'press',
+        'glory of Islam',
+        'security or defence',
+        'foreign States',
+        'public order',
+        'morality',
+        'contempt of court',
+        'inciting',
+      ],
+      ['پریس', 'اسلام کی عظمت', 'توہینِ عدالت', 'اکسانے'],
+    );
+    has('19A', ['subject to law'], ['معقول پابندیوں']);
+    has(
+      '25',
+      ['equal protection', 'women and children'],
+      ['مساوی تحفظ', 'خواتین اور بچوں'],
+    );
+    expect(en['25'], isNot(contains('alone')));
+    expect(ur['25'], isNot(contains('صرف')));
+    has('25A', ['the way the law sets out'], ['قانون کے مقرر کردہ طریقے']);
+  });
+
+  test('the long ones start with one short, plain sentence', () {
+    for (final article in articles) {
+      if (!['8', '17', '22', '24', '27'].contains(article.no)) continue;
+      final first = article.simpleEn.split('. ').first.split(' ').length;
+      expect(first, lessThanOrEqualTo(22), reason: article.no);
+      expect(
+        article.simpleUr.split('۔').first.split(' ').length,
+        lessThanOrEqualTo(24),
+        reason: article.no,
+      );
+    }
+  });
+
+  test('the copy in content/ is the same as the one in the app', () {
+    expect(
+      File('content/articles_draft_UNREVIEWED.json').readAsStringSync(),
+      File('assets/content/articles_draft_UNREVIEWED.json').readAsStringSync(),
+    );
   });
 }
