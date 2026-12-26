@@ -66,6 +66,8 @@ import 'package:haqsathi/features/profile/data/supabase_citizen_profile_reposito
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_history_screen.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_profile_screen.dart';
+import 'package:haqsathi/features/rights/data/phone_read_aloud.dart';
+import 'package:haqsathi/features/rights/domain/read_aloud.dart';
 import 'package:haqsathi/features/rights/data/draft_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
@@ -472,6 +474,10 @@ final otherViews = <DesignFrame>[
   ]),
   _over('S07', 'article', [_press('Synthetic title about arrest')]),
   _over('S07', 'exact text', [_press('Exact text', 'اصل متن')]),
+  _over('S07', 'no voice to listen with', [
+    _press('Synthetic title about arrest'),
+    _press('Listen', 'سنیں'),
+  ]),
   _over('S12', 'approve', [
     _press('Approve and publish', 'منظور کریں اور'),
   ], dialog: true),
@@ -965,8 +971,21 @@ class _Earnings implements EarningsRepository {
 
 List<Override> _rights({required bool online}) => [
   rightsContentRepositoryProvider.overrideWithValue(_Rights()),
+  readAloudProvider.overrideWithValue(_NoVoice()),
   onlineStatusProvider.overrideWith((ref) => Stream.value(online)),
 ];
+
+class _NoVoice implements ReadAloud {
+  @override
+  Future<ReadStart> read(
+    String text, {
+    required bool urdu,
+    required void Function(bool failed) onEnd,
+  }) async => ReadStart.noVoice;
+
+  @override
+  Future<void> stop() async {}
+}
 
 class _Rights implements RightsContentRepository {
   @override

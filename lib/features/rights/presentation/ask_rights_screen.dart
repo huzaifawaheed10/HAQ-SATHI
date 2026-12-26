@@ -14,6 +14,7 @@ import '../data/article_opening_repository.dart';
 import '../data/draft_rights_content_repository.dart';
 import '../domain/rights_article.dart';
 import 'exact_text.dart';
+import 'listen_button.dart';
 
 final rightsArticlesProvider = FutureProvider.autoDispose<List<RightsArticle>>(
   (ref) => ref.watch(rightsContentRepositoryProvider).articles(),
@@ -370,6 +371,8 @@ class _ArticleSheet extends StatelessWidget {
                 'Art. ${article.no} · ${article.title}',
                 style: theme.textTheme.titleLarge,
               ),
+              const SizedBox(height: 12),
+              ListenButton(article: article, ur: ur),
               const SizedBox(height: 12),
               // Each language in its own direction, as in the design.
               Text(
