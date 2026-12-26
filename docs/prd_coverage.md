@@ -86,7 +86,7 @@ Paths are under `lib/` unless they start with another folder.
 | 36 | Done | Empty, offline, loading, choose city (in place of "location off") and request sent | `app/widgets/feedback_states.dart`, `features/discovery/presentation/request_sent_screen.dart` |
 | 37 | Partly | Waiting and verified lawyers, open reports, requests by status, lawyers by city, most opened articles (owner). **Missing: the number of rejected lawyers** | `features/admin/presentation/admin_overview_screen.dart` |
 | 38 | Changed by the owner | Details, a reason for rejecting that the lawyer sees, and resubmit. No checklist | `features/admin/presentation/admin_review_screen.dart`, `features/lawyer_application/presentation/lawyer_application_status_screen.dart` |
-| 39 | Missing | No editing of helplines or summaries | |
+| 39 | Missing | No editing of helplines or summaries. A plan with a recommendation is written | `docs/admin_content_plan.md` |
 | 40 | Partly | Approvals, rejections, suspensions and reinstatements. Content edits do not exist yet (FR-39) | `features/admin/presentation/admin_activity_list.dart` |
 
 ## Non-functional requirements not met
