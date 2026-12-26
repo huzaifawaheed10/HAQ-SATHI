@@ -16,6 +16,7 @@ import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../data/report_moderation_repository.dart';
 import '../domain/report_moderation.dart';
+import 'suspend_confirmation.dart';
 import 'admin_activity_list.dart';
 
 final adminReportsProvider = FutureProvider.autoDispose<List<ModerationReport>>(
@@ -520,7 +521,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                 if (_open) ...[
                   const SizedBox(height: 8),
                   FilledButton(
-                    style: _suspendStyle,
+                    style: suspendStyle,
                     onPressed: _canAct
                         ? () => _act(ReportDecision.suspend)
                         : null,
@@ -571,11 +572,6 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
 }
 
 /// The design's red suspend button. White text in both themes.
-final _suspendStyle = FilledButton.styleFrom(
-  backgroundColor: HaqPalette.urgentRed,
-  foregroundColor: Colors.white,
-);
-
 /// Asks before an action. For a suspension it names the lawyer and lists what
 /// the server does; for a lawyer who is already suspended, the server only
 /// closes the report.
@@ -617,59 +613,17 @@ class _ConfirmDialog extends StatelessWidget {
         ur ? 'رپورٹ بند کریں' : 'Close report',
       ),
       ReportDecision.suspend => (
-        name == null
-            ? (ur ? 'وکیل معطل کریں؟' : 'Suspend this lawyer?')
-            : (ur ? '$name کو معطل کریں؟' : 'Suspend $name?'),
-        [
-          if (name == null)
-            ur
-                ? 'اس وکیل نے نام نہیں دیا۔'
-                : 'This lawyer has not given a name.',
-          ur
-              ? '• وکیل کو "وکیل تلاش کریں" کی فہرست سے ہٹا دیا جائے گا۔'
-              : '• The lawyer is removed from Find a lawyer.',
-          ur
-              ? '• وکیل اپنے مقدمات نہیں کھول سکیں گے اور درخواستیں نہیں لے سکیں گے۔'
-              : '• They can no longer open their cases or take requests.',
-          ur
-              ? '• جن درخواستوں کا جواب نہیں دیا گیا وہ منسوخ ہو جائیں گی، اور یہ ان شہریوں کی ہسٹری میں نظر آئے گا۔'
-              : '• Requests they have not answered are cancelled, and those citizens see this in their History.',
-          ur
-              ? '• آپ کی وجہ وکیل کے ریکارڈ میں محفوظ ہوگی، اور وکیل کا اکاؤنٹ اسے پڑھ سکتا ہے۔'
-              : '• Your reason is saved on the lawyer\'s record, and the lawyer\'s account can read it.',
-          ur
-              ? '• یہ رپورٹ "کارروائی ہوئی" کے طور پر بند ہو جائے گی۔'
-              : '• This report is closed as "Action taken".',
-          ur
-              ? '• وکیل کے ساتھ فون نمبر کی شیئرنگ بند ہو جائے گی، اور بحالی کے بعد بھی بند رہے گی۔'
-              : '• Phone sharing with them ends, and stays off if they come back.',
-          ur
-              ? '• صرف ایڈمن وکیل کو بحال کر سکتا ہے، لائسنس کے جائزے کی اسکرین پر۔'
-              : '• Only an admin can reinstate the lawyer, on the licence review screen.',
-        ],
+        suspensionTitle(name, ur),
+        suspensionLines(name, ur, closesReport: true),
         ur ? 'وکیل معطل کریں' : 'Suspend Lawyer',
       ),
     };
-    return AlertDialog(
-      scrollable: true,
-      title: Text(title),
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [for (final line in lines) Text(line)],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(ur ? 'منسوخ' : 'Cancel'),
-        ),
-        FilledButton(
-          style: suspend ? _suspendStyle : null,
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(confirm),
-        ),
-      ],
+    return ConfirmActionDialog(
+      title: title,
+      lines: lines,
+      confirm: confirm,
+      ur: ur,
+      suspends: suspend,
     );
   }
 }

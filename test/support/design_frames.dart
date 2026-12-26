@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
+import 'package:haqsathi/features/admin/domain/verified_lawyer.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
@@ -483,6 +485,9 @@ final otherViews = <DesignFrame>[
   ], dialog: true),
   _over('S12', 'reject', [
     _press('Reject with reason', 'وجہ کے ساتھ مسترد'),
+  ], dialog: true),
+  _over('S12', 'suspend a verified lawyer', [
+    _press(r'^Suspend$', r'^معطل کریں$'),
   ], dialog: true),
   _over('S12', 'reinstate', [_press('Reinstate', 'بحال کریں')], dialog: true),
   _over('S13', 'report', [_press('Fee dispute')]),
@@ -1209,9 +1214,25 @@ List<Override> _adminData(AdminOverviewCounts? figures) {
     adminOverviewRepositoryProvider.overrideWithValue(data),
     adminReviewRepositoryProvider.overrideWithValue(data),
     suspendedLawyersRepositoryProvider.overrideWithValue(_Suspended()),
+    verifiedLawyersRepositoryProvider.overrideWithValue(_Verified()),
     adminActivityRepositoryProvider.overrideWithValue(data),
     reportModerationRepositoryProvider.overrideWithValue(data),
   ];
+}
+
+class _Verified implements VerifiedLawyersRepository {
+  @override
+  Future<List<VerifiedLawyer>> verified(String adminId) async => const [
+    VerifiedLawyer(
+      id: 'l8',
+      name: 'Adv. Synthetic Muhammad Abdullah Khan Yousafzai',
+      license: '2014-0789',
+      city: 'Rawalpindi',
+    ),
+  ];
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 class _Suspended implements SuspendedLawyersRepository {

@@ -15,6 +15,7 @@ import '../../lawyer_application/domain/lawyer_application.dart';
 import '../domain/admin_review.dart';
 import 'admin_review_controller.dart';
 import 'suspended_lawyers.dart';
+import 'verified_lawyers.dart';
 
 class AdminReviewScreen extends ConsumerWidget {
   const AdminReviewScreen({super.key});
@@ -105,6 +106,8 @@ class AdminReviewScreen extends ConsumerWidget {
           ],
         ],
         const SizedBox(height: 12),
+        const VerifiedLawyers(),
+        const SizedBox(height: 12),
         const SuspendedLawyers(),
         const SizedBox(height: 12),
         TextButton(
@@ -152,6 +155,8 @@ class AdminReviewScreen extends ConsumerWidget {
       await ref
           .read(adminReviewControllerProvider.notifier)
           .decide(state, item, approve: true);
+      // The lawyer now belongs in the list of verified ones.
+      if (context.mounted) ref.invalidate(verifiedLawyersProvider);
     }
   }
 

@@ -11,6 +11,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_suspended_lawyers_repository.dart';
 import '../domain/report_moderation.dart' show isValidResolutionReason;
 import '../domain/suspended_lawyer.dart';
+import 'verified_lawyers.dart';
 
 String _pick(bool ur, String en, String urdu) => ur ? urdu : en;
 
@@ -183,6 +184,7 @@ class _ReinstateDialogState extends ConsumerState<_ReinstateDialog> {
       ),
     );
     ref.invalidate(suspendedLawyersProvider);
+    ref.invalidate(verifiedLawyersProvider);
     Navigator.pop(context);
   }
 

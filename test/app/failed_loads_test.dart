@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
@@ -181,6 +182,16 @@ final _screens = <_Screen>[
     'Applications could not be loaded. Check your access and try again.',
     () =>
         _with(SilentReviews(), adminReviewRepositoryProvider.overrideWithValue),
+  ),
+  (
+    'the verified lawyers',
+    administrator,
+    adminReviewPath,
+    'Verified lawyers could not be loaded.',
+    () => _with(
+      SilentVerified(),
+      verifiedLawyersRepositoryProvider.overrideWithValue,
+    ),
   ),
   (
     'the reports',
