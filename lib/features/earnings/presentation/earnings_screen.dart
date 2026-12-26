@@ -119,13 +119,46 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            _StatTile(
+              label: ur ? 'اوسط فیس' : 'Average fee',
+              value: switch (data.averageFeePaisa) {
+                final paisa? => rupeesLabel(paisa),
+                null => ur ? 'ابھی کوئی فیس نہیں' : 'No fee yet',
+              },
+              note: ur
+                  ? 'مفت مقدمات شامل نہیں۔'
+                  : 'Free cases are not counted.',
+            ),
+            const SizedBox(height: 12),
             // One month has nothing to compare it with.
             if (_period == EarningsPeriod.allTime &&
                 data.months.isNotEmpty) ...[
               _MonthsCard(months: data.months, ur: ur),
               const SizedBox(height: 12),
             ],
-            _CaseTypesCard(types: data.caseTypes, ur: ur),
+            _CasesByCard(
+              title: ur ? 'قسم کے حساب سے مقدمات' : 'Cases by type',
+              rows: [
+                for (final (:type, :cases, :feePaisa) in data.caseTypes)
+                  (name: _typeName(type, ur), cases: cases, feePaisa: feePaisa),
+              ],
+              ur: ur,
+            ),
+            const SizedBox(height: 12),
+            _CasesByCard(
+              title: ur ? 'عدالت کے حساب سے مقدمات' : 'Cases by court',
+              rows: [
+                for (final (:name, :cases, :feePaisa) in data.courts)
+                  (
+                    name: name.isEmpty
+                        ? (ur ? 'کوئی عدالت درج نہیں' : 'No court saved')
+                        : isolated(name),
+                    cases: cases,
+                    feePaisa: feePaisa,
+                  ),
+              ],
+              ur: ur,
+            ),
             const SizedBox(height: 12),
             _StatusBar(
               completed: data.completedCases,
@@ -340,18 +373,26 @@ class _MonthsCard extends StatelessWidget {
   }
 }
 
-/// The design's "Cases by practice area". A case has a type, not an area. The
-/// bar is full for the type with the most cases.
-class _CaseTypesCard extends StatelessWidget {
-  const _CaseTypesCard({required this.types, required this.ur});
-  final List<CaseTypeTotal> types;
-  final bool ur;
+String _typeName(String type, bool ur) =>
+    switch (CaseType.values.asNameMap()[type]) {
+      final known? => caseTypeLabel(known, ur),
+      null when type.isEmpty => ur ? 'دیگر' : 'Other',
+      null => isolated(type),
+    };
 
-  String _name(String type) => switch (CaseType.values.asNameMap()[type]) {
-    final known? => caseTypeLabel(known, ur),
-    null when type.isEmpty => ur ? 'دیگر' : 'Other',
-    null => isolated(type),
-  };
+/// The design's "Cases by practice area", used for the type of a case and for
+/// its court. The bar is full for the row with the most cases.
+class _CasesByCard extends StatelessWidget {
+  const _CasesByCard({
+    required this.title,
+    required this.rows,
+    required this.ur,
+  });
+  final String title;
+
+  /// The most cases first.
+  final List<({String name, int cases, int feePaisa})> rows;
+  final bool ur;
 
   @override
   Widget build(BuildContext context) {
@@ -360,17 +401,14 @@ class _CaseTypesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            ur ? 'قسم کے حساب سے مقدمات' : 'Cases by type',
-            style: _chartTitle(context),
-          ),
-          for (final (:type, :cases, :feePaisa) in types) ...[
+          Text(title, style: _chartTitle(context)),
+          for (final (:name, :cases, :feePaisa) in rows) ...[
             const SizedBox(height: 8),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               spacing: 12,
               children: [
-                Text(_name(type)),
+                Text(name),
                 Text(
                   ur
                       ? '$cases مقدمات · ${isolated(rupeesLabel(feePaisa))}'
@@ -383,7 +421,7 @@ class _CaseTypesCard extends StatelessWidget {
             // The line above says the same.
             ExcludeSemantics(
               child: LinearProgressIndicator(
-                value: cases / types.first.cases,
+                value: cases / rows.first.cases,
                 minHeight: 6,
                 borderRadius: BorderRadius.circular(3),
                 color: p.green,
@@ -465,9 +503,10 @@ Widget _statRow(Widget first, Widget second) => IntrinsicHeight(
 );
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value});
+  const _StatTile({required this.label, required this.value, this.note});
   final String label;
   final String value;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -485,6 +524,8 @@ class _StatTile extends StatelessWidget {
               color: theme.colorScheme.primary,
             ),
           ),
+          if (note case final note?)
+            Text(note, style: theme.textTheme.bodySmall),
         ],
       ),
     );

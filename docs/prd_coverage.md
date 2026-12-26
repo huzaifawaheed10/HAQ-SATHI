@@ -57,7 +57,7 @@ Paths are under `lib/` unless they start with another folder.
 | 22 | Done | A reminder on the phone and a line on Requests for hearings in the next 24 hours; "Upcoming hearings" on Cases | `features/cases/data/phone_hearing_reminders.dart`, `features/lawyer_profile/presentation/next_hearings.dart` |
 | 23 | Done | Six stages with a percentage, dated updates, a switch for the client | `features/cases/domain/case_progress.dart`, `features/cases/presentation/case_actions.dart` |
 | 24 | Done | Notices in the app, and the shared case in the client's History | `features/notices/`, `features/profile/presentation/citizen_history_screen.dart` |
-| 25 | Partly | Money received and due, counts, a chart by month, cases by type, All time or This month. **Missing: average fee and cases by court** | `features/earnings/presentation/earnings_screen.dart`, `features/earnings/domain/earnings.dart` |
+| 25 | Done | Money received and due, the average fee, counts, a chart by month, cases by type and by court, All time or This month | `lib/features/earnings/presentation/earnings_screen.dart`, `lib/features/earnings/domain/earnings.dart` |
 | 26 | Done | Available and free-cases switches | `features/lawyer_profile/presentation/lawyer_profile_screen.dart` |
 
 ## Admin

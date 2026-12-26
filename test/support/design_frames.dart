@@ -937,6 +937,7 @@ class _Earnings implements EarningsRepository {
     entries: [
       FeeEntry(
         caseId: 'c1',
+        court: 'Additional District and Sessions Court, Peshawar',
         caseType: 'criminal',
         day: _now,
         title: 'State vs Synthetic Khan, bail hearing',
@@ -946,6 +947,7 @@ class _Earnings implements EarningsRepository {
       ),
       FeeEntry(
         caseId: 'c2',
+        court: 'Rent Controller, D.I.K.',
         caseType: 'property',
         day: DateTime(_now.year, _now.month - 1, 5),
         title: '2 shops: shared property case',
@@ -955,6 +957,7 @@ class _Earnings implements EarningsRepository {
       ),
       FeeEntry(
         caseId: 'c3',
+        court: 'High Court',
         caseType: 'property',
         day: DateTime(_now.year, _now.month - 2, 5),
         title: 'Estate of Synthetic Gul',

@@ -6,6 +6,7 @@ FeeEntry _fee(
   FeeStatus status,
   int paisa, {
   String type = 'civil',
+  String court = '',
   DateTime? day,
 }) => FeeEntry(
   caseId: 'c',
@@ -14,6 +15,7 @@ FeeEntry _fee(
   amountPaisa: paisa,
   status: status,
   caseType: type,
+  court: court,
   day: day,
 );
 
@@ -56,5 +58,37 @@ void main() {
       (type: 'property', cases: 1, feePaisa: 0),
     ]);
     expect(const EarningsSummary(entries: []).months, isEmpty);
+  });
+
+  test('the average fee is of the cases that have a fee', () {
+    EarningsSummary of(List<FeeEntry> entries) =>
+        EarningsSummary(entries: entries);
+
+    expect(
+      of([
+        _fee(FeeStatus.paid, 100),
+        _fee(FeeStatus.unpaid, 201),
+        _fee(FeeStatus.free, 0),
+        _fee(FeeStatus.unpaid, 0),
+      ]).averageFeePaisa,
+      151,
+    );
+    expect(of([_fee(FeeStatus.free, 0)]).averageFeePaisa, isNull);
+    expect(of([]).averageFeePaisa, isNull);
+  });
+
+  test('courts are counted as one however they were typed', () {
+    final courts = EarningsSummary(
+      entries: [
+        _fee(FeeStatus.paid, 100, court: 'Family Court Lahore'),
+        _fee(FeeStatus.unpaid, 20, court: ' family court  lahore '),
+        _fee(FeeStatus.free, 0, court: 'Sessions Court'),
+      ],
+    ).courts;
+
+    expect(
+      [for (final c in courts) (c.name, c.cases, c.feePaisa)],
+      [('Family Court Lahore', 2, 120), ('Sessions Court', 1, 0)],
+    );
   });
 }
