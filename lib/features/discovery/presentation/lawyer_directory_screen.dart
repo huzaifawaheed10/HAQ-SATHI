@@ -13,6 +13,7 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../notices/presentation/notices_button.dart';
 import '../../profile/presentation/citizen_profile_controller.dart';
 import '../domain/lawyer_directory.dart';
 import 'choose_city_field.dart';
@@ -164,6 +165,7 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
                 : (ur ? 'شہر منتخب نہیں' : 'No city set'),
           _ => null,
         },
+        action: NoticesButton(owner: widget.owner),
       ),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [

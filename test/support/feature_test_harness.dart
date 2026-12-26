@@ -32,6 +32,8 @@ const _stubPaths = [
   citizenRequestSentPath,
   lawyerApplicationPath,
   lawyerApplicationStatusPath,
+  citizenNoticesPath,
+  lawyerNoticesPath,
 ];
 
 /// Overrides that sign in a fake citizen. The real controller runs unchanged.

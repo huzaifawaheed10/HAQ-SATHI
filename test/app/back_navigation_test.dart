@@ -28,6 +28,7 @@ const _screens = <(String, AccountStatus, String, List<String>)>[
       citizenEmergencyPath,
       citizenHistoryPath,
       citizenProfilePath,
+      citizenNoticesPath,
       lawyerApplicationPath,
       lawyerApplicationStatusPath,
       '$citizenRequestSentPath?purpose=legal_issue',
@@ -37,7 +38,13 @@ const _screens = <(String, AccountStatus, String, List<String>)>[
     'lawyer',
     verifiedLawyer,
     lawyerRequestsPath,
-    [lawyerCasesPath, lawyerEarningsPath, lawyerProfilePath, lawyerNewCasePath],
+    [
+      lawyerCasesPath,
+      lawyerEarningsPath,
+      lawyerProfilePath,
+      lawyerNewCasePath,
+      lawyerNoticesPath,
+    ],
   ),
   (
     'admin',

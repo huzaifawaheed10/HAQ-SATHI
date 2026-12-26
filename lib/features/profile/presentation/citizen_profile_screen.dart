@@ -129,57 +129,13 @@ class _LawyerApplicationLink extends ConsumerWidget {
       LawyerApplicationStatus.suspended => null,
     };
     if (status == null) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    final p = HaqPalette.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      // One button for screen readers with only the link's own text; without
-      // this its tap and text merge into the page around it.
-      child: MergeSemantics(
-        child: Semantics(
-          button: true,
-          // The same surface, border and radius as EntryCard, with a ripple.
-          child: Material(
-            color: theme.colorScheme.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => context.push(lawyerApplicationStatusPath),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Icon(Icons.badge_outlined, color: p.green),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).lawyerApplicationTitle,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            status,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: p.mute,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.chevron_right, color: p.mute),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+      child: LinkCard(
+        icon: Icons.badge_outlined,
+        title: AppLocalizations.of(context).lawyerApplicationTitle,
+        subtitle: status,
+        onTap: () => context.push(lawyerApplicationStatusPath),
       ),
     );
   }

@@ -564,7 +564,9 @@ void main() {
       await tester.pumpAndSettle();
       container.read(appRouterProvider).go(lawyerCasesPath);
       await tester.pumpAndSettle();
-      expect(list.loads, 1);
+      // One load for the hearing line on Requests, where the app starts, and
+      // one for Cases.
+      expect(list.loads, 2);
 
       await tapText(tester, '+ New Case');
       await tester.pumpAndSettle();
@@ -592,7 +594,7 @@ void main() {
       expect(location(), lawyerCasesPath);
       expect(find.byType(NewCaseScreen), findsNothing);
       expect(find.text('Discard this case?'), findsNothing);
-      expect(list.loads, 1);
+      expect(list.loads, 2);
     }
 
     testWidgets('Back on an empty form returns to Cases', (tester) async {
@@ -661,7 +663,7 @@ void main() {
       expect(repo.created, hasLength(1));
       expect(location(), lawyerCasesPath);
       expect(find.text('Discard this case?'), findsNothing);
-      expect(list.loads, 2);
+      expect(list.loads, 3);
       expect(platformCalls, isNot(contains('SystemNavigator.pop')));
       // The reloaded list shows the new case's card and its hearing.
       expect(find.text(isolated('State vs Khan')), findsNWidgets(2));
@@ -688,7 +690,7 @@ void main() {
       expect(location(), lawyerNewCasePath);
       expect(find.text(_notSaved), findsOneWidget);
       expect(find.text('Hamza Tariq'), findsOneWidget);
-      expect(list.loads, 1);
+      expect(list.loads, 2);
     });
 
     testWidgets('on an empty form, a bottom tab leaves at once', (

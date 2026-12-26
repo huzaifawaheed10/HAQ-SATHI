@@ -9,6 +9,7 @@ import 'package:haqsathi/features/earnings/domain/earnings.dart';
 import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
+import 'package:haqsathi/features/notices/domain/notice.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 
@@ -47,6 +48,8 @@ class SilentLawyerProfiles
 class SilentWork with SilentServer implements LawyerWorkRepository {}
 
 class SilentEarnings with SilentServer implements EarningsRepository {}
+
+class SilentNotices with SilentServer implements NoticesRepository {}
 
 class SilentReviews with SilentServer implements AdminReviewRepository {}
 
