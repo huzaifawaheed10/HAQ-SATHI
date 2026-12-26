@@ -12,7 +12,7 @@ Each text below is an exact copy of what the app shows. The Urdu is there so tha
 
 ## Part A: Rights articles (25)
 
-The thirteen marked **new** were written on 27 December 2026 from the official text alone. The search words lead a typed or spoken sentence to an article; they are not shown as legal text.
+The summaries of Articles 8, 10, 13 to 19, 19A, 22, 24, 25, 25A and 27 were revised on 27 December 2026 from the official text. The thirteen marked **new** were first written that day. All are unreviewed. The search words lead a typed or spoken sentence to an article; they are not shown as legal text.
 
 ### Article 8: Laws against the Fundamental Rights are void (new)
 
@@ -31,9 +31,9 @@ Official text (PDF page 29):
 > Explanation.–If in respect of any law Majlis-e-Shoora (Parliament) is the appropriate Legislature, such resolution shall be a resolution of the National Assembly.  
 > (5) The rights conferred by this Chapter shall not be suspended except as expressly provided by the Constitution.
 
-English: Any law or custom that goes against the Fundamental Rights is void as far as it conflicts with them, and the State may not make a law that takes these rights away or cuts them down. This does not apply to laws about duty and discipline in the armed forces, the police or other forces that keep public order, or to the laws in the First Schedule that the Article describes. Laws in Part II of that Schedule had to be brought into line with the rights within two years, a time that could be extended by up to six months. The rights cannot be suspended except as the Constitution expressly allows.
+English: A law that goes against your Fundamental Rights is not valid, with some exceptions. Any law or custom that goes against the Fundamental Rights is void as far as it conflicts with them, and the State may not make a law that takes these rights away or cuts them down. This does not apply to laws about duty and discipline in the armed forces, the police or other forces that keep public order, or to the laws in the First Schedule that the Article describes. Laws in Part II of that Schedule had to be brought into line with the rights within two years, a time that could be extended by up to six months. The rights cannot be suspended except as the Constitution expressly allows.
 
-Urdu: بنیادی حقوق کے خلاف کوئی بھی قانون یا رواج، جس حد تک ان سے ٹکراتا ہو، کالعدم ہے، اور ریاست ایسا کوئی قانون نہیں بنا سکتی جو ان حقوق کو چھینے یا کم کرے۔ یہ بات مسلح افواج، پولیس اور امنِ عامہ قائم رکھنے والی دوسری فورسز کے فرائض اور نظم و ضبط سے متعلق قوانین پر، اور پہلے شیڈول کے ان قوانین پر جن کا آرٹیکل میں ذکر ہے، لاگو نہیں ہوتی۔ اس شیڈول کے حصہ دوم کے قوانین کو دو سال کے اندر ان حقوق کے مطابق بنانا تھا، اور یہ مدت زیادہ سے زیادہ چھ ماہ بڑھائی جا سکتی تھی۔ یہ حقوق معطل نہیں کیے جا سکتے، سوائے ان صورتوں کے جن کی آئین صاف طور پر اجازت دیتا ہے۔
+Urdu: بنیادی حقوق کے خلاف قانون درست نہیں ہوتا، البتہ کچھ استثنا ہیں۔ بنیادی حقوق کے خلاف کوئی بھی قانون یا رواج، جس حد تک ان سے ٹکراتا ہو، کالعدم ہے، اور ریاست ایسا کوئی قانون نہیں بنا سکتی جو ان حقوق کو چھینے یا کم کرے۔ یہ بات مسلح افواج، پولیس اور امنِ عامہ قائم رکھنے والی دوسری فورسز کے فرائض اور نظم و ضبط سے متعلق قوانین پر، اور پہلے شیڈول کے ان قوانین پر جن کا آرٹیکل میں ذکر ہے، لاگو نہیں ہوتی۔ اس شیڈول کے حصہ دوم کے قوانین کو دو سال کے اندر ان حقوق کے مطابق بنانا تھا، اور یہ مدت زیادہ سے زیادہ چھ ماہ بڑھائی جا سکتی تھی۔ یہ حقوق معطل نہیں کیے جا سکتے، سوائے ان صورتوں کے جن کی آئین صاف طور پر اجازت دیتا ہے۔
 
 Search words, English: void, law, custom, rights, suspend, armed forces, fundamental rights, against rights, void law
 
@@ -99,17 +99,15 @@ Official text (PDF page 30):
 > (8) The appropriate Review Board shall determine the place of detention of the person detained and fix a reasonable subsistence allowance for his family.  
 > (9) Nothing in this Article shall apply to any person who for the time being is an enemy alien.
 
-English: If you are arrested, you must be told why. You can consult a lawyer of your choice. You must be brought before a magistrate within 24 hours, not counting travel time.
+English: If you are arrested, you must be told why as soon as possible. You can consult a lawyer of your choice and be defended by them. You must be brought before a magistrate within 24 hours, not counting travel time, and nobody may be held beyond 24 hours without a magistrate's order. Preventive detention has different rules. This Article does not cover enemy aliens.
 
-Urdu: گرفتاری پر آپ کو وجہ بتانا لازمی ہے۔ آپ اپنی مرضی کے وکیل سے مشورہ کر سکتے ہیں۔ آپ کو 24 گھنٹوں کے اندر، سفر کا وقت چھوڑ کر، مجسٹریٹ کے سامنے پیش کرنا ضروری ہے۔
+Urdu: گرفتاری کی وجہ جتنی جلد ہو سکے بتانا لازمی ہے۔ آپ اپنی مرضی کے وکیل سے مشورہ کر سکتے ہیں اور اسی سے اپنا دفاع کرا سکتے ہیں۔ آپ کو 24 گھنٹوں کے اندر، سفر کا وقت چھوڑ کر، مجسٹریٹ کے سامنے پیش کرنا ضروری ہے، اور مجسٹریٹ کے حکم کے بغیر کسی کو 24 گھنٹوں سے زیادہ حراست میں نہیں رکھا جا سکتا۔ احتیاطی نظربندی کے قواعد مختلف ہیں۔ یہ آرٹیکل دشمن غیر ملکی پر لاگو نہیں ہوتا۔
 
 Search words, English: arrest, arrested, detain, detained, police, warrant, papers, lawyer, custody, magistrate, hours, took, picked up, lock up, jail, detention, remand, fir
 
 Search words, Urdu: گرفتار، گرفتاری، گرفتاریاں، پکڑ، پکڑا، پکڑ لیا، اٹھا کر، اٹھا لیا، حراست، نظربند، نظر بندی، وارنٹ، پولیس، تھانہ، تھانے، حوالات، جیل، وکیل، وکیلوں، مجسٹریٹ، ایف آئی آر، ریمانڈ
 
 Search words, Roman Urdu: giraftar, giraftari, griftar, griftari, pakar, pakra, pakad, pakda, pakar liya, utha kar, utha liya, utha ke, hirasat, nazarband, warrant, police, pulis, polis, thana, thane, thanay, hawalat, hawalaat, jail, wakeel, vakil, wakil, magistrate, fir, remand
-
-**Please check:** The summary does not say that clauses (1) and (2) do not apply to preventive detention (clause 3).
 
 Reviewer note: ____________________
 
@@ -184,9 +182,9 @@ Official text (PDF page 33):
 > (a) shall be prosecuted or punished for the same offence more than once; or  
 > (b) shall, when accused of an offence, be compelled to be a witness against himself.
 
-English: You cannot be punished twice for the same offence, and you cannot be forced to testify against yourself.
+English: Nobody may be tried or punished more than once for the same offence, and a person who is accused of an offence cannot be forced to be a witness against themselves.
 
-Urdu: ایک جرم پر دو بار سزا نہیں ہو سکتی، اور آپ کو اپنے خلاف گواہی دینے پر مجبور نہیں کیا جا سکتا۔
+Urdu: کسی شخص پر ایک ہی جرم کا ایک سے زیادہ بار مقدمہ نہیں چلایا جا سکتا اور نہ اسے دوبارہ سزا دی جا سکتی ہے۔ جس پر کسی جرم کا الزام ہو، اسے اپنے ہی خلاف گواہی دینے پر مجبور نہیں کیا جا سکتا۔
 
 Search words, English: confess, forced, force, statement, sign, twice, punish, testify, confession, signature, punished twice, again for the same
 
@@ -203,17 +201,15 @@ Official text (PDF page 33):
 > (1) The dignity of man and, subject to law, the privacy of home, shall be inviolable.  
 > (2) No person shall be subjected to torture for the purpose of extracting evidence.
 
-English: Human dignity and the privacy of your home cannot be violated. Torture to get evidence is not allowed.
+English: The dignity of every person and, subject to law, the privacy of the home cannot be violated. Nobody may be tortured to get evidence.
 
-Urdu: انسان کی عزت اور گھر کی پرائیویسی محفوظ ہے۔ ثبوت حاصل کرنے کے لیے تشدد کی اجازت نہیں۔
+Urdu: انسان کی عزت، اور قانون کے تابع گھر کی رازداری، کی خلاف ورزی نہیں کی جا سکتی۔ ثبوت حاصل کرنے کے لیے کسی پر تشدد نہیں کیا جا سکتا۔
 
 Search words, English: torture, beat, beaten, raid, house, home, dignity, privacy, search, abuse, tortured, beating, raided, barged, break in, humiliated, slapped, camera, entered house, entered home
 
 Search words, Urdu: تشدد، مارپیٹ، مار پیٹ، مارا پیٹا، تھپڑ، گھر، گھر میں گھس، گھر میں داخل، گھس، گھسے، گھسی، چھاپہ، چھاپے، تلاشی، عزت، بے عزتی، تذلیل، رازداری، پرائیویسی، چادر اور چار دیواری
 
 Search words, Roman Urdu: tashaddud, tashadud, tashadad, marpeet, maar peet, mara peeta, thappar, ghar, ghar mein ghus, ghus, ghuse, ghusi, ghus gaye, chapa, chhapa, chhapay, talashi, izzat, beizzati, be izzati, razdari, privacy, chadar aur char diwari
-
-**Please check:** The summary says the privacy of the home cannot be violated. The Article says "subject to law".
 
 Reviewer note: ____________________
 
@@ -223,9 +219,9 @@ Official text (PDF page 33):
 
 > Every citizen shall have the right to remain in, and, subject to any reasonable restriction imposed by law in the public interest, enter and move freely throughout Pakistan and to reside and settle in any part thereof.
 
-English: You can move freely and live in any part of the country, subject to reasonable restrictions in the public interest.
+English: Every citizen has the right to remain in Pakistan and, subject to reasonable restrictions imposed by law in the public interest, to enter it, move freely throughout it, and live and settle in any part of it.
 
-Urdu: آپ ملک بھر میں آزادانہ آ جا سکتے اور رہ سکتے ہیں، البتہ عوامی مفاد میں معقول پابندیاں ہو سکتی ہیں۔
+Urdu: ہر شہری کو پاکستان میں رہنے کا حق ہے، اور عوامی مفاد میں قانون کی معقول پابندیوں کے تابع، ملک میں داخل ہونے، ہر جگہ آزادانہ آنے جانے اور اس کے کسی بھی حصے میں رہائش اختیار کرنے اور بسنے کا حق ہے۔
 
 Search words, English: travel, move, movement, live, reside, leave, city, another city, shift, moving, roadblock, stopped from going, settle
 
@@ -241,9 +237,9 @@ Official text (PDF page 34):
 
 > Every citizen shall have the right to assemble peacefully and without arms, subject to any reasonable restrictions imposed by law in the interest of public order.
 
-English: You can gather peacefully and without arms, subject to reasonable restrictions imposed by law.
+English: Every citizen has the right to gather peacefully and without arms, subject to reasonable restrictions imposed by law in the interest of public order.
 
-Urdu: آپ پرامن اور غیر مسلح اجتماع کر سکتے ہیں، البتہ قانون کے تحت معقول پابندیاں لگ سکتی ہیں۔
+Urdu: ہر شہری کو پرامن طور پر اور بغیر ہتھیار کے اجتماع کرنے کا حق ہے، البتہ امنِ عامہ کی خاطر قانون معقول پابندیاں لگا سکتا ہے۔
 
 Search words, English: protest, gather, assembly, rally, meeting, march, demonstration, sit in, strike, procession, jalsa
 
@@ -261,9 +257,9 @@ Official text (PDF page 34):
 > (2) Every citizen, not being in the service of Pakistan, shall have the right to form or be a member of a political party, subject to any reasonable restrictions imposed by law in the interest of the sovereignty or integrity of Pakistan and such law shall provide that where the Federal Government declares that any political party has been formed or is operating in a manner prejudicial to the sovereignty or integrity of Pakistan, the Federal Government shall, within fifteen days of such declaration, refer the matter to the Federal Constitutional Court of Pakistan whose decision on such reference shall be final.  
 > (3) Every political party shall account for the source of its funds in accordance with law.
 
-English: Citizens may form associations and unions, subject to reasonable restrictions imposed by law in the interest of the sovereignty or integrity of Pakistan, public order or morality. A citizen who is not in the service of Pakistan may form or join a political party, subject to reasonable restrictions imposed by law in the interest of sovereignty or integrity. That law must provide that when the Federal Government declares that a party has been formed, or is operating, against the sovereignty or integrity of Pakistan, it sends the matter within fifteen days to the Federal Constitutional Court, whose decision is final. Every political party must account for where its funds come from, as the law requires.
+English: Citizens may join together in unions and parties, within limits set by law. Citizens may form associations and unions, subject to reasonable restrictions imposed by law in the interest of the sovereignty or integrity of Pakistan, public order or morality. A citizen who is not in the service of Pakistan may form or join a political party, subject to reasonable restrictions imposed by law in the interest of sovereignty or integrity. That law must provide that when the Federal Government declares that a party has been formed, or is operating, against the sovereignty or integrity of Pakistan, it sends the matter within fifteen days to the Federal Constitutional Court, whose decision is final. Every political party must account for where its funds come from, as the law requires.
 
-Urdu: شہریوں کو انجمنیں اور یونینیں بنانے کا حق ہے، البتہ پاکستان کی خودمختاری یا سالمیت، امنِ عامہ یا اخلاق کی خاطر قانون معقول پابندیاں لگا سکتا ہے۔ جو شہری پاکستان کی سرکاری ملازمت میں نہ ہو، وہ سیاسی جماعت بنا سکتا ہے یا اس کا رکن بن سکتا ہے، البتہ خودمختاری یا سالمیت کی خاطر قانون معقول پابندیاں لگا سکتا ہے۔ اس قانون میں یہ ہونا لازمی ہے کہ جب وفاقی حکومت یہ قرار دے کہ کوئی جماعت پاکستان کی خودمختاری یا سالمیت کے خلاف بنائی گئی ہے یا کام کر رہی ہے تو وہ پندرہ دن کے اندر معاملہ وفاقی آئینی عدالت کو بھیجے، جس کا فیصلہ حتمی ہوگا۔ ہر سیاسی جماعت کو قانون کے مطابق اپنے فنڈز کے ذرائع کا حساب دینا ہوگا۔
+Urdu: شہری قانون کی حدود میں رہتے ہوئے انجمنیں اور سیاسی جماعتیں بنا سکتے ہیں۔ شہریوں کو انجمنیں اور یونینیں بنانے کا حق ہے، البتہ پاکستان کی خودمختاری یا سالمیت، امنِ عامہ یا اخلاق کی خاطر قانون معقول پابندیاں لگا سکتا ہے۔ جو شہری پاکستان کی سرکاری ملازمت میں نہ ہو، وہ سیاسی جماعت بنا سکتا ہے یا اس کا رکن بن سکتا ہے، البتہ خودمختاری یا سالمیت کی خاطر قانون معقول پابندیاں لگا سکتا ہے۔ اس قانون میں یہ ہونا لازمی ہے کہ جب وفاقی حکومت یہ قرار دے کہ کوئی جماعت پاکستان کی خودمختاری یا سالمیت کے خلاف بنائی گئی ہے یا کام کر رہی ہے تو وہ پندرہ دن کے اندر معاملہ وفاقی آئینی عدالت کو بھیجے، جس کا فیصلہ حتمی ہوگا۔ ہر سیاسی جماعت کو قانون کے مطابق اپنے فنڈز کے ذرائع کا حساب دینا ہوگا۔
 
 Search words, English: union, association, political party, member, organisation, unions, join a party, form a party, society, club, committee
 
@@ -283,17 +279,15 @@ Official text (PDF page 34):
 > (b) the regulation of trade, commerce or industry in the interest of free competition therein; or  
 > (c) the carrying on, by the Federal Government or a Provincial Government, or by a corporation controlled by any such Government, of any trade, business, industry or service, to the exclusion, complete or partial, of other persons.
 
-English: You are free to take up any lawful profession or run any lawful trade or business.
+English: Subject to any qualifications the law may require, every citizen has the right to take up any lawful profession or occupation and to run any lawful trade or business. The law can still require a licence for a trade or profession, regulate trade and industry to keep free competition, and let the government, or a corporation it controls, run a business or service and keep others out of it, wholly or partly.
 
-Urdu: آپ کسی بھی جائز پیشے، تجارت یا کاروبار کی آزادی رکھتے ہیں۔
+Urdu: قانون کی مقرر کردہ اہلیت (اگر کوئی ہو) کے تابع، ہر شہری کو کوئی بھی جائز پیشہ یا روزگار اختیار کرنے اور کوئی بھی جائز تجارت یا کاروبار کرنے کا حق ہے۔ اس کے باوجود کسی تجارت یا پیشے کے لیے لائسنس لازم کیا جا سکتا ہے، آزادانہ مقابلے کی خاطر تجارت اور صنعت کو ضابطے میں رکھا جا سکتا ہے، اور حکومت یا اس کے زیرِ انتظام کوئی کارپوریشن کوئی کاروبار یا خدمت خود چلا سکتی ہے، چاہے دوسرے اس سے مکمل یا جزوی طور پر باہر ہو جائیں۔
 
 Search words, English: business, job, work, trade, profession, shop, licence, start a business, trader, stall, occupation, career
 
 Search words, Urdu: کاروبار، تجارت، پیشہ، دکان، دوکان، ٹھیلا، ریڑھی، روزگار، کام، لائسنس، دھندا
 
 Search words, Roman Urdu: karobar, karobaar, karobari, tijarat, tijarah, pesha, dukan, dukaan, thela, rehri, rozgar, rozgaar, kaam, license, dhanda
-
-**Please check:** The summary leaves out the qualifications a law may set and the three things the proviso allows.
 
 Reviewer note: ____________________
 
@@ -303,9 +297,9 @@ Official text (PDF page 35):
 
 > Every citizen shall have the right to freedom of speech and expression, and there shall be freedom of the press, subject to any reasonable restrictions imposed by law in the interest of the glory of Islam or the integrity, security or defence of Pakistan or any part thereof, friendly relations with foreign States, public order, decency or morality, or in relation to contempt of court, commission of or incitement to an offence.
 
-English: You have the right to speak and express yourself, subject to reasonable restrictions imposed by law.
+English: Every citizen has the right to freedom of speech and expression, and the press is free. The law may set reasonable restrictions in the interest of the glory of Islam; the integrity, security or defence of Pakistan or any part of it; friendly relations with foreign States; public order; decency or morality; or in relation to contempt of court, or committing or inciting an offence.
 
-Urdu: آپ کو اظہارِ رائے کی آزادی ہے، البتہ قانون کے تحت معقول پابندیاں ہو سکتی ہیں۔
+Urdu: ہر شہری کو تقریر اور اظہارِ رائے کی آزادی ہے، اور پریس آزاد ہے۔ البتہ قانون ان وجوہات پر معقول پابندیاں لگا سکتا ہے: اسلام کی عظمت؛ پاکستان یا اس کے کسی حصے کی سالمیت، سلامتی یا دفاع؛ غیر ملکی ریاستوں سے دوستانہ تعلقات؛ امنِ عامہ؛ تہذیب یا اخلاق؛ یا توہینِ عدالت، کسی جرم کے ارتکاب یا اس پر اکسانے کے سلسلے میں۔
 
 Search words, English: speak, speech, post, express, journalist, opinion, social, media, freedom of expression, free speech, criticise, criticize, press, newspaper, blog
 
@@ -323,7 +317,7 @@ Official text (PDF page 35):
 
 English: You have the right to access information on matters of public importance, subject to law.
 
-Urdu: آپ کو عوامی اہمیت کے معاملات کی معلومات تک رسائی کا حق ہے۔
+Urdu: ہر شہری کو عوامی اہمیت کے تمام معاملات کی معلومات تک رسائی کا حق ہے، البتہ قانون کے تحت ضابطے اور معقول پابندیوں کے تابع۔
 
 Search words, English: information, records, documents, public, right to information, government records, official documents
 
@@ -382,9 +376,9 @@ Official text (PDF page 35):
 > (b) no citizen shall be denied admission to any educational institution receiving aid from public revenues on the ground only of race, religion, caste or place of birth.  
 > (4) Nothing in this Article shall prevent any public authority from making provision for the advancement of any socially or educationally backward class of citizens.
 
-English: At an educational institution nobody can be required to receive religious instruction, or to join a religious ceremony or worship, of a religion other than their own. No religious community may be discriminated against in tax exemptions or concessions for religious institutions. Subject to law, a community may give religious instruction to its own pupils in an institution that it maintains wholly, and no citizen may be refused admission to an institution receiving public aid only because of race, religion, caste or place of birth. Public authorities may still make provision to advance socially or educationally backward classes of citizens.
+English: Nobody can be made to learn or practise another religion at a school or college. At an educational institution nobody can be required to receive religious instruction, or to join a religious ceremony or worship, of a religion other than their own. No religious community may be discriminated against in tax exemptions or concessions for religious institutions. Subject to law, a community may give religious instruction to its own pupils in an institution that it maintains wholly, and no citizen may be refused admission to an institution receiving public aid only because of race, religion, caste or place of birth. Public authorities may still make provision to advance socially or educationally backward classes of citizens.
 
-Urdu: کسی تعلیمی ادارے میں کسی شخص کو اپنے مذہب کے سوا کسی اور مذہب کی تعلیم لینے، اس کی مذہبی تقریب میں شریک ہونے یا عبادت میں شامل ہونے پر مجبور نہیں کیا جا سکتا۔ مذہبی اداروں کو ٹیکس میں چھوٹ یا رعایت دیتے وقت کسی برادری سے امتیاز نہیں کیا جا سکتا۔ قانون کے تابع، کوئی برادری ایسے ادارے میں جسے مکمل طور پر وہی برادری چلاتی ہو، اپنے طلبہ کو مذہبی تعلیم دے سکتی ہے، اور سرکاری امداد لینے والے ادارے میں کسی شہری کو صرف نسل، مذہب، ذات یا جائے پیدائش کی بنیاد پر داخلے سے انکار نہیں کیا جا سکتا۔ سرکاری ادارے پھر بھی سماجی یا تعلیمی طور پر پسماندہ طبقوں کی ترقی کے لیے انتظام کر سکتے ہیں۔
+Urdu: کسی کو اسکول یا کالج میں دوسرے مذہب کی تعلیم یا عبادت پر مجبور نہیں کیا جا سکتا۔ کسی تعلیمی ادارے میں کسی شخص کو اپنے مذہب کے سوا کسی اور مذہب کی تعلیم لینے، اس کی مذہبی تقریب میں شریک ہونے یا عبادت میں شامل ہونے پر مجبور نہیں کیا جا سکتا۔ مذہبی اداروں کو ٹیکس میں چھوٹ یا رعایت دیتے وقت کسی برادری سے امتیاز نہیں کیا جا سکتا۔ قانون کے تابع، کوئی برادری ایسے ادارے میں جسے مکمل طور پر وہی برادری چلاتی ہو، اپنے طلبہ کو مذہبی تعلیم دے سکتی ہے، اور سرکاری امداد لینے والے ادارے میں کسی شہری کو صرف نسل، مذہب، ذات یا جائے پیدائش کی بنیاد پر داخلے سے انکار نہیں کیا جا سکتا۔ سرکاری ادارے پھر بھی سماجی یا تعلیمی طور پر پسماندہ طبقوں کی ترقی کے لیے انتظام کر سکتے ہیں۔
 
 Search words, English: school, college, religious instruction, worship, admission, caste, religious classes, religious lesson, madrasa, religious studies
 
@@ -430,9 +424,9 @@ Official text (PDF page 36):
 > (f) any existing law or any law made in pursuance of Article 253.  
 > (4) The adequacy or otherwise of any compensation provided for by any such law as is referred to in this Article, or determined in pursuance thereof, shall not be called in question in any court.
 
-English: Nobody can be deprived of property except in accordance with law. Property may be taken compulsorily only for a public purpose, under a law that provides compensation and either fixes its amount or says how it is decided and paid. This does not affect laws that: take property to prevent danger to life, property or public health; take over property got by unfair means or contrary to law; deal with enemy or evacuee property; let the State manage a property for a limited period in the public interest, for its proper management or for its owner; acquire property to provide education and medical aid, housing and public services such as roads, water, sewerage, gas and electricity, or maintenance for people who cannot support themselves because of unemployment, sickness, infirmity or old age; or are existing laws or laws made under Article 253. No court can question whether the compensation under such a law is enough.
+English: Your property cannot be taken from you except as the law allows. Nobody can be deprived of property except in accordance with law. Property may be taken compulsorily only for a public purpose, under a law that provides compensation and either fixes its amount or says how it is decided and paid. This does not affect laws that: take property to prevent danger to life, property or public health; take over property got by unfair means or contrary to law; deal with enemy or evacuee property; let the State manage a property for a limited period in the public interest, for its proper management or for its owner; acquire property to provide education and medical aid, housing and public services such as roads, water, sewerage, gas and electricity, or maintenance for people who cannot support themselves because of unemployment, sickness, infirmity or old age; or are existing laws or laws made under Article 253. No court can question whether the compensation under such a law is enough.
 
-Urdu: کسی شخص کو قانون کے مطابق ہونے کے سوا اس کی جائیداد سے محروم نہیں کیا جا سکتا۔ جائیداد زبردستی صرف عوامی مقصد کے لیے، اور ایسے قانون کے تحت لی جا سکتی ہے جو معاوضہ دے اور یا تو اس کی رقم طے کرے یا بتائے کہ وہ کیسے طے اور ادا ہوگا۔ یہ ان قوانین پر اثر نہیں ڈالتا جو: جان، مال یا عوامی صحت کو خطرے سے بچانے کے لیے جائیداد لیں؛ ناجائز طریقے سے یا قانون کے خلاف حاصل کی گئی جائیداد تحویل میں لیں؛ دشمن کی یا متروکہ جائیداد سے متعلق ہوں؛ عوامی مفاد میں، درست انتظام کے لیے یا مالک کے فائدے کے لیے ریاست کو محدود مدت تک جائیداد کا انتظام دیں؛ تعلیم اور طبی امداد، رہائش اور سڑک، پانی، نکاسی، گیس اور بجلی جیسی عوامی سہولتیں، یا بے روزگاری، بیماری، معذوری یا بڑھاپے کی وجہ سے اپنا گزارا نہ کر سکنے والوں کی کفالت کے لیے جائیداد حاصل کریں؛ یا موجودہ قوانین ہوں یا آرٹیکل 253 کے تحت بنائے گئے ہوں۔ ایسے قانون کے تحت معاوضہ کافی ہے یا نہیں، اس پر کسی عدالت میں سوال نہیں اٹھایا جا سکتا۔
+Urdu: آپ کی جائیداد قانون کی اجازت کے بغیر آپ سے نہیں لی جا سکتی۔ کسی شخص کو قانون کے مطابق ہونے کے سوا اس کی جائیداد سے محروم نہیں کیا جا سکتا۔ جائیداد زبردستی صرف عوامی مقصد کے لیے، اور ایسے قانون کے تحت لی جا سکتی ہے جو معاوضہ دے اور یا تو اس کی رقم طے کرے یا بتائے کہ وہ کیسے طے اور ادا ہوگا۔ یہ ان قوانین پر اثر نہیں ڈالتا جو: جان، مال یا عوامی صحت کو خطرے سے بچانے کے لیے جائیداد لیں؛ ناجائز طریقے سے یا قانون کے خلاف حاصل کی گئی جائیداد تحویل میں لیں؛ دشمن کی یا متروکہ جائیداد سے متعلق ہوں؛ عوامی مفاد میں، درست انتظام کے لیے یا مالک کے فائدے کے لیے ریاست کو محدود مدت تک جائیداد کا انتظام دیں؛ تعلیم اور طبی امداد، رہائش اور سڑک، پانی، نکاسی، گیس اور بجلی جیسی عوامی سہولتیں، یا بے روزگاری، بیماری، معذوری یا بڑھاپے کی وجہ سے اپنا گزارا نہ کر سکنے والوں کی کفالت کے لیے جائیداد حاصل کریں؛ یا موجودہ قوانین ہوں یا آرٹیکل 253 کے تحت بنائے گئے ہوں۔ ایسے قانون کے تحت معاوضہ کافی ہے یا نہیں، اس پر کسی عدالت میں سوال نہیں اٹھایا جا سکتا۔
 
 Search words, English: property, seized, acquired, compensation, land, possession, took my land, land taken, taken over, occupied, grabbed, demolished, bulldozed
 
@@ -450,17 +444,15 @@ Official text (PDF page 37):
 > (2) There shall be no discrimination on the basis of sex.  
 > (3) Nothing in this Article shall prevent the State from making any special provision for the protection of women and children.
 
-English: All citizens are equal before the law, and there can be no discrimination on the basis of sex alone.
+English: All citizens are equal before the law and are entitled to equal protection of the law. There can be no discrimination on the basis of sex. The State may still make special provision for the protection of women and children.
 
-Urdu: تمام شہری قانون کی نظر میں برابر ہیں، اور صرف جنس کی بنیاد پر امتیاز نہیں ہو سکتا۔
+Urdu: تمام شہری قانون کی نظر میں برابر ہیں اور قانون کے مساوی تحفظ کے حق دار ہیں۔ جنس کی بنیاد پر کوئی امتیاز نہیں ہو سکتا۔ ریاست پھر بھی خواتین اور بچوں کے تحفظ کے لیے خاص انتظام کر سکتی ہے۔
 
 Search words, English: equal, discrimination, woman, women, gender, treated, equality, equal rights, unequal, girl, female, discriminated
 
 Search words, Urdu: برابری، برابر، مساوات، امتیاز، امتیازی سلوک، تفریق، عورت، عورتوں، عورتیں، خاتون، خواتین، لڑکی، لڑکیاں، جنس
 
 Search words, Roman Urdu: barabari, barabar, musawat, masawat, imtiaz, imtiyaz, imtiazi sulook, tafreeq, aurat, aurton, auraton, auratein, khatoon, khawateen, larki, larkiyan, jins
-
-**Please check:** The summary says "on the basis of sex alone". The word "alone" was taken out by the Eighteenth Amendment (PDF page 37, footnote). The Urdu says "صرف", which has the same fault.
 
 Reviewer note: ____________________
 
@@ -470,9 +462,9 @@ Official text (PDF page 37):
 
 > The State shall provide free and compulsory education to all children of the age of five to sixteen years in such manner as may be determined by law.
 
-English: The State must provide free and compulsory education to children aged five to sixteen.
+English: The State must provide free and compulsory education to all children aged five to sixteen, in the way the law sets out.
 
-Urdu: ریاست پانچ سے سولہ سال کے بچوں کو مفت اور لازمی تعلیم فراہم کرے گی۔
+Urdu: ریاست پانچ سے سولہ سال کی عمر کے تمام بچوں کو، قانون کے مقرر کردہ طریقے سے، مفت اور لازمی تعلیم فراہم کرے گی۔
 
 Search words, English: school, education, child, children, study, admission, free education, school fee, out of school, not admitted
 
@@ -511,9 +503,9 @@ Official text (PDF page 38):
 > Provided also that under-representation of any class or area in the service of Pakistan may be redressed in such manner as may be determined by an Act of Majlis-e-Shoora (Parliament).  
 > (2) Nothing in clause (1) shall prevent any Provincial Government, or any local or other authority in a Province, from prescribing, in relation to any post or class of service under that Government or authority, conditions as to residence in the Province, for a period not exceeding three years, prior to appointment under that Government or authority.
 
-English: A citizen who is otherwise qualified may not be discriminated against in an appointment in the service of Pakistan only because of race, religion, caste, sex, residence or place of birth. Exceptions: posts could be reserved for a class or area, to secure its adequate representation, for up to forty years from the start of the Constitution; in the interest of the service, specified posts or services may be reserved for either sex when their duties cannot be adequately performed by the other; under-representation of a class or area may be redressed as an Act of Parliament provides; and a Province or an authority in it may require up to three years of residence in the Province before appointment to its posts.
+English: A qualified citizen cannot be refused a government job only because of who they are, with some exceptions. A citizen who is otherwise qualified may not be discriminated against in an appointment in the service of Pakistan only because of race, religion, caste, sex, residence or place of birth. Exceptions: posts could be reserved for a class or area, to secure its adequate representation, for up to forty years from the start of the Constitution; in the interest of the service, specified posts or services may be reserved for either sex when their duties cannot be adequately performed by the other; under-representation of a class or area may be redressed as an Act of Parliament provides; and a Province or an authority in it may require up to three years of residence in the Province before appointment to its posts.
 
-Urdu: جو شہری اہل ہو، اس سے پاکستان کی سرکاری ملازمت میں تقرری کے معاملے میں صرف نسل، مذہب، ذات، جنس، رہائش یا جائے پیدائش کی بنیاد پر امتیاز نہیں کیا جا سکتا۔ مستثنیات: آئین کے نفاذ سے زیادہ سے زیادہ چالیس سال تک کسی طبقے یا علاقے کی مناسب نمائندگی کے لیے اسامیاں مخصوص کی جا سکتی تھیں؛ سروس کے مفاد میں کچھ اسامیاں یا خدمات کسی ایک جنس کے لیے مخصوص کی جا سکتی ہیں جب ان کے فرائض دوسری جنس مناسب طور پر ادا نہ کر سکتی ہو؛ کسی طبقے یا علاقے کی کم نمائندگی کو پارلیمنٹ کے ایکٹ کے مطابق دور کیا جا سکتا ہے؛ اور کوئی صوبہ یا اس کا کوئی ادارہ اپنی اسامیوں پر تقرری سے پہلے صوبے میں زیادہ سے زیادہ تین سال کی رہائش کی شرط لگا سکتا ہے۔
+Urdu: اہل شہری کو صرف اس کی شناخت کی وجہ سے سرکاری ملازمت سے محروم نہیں کیا جا سکتا، البتہ کچھ استثنا ہیں۔ جو شہری اہل ہو، اس سے پاکستان کی سرکاری ملازمت میں تقرری کے معاملے میں صرف نسل، مذہب، ذات، جنس، رہائش یا جائے پیدائش کی بنیاد پر امتیاز نہیں کیا جا سکتا۔ مستثنیات: آئین کے نفاذ سے زیادہ سے زیادہ چالیس سال تک کسی طبقے یا علاقے کی مناسب نمائندگی کے لیے اسامیاں مخصوص کی جا سکتی تھیں؛ سروس کے مفاد میں کچھ اسامیاں یا خدمات کسی ایک جنس کے لیے مخصوص کی جا سکتی ہیں جب ان کے فرائض دوسری جنس مناسب طور پر ادا نہ کر سکتی ہو؛ کسی طبقے یا علاقے کی کم نمائندگی کو پارلیمنٹ کے ایکٹ کے مطابق دور کیا جا سکتا ہے؛ اور کوئی صوبہ یا اس کا کوئی ادارہ اپنی اسامیوں پر تقرری سے پہلے صوبے میں زیادہ سے زیادہ تین سال کی رہائش کی شرط لگا سکتا ہے۔
 
 Search words, English: job, government, appointment, quota, discrimination, service, government job, public service, civil service, recruitment, domicile
 
