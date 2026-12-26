@@ -203,6 +203,36 @@ void main() {
     },
   );
 
+  test('a citizen and a lawyer each open only their own notices', () {
+    final lawyer = ready(
+      role: AccountRole.lawyer,
+      lawyer: LawyerApplicationStatus.verified,
+    );
+    expect(entryRedirect(citizenNoticesPath, ready(), auth), isNull);
+    expect(
+      entryRedirect(lawyerNoticesPath, ready(), auth),
+      lawyerDirectoryPath,
+    );
+    expect(entryRedirect(lawyerNoticesPath, lawyer, auth), isNull);
+    expect(entryRedirect(citizenNoticesPath, lawyer, auth), lawyerRequestsPath);
+    for (final path in [citizenNoticesPath, lawyerNoticesPath]) {
+      expect(
+        entryRedirect(path, ready(role: AccountRole.admin), auth),
+        adminOverviewPath,
+      );
+      expect(entryRedirect(path, ready(active: false), auth), '/account');
+      expect(entryRedirect(path, ready(consent: false), auth), '/consent');
+      expect(
+        entryRedirect(
+          path,
+          const AccountSignedOut(),
+          const AuthenticationUnauthenticated(),
+        ),
+        '/auth',
+      );
+    }
+  });
+
   test('the application status page is for citizens who may apply', () {
     for (final lawyer in [
       null,

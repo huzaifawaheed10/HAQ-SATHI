@@ -21,9 +21,11 @@ import '../../cases/domain/case_progress.dart';
 import '../../cases/domain/hearing_reminder.dart';
 import '../../cases/presentation/case_actions.dart';
 import '../../cases/presentation/reminder_row.dart';
+import '../../notices/presentation/notices_button.dart';
 import '../../phone_sharing/presentation/phone_sharing_section.dart';
 import '../data/lawyer_work_repository.dart';
 import 'lawyer_profile_controller.dart';
+import 'next_hearings.dart';
 
 final lawyerWorkProvider = FutureProvider.autoDispose
     .family<List<LawyerWorkItem>, ({String owner, bool cases})>((ref, args) {
@@ -77,6 +79,21 @@ class LawyerWorkScreen extends ConsumerStatefulWidget {
 class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
   _RequestFilter _filter = _RequestFilter.sent;
 
+  @override
+  void initState() {
+    super.initState();
+    // The other tab may have loaded the cases a while ago, or before a new
+    // one was saved.
+    final owner = ref.read(lawyerOwnerProvider);
+    if (owner == null) return;
+    final cases = lawyerWorkProvider((owner: owner, cases: true));
+    if (ref.read(cases.exists)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.invalidate(cases);
+      });
+    }
+  }
+
   /// The phone keeps the reminders of the cases that were loaded last, also
   /// after a reminder was set on another phone.
   Future<void> _setPhoneReminders(
@@ -104,12 +121,16 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     final ur = isUrduContext(context);
     final provider = lawyerWorkProvider((owner: owner, cases: widget.cases));
     final state = ref.watch(provider);
-    if (widget.cases) {
-      ref.listen(provider, (_, loaded) {
-        if (loaded case AsyncData(:final value, isLoading: false)) {
-          unawaited(_setPhoneReminders(value, ur: ur));
-        }
-      });
+    // Requests needs the cases too, for the hearings of the next day.
+    final casesProvider = lawyerWorkProvider((owner: owner, cases: true));
+    final cases = ref.watch(casesProvider);
+    ref.listen(casesProvider, (_, loaded) {
+      if (loaded case AsyncData(:final value, isLoading: false)) {
+        unawaited(_setPhoneReminders(value, ur: ur));
+      }
+    });
+    if (!widget.cases) {
+      listenForNews(ref, owner, () => ref.invalidate(provider));
     }
     final items = state.value;
     final title = _pick(
@@ -117,13 +138,13 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       widget.cases ? 'Cases' : 'Requests',
       widget.cases ? 'مقدمات' : 'درخواستیں',
     );
-    // On Requests the identity card sits above the list and loads the
-    // profile, which takes longer than the list. The list waits for it, so
-    // the card never appears late and pushes the list down.
+    // On Requests the hearings of the next day and the identity card sit above
+    // the list. Each part waits for those above it, so that nothing appears
+    // late and pushes the rest down.
     final identityLoading =
         !widget.cases &&
         ref.watch(lawyerProfileControllerProvider) is LawyerProfileLoading;
-    final waiting = state.isLoading || identityLoading;
+    final waiting = state.isLoading || cases.isLoading || identityLoading;
     final loaded = items != null && !waiting && !state.hasError;
 
     return EntryPage(
@@ -131,13 +152,21 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       compactHeader: true,
       brandedAppBar: true,
       showBackButton: false,
-      header: EntryScreenHeader.neutral(title: title, pill: null),
+      header: EntryScreenHeader.neutral(
+        title: title,
+        pill: null,
+        action: widget.cases ? null : NoticesButton(owner: owner, lawyer: true),
+      ),
       bottomNavigationBar: LawyerNavigation(
         selectedIndex: widget.cases ? 1 : 0,
         ur: ur,
       ),
       children: [
-        if (!widget.cases) const _IdentityCard(),
+        if (!widget.cases) ...[
+          if (cases.hasValue && !cases.hasError)
+            NextHearings(cases: cases.requireValue),
+          if (cases.hasValue || cases.hasError) const _IdentityCard(),
+        ],
         if (waiting) const LinearProgressIndicator(),
         if (!waiting && state.hasError) ...[
           Text(
@@ -148,9 +177,25 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
             ),
           ),
           OutlinedButton(
-            onPressed: () => ref.invalidate(provider),
+            onPressed: () {
+              ref.invalidate(provider);
+              if (cases.hasError) ref.invalidate(casesProvider);
+            },
             child: Text(AppLocalizations.of(context).retry),
           ),
+        ] else if (!waiting && cases.hasError) ...[
+          Text(
+            _pick(
+              ur,
+              'Your next hearings could not be loaded.',
+              'آپ کی آنے والی سماعتیں لوڈ نہیں ہو سکیں۔',
+            ),
+          ),
+          OutlinedButton(
+            onPressed: () => ref.invalidate(casesProvider),
+            child: Text(AppLocalizations.of(context).retry),
+          ),
+          const SizedBox(height: 12),
         ],
         if (loaded)
           if (widget.cases)
@@ -577,14 +622,7 @@ class _UpcomingHearings extends StatelessWidget {
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
     final theme = Theme.of(context);
-    final now = DateTime.now();
-    final hearings = [
-      for (final item in items)
-        if (item.hearingAt case final at?
-            when at.isAfter(now) &&
-                CaseStage.parse(item.status) != CaseStage.closed)
-          (at: at, title: item.title),
-    ]..sort((a, b) => a.at.compareTo(b.at));
+    final hearings = hearingsToCome(items, DateTime.now());
     return EntryCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -609,7 +647,7 @@ class _UpcomingHearings extends StatelessWidget {
                   style: TextStyle(color: HaqPalette.of(context).mute),
                 ),
                 Text(
-                  isolated(hearing.title),
+                  isolated(hearing.item.title),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],

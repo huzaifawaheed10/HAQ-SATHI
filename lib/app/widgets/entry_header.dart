@@ -306,7 +306,16 @@ class EntryScreenHeader extends StatelessWidget {
                   ),
           ),
           if (pillLabel != null) ...[const SizedBox(width: 8), pillLabel],
-          if (trailing != null) ...[const SizedBox(width: 8), trailing],
+          if (trailing != null) ...[
+            const SizedBox(width: 8),
+            // Large text must leave room for the title.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.65,
+              ),
+              child: trailing,
+            ),
+          ],
         ],
       ),
     );

@@ -27,6 +27,7 @@ import '../../features/admin/presentation/admin_overview_screen.dart';
 import '../../features/admin/presentation/admin_reports_screen.dart';
 import '../../features/earnings/presentation/earnings_screen.dart';
 import '../../features/cases/presentation/new_case_screen.dart';
+import '../../features/notices/presentation/notices_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'route_access.dart';
 import 'office_location_lifecycle_gate.dart';
@@ -102,6 +103,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: lawyerNewCasePath,
         builder: (_, state) =>
             NewCaseScreen(requestId: state.uri.queryParameters['request']),
+      ),
+      GoRoute(
+        path: citizenNoticesPath,
+        builder: (_, _) => const NoticesScreen(lawyer: false),
+      ),
+      GoRoute(
+        path: lawyerNoticesPath,
+        builder: (_, _) => const NoticesScreen(lawyer: true),
       ),
       GoRoute(
         path: adminOverviewPath,

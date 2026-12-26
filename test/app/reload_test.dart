@@ -21,6 +21,8 @@ import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dar
 import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_profile_controller.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
+import 'package:haqsathi/features/notices/data/supabase_notices_repository.dart';
+import 'package:haqsathi/features/notices/presentation/notices_button.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_history_screen.dart';
@@ -88,6 +90,15 @@ final _data = <_Data>[
     },
   ),
   (
+    'the notices of a citizen',
+    eligibleCitizen,
+    noticesProvider('first'),
+    () {
+      final server = SilentNotices();
+      return (server, noticesRepositoryProvider.overrideWithValue(server));
+    },
+  ),
+  (
     'the lawyer profile',
     verifiedLawyer,
     lawyerProfileControllerProvider,
@@ -106,6 +117,15 @@ final _data = <_Data>[
     () {
       final server = SilentWork();
       return (server, lawyerWorkRepositoryProvider.overrideWithValue(server));
+    },
+  ),
+  (
+    'the notices of a lawyer',
+    verifiedLawyer,
+    noticesProvider('first'),
+    () {
+      final server = SilentNotices();
+      return (server, noticesRepositoryProvider.overrideWithValue(server));
     },
   ),
   (

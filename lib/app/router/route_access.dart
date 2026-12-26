@@ -20,6 +20,8 @@ const citizenEmergencyPath = '/citizen/emergency';
 const citizenRequestSentPath = '/citizen/request-sent';
 const lawyerEarningsPath = '/lawyer/earnings';
 const lawyerNewCasePath = '/lawyer/cases/new';
+const citizenNoticesPath = '/citizen/notices';
+const lawyerNoticesPath = '/lawyer/notices';
 const adminOverviewPath = '/admin/overview';
 const adminReportsPath = '/admin/reports';
 
@@ -32,10 +34,13 @@ bool featureRouteAllowed(
 ) {
   if (path == citizenRightsPath ||
       path == citizenEmergencyPath ||
-      path == citizenRequestSentPath) {
+      path == citizenRequestSentPath ||
+      path == citizenNoticesPath) {
     return citizenProfileOwner(resolution, auth) != null;
   }
-  if (path == lawyerEarningsPath || path == lawyerNewCasePath) {
+  if (path == lawyerEarningsPath ||
+      path == lawyerNewCasePath ||
+      path == lawyerNoticesPath) {
     return lawyerProfileOwner(resolution, auth) != null;
   }
   if (path == adminOverviewPath || path == adminReportsPath) {
@@ -154,6 +159,8 @@ String? entryRedirect(
     citizenRequestSentPath,
     lawyerEarningsPath,
     lawyerNewCasePath,
+    citizenNoticesPath,
+    lawyerNoticesPath,
     adminOverviewPath,
     adminReportsPath,
   };

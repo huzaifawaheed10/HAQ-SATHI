@@ -10,6 +10,7 @@ import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../discovery/presentation/lawyer_directory_provider.dart';
+import '../../notices/presentation/notices_button.dart';
 import '../../phone_sharing/presentation/phone_sharing_section.dart';
 import '../data/citizen_history_repository.dart';
 
@@ -30,6 +31,11 @@ class CitizenHistoryScreen extends ConsumerWidget {
     final owner = ref.watch(directoryOwnerProvider);
     if (owner == null) return const SizedBox.shrink();
     final state = ref.watch(citizenHistoryProvider(owner));
+    listenForNews(
+      ref,
+      owner,
+      () => ref.invalidate(citizenHistoryProvider(owner)),
+    );
     final ur = _isUrdu(context);
     String t(String en, String urdu) => ur ? urdu : en;
     final history = state.isLoading || state.hasError ? null : state.value;
@@ -49,17 +55,26 @@ class CitizenHistoryScreen extends ConsumerWidget {
       header: EntryScreenHeader.neutral(
         title: title,
         pill: null,
-        action: TextButton(
-          onPressed: () => context.push(citizenProfilePath),
-          style: TextButton.styleFrom(
-            foregroundColor: HaqPalette.of(context).green,
-            minimumSize: const Size(48, 48),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            // Keep the theme's font and Urdu fallback; set only size and weight.
-            textStyle: Theme.of(context).textTheme.labelLarge
-                ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-          ),
-          child: Text(AppLocalizations.of(context).myProfile),
+        action: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            NoticesButton(owner: owner),
+            Flexible(
+              child: TextButton(
+                onPressed: () => context.push(citizenProfilePath),
+                style: TextButton.styleFrom(
+                  foregroundColor: HaqPalette.of(context).green,
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  // Keep the theme's font and Urdu fallback; set only size and
+                  // weight.
+                  textStyle: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+                child: Text(AppLocalizations.of(context).myProfile),
+              ),
+            ),
+          ],
         ),
       ),
       bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),

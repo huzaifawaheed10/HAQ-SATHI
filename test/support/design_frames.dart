@@ -57,6 +57,9 @@ import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_re
 import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_profile_screen.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
+import 'package:haqsathi/features/notices/data/supabase_notices_repository.dart';
+import 'package:haqsathi/features/notices/domain/notice.dart';
+import 'package:haqsathi/features/notices/presentation/notices_screen.dart';
 import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
@@ -69,6 +72,7 @@ import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'choose_city.dart';
+import 'fake_notices.dart';
 import 'fake_oauth_attempt_store.dart';
 import 'fake_phone_sharing.dart';
 import 'feature_test_harness.dart';
@@ -153,6 +157,7 @@ List<Override> appData({List<Override> replacedBy = const []}) {
     caseProgressRepositoryProvider.overrideWithValue(_Progress()),
     earningsRepositoryProvider.overrideWithValue(_Earnings()),
     _phoneSharing(),
+    noticesRepositoryProvider.overrideWithValue(FakeNotices()),
   ];
   return [
     for (final override in all)
@@ -195,8 +200,11 @@ final designFrames = <DesignFrame>[
     const LawyerWorkScreen(cases: false),
     account: verifiedLawyer,
     overrides: () => [
-      lawyerWorkRepositoryProvider.overrideWithValue(_Work(_requests)),
+      lawyerWorkRepositoryProvider.overrideWithValue(
+        _Work(_requests, [_soon, ..._cases]),
+      ),
       lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
+      _notices(NoticeKind.values),
     ],
   ),
   DesignFrame(
@@ -251,6 +259,7 @@ final designFrames = <DesignFrame>[
     overrides: () => [
       citizenHistoryRepositoryProvider.overrideWithValue(_History()),
       _phoneSharing(),
+      _notices(NoticeKind.values),
     ],
   ),
   DesignFrame(
@@ -516,6 +525,32 @@ final otherViews = <DesignFrame>[
     _type('Mardan Khel'),
   ]),
   _over('S24', 'saved city', [_chooseCity('Swabi', 'صوابی')]),
+  for (final (who, lawyer, account) in const [
+    ('citizen', false, eligibleCitizen),
+    ('lawyer', true, verifiedLawyer),
+  ])
+    DesignFrame(
+      'Notices of a $who',
+      NoticesScreen(lawyer: lawyer),
+      account: account,
+      overrides: () => [
+        _notices([...NoticeKind.values, null]),
+      ],
+    ),
+  DesignFrame(
+    'Notices, none yet',
+    const NoticesScreen(lawyer: false),
+    overrides: () => [_notices(const [])],
+  ),
+  DesignFrame(
+    'Notices, not loaded',
+    const NoticesScreen(lawyer: false),
+    overrides: () => [
+      noticesRepositoryProvider.overrideWithValue(
+        FakeNotices()..loadError = StateError('offline'),
+      ),
+    ],
+  ),
   const DesignFrame('Start', AppStartScreen()),
   const DesignFrame('Account', AccountScreen()),
   _application('Lawyer application form', const LawyerApplicationScreen()),
@@ -714,6 +749,30 @@ final _cases = [
     feeStatus: FeeStatus.free,
   ),
 ];
+
+/// Its hearing is near enough for the line on Requests.
+final _soon = LawyerWorkItem(
+  id: 'c4',
+  title: 'Synthetic Estates vs Synthetic Traders and Sons, stay application',
+  status: 'hearing',
+  court: 'Additional District and Sessions Court, Peshawar',
+  hearingAt: _now.add(const Duration(hours: 2, minutes: 30)),
+  feeStatus: FeeStatus.free,
+);
+
+/// One notice of each of [kinds]. The first three are new.
+Override _notices(List<NoticeKind?> kinds) =>
+    noticesRepositoryProvider.overrideWithValue(
+      FakeNotices([
+        for (final (index, kind) in kinds.indexed)
+          Notice(
+            id: 'n$index',
+            kind: kind,
+            at: _now.subtract(Duration(hours: 7 * index)),
+            isNew: index < 3,
+          ),
+      ]),
+    );
 
 class _Work implements LawyerWorkRepository {
   _Work(this.items, [this.cases]);

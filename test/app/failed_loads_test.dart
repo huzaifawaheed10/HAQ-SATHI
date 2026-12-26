@@ -13,6 +13,7 @@ import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
+import 'package:haqsathi/features/notices/data/supabase_notices_repository.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,6 +80,13 @@ final _screens = <_Screen>[
     ),
   ),
   (
+    'the notices of a citizen',
+    eligibleCitizen,
+    citizenNoticesPath,
+    'The notices could not be loaded. Check your connection and try again.',
+    () => _with(SilentNotices(), noticesRepositoryProvider.overrideWithValue),
+  ),
+  (
     'the contact in the Emergency Guide',
     eligibleCitizen,
     citizenEmergencyPath,
@@ -131,6 +139,13 @@ final _screens = <_Screen>[
       SilentLawyerProfiles(),
       lawyerProfileRepositoryProvider.overrideWithValue,
     ),
+  ),
+  (
+    'the notices of a lawyer',
+    verifiedLawyer,
+    lawyerNoticesPath,
+    'The notices could not be loaded. Check your connection and try again.',
+    () => _with(SilentNotices(), noticesRepositoryProvider.overrideWithValue),
   ),
   (
     'Earnings',

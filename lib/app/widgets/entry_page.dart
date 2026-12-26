@@ -186,3 +186,79 @@ class EntryCard extends StatelessWidget {
     child: child,
   );
 }
+
+/// An [EntryCard] that opens something, with an arrow at its end.
+class LinkCard extends StatelessWidget {
+  const LinkCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.badge,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  /// Shown before the arrow.
+  final Widget? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final p = HaqPalette.of(context);
+    // One button for screen readers with only its own text; without this its
+    // tap and text merge into the page around it.
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: theme.colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(icon, color: p.green),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: p.mute,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (badge case final badge?) ...[
+                    const SizedBox(width: 8),
+                    badge,
+                  ],
+                  Icon(Icons.chevron_right, color: p.mute),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
