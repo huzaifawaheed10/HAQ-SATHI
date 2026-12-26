@@ -1,0 +1,97 @@
+# PRD coverage
+
+What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`. The phone and the live server were not used for this check.
+
+- **Done:** built as the requirement says.
+- **Changed by the owner:** built as a later decision of the owner says. See [decisions.md](decisions.md) or PRD section 12.
+- **Partly:** some of it is missing. The row says what.
+- **Missing:** nothing of it is built.
+
+Paths are under `lib/` unless they start with another folder.
+
+## Accounts and profiles
+
+| FR | Status | What is there, and what is not | Proof |
+|---|---|---|---|
+| 1 | Changed by the owner | Google and Facebook sign-in. The one-time code by phone is deferred. The role comes from the server, never from a card | `features/auth/data/supabase_authentication_repository.dart`, `features/auth/presentation/authentication_screen.dart` |
+| 2 | Done | Consent with a version; a new version must be accepted again | `features/account/presentation/consent_screen.dart`, `features/account/data/supabase_consent_repository.dart` |
+| 3 | Partly | Name, phone, city, emergency contact and sign-in method. **Missing: the simple activity summary** | `features/profile/presentation/citizen_profile_screen.dart` |
+| 4 | Done | All the listed details; the licence number cannot be changed by the lawyer | `features/lawyer_profile/presentation/lawyer_profile_screen.dart`, `features/lawyer_profile/domain/lawyer_profile.dart` |
+| 5 | Changed by the owner | Language, light or dark, text size, privacy note, log out. "Delete my history" is gone, because no questions are saved | `features/profile/presentation/citizen_profile_screen.dart` |
+
+## Rights explainer
+
+| FR | Status | What is there, and what is not | Proof |
+|---|---|---|---|
+| 6 | Partly | A typed search. **Missing: spoken input.** **A full sentence finds nothing:** the whole text must be part of one keyword, title or English summary. Urdu is found only through an Urdu keyword | `features/rights/domain/rights_article.dart` (`matches`), `features/rights/presentation/ask_rights_screen.dart` |
+| 7 | Partly | Cards with the article number and a simple summary, marked as an unreviewed draft. **Missing: the exact article text and a source label on each card** | `features/rights/presentation/ask_rights_screen.dart` |
+| 8 | Missing | No Listen button | |
+| 9 | Partly | Browse by number, for 12 of the 25 articles | `assets/content/articles_draft_UNREVIEWED.json` |
+| 10 | Changed by the owner | Questions are not saved | [decisions.md](decisions.md) |
+| 11 | Missing | Optional. No "Explain simply" | |
+
+## Emergency help
+
+| FR | Status | What is there, and what is not | Proof |
+|---|---|---|---|
+| 12 | Partly | An Emergency tab and a button on Ask Rights open a guide with steps and what to write down. **The steps are in English only and unreviewed; of the key articles 9, 10, 13 and 14 only 13 is named; there is no separate "what to avoid" list** | `features/emergency/presentation/emergency_guide_screen.dart` |
+| 13 | Changed by the owner | The SMS to the saved contact opens filled in, without a location link | `features/emergency/presentation/emergency_guide_screen.dart` |
+| 14 | Done | Two helplines with tap to call; sources in [review/helplines.md](review/helplines.md) | `features/emergency/presentation/emergency_guide_screen.dart` |
+
+## Lawyers and requests
+
+| FR | Status | What is there, and what is not | Proof |
+|---|---|---|---|
+| 15 | Changed by the owner | Verified, available lawyers with the listed details. Lawyers of the citizen's city come first instead of distances | `features/discovery/data/supabase_lawyer_directory_repository.dart` |
+| 16 | Partly | Purpose and description. **Missing: the matched article numbers are not sent from the app**, though the lawyer's card can show them | `features/discovery/data/consultation_repository.dart`, `features/discovery/presentation/consultation_request_screen.dart` |
+| 17 | Done | Accept or decline, status in History, a notice after a suspension | `features/lawyer_profile/presentation/lawyer_work_screen.dart`, `features/notices/presentation/notices_screen.dart` |
+| 18 | Done | Each side shares its number by choice and can switch it off | `features/phone_sharing/presentation/phone_sharing_section.dart` |
+| 19 | Done | Report with a reason and optional details | `features/discovery/presentation/report_lawyer_screen.dart` |
+
+## Lawyer case management
+
+| FR | Status | What is there, and what is not | Proof |
+|---|---|---|---|
+| 20 | Changed by the owner | All the fields, without the voice note | `features/cases/presentation/new_case_screen.dart` |
+| 21 | Done | Sharing with one accepted client, chosen when the case is made; it can be stopped | `features/cases/presentation/case_actions.dart`, `features/cases/data/case_progress_repository.dart` |
+| 22 | Done | A reminder on the phone and a line on Requests for hearings in the next 24 hours; "Upcoming hearings" on Cases | `features/cases/data/phone_hearing_reminders.dart`, `features/lawyer_profile/presentation/next_hearings.dart` |
+| 23 | Done | Six stages with a percentage, dated updates, a switch for the client | `features/cases/domain/case_progress.dart`, `features/cases/presentation/case_actions.dart` |
+| 24 | Done | Notices in the app, and the shared case in the client's History | `features/notices/`, `features/profile/presentation/citizen_history_screen.dart` |
+| 25 | Partly | Money received and due, counts, a chart by month, cases by type, All time or This month. **Missing: average fee and cases by court** | `features/earnings/presentation/earnings_screen.dart`, `features/earnings/domain/earnings.dart` |
+| 26 | Done | Available and free-cases switches | `features/lawyer_profile/presentation/lawyer_profile_screen.dart` |
+
+## Admin
+
+| FR | Status | What is there, and what is not | Proof |
+|---|---|---|---|
+| 27 | Done | Waiting lawyers with licence number; approve or reject | `features/admin/presentation/admin_review_screen.dart` |
+| 28 | Partly | Suspend from a report, a list of suspended lawyers, reinstate. **Missing: a list of verified lawyers** | `features/admin/presentation/suspended_lawyers.dart`, `features/admin/presentation/admin_reports_screen.dart` |
+| 29 | Done | Reports, dismiss or suspend | `features/admin/presentation/admin_reports_screen.dart` |
+
+## Discovery and consultation
+
+| FR | Status | What is there, and what is not | Proof |
+|---|---|---|---|
+| 30 | Partly | Search, filter button, categories, the note about no emergency, one list with the citizen's city first. **Missing: separate "nearby" and "top lawyers" parts** | `features/discovery/presentation/lawyer_directory_screen.dart` |
+| 31 | Partly | Experience, fee, category, language, city, free cases only. Only available lawyers are ever listed. **Missing: an "available now" switch.** Distance is replaced by the city (owner). Ratings stay hidden (PRD section 12) | `features/discovery/presentation/lawyer_directory_screen.dart` |
+| 32 | Changed by the owner | The portfolio without a distance | `features/discovery/presentation/lawyer_portfolio_screen.dart` |
+| 33 | Changed by the owner | Address, hours and a pin from the device; no distances are worked out | `features/lawyer_profile/presentation/lawyer_profile_screen.dart` |
+| 34 | Changed by the owner | Documents are given to the lawyer outside the app | [decisions.md](decisions.md) |
+
+## Profile, states and admin console
+
+| FR | Status | What is there, and what is not | Proof |
+|---|---|---|---|
+| 35 | Changed by the owner | As FR-5, on one screen | `features/profile/presentation/citizen_profile_screen.dart` |
+| 36 | Done | Empty, offline, loading, choose city (in place of "location off") and request sent | `app/widgets/feedback_states.dart`, `features/discovery/presentation/request_sent_screen.dart` |
+| 37 | Partly | Waiting and verified lawyers, open reports, requests by status, lawyers by city, most opened articles (owner). **Missing: the number of rejected lawyers** | `features/admin/presentation/admin_overview_screen.dart` |
+| 38 | Changed by the owner | Details, a reason for rejecting that the lawyer sees, and resubmit. No checklist | `features/admin/presentation/admin_review_screen.dart`, `features/lawyer_application/presentation/lawyer_application_status_screen.dart` |
+| 39 | Missing | No editing of helplines or summaries | |
+| 40 | Partly | Approvals, rejections, suspensions and reinstatements. Content edits do not exist yet (FR-39) | `features/admin/presentation/admin_activity_list.dart` |
+
+## Non-functional requirements not met
+
+- **Every screen in English and Urdu:** the emergency steps are English only.
+- **Core rights features offline:** they work offline, but only in debug builds. A release build shows no articles until reviewed content exists (`features/rights/data/draft_rights_content_repository.dart`).
+- **Legal review:** no summary or emergency step is reviewed yet ([review/legal_review.md](review/legal_review.md)). The success measure of section 8 needs that.
+- **Usability test with 5 to 8 people:** not done.
