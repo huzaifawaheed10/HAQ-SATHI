@@ -12,7 +12,7 @@ Each text below is an exact copy of what the app shows. The Urdu is there so tha
 
 ## Part A: Rights articles (25)
 
-The twelve earlier summaries were not changed. The thirteen marked **new** were written on 27 December 2026 from the official text alone.
+The thirteen marked **new** were written on 27 December 2026 from the official text alone. The search words lead a typed or spoken sentence to an article; they are not shown as legal text.
 
 ### Article 8: Laws against the Fundamental Rights are void (new)
 
@@ -35,7 +35,11 @@ English: Any law or custom that goes against the Fundamental Rights is void as f
 
 Urdu: بنیادی حقوق کے خلاف کوئی بھی قانون یا رواج، جس حد تک ان سے ٹکراتا ہو، کالعدم ہے، اور ریاست ایسا کوئی قانون نہیں بنا سکتی جو ان حقوق کو چھینے یا کم کرے۔ یہ بات مسلح افواج، پولیس اور امنِ عامہ قائم رکھنے والی دوسری فورسز کے فرائض اور نظم و ضبط سے متعلق قوانین پر، اور پہلے شیڈول کے ان قوانین پر جن کا آرٹیکل میں ذکر ہے، لاگو نہیں ہوتی۔ اس شیڈول کے حصہ دوم کے قوانین کو دو سال کے اندر ان حقوق کے مطابق بنانا تھا، اور یہ مدت زیادہ سے زیادہ چھ ماہ بڑھائی جا سکتی تھی۔ یہ حقوق معطل نہیں کیے جا سکتے، سوائے ان صورتوں کے جن کی آئین صاف طور پر اجازت دیتا ہے۔
 
-Search words that lead here: void, law, custom, rights, suspend, armed forces, کالعدم, قانون, رواج, بنیادی حقوق
+Search words, English: void, law, custom, rights, suspend, armed forces, fundamental rights, against rights, void law
+
+Search words, Urdu: کالعدم، قانون، رواج، بنیادی حقوق، حقوق کے خلاف، مسلح افواج، حقوق معطل، آئینی حقوق
+
+Search words, Roman Urdu: kaladam, bunyadi haqooq, bunyadi huqooq, qanoon, qanun, riwaj, haqooq ke khilaf, huqooq ke khilaf, musallah afwaj, haqooq muattal
 
 Reviewer note: ____________________
 
@@ -49,7 +53,11 @@ English: Nobody can take your life or freedom except in accordance with law.
 
 Urdu: قانون کے بغیر کوئی آپ کی جان یا آزادی نہیں چھین سکتا۔
 
-Search words that lead here: life, safety, security, kill, threat, liberty
+Search words, English: life, safety, security, kill, threat, liberty, threatened, threatening, killed, murder, kidnapped, life in danger
+
+Search words, Urdu: جان، زندگی، آزادی، سلامتی، تحفظ، قتل، دھمکی، دھمکیاں، مارنے، مار ڈالنے، خطرہ، اغوا، لاپتہ، جان کا خطرہ
+
+Search words, Roman Urdu: jaan, zindagi, azadi, salamti, tahaffuz, qatal, qatl, dhamki, dhamkiyan, marne, maarne, maar dalne, khatra, aghwa, lapata, jaan ka khatra
 
 Reviewer note: ____________________
 
@@ -63,7 +71,11 @@ English: Every person is entitled to a clean, healthy and sustainable environmen
 
 Urdu: ہر شخص کو صاف، صحت مند اور پائیدار ماحول کا حق ہے۔
 
-Search words that lead here: environment, pollution, clean, healthy, water, air, ماحول, آلودگی, صاف
+Search words, English: environment, pollution, clean, healthy, water, air, polluted, polluting, smoke, garbage, sewage, dirty water, noise
+
+Search words, Urdu: ماحول، آلودگی، صاف، ماحولیات، آلودہ، صفائی، پانی، ہوا، دھواں، کچرا، گندگی، گندا پانی، شور
+
+Search words, Roman Urdu: mahol, mahaul, maahol, aloodgi, aludgi, alooda, saaf, safai, pani, paani, hawa, dhuan, dhuwan, kachra, gandagi, ganda pani, shor
 
 Reviewer note: ____________________
 
@@ -91,7 +103,11 @@ English: If you are arrested, you must be told why. You can consult a lawyer of 
 
 Urdu: گرفتاری پر آپ کو وجہ بتانا لازمی ہے۔ آپ اپنی مرضی کے وکیل سے مشورہ کر سکتے ہیں۔ آپ کو 24 گھنٹوں کے اندر، سفر کا وقت چھوڑ کر، مجسٹریٹ کے سامنے پیش کرنا ضروری ہے۔
 
-Search words that lead here: arrest, arrested, detain, detained, police, warrant, papers, lawyer, custody, magistrate, hours, took
+Search words, English: arrest, arrested, detain, detained, police, warrant, papers, lawyer, custody, magistrate, hours, took, picked up, lock up, jail, detention, remand, fir
+
+Search words, Urdu: گرفتار، گرفتاری، گرفتاریاں، پکڑ، پکڑا، پکڑ لیا، اٹھا کر، اٹھا لیا، حراست، نظربند، نظر بندی، وارنٹ، پولیس، تھانہ، تھانے، حوالات، جیل، وکیل، وکیلوں، مجسٹریٹ، ایف آئی آر، ریمانڈ
+
+Search words, Roman Urdu: giraftar, giraftari, griftar, griftari, pakar, pakra, pakad, pakda, pakar liya, utha kar, utha liya, utha ke, hirasat, nazarband, warrant, police, pulis, polis, thana, thane, thanay, hawalat, hawalaat, jail, wakeel, vakil, wakil, magistrate, fir, remand
 
 **Please check:** The summary does not say that clauses (1) and (2) do not apply to preventive detention (clause 3).
 
@@ -107,7 +123,11 @@ English: Everyone is entitled to a fair trial and due process when their rights 
 
 Urdu: جب آپ کے حقوق یا فوجداری الزام کا فیصلہ ہو تو آپ کو منصفانہ سماعت اور مناسب قانونی کارروائی کا حق ہے۔
 
-Search words that lead here: trial, court, case, hearing, fair, charge
+Search words, English: trial, court, case, hearing, fair, charge, judge, judgment, appeal, accused, court case
+
+Search words, Urdu: عدالت، عدالتی، مقدمہ، مقدمے، کیس، منصفانہ، سماعت، پیشی، جج، فیصلہ، الزام، اپیل، انصاف، صفائی کا موقع
+
+Search words, Roman Urdu: adalat, adaalat, muqadma, muqaddama, mukadma, case, munsifana, samaat, samat, peshi, judge, faisla, faisala, ilzam, ilzaam, appeal, insaf, insaaf, safai ka moqa
 
 Reviewer note: ____________________
 
@@ -127,7 +147,11 @@ English: Slavery is forbidden, and so are all forms of forced labour and human t
 
 Urdu: غلامی ممنوع ہے، اور ہر قسم کی جبری مشقت اور انسانوں کی خرید و فروخت بھی۔ چودہ سال سے کم عمر کے کسی بچے کو فیکٹری، کان یا کسی اور خطرناک کام پر نہیں لگایا جا سکتا۔ البتہ کسی جرم کی سزا بھگتنے والے سے، یا عوامی مقصد کے لیے قانون کے تحت، لازمی خدمت لی جا سکتی ہے، مگر وہ ظالمانہ یا انسانی وقار کے خلاف نہیں ہو سکتی۔
 
-Search words that lead here: slavery, forced labour, bonded, trafficking, child labour, factory, mine, غلامی, جبری مشقت, انسانی اسمگلنگ, بچوں سے مزدوری
+Search words, English: slavery, forced labour, bonded, trafficking, child labour, factory, mine, forced work, unpaid work, brick kiln, sold, begar
+
+Search words, Urdu: غلامی، جبری مشقت، انسانی اسمگلنگ، بچوں سے مزدوری، غلام، جبری، زبردستی کام، بیگار، اسمگلنگ، چائلڈ لیبر، مزدوری، بھٹہ، انسانوں کی خرید
+
+Search words, Roman Urdu: ghulami, ghulam, jabri mashaqqat, jabri mushaqqat, jabri, zabardasti kaam, begar, insani smuggling, smuggling, bachon se mazdoori, child labour, mazdoori, mazduri, bhatta, bhatta mazdoor
 
 Reviewer note: ____________________
 
@@ -144,7 +168,11 @@ English: No law may punish you for something that was not punishable when you di
 
 Urdu: کوئی قانون آپ کو ایسے کام پر سزا نہیں دے سکتا جو کرتے وقت قابلِ سزا نہ تھا، اور نہ جرم کے وقت کے قانون سے زیادہ یا مختلف قسم کی سزا دے سکتا ہے۔ یہ تحفظ ایسے قانون پر لاگو نہیں ہوتا جو 23 مارچ 1956 کے بعد کسی بھی وقت پاکستان میں نافذ آئین کو منسوخ یا سبوتاژ کرنے کو جرم قرار دے۔
 
-Search words that lead here: punishment, penalty, new law, past, retrospective, offence, سزا, نیا قانون, جرم
+Search words, English: punishment, penalty, new law, past, retrospective, offence, old act, later law, backdated
+
+Search words, Urdu: سزا، نیا قانون، جرم، پرانا کام، قانون بننے سے پہلے، ماضی، پچھلی تاریخ، سابقہ
+
+Search words, Roman Urdu: naya qanoon, naya qanun, purana kaam, saza, qanoon banne se pehle, mazi, pichli tareekh, sabqa
 
 Reviewer note: ____________________
 
@@ -160,7 +188,11 @@ English: You cannot be punished twice for the same offence, and you cannot be fo
 
 Urdu: ایک جرم پر دو بار سزا نہیں ہو سکتی، اور آپ کو اپنے خلاف گواہی دینے پر مجبور نہیں کیا جا سکتا۔
 
-Search words that lead here: confess, forced, force, statement, sign, twice, punish, testify
+Search words, English: confess, forced, force, statement, sign, twice, punish, testify, confession, signature, punished twice, again for the same
+
+Search words, Urdu: اقبال جرم، اعتراف، اعتراف جرم، بیان، دستخط، انگوٹھا، زبردستی، مجبور، گواہی، خلاف گواہی، دو بار سزا، دوبارہ سزا
+
+Search words, Roman Urdu: iqbal e jurm, iqbal jurm, aitraf, itraf, bayan, bayaan, dastakhat, dastkhat, angutha, zabardasti, majboor, majbur, gawahi, gawahi dena, do bar saza, dobara saza
 
 Reviewer note: ____________________
 
@@ -175,7 +207,11 @@ English: Human dignity and the privacy of your home cannot be violated. Torture 
 
 Urdu: انسان کی عزت اور گھر کی پرائیویسی محفوظ ہے۔ ثبوت حاصل کرنے کے لیے تشدد کی اجازت نہیں۔
 
-Search words that lead here: torture, beat, beaten, raid, house, home, dignity, privacy, search, abuse
+Search words, English: torture, beat, beaten, raid, house, home, dignity, privacy, search, abuse, tortured, beating, raided, barged, break in, humiliated, slapped, camera, entered house, entered home
+
+Search words, Urdu: تشدد، مارپیٹ، مار پیٹ، مارا پیٹا، تھپڑ، گھر، گھر میں گھس، گھر میں داخل، گھس، گھسے، گھسی، چھاپہ، چھاپے، تلاشی، عزت، بے عزتی، تذلیل، رازداری، پرائیویسی، چادر اور چار دیواری
+
+Search words, Roman Urdu: tashaddud, tashadud, tashadad, marpeet, maar peet, mara peeta, thappar, ghar, ghar mein ghus, ghus, ghuse, ghusi, ghus gaye, chapa, chhapa, chhapay, talashi, izzat, beizzati, be izzati, razdari, privacy, chadar aur char diwari
 
 **Please check:** The summary says the privacy of the home cannot be violated. The Article says "subject to law".
 
@@ -191,7 +227,11 @@ English: You can move freely and live in any part of the country, subject to rea
 
 Urdu: آپ ملک بھر میں آزادانہ آ جا سکتے اور رہ سکتے ہیں، البتہ عوامی مفاد میں معقول پابندیاں ہو سکتی ہیں۔
 
-Search words that lead here: travel, move, movement, live, reside, leave, city
+Search words, English: travel, move, movement, live, reside, leave, city, another city, shift, moving, roadblock, stopped from going, settle
+
+Search words, Urdu: نقل و حرکت، آنا جانا، سفر، دوسرے شہر، دوسرا شہر، شہر، رہائش، رہنا، منتقل ہونا، آباد، راستہ روکا، جانے سے روکا
+
+Search words, Roman Urdu: naqal o harkat, aana jana, safar, dosre shehar, dusre shehr, shehar, shehr, rehaish, rehna, muntaqil, abad, rasta roka, jane se roka, jaane se roka
 
 Reviewer note: ____________________
 
@@ -205,7 +245,11 @@ English: You can gather peacefully and without arms, subject to reasonable restr
 
 Urdu: آپ پرامن اور غیر مسلح اجتماع کر سکتے ہیں، البتہ قانون کے تحت معقول پابندیاں لگ سکتی ہیں۔
 
-Search words that lead here: protest, gather, assembly, rally, meeting, march
+Search words, English: protest, gather, assembly, rally, meeting, march, demonstration, sit in, strike, procession, jalsa
+
+Search words, Urdu: احتجاج، مظاہرہ، مظاہرے، جلسہ، جلسے، جلوس، اجتماع، دھرنا، ریلی، اکٹھے، جمع ہونا، ہڑتال
+
+Search words, Roman Urdu: ehtijaj, ahtijaj, ehtejaj, muzahira, muzahra, jalsa, jalsay, jaloos, juloos, ijtima, dharna, rally, ikathay, jama hona, hartal, hartaal
 
 Reviewer note: ____________________
 
@@ -221,7 +265,11 @@ English: Citizens may form associations and unions, subject to reasonable restri
 
 Urdu: شہریوں کو انجمنیں اور یونینیں بنانے کا حق ہے، البتہ پاکستان کی خودمختاری یا سالمیت، امنِ عامہ یا اخلاق کی خاطر قانون معقول پابندیاں لگا سکتا ہے۔ جو شہری پاکستان کی سرکاری ملازمت میں نہ ہو، وہ سیاسی جماعت بنا سکتا ہے یا اس کا رکن بن سکتا ہے، البتہ خودمختاری یا سالمیت کی خاطر قانون معقول پابندیاں لگا سکتا ہے۔ اس قانون میں یہ ہونا لازمی ہے کہ جب وفاقی حکومت یہ قرار دے کہ کوئی جماعت پاکستان کی خودمختاری یا سالمیت کے خلاف بنائی گئی ہے یا کام کر رہی ہے تو وہ پندرہ دن کے اندر معاملہ وفاقی آئینی عدالت کو بھیجے، جس کا فیصلہ حتمی ہوگا۔ ہر سیاسی جماعت کو قانون کے مطابق اپنے فنڈز کے ذرائع کا حساب دینا ہوگا۔
 
-Search words that lead here: union, association, political party, member, organisation, انجمن, یونین, سیاسی جماعت, تنظیم
+Search words, English: union, association, political party, member, organisation, unions, join a party, form a party, society, club, committee
+
+Search words, Urdu: انجمن، یونین، سیاسی جماعت، تنظیم، سیاسی پارٹی، پارٹی، جماعت، رکنیت، رکن، کمیٹی
+
+Search words, Roman Urdu: anjuman, union, siyasi jamat, siyasi jamaat, siasi jamat, siyasi party, party, jamat, jamaat, tanzeem, tanzim, rukniyat, rukan, committee
 
 Reviewer note: ____________________
 
@@ -239,7 +287,11 @@ English: You are free to take up any lawful profession or run any lawful trade o
 
 Urdu: آپ کسی بھی جائز پیشے، تجارت یا کاروبار کی آزادی رکھتے ہیں۔
 
-Search words that lead here: business, job, work, trade, profession, shop, licence
+Search words, English: business, job, work, trade, profession, shop, licence, start a business, trader, stall, occupation, career
+
+Search words, Urdu: کاروبار، تجارت، پیشہ، دکان، دوکان، ٹھیلا، ریڑھی، روزگار، کام، لائسنس، دھندا
+
+Search words, Roman Urdu: karobar, karobaar, karobari, tijarat, tijarah, pesha, dukan, dukaan, thela, rehri, rozgar, rozgaar, kaam, license, dhanda
 
 **Please check:** The summary leaves out the qualifications a law may set and the three things the proviso allows.
 
@@ -255,7 +307,11 @@ English: You have the right to speak and express yourself, subject to reasonable
 
 Urdu: آپ کو اظہارِ رائے کی آزادی ہے، البتہ قانون کے تحت معقول پابندیاں ہو سکتی ہیں۔
 
-Search words that lead here: speak, speech, post, express, journalist, opinion, social, media
+Search words, English: speak, speech, post, express, journalist, opinion, social, media, freedom of expression, free speech, criticise, criticize, press, newspaper, blog
+
+Search words, Urdu: اظہار رائے، آزادی اظہار، اظہار، رائے، بولنا، بولنے، تقریر، لکھنا، لکھنے، پوسٹ، سوشل میڈیا، میڈیا، صحافی، صحافت، اخبار، تنقید، بولنے کی آزادی
+
+Search words, Roman Urdu: izhar, izhar e rai, azadi e izhar, rai, raaye, bolna, bolne, taqreer, likhna, likhne, post, social media, media, sahafi, sahafat, akhbar, tanqeed, bolne ki azadi, likhne ki azadi
 
 Reviewer note: ____________________
 
@@ -269,7 +325,11 @@ English: You have the right to access information on matters of public importanc
 
 Urdu: آپ کو عوامی اہمیت کے معاملات کی معلومات تک رسائی کا حق ہے۔
 
-Search words that lead here: information, records, documents, public
+Search words, English: information, records, documents, public, right to information, government records, official documents
+
+Search words, Urdu: معلومات، معلومات تک رسائی، اطلاعات، ریکارڈ، دستاویزات، سرکاری ریکارڈ، جاننے کا حق
+
+Search words, Roman Urdu: maloomat, malumat, maloomaat, itlaat, record, dastavezat, dastawezat, sarkari record, janne ka haq
 
 Reviewer note: ____________________
 
@@ -285,7 +345,11 @@ English: Subject to law, public order and morality, every citizen has the right 
 
 Urdu: قانون، امنِ عامہ اور اخلاق کے تابع، ہر شہری کو اپنے مذہب کا اقرار کرنے، اس پر عمل کرنے اور اس کی تبلیغ کرنے کا حق ہے، اور ہر مذہبی فرقے اور اس کے ہر مسلک کو اپنے مذہبی ادارے قائم کرنے، برقرار رکھنے اور چلانے کا حق ہے۔
 
-Search words that lead here: religion, faith, worship, mosque, church, temple, sect, مذہب, عبادت, مسجد, گرجا, مندر, فرقہ
+Search words, English: religion, faith, worship, mosque, church, temple, sect, pray, prayer, religious freedom, preach, minority
+
+Search words, Urdu: مذہب، عبادت، مسجد، گرجا، مندر، فرقہ، مذہبی آزادی، نماز، پوجا، گرجا گھر، چرچ، گردوارہ، مسلک، عقیدہ، تبلیغ، اقلیت
+
+Search words, Roman Urdu: mazhab, mazhabi azadi, mazhabi, ibadat, namaz, pooja, puja, masjid, girja, church, mandir, gurdwara, firqa, firka, maslak, aqeeda, aqida, tableegh, aqliyat
 
 Reviewer note: ____________________
 
@@ -299,7 +363,11 @@ English: Nobody can be made to pay a special tax whose money is to be spent on s
 
 Urdu: کسی شخص کو ایسا خاص ٹیکس دینے پر مجبور نہیں کیا جا سکتا جس کی رقم اس کے اپنے مذہب کے سوا کسی اور مذہب کی تبلیغ یا دیکھ بھال پر خرچ ہو۔
 
-Search words that lead here: tax, religion, money, ٹیکس, مذہب
+Search words, English: tax, religion, money, religious tax, zakat for another
+
+Search words, Urdu: ٹیکس، مذہب، مذہبی ٹیکس، دوسرے مذہب، چندہ، محصول، مذہب کے لیے رقم
+
+Search words, Roman Urdu: tax, mazhabi tax, dosre mazhab, dusre mazhab, chanda, mahsool, mazhab ke liye raqam
 
 Reviewer note: ____________________
 
@@ -318,7 +386,11 @@ English: At an educational institution nobody can be required to receive religio
 
 Urdu: کسی تعلیمی ادارے میں کسی شخص کو اپنے مذہب کے سوا کسی اور مذہب کی تعلیم لینے، اس کی مذہبی تقریب میں شریک ہونے یا عبادت میں شامل ہونے پر مجبور نہیں کیا جا سکتا۔ مذہبی اداروں کو ٹیکس میں چھوٹ یا رعایت دیتے وقت کسی برادری سے امتیاز نہیں کیا جا سکتا۔ قانون کے تابع، کوئی برادری ایسے ادارے میں جسے مکمل طور پر وہی برادری چلاتی ہو، اپنے طلبہ کو مذہبی تعلیم دے سکتی ہے، اور سرکاری امداد لینے والے ادارے میں کسی شہری کو صرف نسل، مذہب، ذات یا جائے پیدائش کی بنیاد پر داخلے سے انکار نہیں کیا جا سکتا۔ سرکاری ادارے پھر بھی سماجی یا تعلیمی طور پر پسماندہ طبقوں کی ترقی کے لیے انتظام کر سکتے ہیں۔
 
-Search words that lead here: school, college, religious instruction, worship, admission, caste, تعلیمی ادارہ, اسکول, داخلہ, مذہبی تعلیم
+Search words, English: school, college, religious instruction, worship, admission, caste, religious classes, religious lesson, madrasa, religious studies
+
+Search words, Urdu: تعلیمی ادارہ، اسکول، داخلہ، مذہبی تعلیم، سکول، کالج، دینیات، مدرسہ، مذہبی تقریب، عبادت پر مجبور
+
+Search words, Roman Urdu: school, college, taleemi idara, mazhabi taleem, deeniyat, madrasa, madrassa, dakhla, dakhila, mazhabi taqreeb
 
 Reviewer note: ____________________
 
@@ -332,7 +404,11 @@ English: Every citizen has the right to acquire, hold and dispose of property in
 
 Urdu: ہر شہری کو پاکستان کے کسی بھی حصے میں جائیداد حاصل کرنے، رکھنے اور منتقل کرنے کا حق ہے، البتہ آئین اور عوامی مفاد میں قانون کی معقول پابندیوں کے تابع۔
 
-Search words that lead here: property, buy, sell, own, land, house, جائیداد, زمین, مکان, خرید, فروخت
+Search words, English: property, buy, sell, own, land, house, buying, selling, purchase, plot, flat, owner
+
+Search words, Urdu: جائیداد، زمین، مکان، خرید، فروخت، پلاٹ، خریدنا، بیچنا، ملکیت، مالک
+
+Search words, Roman Urdu: jaidad, jayedad, jaedad, zameen, zamin, makan, makaan, plot, khareed, khareedna, khareedni, farokht, bechna, milkiyat, malik
 
 Reviewer note: ____________________
 
@@ -358,7 +434,11 @@ English: Nobody can be deprived of property except in accordance with law. Prope
 
 Urdu: کسی شخص کو قانون کے مطابق ہونے کے سوا اس کی جائیداد سے محروم نہیں کیا جا سکتا۔ جائیداد زبردستی صرف عوامی مقصد کے لیے، اور ایسے قانون کے تحت لی جا سکتی ہے جو معاوضہ دے اور یا تو اس کی رقم طے کرے یا بتائے کہ وہ کیسے طے اور ادا ہوگا۔ یہ ان قوانین پر اثر نہیں ڈالتا جو: جان، مال یا عوامی صحت کو خطرے سے بچانے کے لیے جائیداد لیں؛ ناجائز طریقے سے یا قانون کے خلاف حاصل کی گئی جائیداد تحویل میں لیں؛ دشمن کی یا متروکہ جائیداد سے متعلق ہوں؛ عوامی مفاد میں، درست انتظام کے لیے یا مالک کے فائدے کے لیے ریاست کو محدود مدت تک جائیداد کا انتظام دیں؛ تعلیم اور طبی امداد، رہائش اور سڑک، پانی، نکاسی، گیس اور بجلی جیسی عوامی سہولتیں، یا بے روزگاری، بیماری، معذوری یا بڑھاپے کی وجہ سے اپنا گزارا نہ کر سکنے والوں کی کفالت کے لیے جائیداد حاصل کریں؛ یا موجودہ قوانین ہوں یا آرٹیکل 253 کے تحت بنائے گئے ہوں۔ ایسے قانون کے تحت معاوضہ کافی ہے یا نہیں، اس پر کسی عدالت میں سوال نہیں اٹھایا جا سکتا۔
 
-Search words that lead here: property, seized, acquired, compensation, land, possession, جائیداد, قبضہ, معاوضہ, زمین
+Search words, English: property, seized, acquired, compensation, land, possession, took my land, land taken, taken over, occupied, grabbed, demolished, bulldozed
+
+Search words, Urdu: جائیداد، قبضہ، معاوضہ، زمین، ناجائز قبضہ، مکان، چھین، چھین لی، ضبط، مسمار، گرا دیا، حصول اراضی
+
+Search words, Roman Urdu: qabza, qabzah, kabza, najaiz qabza, zameen, zamin, jaidad, jayedad, makan, cheen, chheen li, cheen li, zabt, mismar, gira diya, muawza, muavza, moawza
 
 Reviewer note: ____________________
 
@@ -374,7 +454,11 @@ English: All citizens are equal before the law, and there can be no discriminati
 
 Urdu: تمام شہری قانون کی نظر میں برابر ہیں، اور صرف جنس کی بنیاد پر امتیاز نہیں ہو سکتا۔
 
-Search words that lead here: equal, discrimination, woman, women, gender, treated
+Search words, English: equal, discrimination, woman, women, gender, treated, equality, equal rights, unequal, girl, female, discriminated
+
+Search words, Urdu: برابری، برابر، مساوات، امتیاز، امتیازی سلوک، تفریق، عورت، عورتوں، عورتیں، خاتون، خواتین، لڑکی، لڑکیاں، جنس
+
+Search words, Roman Urdu: barabari, barabar, musawat, masawat, imtiaz, imtiyaz, imtiazi sulook, tafreeq, aurat, aurton, auraton, auratein, khatoon, khawateen, larki, larkiyan, jins
 
 **Please check:** The summary says "on the basis of sex alone". The word "alone" was taken out by the Eighteenth Amendment (PDF page 37, footnote). The Urdu says "صرف", which has the same fault.
 
@@ -390,7 +474,11 @@ English: The State must provide free and compulsory education to children aged f
 
 Urdu: ریاست پانچ سے سولہ سال کے بچوں کو مفت اور لازمی تعلیم فراہم کرے گی۔
 
-Search words that lead here: school, education, child, children, study, admission
+Search words, English: school, education, child, children, study, admission, free education, school fee, out of school, not admitted
+
+Search words, Urdu: تعلیم، مفت تعلیم، لازمی تعلیم، بچے، بچوں، بچہ، بچی، اسکول، سکول، داخلہ، فیس، پڑھائی، پڑھنے
+
+Search words, Roman Urdu: taleem, talim, muft taleem, lazmi taleem, bachay, bachon, bacha, bachi, school, dakhla, dakhila, fees, parhai, parhne
 
 Reviewer note: ____________________
 
@@ -405,7 +493,11 @@ English: No citizen may be discriminated against in access to places of public e
 
 Urdu: تفریح یا آمد و رفت کے ایسے عوامی مقامات میں داخلے کے معاملے میں، جو صرف مذہبی مقاصد کے لیے نہ ہوں، کسی شہری سے صرف نسل، مذہب، ذات، جنس، رہائش یا جائے پیدائش کی بنیاد پر امتیاز نہیں کیا جا سکتا۔ ریاست پھر بھی خواتین اور بچوں کے لیے خاص انتظام کر سکتی ہے۔
 
-Search words that lead here: discrimination, public place, park, entry, caste, religion, امتیاز, عوامی مقام, داخلہ, ذات
+Search words, English: discrimination, public place, park, entry, caste, religion, enter the park, not let in, restaurant, cinema, hotel, turned away
+
+Search words, Urdu: امتیاز، عوامی مقام، داخلہ، ذات، عوامی مقامات، پارک، ہوٹل، ریسٹورنٹ، سینما، تفریح، داخل، داخل نہیں، روکا گیا، ذات پات
+
+Search words, Roman Urdu: awami muqam, awami maqam, park, hotel, restaurant, cinema, tafreeh, dakhil, dakhla, dakhil nahi, roka gaya, imtiaz, zaat, zat paat
 
 Reviewer note: ____________________
 
@@ -423,7 +515,11 @@ English: A citizen who is otherwise qualified may not be discriminated against i
 
 Urdu: جو شہری اہل ہو، اس سے پاکستان کی سرکاری ملازمت میں تقرری کے معاملے میں صرف نسل، مذہب، ذات، جنس، رہائش یا جائے پیدائش کی بنیاد پر امتیاز نہیں کیا جا سکتا۔ مستثنیات: آئین کے نفاذ سے زیادہ سے زیادہ چالیس سال تک کسی طبقے یا علاقے کی مناسب نمائندگی کے لیے اسامیاں مخصوص کی جا سکتی تھیں؛ سروس کے مفاد میں کچھ اسامیاں یا خدمات کسی ایک جنس کے لیے مخصوص کی جا سکتی ہیں جب ان کے فرائض دوسری جنس مناسب طور پر ادا نہ کر سکتی ہو؛ کسی طبقے یا علاقے کی کم نمائندگی کو پارلیمنٹ کے ایکٹ کے مطابق دور کیا جا سکتا ہے؛ اور کوئی صوبہ یا اس کا کوئی ادارہ اپنی اسامیوں پر تقرری سے پہلے صوبے میں زیادہ سے زیادہ تین سال کی رہائش کی شرط لگا سکتا ہے۔
 
-Search words that lead here: job, government, appointment, quota, discrimination, service, ملازمت, سرکاری نوکری, کوٹہ, تقرری
+Search words, English: job, government, appointment, quota, discrimination, service, government job, public service, civil service, recruitment, domicile
+
+Search words, Urdu: ملازمت، سرکاری نوکری، کوٹہ، تقرری، سرکاری ملازمت، نوکری، بھرتی، اسامی، ڈومیسائل، امتیاز، میرٹ
+
+Search words, Roman Urdu: sarkari naukri, sarkari nokri, sarkari mulazmat, mulazmat, naukri, nokri, taqarrari, bharti, kota, quota, asami, domicile, imtiaz, merit
 
 Reviewer note: ____________________
 
@@ -437,7 +533,11 @@ English: Subject to Article 251, any group of citizens with its own language, sc
 
 Urdu: آرٹیکل 251 کے تابع، شہریوں کے کسی بھی ایسے گروہ کو، جس کی اپنی الگ زبان، رسم الخط یا ثقافت ہو، اسے محفوظ رکھنے اور فروغ دینے، اور قانون کے تابع اس مقصد کے لیے ادارے قائم کرنے کا حق ہے۔
 
-Search words that lead here: language, script, culture, mother tongue, school, زبان, رسم الخط, ثقافت, مادری زبان
+Search words, English: language, script, culture, mother tongue, school, my language, own language, dialect
+
+Search words, Urdu: زبان، رسم الخط، ثقافت، مادری زبان، ہماری زبان، بولی، تہذیب، کلچر
+
+Search words, Roman Urdu: zaban, zubaan, zuban, madri zaban, maadri zuban, boli, rasm ul khat, saqafat, saqafti, tehzeeb, culture
 
 Reviewer note: ____________________
 

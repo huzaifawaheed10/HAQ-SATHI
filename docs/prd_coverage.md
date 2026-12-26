@@ -23,7 +23,7 @@ Paths are under `lib/` unless they start with another folder.
 
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
-| 6 | Partly | A typed search. **Missing: spoken input.** **A full sentence finds nothing:** the whole text must be part of one keyword, title or English summary. Urdu is found only through an Urdu keyword | `features/rights/domain/rights_article.dart` (`matches`), `features/rights/presentation/ask_rights_screen.dart` |
+| 6 | Done | A typed or spoken sentence in English, Urdu or Roman Urdu is matched by the search words of all 25 articles, the most matches first. Speaking uses the microphone of the keyboard (owner decision, 2026-12-27). The words are unreviewed | `lib/features/rights/domain/rights_search.dart`, `test/features/rights/rights_search_test.dart` |
 | 7 | Done | Cards with "Based on Article X", a simple summary marked as an unreviewed draft, "Stored summary" as its label, and the exact text with source and PDF page. "Explain simply" (FR-11) does not exist, so there is no AI label | `features/rights/presentation/ask_rights_screen.dart`, `features/rights/presentation/exact_text.dart` |
 | 8 | Done | Listen in the article sheet reads the summary in the app's language and says when the phone has no voice for it. Not yet heard on a phone | `lib/features/rights/presentation/listen_button.dart`, `lib/features/rights/data/phone_read_aloud.dart` |
 | 9 | Done | All 25 articles from 8 to 28, with 9A, 10A, 19A and 25A, browsed by number. 13 summaries are new drafts | `assets/content/articles_draft_UNREVIEWED.json`, `test/features/rights/rights_content_test.dart` |

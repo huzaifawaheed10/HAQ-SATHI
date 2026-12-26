@@ -59,9 +59,11 @@ void main() {
     expect(earlier, hasLength(12));
     for (final old in earlier) {
       final now = shipped.singleWhere((a) => a['no'] == old['no']);
-      for (final key in ['title', 'keywords', 'simpleEn', 'simpleUr']) {
+      for (final key in ['title', 'simpleEn', 'simpleUr']) {
         expect(now[key], old[key], reason: '${old['no']} $key');
       }
+      // Search words were added to them, and none was taken away.
+      expect(now['keywords'], containsAll(old['keywords']! as List));
     }
   });
 }

@@ -13,6 +13,7 @@ import '../../discovery/presentation/discovery_style.dart';
 import '../data/article_opening_repository.dart';
 import '../data/draft_rights_content_repository.dart';
 import '../domain/rights_article.dart';
+import '../domain/rights_search.dart';
 import 'exact_text.dart';
 import 'listen_button.dart';
 
@@ -97,10 +98,8 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
           );
         }
         final filtered = [
-          for (final article in items)
-            if (article.matches(_query) &&
-                (_articleChip == null || article.no == _articleChip))
-              article,
+          for (final article in searchArticles(items, _query))
+            if (_articleChip == null || article.no == _articleChip) article,
         ];
         if (filtered.isEmpty) {
           return HaqEmptyState(
@@ -220,6 +219,13 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
             prefixIcon: const Icon(Icons.search),
           ),
           onChanged: (value) => setState(() => _query = value),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          ur
+              ? 'بولنے کے لیے اپنے کی بورڈ پر مائیک دبائیں۔'
+              : 'To speak, tap the microphone on your keyboard.',
+          style: theme.textTheme.bodySmall,
         ),
         if (chipNumbers.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -398,7 +404,11 @@ class _ArticleSheet extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  for (final keyword in article.keywords.take(12))
+                  for (final keyword
+                      in (ur && article.keywordsUr.isNotEmpty
+                              ? article.keywordsUr
+                              : article.keywords)
+                          .take(12))
                     Chip(label: Text(keyword)),
                 ],
               ),
