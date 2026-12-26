@@ -471,6 +471,7 @@ final otherViews = <DesignFrame>[
     _press('Stop sharing office pin', 'دفتر کا مقام شیئر کرنا بند کریں'),
   ]),
   _over('S07', 'article', [_press('Synthetic title about arrest')]),
+  _over('S07', 'exact text', [_press('Exact text', 'اصل متن')]),
   _over('S12', 'approve', [
     _press('Approve and publish', 'منظور کریں اور'),
   ], dialog: true),
@@ -977,6 +978,10 @@ class _Rights implements RightsContentRepository {
       keywords: ['arrest', 'police'],
       simpleEn: 'Synthetic summary for a layout check. It is not legal text.',
       simpleUr: 'لے آؤٹ کی جانچ کے لیے مصنوعی خلاصہ۔ یہ قانونی متن نہیں۔',
+      official:
+          '(1) Synthetic exact text for a layout check, long enough to wrap '
+          'over several lines on a narrow screen.\n(a) A synthetic paragraph.',
+      pdfPage: 30,
     ),
     RightsArticle(
       no: '14',

@@ -18,6 +18,8 @@ const _arrest = RightsArticle(
   keywords: ['arrest', 'police'],
   simpleEn: 'You must be told why you are arrested.',
   simpleUr: 'گرفتاری پر آپ کو وجہ بتانا لازمی ہے۔',
+  official: '(1) Synthetic exact text.\n(2) Its second clause.',
+  pdfPage: 30,
 );
 
 const _privacy = RightsArticle(
@@ -151,6 +153,32 @@ void main() {
     await settle(tester);
 
     expect(find.text('No article matches'), findsOneWidget);
+  });
+
+  testWidgets('the exact text opens on the card, with its source and page', (
+    tester,
+  ) async {
+    await start(tester);
+    // The article without a text has no such part.
+    expect(find.text('Exact text'), findsOneWidget);
+    expect(find.textContaining('Synthetic exact text'), findsNothing);
+
+    await tapText(tester, 'Exact text');
+    expect(find.text(_arrest.official), findsOneWidget);
+    expect(
+      find.text(
+        'Source: Constitution of Pakistan, as amended up to the 27th '
+        'Amendment, PDF page 30.',
+      ),
+      findsOneWidget,
+    );
+    // Reading it is not opening the article.
+    expect(openings.counted, isEmpty);
+  });
+
+  testWidgets('each card says what its summary is', (tester) async {
+    await start(tester);
+    expect(find.text('Based on Article 10 · Stored summary'), findsOneWidget);
   });
 
   testWidgets('tapping an article opens its summary sheet', (tester) async {
