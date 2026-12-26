@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:haqsathi/features/admin/domain/verified_lawyer.dart';
 import 'package:haqsathi/features/admin/domain/admin_activity.dart';
 import 'package:haqsathi/features/admin/domain/admin_overview.dart';
 import 'package:haqsathi/features/admin/domain/admin_review.dart';
@@ -56,5 +57,7 @@ class SilentReviews with SilentServer implements AdminReviewRepository {}
 class SilentFigures with SilentServer implements AdminOverviewRepository {}
 
 class SilentActivity with SilentServer implements AdminActivityRepository {}
+
+class SilentVerified with SilentServer implements VerifiedLawyersRepository {}
 
 class SilentReports with SilentServer implements ReportModerationRepository {}

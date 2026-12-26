@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_suspended_lawyers_repository.dart';
 import 'package:haqsathi/features/cases/data/phone_hearing_reminders.dart';
 import 'package:haqsathi/features/account/data/supabase_consent_repository.dart';
@@ -30,6 +31,7 @@ import 'package:haqsathi/features/profile/data/citizen_history_repository.dart'
 
 import 'fake_hearing_reminders.dart';
 import 'nobody_suspended.dart';
+import 'nobody_verified.dart';
 import 'profile_fakes.dart';
 
 final class FakeRequest {
@@ -79,6 +81,7 @@ final class FakeServer {
     earningsRepositoryProvider.overrideWithValue(_Earnings(this)),
     adminReviewRepositoryProvider.overrideWithValue(_Review(this)),
     suspendedLawyersRepositoryProvider.overrideWithValue(NobodySuspended()),
+    verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
     hearingRemindersProvider.overrideWithValue(FakeHearingReminders()),
     adminActivityRepositoryProvider.overrideWithValue(_Activity(this)),
     reportModerationRepositoryProvider.overrideWithValue(_Moderation(this)),

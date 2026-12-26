@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
+import 'package:haqsathi/features/admin/presentation/verified_lawyers.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
@@ -176,6 +178,18 @@ final _data = <_Data>[
       return (
         server,
         adminActivityRepositoryProvider.overrideWithValue(server),
+      );
+    },
+  ),
+  (
+    'the verified lawyers',
+    administrator,
+    verifiedLawyersProvider,
+    () {
+      final server = SilentVerified();
+      return (
+        server,
+        verifiedLawyersRepositoryProvider.overrideWithValue(server),
       );
     },
   ),

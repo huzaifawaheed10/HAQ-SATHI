@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/data/supabase_consent_repository.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
@@ -251,6 +252,10 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
   'the check of a report decision': (c) =>
       SupabaseReportModerationRepository(c)
           .check(_user, _report, decision: ReportDecision.dismiss, reason: 'x'),
+  'the verified lawyers': (c) =>
+      SupabaseVerifiedLawyersRepository(c).verified(_user),
+  'a suspension': (c) =>
+      SupabaseVerifiedLawyersRepository(c).suspend(_user, 'l1', reason: 'x'),
   'the phone sharing': (c) =>
       SupabasePhoneSharingRepository(c).load(_user, 'r1'),
   'switching the phone sharing': (c) =>

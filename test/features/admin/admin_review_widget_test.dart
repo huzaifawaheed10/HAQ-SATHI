@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
@@ -11,6 +12,7 @@ import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/nobody_verified.dart';
 import '../../support/nobody_suspended.dart';
 import '../../support/account_home.dart';
 import '../../support/fake_oauth_attempt_store.dart';
@@ -36,6 +38,7 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
           suspendedLawyersRepositoryProvider.overrideWithValue(
             NobodySuspended(),
           ),
@@ -92,6 +95,7 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
           suspendedLawyersRepositoryProvider.overrideWithValue(
             NobodySuspended(),
           ),
@@ -151,6 +155,7 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
           suspendedLawyersRepositoryProvider.overrideWithValue(
             NobodySuspended(),
           ),
@@ -190,6 +195,7 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
           suspendedLawyersRepositoryProvider.overrideWithValue(
             NobodySuspended(),
           ),
@@ -235,6 +241,7 @@ void main() {
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
           adminReviewRepositoryProvider.overrideWithValue(repo),
+          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
           suspendedLawyersRepositoryProvider.overrideWithValue(
             NobodySuspended(),
           ),

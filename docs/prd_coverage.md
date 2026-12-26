@@ -65,7 +65,7 @@ Paths are under `lib/` unless they start with another folder.
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
 | 27 | Done | Waiting lawyers with licence number; approve or reject | `features/admin/presentation/admin_review_screen.dart` |
-| 28 | Partly | Suspend from a report, a list of suspended lawyers, reinstate. **Missing: a list of verified lawyers** | `features/admin/presentation/suspended_lawyers.dart`, `features/admin/presentation/admin_reports_screen.dart` |
+| 28 | Done | A list of verified lawyers with search and Suspend, a suspended list with Reinstate, and Suspend from a report. The new list is not yet checked on a phone | `lib/features/admin/presentation/verified_lawyers.dart`, `lib/features/admin/presentation/suspended_lawyers.dart`, `lib/features/admin/presentation/admin_reports_screen.dart` |
 | 29 | Done | Reports, dismiss or suspend | `features/admin/presentation/admin_reports_screen.dart` |
 
 ## Discovery and consultation
