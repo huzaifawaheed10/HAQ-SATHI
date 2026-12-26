@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/features/rights/data/article_opening_repository.dart';
 import 'package:haqsathi/features/rights/data/draft_rights_content_repository.dart';
+import 'package:haqsathi/features/rights/data/phone_read_aloud.dart';
+import 'package:haqsathi/features/rights/domain/read_aloud.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,7 +58,29 @@ class FakeOpenings implements ArticleOpeningRepository {
   }
 }
 
+class FakeReader implements ReadAloud {
+  ReadStart answer = ReadStart.started;
+  final read_ = <({String text, bool urdu})>[];
+  void Function(bool failed)? end;
+  int stops = 0;
+
+  @override
+  Future<ReadStart> read(
+    String text, {
+    required bool urdu,
+    required void Function(bool failed) onEnd,
+  }) async {
+    read_.add((text: text, urdu: urdu));
+    end = onEnd;
+    return answer;
+  }
+
+  @override
+  Future<void> stop() async => stops++;
+}
+
 void main() {
+  late FakeReader reader;
   late FakeOpenings openings;
   late FakeCitizenSession auth;
   late FakeRights repo;
@@ -65,17 +89,20 @@ void main() {
     auth = FakeCitizenSession();
     repo = FakeRights();
     openings = FakeOpenings();
+    reader = FakeReader();
   });
   tearDown(() => auth.events.close());
 
-  Future<void> start(WidgetTester tester) => pumpFeature(
+  Future<void> start(WidgetTester tester, {bool urdu = false}) => pumpFeature(
     tester,
     screen: const AskRightsScreen(),
+    locale: Locale(urdu ? 'ur' : 'en'),
     overrides: [
       ...signedInOverrides(auth),
       rightsContentRepositoryProvider.overrideWithValue(repo),
       articleOpeningRepositoryProvider.overrideWithValue(openings),
       onlineStatusProvider.overrideWith((ref) => Stream.value(true)),
+      readAloudProvider.overrideWithValue(reader),
     ],
   );
 
@@ -202,4 +229,87 @@ void main() {
       expect(articles.every((a) => a.simpleUr.isNotEmpty), isTrue);
     },
   );
+
+  group('Listen', () {
+    Future<void> openArticle(WidgetTester tester, {bool urdu = false}) async {
+      await start(tester, urdu: urdu);
+      await tester.tap(find.text(_arrest.title));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(WidgetTester tester, String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('reads the summary in the app language', (tester) async {
+      await openArticle(tester);
+      await tap(tester, 'Listen');
+      expect(reader.read_, [(text: _arrest.simpleEn, urdu: false)]);
+      expect(find.text('Stop'), findsOneWidget);
+    });
+
+    testWidgets('reads the Urdu summary in Urdu', (tester) async {
+      await openArticle(tester, urdu: true);
+      await tap(tester, 'سنیں');
+      expect(reader.read_, [(text: _arrest.simpleUr, urdu: true)]);
+      expect(find.text('روکیں'), findsOneWidget);
+    });
+
+    testWidgets('can be stopped, and ends by itself', (tester) async {
+      await openArticle(tester);
+      await tap(tester, 'Listen');
+      await tap(tester, 'Stop');
+      expect(reader.stops, 1);
+      expect(find.text('Listen'), findsOneWidget);
+
+      await tap(tester, 'Listen');
+      reader.end!(false);
+      await tester.pumpAndSettle();
+      expect(find.text('Listen'), findsOneWidget);
+    });
+
+    testWidgets('stops when the article is closed', (tester) async {
+      await openArticle(tester);
+      await tap(tester, 'Listen');
+      await tap(tester, 'Close');
+      expect(reader.stops, 1);
+    });
+
+    testWidgets('says clearly that there is no Urdu voice', (tester) async {
+      reader.answer = ReadStart.noVoice;
+      await openArticle(tester, urdu: true);
+      await tap(tester, 'سنیں');
+      expect(
+        find.textContaining('اس فون میں اردو آواز موجود نہیں'),
+        findsOneWidget,
+      );
+      expect(find.text('سنیں'), findsOneWidget);
+    });
+
+    testWidgets('says when the phone has no English voice', (tester) async {
+      reader.answer = ReadStart.noVoice;
+      await openArticle(tester);
+      await tap(tester, 'Listen');
+      expect(
+        find.textContaining('This phone has no English voice'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says when the summary could not be read', (tester) async {
+      reader.answer = ReadStart.failed;
+      await openArticle(tester);
+      await tap(tester, 'Listen');
+      expect(find.textContaining('could not be read aloud'), findsOneWidget);
+
+      reader.answer = ReadStart.started;
+      await tap(tester, 'Listen');
+      expect(find.textContaining('could not be read aloud'), findsNothing);
+      reader.end!(true);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('could not be read aloud'), findsOneWidget);
+    });
+  });
 }
