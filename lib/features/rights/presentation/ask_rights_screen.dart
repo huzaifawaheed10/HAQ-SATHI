@@ -13,6 +13,7 @@ import '../../discovery/presentation/discovery_style.dart';
 import '../data/article_opening_repository.dart';
 import '../data/draft_rights_content_repository.dart';
 import '../domain/rights_article.dart';
+import 'exact_text.dart';
 
 final rightsArticlesProvider = FutureProvider.autoDispose<List<RightsArticle>>(
   (ref) => ref.watch(rightsContentRepositoryProvider).articles(),
@@ -293,39 +294,55 @@ class _ArticleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onOpen,
-      child: EntryCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    // The summary opens the article; the exact text opens on the card itself.
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: onOpen,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: DiscoveryStyle.mint(context),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    'Art. ${article.no}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: DiscoveryStyle.mint(context),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Art. ${article.no}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        article.title,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(article.title, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 8),
+                Text(ur ? article.simpleUr : article.simpleEn),
+                const SizedBox(height: 6),
+                Text(
+                  ur
+                      ? 'آرٹیکل ${article.no} پر مبنی · محفوظ خلاصہ'
+                      : 'Based on Article ${article.no} · Stored summary',
+                  style: theme.textTheme.bodySmall,
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(ur ? article.simpleUr : article.simpleEn),
-          ],
-        ),
+          ),
+          ExactText(article: article, ur: ur),
+        ],
       ),
     );
   }
@@ -366,6 +383,8 @@ class _ArticleSheet extends StatelessWidget {
                 style: theme.textTheme.bodyLarge,
                 textDirection: TextDirection.rtl,
               ),
+              const SizedBox(height: 8),
+              ExactText(article: article, ur: ur),
               const SizedBox(height: 16),
               Text(
                 ur ? 'اہم الفاظ' : 'Keywords',

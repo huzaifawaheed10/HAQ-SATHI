@@ -24,9 +24,9 @@ Paths are under `lib/` unless they start with another folder.
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
 | 6 | Partly | A typed search. **Missing: spoken input.** **A full sentence finds nothing:** the whole text must be part of one keyword, title or English summary. Urdu is found only through an Urdu keyword | `features/rights/domain/rights_article.dart` (`matches`), `features/rights/presentation/ask_rights_screen.dart` |
-| 7 | Partly | Cards with the article number and a simple summary, marked as an unreviewed draft. **Missing: the exact article text and a source label on each card** | `features/rights/presentation/ask_rights_screen.dart` |
+| 7 | Done | Cards with "Based on Article X", a simple summary marked as an unreviewed draft, "Stored summary" as its label, and the exact text with source and PDF page. "Explain simply" (FR-11) does not exist, so there is no AI label | `features/rights/presentation/ask_rights_screen.dart`, `features/rights/presentation/exact_text.dart` |
 | 8 | Missing | No Listen button | |
-| 9 | Partly | Browse by number, for 12 of the 25 articles | `assets/content/articles_draft_UNREVIEWED.json` |
+| 9 | Done | All 25 articles from 8 to 28, with 9A, 10A, 19A and 25A, browsed by number. 13 summaries are new drafts | `assets/content/articles_draft_UNREVIEWED.json`, `test/features/rights/rights_content_test.dart` |
 | 10 | Changed by the owner | Questions are not saved | [decisions.md](decisions.md) |
 | 11 | Missing | Optional. No "Explain simply" | |
 

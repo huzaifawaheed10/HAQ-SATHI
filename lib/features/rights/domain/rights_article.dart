@@ -8,6 +8,8 @@ final class RightsArticle {
     required this.keywords,
     required this.simpleEn,
     required this.simpleUr,
+    this.official = '',
+    this.pdfPage,
   });
 
   final String no;
@@ -16,6 +18,13 @@ final class RightsArticle {
   final List<String> keywords;
   final String simpleEn;
   final String simpleUr;
+
+  /// The words of the Article in the official PDF, without footnotes and
+  /// amendment brackets. Empty when they could not be taken for certain.
+  final String official;
+
+  /// Its first page in that PDF.
+  final int? pdfPage;
 
   factory RightsArticle.fromJson(Map<String, Object?> json) {
     String text(String key) {
@@ -38,6 +47,8 @@ final class RightsArticle {
       ],
       simpleEn: text('simpleEn'),
       simpleUr: text('simpleUr'),
+      official: (json['official'] as String? ?? '').trim(),
+      pdfPage: json['pdfPage'] as int?,
     );
   }
 
