@@ -129,6 +129,47 @@ void main() {
     expect(find.text('Free 1'), findsOneWidget);
   });
 
+  testWidgets('shows the average fee and the cases by court', (tester) async {
+    repo.summary_ = const EarningsSummary(
+      entries: [
+        FeeEntry(
+          caseId: 'c1',
+          title: 't',
+          clientName: 'n',
+          amountPaisa: 4500000,
+          status: FeeStatus.paid,
+          court: 'Synthetic High Court',
+        ),
+        FeeEntry(
+          caseId: 'c2',
+          title: 't2',
+          clientName: 'n2',
+          amountPaisa: 1500000,
+          status: FeeStatus.unpaid,
+          court: 'Synthetic High Court',
+        ),
+        _free,
+      ],
+    );
+    await start(tester);
+
+    expect(find.text('Average fee'), findsOneWidget);
+    expect(find.text('Rs. 30,000'), findsOneWidget);
+    expect(find.text('Free cases are not counted.'), findsOneWidget);
+    expect(find.text('Cases by court'), findsOneWidget);
+    expect(find.text(isolated('Synthetic High Court')), findsOneWidget);
+    expect(find.text('2 cases · Rs. 60,000'), findsOneWidget);
+    // A case saved without a court.
+    expect(find.text('No court saved'), findsOneWidget);
+  });
+
+  testWidgets('says when no case has a fee to average', (tester) async {
+    repo.summary_ = const EarningsSummary(entries: [_free]);
+    await start(tester);
+
+    expect(find.text('No fee yet'), findsOneWidget);
+  });
+
   testWidgets('Earnings uses the branded heading row without a back arrow', (
     tester,
   ) async {
@@ -217,6 +258,7 @@ void main() {
           clientName: 'Hamza Tariq',
           amountPaisa: 4500000,
           status: FeeStatus.paid,
+          court: 'Synthetic High Court',
           caseType: 'family',
           day: DateTime(2026, 11, 2),
         ),
@@ -226,6 +268,7 @@ void main() {
           clientName: 'Sara Khan',
           amountPaisa: 1200000,
           status: FeeStatus.unpaid,
+          court: 'Synthetic Sessions Court',
           caseType: 'family',
           day: DateTime(2026, 11, 9),
         ),
@@ -242,6 +285,7 @@ void main() {
     );
     expect(find.text('Cases by type'), findsOneWidget);
     expect(find.text('2 cases · Rs. 57,000'), findsOneWidget);
+    expect(find.text('1 case · Rs. 45,000'), findsOneWidget);
 
     // One month alone has nothing to compare it with.
     await tapText(tester, 'This month');

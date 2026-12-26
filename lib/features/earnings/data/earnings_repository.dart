@@ -47,7 +47,7 @@ final class SupabaseEarningsRepository implements EarningsRepository {
       client
           .rpc<dynamic>('get_my_cases', params: const {}, get: true)
           .select(
-            'case_id,title,client_name,case_type,fee_amount_paisa,'
+            'case_id,title,client_name,case_type,court,fee_amount_paisa,'
             'payment_status,paid_at,created_at',
           ),
     );
@@ -75,6 +75,7 @@ final class SupabaseEarningsRepository implements EarningsRepository {
       title: row['title'] as String,
       clientName: row['client_name'] as String,
       caseType: row['case_type'] as String,
+      court: row['court'] as String? ?? '',
       amountPaisa: row['fee_amount_paisa'] as int,
       status: status,
       day: _inPakistan(DateTime.parse(day as String)),

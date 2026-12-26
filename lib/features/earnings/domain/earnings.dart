@@ -11,6 +11,7 @@ final class FeeEntry {
     required this.amountPaisa,
     required this.status,
     this.caseType = '',
+    this.court = '',
     this.day,
   });
 
@@ -25,6 +26,9 @@ final class FeeEntry {
   /// A name of `CaseType`, as it was saved.
   final String caseType;
 
+  /// The court as the lawyer typed it.
+  final String court;
+
   /// The day a payment was received, or else the day the case was added, in
   /// Pakistan's time.
   final DateTime? day;
@@ -36,6 +40,7 @@ final class FeeEntry {
 
 typedef MonthMoney = ({DateTime month, int paidPaisa, int duePaisa});
 typedef CaseTypeTotal = ({String type, int cases, int feePaisa});
+typedef CourtTotal = ({String name, int cases, int feePaisa});
 
 final class EarningsSummary {
   const EarningsSummary({required this.entries, this.today});
@@ -78,6 +83,38 @@ final class EarningsSummary {
       return most != 0 ? most : a.type.compareTo(b.type);
     });
   }
+
+  /// The cases of each court, the most cases first. A court typed with other
+  /// capitals or spaces is the same court, under its first spelling.
+  List<CourtTotal> get courts {
+    final byCourt = <String, List<FeeEntry>>{};
+    for (final entry in entries) {
+      final key = _spaced(entry.court).toLowerCase();
+      (byCourt[key] ??= []).add(entry);
+    }
+    return [
+      for (final fees in byCourt.values)
+        (
+          name: _spaced(fees.first.court),
+          cases: fees.length,
+          feePaisa: _sum(fees),
+        ),
+    ]..sort((a, b) {
+      final most = b.cases.compareTo(a.cases);
+      return most != 0 ? most : a.name.compareTo(b.name);
+    });
+  }
+
+  /// The average of the fees there are, to the nearest paisa. Free cases and
+  /// cases without a fee are left out. Null when no case has one.
+  int? get averageFeePaisa {
+    final charged = entries.where((e) => !e.isFree && e.amountPaisa > 0);
+    if (charged.isEmpty) return null;
+    return (_sum(charged) / charged.length).round();
+  }
+
+  static String _spaced(String text) =>
+      text.trim().replaceAll(RegExp(r'\s+'), ' ');
 
   static int _sum(Iterable<FeeEntry> fees) =>
       fees.fold(0, (sum, fee) => sum + fee.amountPaisa);

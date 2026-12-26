@@ -28,6 +28,7 @@ Map<String, Object?> _row(
   'title': 'Title $id',
   'client_name': 'Client $id',
   'case_type': 'criminal',
+  'court': 'Synthetic court',
   'fee_amount_paisa': fee,
   'payment_status': payment,
   'paid_at': paidAt,
@@ -125,7 +126,7 @@ void main() {
         [FeeStatus.unpaid, FeeStatus.paid, FeeStatus.free],
       );
       expect(sent.single.query, {
-        'select': 'case_id,title,client_name,case_type,fee_amount_paisa,payment_status,paid_at,created_at',
+        'select': 'case_id,title,client_name,case_type,court,fee_amount_paisa,payment_status,paid_at,created_at',
       });
       expect({for (final s in sent) s.auth}, {'Bearer synthetic'});
     });
