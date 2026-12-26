@@ -10,12 +10,20 @@ final class RightsArticle {
     required this.simpleUr,
     this.official = '',
     this.pdfPage,
+    this.keywordsUr = const [],
+    this.keywordsRoman = const [],
   });
 
   final String no;
   final String title;
   final String category;
+
+  /// English words to find it by.
   final List<String> keywords;
+
+  /// The same in Urdu, and in Urdu written in Latin letters. For search only.
+  final List<String> keywordsUr;
+  final List<String> keywordsRoman;
   final String simpleEn;
   final String simpleUr;
 
@@ -35,35 +43,27 @@ final class RightsArticle {
       return value.trim();
     }
 
-    final keywords = json['keywords'];
-    if (keywords is! List) throw const FormatException('Missing keywords');
+    List<String> words(Object? list) => [
+      if (list is List)
+        for (final word in list)
+          if (word is String && word.trim().isNotEmpty) word.trim(),
+    ];
+
+    if (json['keywords'] is! List) {
+      throw const FormatException('Missing keywords');
+    }
     return RightsArticle(
       no: text('no'),
       title: text('title'),
       category: text('category'),
-      keywords: [
-        for (final keyword in keywords)
-          if (keyword is String && keyword.trim().isNotEmpty) keyword.trim(),
-      ],
+      keywords: words(json['keywords']),
+      keywordsUr: words(json['keywordsUr']),
+      keywordsRoman: words(json['keywordsRoman']),
       simpleEn: text('simpleEn'),
       simpleUr: text('simpleUr'),
       official: (json['official'] as String? ?? '').trim(),
       pdfPage: json['pdfPage'] as int?,
     );
-  }
-
-  /// Case-insensitive match on number, title, keywords and English summary.
-  bool matches(String query) {
-    final needle = query.trim().toLowerCase();
-    if (needle.isEmpty) return true;
-    final numberNeedle = needle.replaceFirst(
-      RegExp(r'^(art\.?|article)\s*'),
-      '',
-    );
-    if (no.toLowerCase() == numberNeedle) return true;
-    return title.toLowerCase().contains(needle) ||
-        simpleEn.toLowerCase().contains(needle) ||
-        keywords.any((keyword) => keyword.toLowerCase().contains(needle));
   }
 }
 
