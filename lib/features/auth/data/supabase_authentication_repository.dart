@@ -157,9 +157,7 @@ final class SupabaseAuthenticationRepository
               _client.auth.signInWithOAuth(
                 sdkProvider,
                 queryParams: query,
-                redirectTo: usesDevelopmentAndroidOAuthRedirect
-                    ? developmentAndroidOAuthRedirect
-                    : null,
+                redirectTo: androidOAuthRedirect(),
               ));
       if (!launched) {
         throw const AuthenticationFailure(

@@ -10,7 +10,7 @@ void main() {
 
   test('the list of recent apps does not show the last screen', () {
     // Android 13 and later. Screenshots are not blocked.
-    final activity = read('kotlin/com/example/haqsathi/MainActivity.kt');
+    final activity = read('kotlin/com/huzaifawaheed/haqsathi/MainActivity.kt');
     expect(activity, contains('setRecentsScreenshotEnabled(false)'));
     expect(activity, isNot(contains('FLAG_SECURE')));
   });

@@ -1,11 +1,35 @@
+import java.util.Base64
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The --dart-define values the app is built with.
+val dartDefines = (project.findProperty("dart-defines") as String?).orEmpty()
+    .split(",")
+    .filter { it.isNotEmpty() }
+    .map { String(Base64.getDecoder().decode(it)) }
+    .associate { it.substringBefore('=') to it.substringAfter('=') }
+val authLinkHost = dartDefines["AUTH_LINK_HOST"].orEmpty()
+
+// The upload key. android/key.properties is ignored by git; see
+// docs/release_build.md.
+val keyProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val hasUploadKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !keyProperties.getProperty(it).isNullOrBlank() }
+
+// A release signed with the debug key, to prove that a release opens. It gets
+// its own id and can never be uploaded in place of the real one.
+val notForUpload = project.findProperty("haqsathi.notForUpload")?.toString() == "true"
+
 android {
-    namespace = "com.example.haqsathi"
+    namespace = "com.huzaifawaheed.haqsathi"
     // flutter_local_notifications needs 37. This is what the app is compiled
     // against, not the Android version it runs on.
     compileSdk = maxOf(37, flutter.compileSdkVersion)
@@ -19,12 +43,12 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.haqsathi"
+        applicationId = "com.huzaifawaheed.haqsathi"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        // Google Play asks for Android 16 (API 36) or higher.
+        targetSdk = maxOf(36, flutter.targetSdkVersion)
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
@@ -33,21 +57,69 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = rootProject.file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // Installs beside the real app, with its own sign-in link.
+            applicationIdSuffix = ".dev"
+        }
         release {
-            // No release signing or identity has been approved.
+            signingConfig = if (notForUpload) {
+                signingConfigs.getByName("debug")
+            } else {
+                signingConfigs.findByName("upload")
+            }
+            if (notForUpload) {
+                applicationIdSuffix = ".notforupload"
+                versionNameSuffix = "-NOT-FOR-UPLOAD"
+            }
+            manifestPlaceholders["authLinkHost"] = authLinkHost.ifEmpty { "link.invalid" }
         }
     }
 }
 
-// Only the debug build has an approved application identity. The release
-// identity remains an explicit release decision.
+// Profile builds stay off (docs/decisions.md).
 androidComponents {
-    beforeVariants(selector().all()) { variant ->
-        if (variant.buildType != "debug") variant.enable = false
+    beforeVariants(selector().withBuildType("profile")) { variant ->
+        variant.enable = false
     }
-    onVariants(selector().withBuildType("debug")) { variant ->
-        variant.applicationId.set("com.huzaifawaheed.haqsathi.dev")
+}
+
+// What a release must have. A debug build is not affected.
+val releaseProblems = buildList {
+    val url = dartDefines["SUPABASE_URL"].orEmpty()
+    if (url.isEmpty()) {
+        add("SUPABASE_URL is missing: build with --dart-define-from-file=supabase.production.json")
+    }
+    if (url.contains("sobgiohswfmnifhkynbu")) {
+        add("A release build must not use the development project.")
+    }
+    if (!notForUpload) {
+        if (!hasUploadKey) {
+            add("android/key.properties is missing or incomplete. It needs storeFile, storePassword, keyAlias and keyPassword.")
+        }
+        if (authLinkHost.isEmpty()) {
+            add("AUTH_LINK_HOST is missing: sign-in could not return to the app.")
+        }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        if (releaseProblems.isNotEmpty()) {
+            throw GradleException(
+                "No release was built.\n" + releaseProblems.joinToString("\n") { "- $it" },
+            )
+        }
     }
 }
 
