@@ -24,6 +24,8 @@ class LawyerWorkItem {
     this.reminderMinutes,
     this.feePaisa = 0,
     this.feeStatus,
+    this.citizenName,
+    this.citizenCity,
   });
   final String id;
   final String title;
@@ -33,6 +35,9 @@ class LawyerWorkItem {
   final String? body;
   final DateTime? createdAt;
   final List<String> articles;
+  // Request only: who wrote, while the request is new or accepted.
+  final String? citizenName;
+  final String? citizenCity;
   // Case only: values the current get_my_cases query already returns.
   final String? clientName;
   final String? court;
@@ -43,6 +48,9 @@ class LawyerWorkItem {
   /// Null when the server sent a status this app does not know.
   final FeeStatus? feeStatus;
 }
+
+String? _text(Object? value) =>
+    value is String && value.trim().isNotEmpty ? value.trim() : null;
 
 class LawyerWorkRepository {
   LawyerWorkRepository(this.client);
@@ -113,6 +121,27 @@ class LawyerWorkRepository {
             .add('${link['article_no']}');
       }
     }
+    // Who wrote each request. A server that cannot say leaves it out, and so
+    // does a failure here: the requests matter more than the names.
+    final citizens = <Object?, Map<String, dynamic>>{};
+    if (!cases && rows.isNotEmpty) {
+      try {
+        final people = await client
+            .rpc<List<Map<String, dynamic>>>(
+              'get_my_request_citizens',
+              params: const {},
+              get: true,
+            )
+            .setHeader('Authorization', 'Bearer ${session.accessToken}')
+            .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
+        for (final person in people) {
+          citizens[person['request_id']] = person;
+        }
+      } catch (_) {}
+      if (client.auth.currentSession?.user.id != owner) {
+        throw StateError('Session changed');
+      }
+    }
     // A case keeps its share after sharing was stopped.
     final sharing = <Object?, CaseSharing>{};
     if (cases && rows.isNotEmpty) {
@@ -151,6 +180,8 @@ class LawyerWorkRepository {
           reminderMinutes: cases ? row['reminder_minutes'] as int? : null,
           feePaisa: cases ? row['fee_amount_paisa'] as int : 0,
           feeStatus: cases ? FeeStatus.parse(row['payment_status']) : null,
+          citizenName: _text(citizens[id]?['display_name']),
+          citizenCity: _text(citizens[id]?['city']),
         ),
       );
     }

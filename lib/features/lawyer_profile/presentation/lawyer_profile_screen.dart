@@ -25,7 +25,10 @@ import 'lawyer_profile_controller.dart';
 import 'lawyer_profile_summary.dart';
 
 class LawyerProfileScreen extends ConsumerWidget {
-  const LawyerProfileScreen({super.key});
+  const LawyerProfileScreen({super.key, this.focusPhone = false});
+
+  /// Opened to add a phone number.
+  final bool focusPhone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,7 +67,11 @@ class LawyerProfileScreen extends ConsumerWidget {
           ),
         ],
         if (state is LawyerProfileReady && owner != null)
-          _LawyerProfileForm(key: ValueKey(owner), ready: state),
+          _LawyerProfileForm(
+            key: ValueKey(owner),
+            ready: state,
+            focusPhone: focusPhone,
+          ),
         const SizedBox(height: 16),
         const PublicHelpLinks(),
       ],
@@ -73,8 +80,13 @@ class LawyerProfileScreen extends ConsumerWidget {
 }
 
 class _LawyerProfileForm extends ConsumerStatefulWidget {
-  const _LawyerProfileForm({super.key, required this.ready});
+  const _LawyerProfileForm({
+    super.key,
+    required this.ready,
+    required this.focusPhone,
+  });
   final LawyerProfileReady ready;
+  final bool focusPhone;
   @override
   ConsumerState<_LawyerProfileForm> createState() => _LawyerProfileFormState();
 }
@@ -116,7 +128,9 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
   late bool available = widget.ready.profile.available;
   late bool proBono = widget.ready.profile.acceptsProBono;
   bool requestingLocation = false;
-  bool editing = false;
+
+  /// The editor is open. A link to the phone field starts with it.
+  late bool editing = widget.focusPhone;
   OfficeLocationLifecycleGate? _locationGate;
   final _result = GlobalKey();
 
@@ -320,10 +334,12 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
       bool isPhone = false,
       bool isFee = false,
       int? limit,
+      bool focus = false,
     }) => Padding(
       padding: const EdgeInsets.only(top: 12),
       child: TextFormField(
         controller: controller,
+        autofocus: focus,
         enableIMEPersonalizedLearning: !isPhone,
         enabled: !ready.busy && !requestingLocation,
         decoration: InputDecoration(labelText: label, errorMaxLines: 4),
@@ -548,7 +564,12 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                     ),
                 ],
               ),
-              field(t('Phone', 'فون'), phone, isPhone: true),
+              field(
+                t('Phone', 'فون'),
+                phone,
+                isPhone: true,
+                focus: widget.focusPhone,
+              ),
               field(
                 t('Emergency contact', 'ہنگامی رابطہ'),
                 emergency,

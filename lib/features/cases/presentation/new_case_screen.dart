@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
@@ -18,6 +19,9 @@ import '../data/lawyer_case_repository.dart';
 import '../data/phone_hearing_reminders.dart';
 import '../domain/lawyer_case_draft.dart';
 import 'case_actions.dart' show caseTypeLabel;
+import '../../lawyer_profile/data/lawyer_work_repository.dart';
+import '../../lawyer_profile/presentation/lawyer_work_screen.dart'
+    show lawyerWorkProvider;
 
 String _errorText(CaseFieldError error, CaseField field, bool ur) {
   return switch (error) {
@@ -102,6 +106,29 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
   /// the next save looks for it before creating it again.
   bool _saveUnconfirmed = false;
 
+  /// The name filled in from the request. Alone it is nothing the lawyer
+  /// would lose.
+  String? _filledName;
+
+  void _fillClientName() {
+    final requestId = widget.requestId;
+    if (requestId == null || _filledName != null) return;
+    final owner = ref.watch(lawyerOwnerProvider);
+    if (owner == null) return;
+    final requests = ref
+        .watch(lawyerWorkProvider((owner: owner, cases: false)))
+        .value;
+    for (final request in requests ?? const <LawyerWorkItem>[]) {
+      final name = request.citizenName;
+      if (request.id != requestId || name == null) continue;
+      _filledName = name;
+      // A field cannot change while the page is being built.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _clientName.text.isEmpty) _clientName.text = name;
+      });
+    }
+  }
+
   @override
   void dispose() {
     _title.dispose();
@@ -166,13 +193,11 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
 
   /// Whether anything has been typed or chosen, so leaving would lose it.
   bool get _hasEntries =>
-      [
-        _title,
-        _clientName,
-        _court,
-        _fee,
-        _notes,
-      ].any((field) => field.text.trim().isNotEmpty) ||
+      [_title, _clientName, _court, _fee, _notes].any(
+        (field) =>
+            field.text.trim().isNotEmpty &&
+            !(field == _clientName && field.text == _filledName),
+      ) ||
       _type != null ||
       _hearingDate != null ||
       _hearingTime != null ||
@@ -304,6 +329,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _fillClientName();
     final ur = isUrduContext(context);
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toString();

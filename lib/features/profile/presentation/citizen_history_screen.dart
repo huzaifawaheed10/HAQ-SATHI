@@ -8,6 +8,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../discovery/data/request_follow_up_repository.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../discovery/presentation/lawyer_directory_provider.dart';
 import '../../notices/presentation/notices_button.dart';
@@ -24,10 +25,38 @@ final citizenHistoryProvider = FutureProvider.autoDispose
 
 /// History & Case (design frame S10): shared cases, sent requests and upcoming
 /// hearing dates, as cards in the frame's order. Questions are not saved.
-class CitizenHistoryScreen extends ConsumerWidget {
+class CitizenHistoryScreen extends ConsumerStatefulWidget {
   const CitizenHistoryScreen({super.key});
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CitizenHistoryScreen> createState() =>
+      _CitizenHistoryScreenState();
+}
+
+class _CitizenHistoryScreenState extends ConsumerState<CitizenHistoryScreen> {
+  /// Loading again after a pull or a return: the list stays meanwhile.
+  bool _quiet = false;
+
+  Future<void> _refresh(String owner) async {
+    setState(() => _quiet = true);
+    ref.invalidate(citizenHistoryProvider(owner));
+    ref.invalidate(phoneSharingProvider);
+    try {
+      await ref.read(citizenHistoryProvider(owner).future);
+      if (mounted) setState(() => _quiet = false);
+    } catch (_) {
+      // Said on the page, above what was loaded before.
+    }
+  }
+
+  /// After an action the page starts again.
+  void _reload(String owner) {
+    setState(() => _quiet = false);
+    ref.invalidate(citizenHistoryProvider(owner));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final owner = ref.watch(directoryOwnerProvider);
     if (owner == null) return const SizedBox.shrink();
     final state = ref.watch(citizenHistoryProvider(owner));
@@ -38,7 +67,9 @@ class CitizenHistoryScreen extends ConsumerWidget {
     );
     final ur = _isUrdu(context);
     String t(String en, String urdu) => ur ? urdu : en;
-    final history = state.isLoading || state.hasError ? null : state.value;
+    final history = _quiet || !(state.isLoading || state.hasError)
+        ? state.value
+        : null;
     final now = DateTime.now();
     final upcoming = [
       for (final item in history?.cases ?? const <SharedCase>[])
@@ -50,6 +81,7 @@ class CitizenHistoryScreen extends ConsumerWidget {
       compactHeader: true,
       brandedAppBar: true,
       showBackButton: false,
+      onRefresh: () => _refresh(owner),
       // Profile & Settings opens from this tab's header, where the design
       // shows the user's name.
       header: EntryScreenHeader.neutral(
@@ -80,12 +112,13 @@ class CitizenHistoryScreen extends ConsumerWidget {
       bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
       children: [
         // Every item before the documents note keeps the same 10px gap.
-        if (state.isLoading) _gap(const LinearProgressIndicator()),
-        if (state.hasError) ...[
+        if (state.isLoading && history == null)
+          _gap(const LinearProgressIndicator()),
+        if (state.hasError && !state.isLoading) ...[
           Text(t('Unable to load history.', 'تاریخ لوڈ نہیں ہو سکی۔')),
           _gap(
             TextButton(
-              onPressed: () => ref.invalidate(citizenHistoryProvider(owner)),
+              onPressed: () => _reload(owner),
               // The app's shared label: "Try again", as on the other screens.
               child: Text(AppLocalizations.of(context).retry),
             ),
@@ -101,7 +134,14 @@ class CitizenHistoryScreen extends ConsumerWidget {
           for (final item in history.cases) _gap(_CaseCard(item)),
           for (final item in history.requests)
             _gap(
-              _RequestCard(key: ValueKey(item.id), owner: owner, item: item),
+              _RequestCard(
+                key: ValueKey(item.id),
+                owner: owner,
+                item: item,
+                onChanged: () {
+                  if (mounted) _reload(owner);
+                },
+              ),
             ),
           if (upcoming.isNotEmpty) _gap(_UpcomingDatesCard(upcoming)),
         ],
@@ -313,13 +353,96 @@ class _CaseCard extends StatelessWidget {
 
 /// The frame's request card. A shared number can be called from it; documents
 /// are given to the lawyer outside the app.
-class _RequestCard extends ConsumerWidget {
-  const _RequestCard({super.key, required this.owner, required this.item});
+class _RequestCard extends ConsumerStatefulWidget {
+  const _RequestCard({
+    super.key,
+    required this.owner,
+    required this.item,
+    required this.onChanged,
+  });
   final String owner;
   final SentRequest item;
+  final VoidCallback onChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_RequestCard> createState() => _RequestCardState();
+}
+
+class _RequestCardState extends ConsumerState<_RequestCard> {
+  bool _busy = false;
+
+  /// What came of the last try to cancel, when it did not work.
+  String Function(BuildContext context)? _problem;
+
+  Future<void> _cancel() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(
+          _t(dialog, 'Cancel this request?', 'یہ درخواست منسوخ کریں؟'),
+        ),
+        content: Text(
+          _t(
+            dialog,
+            'The lawyer will be told. This cannot be undone.',
+            'وکیل کو اطلاع دی جائے گی۔ یہ عمل واپس نہیں ہو سکتا۔',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(_t(dialog, 'Keep it', 'رہنے دیں')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(_t(dialog, 'Cancel request', 'درخواست منسوخ کریں')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    try {
+      await ref
+          .read(requestFollowUpRepositoryProvider)
+          .cancel(widget.owner, widget.item.id);
+    } on RequestCancelUnavailable {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _problem = (context) => _t(
+          context,
+          'Cancelling is not available yet.',
+          'درخواست منسوخ کرنا ابھی دستیاب نہیں۔',
+        );
+      });
+      return;
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _problem = (context) => _t(
+          context,
+          'Could not confirm that the request was cancelled. Pull down to check.',
+          'تصدیق نہیں ہو سکی کہ درخواست منسوخ ہوئی۔ دیکھنے کے لیے نیچے کھینچیں۔',
+        );
+      });
+      return;
+    }
+    if (mounted) widget.onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final owner = widget.owner;
+    final item = widget.item;
+    final waiting =
+        item.status == 'sent' &&
+        item.sentAt != null &&
+        DateTime.now().difference(item.sentAt!) >= const Duration(days: 3);
     final accepted = item.status == 'accepted';
     final details = [
       _t(context, 'Request', 'درخواست'),
@@ -356,7 +479,30 @@ class _RequestCard extends ConsumerWidget {
               userId: owner,
               requestId: item.id,
               withLawyer: true,
-              onEnded: () => ref.invalidate(citizenHistoryProvider(owner)),
+              onEnded: widget.onChanged,
+            ),
+          if (waiting) ...[
+            const SizedBox(height: 8),
+            Text(
+              _t(
+                context,
+                'No answer after 3 days: you can ask another lawyer.',
+                '3 دن سے کوئی جواب نہیں: آپ کسی اور وکیل سے پوچھ سکتے ہیں۔',
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.go(lawyerDirectoryPath),
+              child: Text(
+                _t(context, 'Find another lawyer', 'دوسرا وکیل تلاش کریں'),
+              ),
+            ),
+          ],
+          if (_busy) const LinearProgressIndicator(),
+          if (_problem case final problem?) Text(problem(context)),
+          if (item.status == 'sent')
+            OutlinedButton(
+              onPressed: _busy ? null : _cancel,
+              child: Text(_t(context, 'Cancel request', 'درخواست منسوخ کریں')),
             ),
         ],
       ),

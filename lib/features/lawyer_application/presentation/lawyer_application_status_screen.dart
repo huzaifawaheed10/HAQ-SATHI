@@ -37,6 +37,8 @@ class LawyerApplicationStatusScreen extends ConsumerWidget {
       compactHeader: true,
       brandedAppBar: true,
       header: EntryScreenHeader.neutral(title: title, pill: null),
+      onRefresh: () async =>
+          ref.read(lawyerApplicationControllerProvider.notifier).reload(),
       // Opened from Profile, which keeps the History tab selected.
       bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
       children: [

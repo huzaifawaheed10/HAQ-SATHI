@@ -92,7 +92,9 @@ void main() {
       expect(find.text('The lawyer receives your request.'), findsOneWidget);
       // A number can be shared only after acceptance, so not here.
       expect(
-        find.text('Your phone number will not be shared.'),
+        find.text(
+          'The lawyer will see your name and city, not your phone number.',
+        ),
         findsOneWidget,
       );
       expect(

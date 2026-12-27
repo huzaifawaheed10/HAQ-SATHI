@@ -17,7 +17,12 @@ class EntryPage extends ConsumerWidget {
     this.header,
     this.showBackButton = true,
     this.backInside,
+    this.onRefresh,
   });
+
+  /// Loads the page's data again, on pulling down and on coming back to the
+  /// app.
+  final Future<void> Function()? onRefresh;
   final String title;
   final List<Widget> children;
   final bool compactHeader;
@@ -41,10 +46,15 @@ class EntryPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final list = ListView(
+    Widget list = ListView(
       padding: const EdgeInsets.all(20),
+      // A short page can be pulled down too.
+      physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
       children: children,
     );
+    if (onRefresh case final refresh?) {
+      list = _Refreshable(onRefresh: refresh, child: list);
+    }
     final page = Scaffold(
       bottomNavigationBar: bottomNavigationBar,
       appBar: brandedAppBar
@@ -154,6 +164,35 @@ class EntryPage extends ConsumerWidget {
                 ],
               ),
       );
+}
+
+class _Refreshable extends StatefulWidget {
+  const _Refreshable({required this.onRefresh, required this.child});
+  final Future<void> Function() onRefresh;
+  final Widget child;
+
+  @override
+  State<_Refreshable> createState() => _RefreshableState();
+}
+
+class _RefreshableState extends State<_Refreshable> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => widget.onRefresh());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      RefreshIndicator(onRefresh: widget.onRefresh, child: widget.child);
 }
 
 /// The label of a field. It shrinks to fit where `labelText` would end in

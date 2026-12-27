@@ -107,7 +107,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: lawyerProfilePath,
-        builder: (_, _) => const LawyerProfileScreen(),
+        builder: (_, state) => LawyerProfileScreen(
+          focusPhone: state.uri.queryParameters['field'] == 'phone',
+        ),
       ),
       GoRoute(
         path: adminReviewPath,
@@ -207,7 +209,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: citizenProfilePath,
         pageBuilder: (_, state) => NoTransitionPage(
           key: state.pageKey,
-          child: const CitizenProfileScreen(),
+          child: CitizenProfileScreen(
+            focusPhone: state.uri.queryParameters['field'] == 'phone',
+          ),
         ),
       ),
     ],

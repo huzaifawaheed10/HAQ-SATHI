@@ -92,6 +92,14 @@ class _NoticeListState extends ConsumerState<_NoticeList> {
       compactHeader: true,
       brandedAppBar: true,
       header: EntryScreenHeader.neutral(title: title, pill: null),
+      onRefresh: () async {
+        ref.invalidate(notices);
+        try {
+          await ref.read(notices.future);
+        } catch (_) {
+          // Said on the page.
+        }
+      },
       bottomNavigationBar: widget.lawyer
           ? LawyerNavigation(selectedIndex: 0, ur: ur)
           : const CitizenDiscoveryNavigation(selectedIndex: 3),

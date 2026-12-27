@@ -13,6 +13,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../domain/lawyer_directory.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
+import 'open_request.dart';
 
 /// Passes the lawyer's public display name to the request screen as plain text.
 String _lawyerQuery(String? name) {
@@ -71,6 +72,12 @@ class LawyerPortfolioScreen extends ConsumerWidget {
     );
   }
 }
+
+FutureProvider<bool> _openFor(WidgetRef ref, String lawyerId) =>
+    openRequestProvider((
+      owner: ref.watch(directoryOwnerProvider)!,
+      lawyerId: lawyerId,
+    ));
 
 class _PortfolioDetails extends ConsumerWidget {
   const _PortfolioDetails({super.key, required this.portfolio});
@@ -240,7 +247,16 @@ class _PortfolioDetails extends ConsumerWidget {
         const SizedBox(height: 12),
         EntryCard(child: Text(text.portfolioPhonePrivacy)),
         const SizedBox(height: 12),
-        if (lawyer.available)
+        if (ref.watch(_openFor(ref, lawyer.id)).value ?? false)
+          FilledButton(
+            onPressed: () => context.go(citizenHistoryPath),
+            child: Text(
+              isUrduContext(context)
+                  ? 'اپنی درخواست دیکھیں'
+                  : 'View your request',
+            ),
+          )
+        else if (lawyer.available)
           FilledButton(
             onPressed: () => context.push(
               '$lawyerDirectoryPath/${Uri.encodeComponent(lawyer.id)}/request${_lawyerQuery(lawyer.name)}',

@@ -19,6 +19,7 @@ import 'package:haqsathi/features/cases/domain/case_progress.dart';
 import 'package:haqsathi/features/cases/domain/lawyer_case_draft.dart';
 import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
 import 'package:haqsathi/features/discovery/data/report_repository.dart';
+import 'package:haqsathi/features/discovery/data/request_follow_up_repository.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
 import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
@@ -233,6 +234,10 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
       SupabaseCaseProgressRepository(c).isShared(_user, 'c1'),
   'a reminder': (c) =>
       SupabaseCaseProgressRepository(c).setReminder(_user, 'c1', 1440),
+  'whether a request is open': (c) =>
+      SupabaseRequestFollowUpRepository(c).hasOpenRequest(_user, 'l1'),
+  'cancelling a request': (c) =>
+      SupabaseRequestFollowUpRepository(c).cancel(_user, 'r1'),
   'the end of a request': (c) =>
       SupabasePhoneSharingRepository(c).end(_user, 'r1'),
   'the opened articles': (c) =>
