@@ -58,7 +58,9 @@
       "killed",
       "murder",
       "kidnapped",
-      "life in danger"
+      "life in danger",
+      "honour killing",
+      "honor killing"
     ],
     "official": "No person shall be deprived of life or liberty save in accordance with law.",
     "simpleEn": "Nobody can take your life or freedom except in accordance with law.",
@@ -79,7 +81,8 @@
       "خطرہ",
       "اغوا",
       "لاپتہ",
-      "جان کا خطرہ"
+      "جان کا خطرہ",
+      "غیرت کے نام پر قتل"
     ],
     "keywordsRoman": [
       "jaan",
@@ -97,7 +100,9 @@
       "khatra",
       "aghwa",
       "lapata",
-      "jaan ka khatra"
+      "jaan ka khatra",
+      "ghairat ke naam par qatal",
+      "ghairat ke naam par qatl"
     ]
   },
   {
@@ -418,7 +423,8 @@
       "confession",
       "signature",
       "punished twice",
-      "again for the same"
+      "again for the same",
+      "double jeopardy"
     ],
     "official": "No person–\n(a) shall be prosecuted or punished for the same offence more than once; or\n(b) shall, when accused of an offence, be compelled to be a witness against himself.",
     "simpleEn": "Nobody may be tried or punished more than once for the same offence, and a person who is accused of an offence cannot be forced to be a witness against themselves.",
@@ -437,7 +443,8 @@
       "گواہی",
       "خلاف گواہی",
       "دو بار سزا",
-      "دوبارہ سزا"
+      "دوبارہ سزا",
+      "دو دفعہ سزا"
     ],
     "keywordsRoman": [
       "iqbal e jurm",
@@ -455,7 +462,8 @@
       "gawahi",
       "gawahi dena",
       "do bar saza",
-      "dobara saza"
+      "dobara saza",
+      "do dafa saza"
     ]
   },
   {
@@ -509,7 +517,11 @@
       "تذلیل",
       "رازداری",
       "پرائیویسی",
-      "چادر اور چار دیواری"
+      "چادر اور چار دیواری",
+      "مارا",
+      "مارتا",
+      "مارتی",
+      "مارتے"
     ],
     "keywordsRoman": [
       "tashaddud",
@@ -534,7 +546,15 @@
       "be izzati",
       "razdari",
       "privacy",
-      "chadar aur char diwari"
+      "chadar aur char diwari",
+      "mara",
+      "maara",
+      "marta",
+      "maarta",
+      "marti",
+      "maarti",
+      "martay",
+      "maarte"
     ]
   },
   {
