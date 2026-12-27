@@ -2,26 +2,30 @@
 
 What must happen before anyone outside the team gets HaqSathi. Work from top to bottom: the first two parts decide how the rest is done.
 
-Written on 2026-12-23. At that time only debug builds could be made, on purpose.
+Written on 2026-12-23, updated on 2026-12-28 (job 9). Release builds can now be made; see [release_build.md](release_build.md).
 
 ## 1. Legal content and texts
 
 A mistake here can harm someone in trouble with the police, so nothing can be released without it.
 
-- [ ] A qualified lawyer has checked the 25 articles and the Emergency Guide steps. Sheet: [review/legal_review.md](review/legal_review.md)
+- [ ] A qualified lawyer has checked the 25 articles and the Emergency Guide steps. Print-ready files and a letter: [review/print/](review/print/)
 - [ ] The official wording and the page number are filled in for every article.
-- [ ] The checked articles replace `articles_draft_UNREVIEWED.json`, and the draft is out of `pubspec.yaml`. Today it is inside every build.
+- [ ] The checked articles are copied into `assets/content/articles_reviewed.json`. The draft file is in debug builds only; the reviewed file is empty today.
+- [ ] The lawyer has checked the Emergency Guide's Urdu before release: unlike the articles, the guide ships in a release build as it is.
 - [ ] The helpline numbers 1099 and 15 are looked up once more on the official pages. Last checked on 2026-12-24: [review/helplines.md](review/helplines.md)
 - [ ] A fluent Urdu reader has checked every Urdu text. Sheet: [review/urdu_review.csv](review/urdu_review.csv)
-- [ ] The consent text is approved for real users, in English and in Urdu. Today's text is for development only and has no Urdu version. If its meaning changes, the version in the database changes too, and everyone is asked again.
+- [ ] The consent text is approved for real users. The app shows the development text; the next version is drafted in English and Urdu ([review/privacy_text_v2.md](review/privacy_text_v2.md)). When it goes into the app, the version in the database changes and everyone is asked again.
+- [ ] The privacy policy is approved ([review/print/](review/print/), part 3).
 
 ## 2. Owner decisions
 
-- [ ] The app's final id. `com.example.haqsathi` is a placeholder that Google Play does not accept, and the id cannot change after the first release.
-- [ ] The name under the icon. It is "haqsathi" now, in small letters.
+- [x] The app's final id is `com.huzaifawaheed.haqsathi` (2026-12-28). It cannot change after the first release.
+- [x] The name under the icon is "HaqSathi", with a scales icon.
 - [ ] Who keeps the signing key and its password, and where the second copy is. Without the key, updates are not possible.
 - [ ] A separate Supabase project for real users, and its plan. The free plan has no automatic backups.
-- [ ] How long data is kept, and what happens when someone deletes their account.
+- [x] Deleting an account, and keeping reports and admin decisions for 2 years without the name (2026-12-28).
+- [ ] A contact email and the developer's name for the privacy policy and the web pages.
+- [ ] A web address for the privacy pages and the sign-in link.
 - [x] The product decisions of 24 December 2026: [decisions.md](decisions.md).
 - [x] Screenshots stay possible (2026-12-24). The picture in the recent-apps view is hidden from Android 13 on.
 
@@ -29,8 +33,9 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 
 - [ ] The last run of [Database tests](../.github/workflows/database-tests.yml) on GitHub passed, for the version to be released.
 - [x] The development project has every migration, up to `20261228120000_request_gaps.sql` (2026-12-28).
+- [ ] `20261229090000_account_deletion.sql` is applied to the development project. Tested on GitHub, not applied; until then the app says deleting is not available yet.
 - [ ] Every file in `supabase/migrations/` is applied to the project for real users.
-- [ ] The draft that the owner keeps outside Git is tested and applied.
+- [ ] The draft that the owner keeps outside Git is applied. It was sent to be tested again on top of the newest migrations (2026-12-28); the owner reads the result.
 - [ ] `practice_areas` is filled in the project for real users, in English and Urdu. The development project has 12 areas, but no migration adds them.
 - [ ] The first administrator is set by hand, and has accepted the consent text.
 - [ ] No test accounts or test cases are in the database for real users.
@@ -39,29 +44,36 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 ## 4. Sign-in
 
 - [ ] Google sign-in is set up for the final app id and the signing key.
-- [ ] The way back from the browser uses a verified `https` link. The `com…dev://` link works in debug builds only.
+- [x] A release build uses a verified `https` link for the way back from the browser.
+- [ ] That link's web address is published, with `assetlinks.json` holding the signing key's fingerprint.
 - [ ] The list of allowed return addresses in Supabase holds only that link.
 - [x] No Facebook button in the first version (2026-12-28).
 
 ## 5. App
 
-- [ ] Release builds are allowed again: `android/app/build.gradle.kts` switches them off, and `lib/app/app_bootstrap.dart` refuses to start them.
-- [ ] `lib/core/config/supabase_config.dart` names the project for real users and the fingerprint of its key.
-- [ ] The internet permission is in the main Android manifest. It is missing there now; only the debug and profile manifests have it.
+- [x] Release builds are allowed. They stop without a signing key, a project for real users and a sign-in address, and refuse the development project.
+- [x] Target API 36, and the internet permission in the main manifest.
+- [ ] The upload key exists, with `android/key.properties` and a second copy of both.
+- [ ] `supabase.production.json` is filled in.
 - [ ] Ask Rights shows the checked articles. In a release build it shows none today, on purpose.
 - [ ] The Listen button (FR-8) has been heard on a phone, in English and in Urdu.
-- [ ] Alerts for new requests and answers: decided, and built or left out. Options: [push_plan.md](push_plan.md).
-- [ ] Every "Not connected yet" is either connected or gone.
+- [ ] Alerts with Firebase are built. Decided on 2026-12-28, to be built after the phone checks: [push_plan.md](push_plan.md).
+- [x] No "Not connected yet" is shown in a release build (2026-12-28).
 - [ ] The version number in `pubspec.yaml` is right.
 
 ## 6. Privacy and Google Play
 
-- [ ] People can delete their account, in the app and on a web page. Google Play asks for both. Neither exists yet.
-- [ ] A privacy policy is on a public web page, in both languages.
-- [ ] The data safety form lists what is stored: name, email address, city, phone and emergency number, licence number, requests, reports, case details, and a lawyer's office location. It also says that openings of an article are counted, without a person.
+- [x] Delete my account is on every profile. It works once the migration is applied.
+- [ ] The web pages for the privacy policy, account deletion and contact are published. They are written, in [web/](web/).
+- [x] The app shows that it is not a government app, with links to the official sources.
+- [ ] The data safety form is filled in from [play_store/data_safety.md](play_store/data_safety.md). It lists what is stored: name, email address, city, phone and emergency number, licence number, requests, reports, case details, and a lawyer's office location. It also says that openings of an article are counted, without a person.
 - [ ] The location permission is explained: only for a lawyer who shares the office, never for a citizen.
 - [ ] The notification permission is explained: only for hearing reminders, and it is asked for when a lawyer sets the first one.
-- [ ] The store page says that the app gives information, not legal advice.
+- [ ] The store page is filled in. Text, icon and banner: [play_store/listing.md](play_store/listing.md). Screenshots are still to be taken.
+- [ ] Content rating answered from [play_store/content_rating.md](play_store/content_rating.md).
+- [ ] Two review accounts for Google: [play_store/reviewer_access.md](play_store/reviewer_access.md).
+- [ ] Decided: terms of use, and a way for a lawyer to report a citizen. Neither exists.
+- [ ] A new personal Play account needs a closed test with 12 testers for 14 days first ([Google's rule](https://support.google.com/googleplay/android-developer/answer/14151465)).
 
 ## 7. Tests on the release build
 

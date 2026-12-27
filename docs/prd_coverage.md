@@ -1,6 +1,6 @@
 # PRD coverage
 
-What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`, and updated on 28 December 2026 after job 10. The phone and the live server were not used for this check.
+What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`, and updated on 28 December 2026 after jobs 10 and 9. The phone and the live server were not used for this check.
 
 - **Done:** built as the requirement says.
 - **Changed by the owner:** built as a later decision of the owner says. See [decisions.md](decisions.md) or PRD section 12.
@@ -17,7 +17,7 @@ Paths are under `lib/` unless they start with another folder.
 | 2 | Done | Consent with a version; a new version must be accepted again | `features/account/presentation/consent_screen.dart`, `features/account/data/supabase_consent_repository.dart` |
 | 3 | Done | Name, phone, city, emergency contact, sign-in method, and the counts of requests and shared cases | `features/profile/presentation/citizen_profile_screen.dart` |
 | 4 | Done | All the listed details; the licence number cannot be changed by the lawyer | `features/lawyer_profile/presentation/lawyer_profile_screen.dart`, `features/lawyer_profile/domain/lawyer_profile.dart` |
-| 5 | Changed by the owner | Language, light or dark, text size, privacy note, log out. "Delete my history" is gone, because no questions are saved. One Settings card for citizens, lawyers and the admin (job 10) | `features/profile/presentation/citizen_profile_screen.dart` |
+| 5 | Changed by the owner | Language, light or dark, text size, privacy note, log out. "Delete my history" is gone, because no questions are saved. One Settings card for citizens, lawyers and the admin (job 10). Delete my account, on every profile; it needs migration `20261229090000`, which is not applied (job 9) | `features/profile/presentation/citizen_profile_screen.dart` |
 
 ## Rights explainer
 
@@ -88,6 +88,10 @@ Paths are under `lib/` unless they start with another folder.
 | 38 | Changed by the owner | Details, a reason for rejecting that the lawyer sees, and resubmit. No checklist | `features/admin/presentation/admin_review_screen.dart`, `features/lawyer_application/presentation/lawyer_application_status_screen.dart` |
 | 39 | Changed by the owner | Summaries and helplines are reviewed outside the app and shipped with it (owner, 28 December 2026). The other plan is in `docs/admin_content_plan.md` | `docs/admin_content_plan.md` |
 | 40 | Changed by the owner | Approvals, rejections, suspensions and reinstatements. There are no content edits in the app to record (FR-39) | `features/admin/presentation/admin_activity_list.dart` |
+
+## Added for Google Play (job 9, not in the PRD)
+
+A release build with the final app ID; delete my account; the "not a government app" line with official sources; a draft privacy policy in the app and as web pages; the icon and store page; print-ready review files; unfinished items hidden in release builds.
 
 ## Non-functional requirements not met
 
