@@ -14,6 +14,8 @@ Each text below is an exact copy of what the app shows. The Urdu is there so tha
 
 The summaries of Articles 8, 10, 13 to 19, 19A, 22, 24, 25, 25A and 27 were revised on 27 December 2026 from the official text. The thirteen marked **new** were first written that day. All are unreviewed. The search words lead a typed or spoken sentence to an article; they are not shown as legal text.
 
+A release build shows only approved articles. To approve one, put your name in "reviewedBy" and copy the whole entry from the draft file (`android/app/src/debug/assets/flutter_assets/assets/content/articles_draft_UNREVIEWED.json`) into `assets/content/articles_reviewed.json`.
+
 ### Article 8: Laws against the Fundamental Rights are void (new)
 
 Official text (PDF page 29):

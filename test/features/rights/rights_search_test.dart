@@ -5,14 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/domain/rights_search.dart';
 
+import '../../support/content_files.dart';
+
 final _articles = [
-  for (final item
-      in jsonDecode(
-            File(
-              'assets/content/articles_draft_UNREVIEWED.json',
-            ).readAsStringSync(),
-          )
-          as List)
+  for (final item in jsonDecode(File(draftFilePath).readAsStringSync()) as List)
     RightsArticle.fromJson((item as Map).cast<String, Object?>()),
 ];
 

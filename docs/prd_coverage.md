@@ -92,6 +92,6 @@ Paths are under `lib/` unless they start with another folder.
 ## Non-functional requirements not met
 
 - **Every screen in English and Urdu:** the emergency steps are English only.
-- **Core rights features offline:** they work offline, but only in debug builds. A release build shows no articles until reviewed content exists (`features/rights/data/draft_rights_content_repository.dart`).
+- **Core rights features offline:** they work offline. A release build holds reviewed articles only, and none is reviewed yet, so it says "No reviewed articles yet" (`lib/features/rights/data/bundled_rights_content_repository.dart`).
 - **Legal review:** no summary or emergency step is reviewed yet ([review/legal_review.md](review/legal_review.md)). The success measure of section 8 needs that.
 - **Usability test with 5 to 8 people:** not done.
