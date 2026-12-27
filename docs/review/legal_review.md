@@ -624,3 +624,7 @@ Name: ____________________
 Bar council and licence number: ____________________
 
 Date: ____________________
+
+## Print-ready files
+
+[print/](print/) holds Word and PDF files made by `tool/make_review_documents.py` (then `tool/docx_to_pdf.ps1`): a letter, three parts for a lawyer and one for an Urdu reader. Make them again after any text changes.
