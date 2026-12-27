@@ -8,7 +8,7 @@ Written on 2026-12-23. At that time only debug builds could be made, on purpose.
 
 A mistake here can harm someone in trouble with the police, so nothing can be released without it.
 
-- [ ] A qualified lawyer has checked the 12 articles and the Emergency Guide steps. Sheet: [review/legal_review.md](review/legal_review.md)
+- [ ] A qualified lawyer has checked the 25 articles and the Emergency Guide steps. Sheet: [review/legal_review.md](review/legal_review.md)
 - [ ] The official wording and the page number are filled in for every article.
 - [ ] The checked articles replace `articles_draft_UNREVIEWED.json`, and the draft is out of `pubspec.yaml`. Today it is inside every build.
 - [ ] The helpline numbers 1099 and 15 are looked up once more on the official pages. Last checked on 2026-12-24: [review/helplines.md](review/helplines.md)
@@ -28,6 +28,7 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 ## 3. Database
 
 - [ ] The last run of [Database tests](../.github/workflows/database-tests.yml) on GitHub passed, for the version to be released.
+- [x] The development project has every migration, up to `20261228120000_request_gaps.sql` (2026-12-28).
 - [ ] Every file in `supabase/migrations/` is applied to the project for real users.
 - [ ] The draft that the owner keeps outside Git is tested and applied.
 - [ ] `practice_areas` is filled in the project for real users, in English and Urdu. The development project has 12 areas, but no migration adds them.
@@ -40,7 +41,7 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 - [ ] Google sign-in is set up for the final app id and the signing key.
 - [ ] The way back from the browser uses a verified `https` link. The `com…dev://` link works in debug builds only.
 - [ ] The list of allowed return addresses in Supabase holds only that link.
-- [ ] Facebook sign-in is tested, or its button is removed.
+- [x] No Facebook button in the first version (2026-12-28).
 
 ## 5. App
 
@@ -48,7 +49,8 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 - [ ] `lib/core/config/supabase_config.dart` names the project for real users and the fingerprint of its key.
 - [ ] The internet permission is in the main Android manifest. It is missing there now; only the debug and profile manifests have it.
 - [ ] Ask Rights shows the checked articles. In a release build it shows none today, on purpose.
-- [ ] The must-have features that are still missing are built, or the owner drops them from the PRD: the Listen button (FR-8), and the rest of Articles 8 to 28 (12 are drafted).
+- [ ] The Listen button (FR-8) has been heard on a phone, in English and in Urdu.
+- [ ] Alerts for new requests and answers: decided, and built or left out. Options: [push_plan.md](push_plan.md).
 - [ ] Every "Not connected yet" is either connected or gone.
 - [ ] The version number in `pubspec.yaml` is right.
 

@@ -1,6 +1,6 @@
 # PRD coverage
 
-What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`, and updated on 28 December 2026. The phone and the live server were not used for this check.
+What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`, and updated on 28 December 2026 after job 10. The phone and the live server were not used for this check.
 
 - **Done:** built as the requirement says.
 - **Changed by the owner:** built as a later decision of the owner says. See [decisions.md](decisions.md) or PRD section 12.
@@ -13,11 +13,11 @@ Paths are under `lib/` unless they start with another folder.
 
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
-| 1 | Changed by the owner | Google sign-in; no Facebook button in the first version (owner). The one-time code by phone is deferred. The role comes from the server, never from a card | `features/auth/data/supabase_authentication_repository.dart`, `features/auth/presentation/authentication_screen.dart` |
+| 1 | Changed by the owner | Google sign-in; no Facebook button in the first version (owner). The one-time code by phone is deferred. The role comes from the server, never from a card. Ask Rights and the Emergency Guide need no account | `features/auth/data/supabase_authentication_repository.dart`, `features/auth/presentation/authentication_screen.dart` |
 | 2 | Done | Consent with a version; a new version must be accepted again | `features/account/presentation/consent_screen.dart`, `features/account/data/supabase_consent_repository.dart` |
 | 3 | Done | Name, phone, city, emergency contact, sign-in method, and the counts of requests and shared cases | `features/profile/presentation/citizen_profile_screen.dart` |
 | 4 | Done | All the listed details; the licence number cannot be changed by the lawyer | `features/lawyer_profile/presentation/lawyer_profile_screen.dart`, `features/lawyer_profile/domain/lawyer_profile.dart` |
-| 5 | Changed by the owner | Language, light or dark, text size, privacy note, log out. "Delete my history" is gone, because no questions are saved | `features/profile/presentation/citizen_profile_screen.dart` |
+| 5 | Changed by the owner | Language, light or dark, text size, privacy note, log out. "Delete my history" is gone, because no questions are saved. One Settings card for citizens, lawyers and the admin (job 10) | `features/profile/presentation/citizen_profile_screen.dart` |
 
 ## Rights explainer
 
@@ -43,8 +43,8 @@ Paths are under `lib/` unless they start with another folder.
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
 | 15 | Changed by the owner | Verified, available lawyers with the listed details. Lawyers of the citizen's city come first instead of distances | `features/discovery/data/supabase_lawyer_directory_repository.dart` |
-| 16 | Done | Purpose, description and, if the person chooses, the articles that match the description. An article read just before is chosen already | `features/discovery/presentation/consultation_request_screen.dart`, `features/rights/presentation/article_sheet.dart` |
-| 17 | Done | Accept or decline, status in History, a notice after a suspension | `features/lawyer_profile/presentation/lawyer_work_screen.dart`, `features/notices/presentation/notices_screen.dart` |
+| 16 | Done | Purpose, description and, if the person chooses, the articles that match the description. An article read just before is chosen already. Sending needs a name, which the lawyer sees with the city. One open request per lawyer. An emergency purpose warns that the answer can take hours and offers 15 and the guide | `features/discovery/presentation/consultation_request_screen.dart`, `features/rights/presentation/article_sheet.dart` |
+| 17 | Done | Accept or decline, status in History, a notice after a suspension. Decline asks first. A citizen can cancel a request without an answer, and after 3 days is offered another lawyer. Both sides see the next step after acceptance | `features/lawyer_profile/presentation/lawyer_work_screen.dart`, `features/notices/presentation/notices_screen.dart` |
 | 18 | Done | Each side shares its number by choice and can switch it off | `features/phone_sharing/presentation/phone_sharing_section.dart` |
 | 19 | Done | Report with a reason and optional details | `features/discovery/presentation/report_lawyer_screen.dart` |
 
@@ -56,16 +56,16 @@ Paths are under `lib/` unless they start with another folder.
 | 21 | Done | Sharing with one accepted client, chosen when the case is made; it can be stopped | `features/cases/presentation/case_actions.dart`, `features/cases/data/case_progress_repository.dart` |
 | 22 | Done | A reminder on the phone and a line on Requests for hearings in the next 24 hours; "Upcoming hearings" on Cases | `features/cases/data/phone_hearing_reminders.dart`, `features/lawyer_profile/presentation/next_hearings.dart` |
 | 23 | Done | Six stages with a percentage, dated updates, a switch for the client | `features/cases/domain/case_progress.dart`, `features/cases/presentation/case_actions.dart` |
-| 24 | Done | Notices in the app, and the shared case in the client's History | `features/notices/`, `features/profile/presentation/citizen_history_screen.dart` |
+| 24 | Done | Notices in the app, and the shared case in the client's History. No alert while the app is closed; the options are in [push_plan.md](push_plan.md) | `features/notices/`, `features/profile/presentation/citizen_history_screen.dart` |
 | 25 | Done | Money received and due, the average fee, counts, a chart by month, cases by type and by court, All time or This month | `lib/features/earnings/presentation/earnings_screen.dart`, `lib/features/earnings/domain/earnings.dart` |
-| 26 | Done | Available and free-cases switches | `features/lawyer_profile/presentation/lawyer_profile_screen.dart` |
+| 26 | Done | Available and free-cases switches, on Requests as in the design and in the profile. A lawyer is told what keeps them hidden. A fee of 0 is confirmed and shown as free consultation | `features/lawyer_profile/presentation/lawyer_work_screen.dart`, `features/lawyer_profile/presentation/lawyer_profile_screen.dart` |
 
 ## Admin
 
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
 | 27 | Done | Waiting lawyers with licence number; approve or reject | `features/admin/presentation/admin_review_screen.dart` |
-| 28 | Done | A list of verified lawyers with search and Suspend, a suspended list with Reinstate, and Suspend from a report. The new list is not yet checked on a phone | `lib/features/admin/presentation/verified_lawyers.dart`, `lib/features/admin/presentation/suspended_lawyers.dart`, `lib/features/admin/presentation/admin_reports_screen.dart` |
+| 28 | Done | A list of verified lawyers with search and Suspend, a suspended list with Reinstate, and Suspend from a report. The new list is not yet checked on a phone. A suspended lawyer sees the reason, and the dialog warns not to name the reporter | `lib/features/admin/presentation/verified_lawyers.dart`, `lib/features/admin/presentation/suspended_lawyers.dart`, `lib/features/admin/presentation/admin_reports_screen.dart` |
 | 29 | Done | Reports, dismiss or suspend | `features/admin/presentation/admin_reports_screen.dart` |
 
 ## Discovery and consultation
