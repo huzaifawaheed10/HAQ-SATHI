@@ -93,8 +93,9 @@ class ConsultationRepository {
     String owner,
     String lawyer,
     String purpose,
-    String description,
-  ) async {
+    String description, [
+    List<String> articles = const [],
+  ]) async {
     final session = client.auth.currentSession;
     if (session == null || session.isExpired || session.user.id != owner) {
       throw StateError('Session unavailable');
@@ -117,7 +118,7 @@ class ConsultationRepository {
               'p_description': description,
               'p_citizen_shares_phone': false,
               'p_idempotency_key': key,
-              'p_article_numbers': <String>[],
+              'p_article_numbers': articles,
             },
           )
           .setHeader('Authorization', 'Bearer ${session.accessToken}')

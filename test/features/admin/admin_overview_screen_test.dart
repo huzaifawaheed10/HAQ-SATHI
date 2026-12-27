@@ -21,6 +21,12 @@ class FakeLicenses implements AdminReviewRepository {
   Object? error;
   List<PendingApplication> items = const [];
 
+  /// How many applications were rejected.
+  int rejected = 0;
+
+  @override
+  Future<int> rejectedCount(String userId) async => rejected;
+
   @override
   Future<List<PendingApplication>> pending(String userId) async {
     if (error case final failure?) throw failure;
@@ -150,6 +156,13 @@ void main() {
     expect(find.text('Super Admin'), findsNothing);
   });
 
+  testWidgets('the rejected lawyers are counted', (tester) async {
+    licenses.rejected = 4;
+    await start(tester);
+
+    expect(card(tester, 'Rejected lawyers'), ['Rejected lawyers', '4']);
+  });
+
   testWidgets('loading shows progress in the pending licences card', (
     tester,
   ) async {
@@ -163,7 +176,7 @@ void main() {
   testWidgets('no pending licences shows zero', (tester) async {
     await start(tester);
 
-    expect(find.text('0'), findsOneWidget);
+    expect(card(tester, 'Lawyers pending'), ['Lawyers pending', '0']);
     expect(find.text('No recent activity.'), findsOneWidget);
   });
 

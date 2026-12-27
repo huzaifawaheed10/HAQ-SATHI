@@ -1,13 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
+import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/rights/data/article_opening_repository.dart';
 import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/data/phone_read_aloud.dart';
 import 'package:haqsathi/features/rights/domain/read_aloud.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
+import 'package:haqsathi/features/rights/presentation/request_article.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/content_files.dart';
@@ -175,6 +179,38 @@ void main() {
     // It opens without the count, too.
     expect(find.text('Keywords'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('from an article, a citizen goes to the lawyers and the article '
+      'is remembered for the request', (tester) async {
+    await start(tester);
+    await tapText(tester, _arrest.title);
+    // The sheet slides up.
+    await tester.pump(const Duration(seconds: 1));
+    await tapText(tester, 'Talk to a lawyer about this');
+
+    expect(find.text('STUB $lawyerDirectoryPath'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).first),
+    );
+    expect(container.read(requestArticleProvider), '10');
+  });
+
+  testWidgets('a lawyer reading an article is not offered that', (
+    tester,
+  ) async {
+    auth.status = const AccountStatus(
+      role: AccountRole.lawyer,
+      isActive: true,
+      lawyerStatus: LawyerApplicationStatus.verified,
+      requiredConsentVersion: 'privacy-safety-v1',
+      hasCurrentConsent: true,
+    );
+    await start(tester);
+    await tapText(tester, _arrest.title);
+
+    expect(find.text('Keywords'), findsOneWidget);
+    expect(find.text('Talk to a lawyer about this'), findsNothing);
   });
 
   testWidgets('a search with no match shows the no-match state', (

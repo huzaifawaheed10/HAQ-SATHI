@@ -1,14 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../data/article_opening_repository.dart';
 import '../data/bundled_rights_content_repository.dart';
 import '../domain/rights_article.dart';
 import 'exact_text.dart';
 import 'listen_button.dart';
+import 'request_article.dart';
 
 /// Opens an article over the screen and counts that it was opened.
 void showArticleSheet(
@@ -17,14 +21,26 @@ void showArticleSheet(
   RightsArticle article,
 ) {
   final draft = ref.read(rightsAreDraftsProvider);
+  final router = GoRouter.maybeOf(context);
+  final chosen = ref.read(requestArticleProvider.notifier);
   unawaited(_count(ref, article.no));
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => ArticleSheet(
-      article: article,
-      ur: isUrduContext(context),
-      draft: draft,
+    builder: (sheet) => Consumer(
+      builder: (_, ref, _) => ArticleSheet(
+        article: article,
+        ur: isUrduContext(context),
+        draft: draft,
+        // Only a citizen can send a request.
+        onAskLawyer: ref.watch(citizenOwnerProvider) == null || router == null
+            ? null
+            : () {
+                chosen.remember(article.no);
+                Navigator.of(sheet).pop();
+                router.go(lawyerDirectoryPath);
+              },
+      ),
     ),
   );
 }
@@ -44,10 +60,14 @@ class ArticleSheet extends StatelessWidget {
     required this.article,
     required this.ur,
     required this.draft,
+    this.onAskLawyer,
   });
   final RightsArticle article;
   final bool ur;
   final bool draft;
+
+  /// Null for a reader who cannot send a request.
+  final VoidCallback? onAskLawyer;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +124,17 @@ class ArticleSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
+              if (onAskLawyer case final ask?) ...[
+                OutlinedButton(
+                  onPressed: ask,
+                  child: Text(
+                    ur
+                        ? 'اس بارے میں وکیل سے بات کریں'
+                        : 'Talk to a lawyer about this',
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(ur ? 'بند کریں' : 'Close'),

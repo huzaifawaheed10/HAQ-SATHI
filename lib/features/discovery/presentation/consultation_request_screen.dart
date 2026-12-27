@@ -7,11 +7,28 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../rights/data/bundled_rights_content_repository.dart';
+import '../../rights/domain/rights_article.dart';
+import '../../rights/domain/rights_search.dart';
+import '../../rights/presentation/request_article.dart';
 import '../data/consultation_repository.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 import 'lawyer_identity_card.dart';
+
+final _articlesProvider = FutureProvider.autoDispose<List<RightsArticle>>(
+  (ref) => ref.watch(rightsContentRepositoryProvider).articles(),
+  // Without articles the form simply offers none.
+  retry: (_, _) => null,
+);
+
+int _byArticle(String a, String b) {
+  int number(String no) => int.parse(RegExp(r'^\d+').stringMatch(no)!);
+  final order = number(a).compareTo(number(b));
+  return order != 0 ? order : a.compareTo(b);
+}
 
 class ConsultationRequestScreen extends ConsumerWidget {
   const ConsultationRequestScreen({
@@ -64,11 +81,15 @@ enum _RequestProblem {
 class _RequestFormState extends ConsumerState<_RequestForm> {
   final description = TextEditingController();
   String? purpose;
+
+  /// The articles that go with the request. A person can choose none.
+  final chosen = <String>{};
   bool loading = true, busy = false, sent = false;
   _RequestProblem? problem;
   @override
   void initState() {
     super.initState();
+    if (ref.read(requestArticleProvider) case final number?) chosen.add(number);
     _restore();
   }
 
@@ -121,9 +142,16 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
     final router = GoRouter.of(context);
     _RequestProblem? next;
     try {
-      final outcome = await ref
-          .read(consultationRepositoryProvider)
-          .submit(widget.owner, widget.lawyerId, purpose!, text);
+      final outcome = await ref.read(consultationRepositoryProvider).submit(
+        widget.owner,
+        widget.lawyerId,
+        purpose!,
+        text,
+        [
+          // In the order of the articles, whatever was tapped first.
+          ...chosen.toList()..sort(_byArticle),
+        ],
+      );
       if (outcome == RequestOutcome.earlierArrived) {
         next = _RequestProblem.earlierArrived;
       }
@@ -139,6 +167,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       problem = next;
     });
     if (next != null) return;
+    ref.read(requestArticleProvider.notifier).remember(null);
     // The inline "Request sent" text stays as the fallback.
     router.go(
       Uri(
@@ -149,6 +178,16 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         },
       ).toString(),
     );
+  }
+
+  /// The articles that match what is written, and those already chosen.
+  List<String> _offered() {
+    final articles = ref.watch(_articlesProvider).value ?? const [];
+    final matches = description.text.trim().isEmpty
+        ? const <RightsArticle>[]
+        : searchArticles(articles, description.text).take(3);
+    return {...chosen, for (final article in matches) article.no}.toList()
+      ..sort(_byArticle);
   }
 
   Widget _notice(_RequestProblem problem) {
@@ -196,6 +235,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         problem == _RequestProblem.earlierUnknown ||
         problem == _RequestProblem.earlierArrived;
     final title = t('Send Request', 'درخواست بھیجیں');
+    final offered = _offered();
     return UnsavedEntries(
       hasEntries: () =>
           !sent && (purpose != null || description.text.trim().isNotEmpty),
@@ -245,7 +285,30 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             minLines: 3,
             maxLines: 6,
             decoration: InputDecoration(labelText: t('Description', 'تفصیل')),
+            onChanged: (_) => setState(() {}),
           ),
+          if (offered.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(t('Matched rights (optional)', 'متعلقہ حقوق (اختیاری)')),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final number in offered)
+                  FilterChip(
+                    label: Text(
+                      ur ? 'آرٹیکل ${isolated(number)}' : 'Art. $number',
+                    ),
+                    selected: chosen.contains(number),
+                    onSelected: locked
+                        ? null
+                        : (on) => setState(
+                            () =>
+                                on ? chosen.add(number) : chosen.remove(number),
+                          ),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           EntryCard(
             child: Column(
