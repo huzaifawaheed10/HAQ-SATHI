@@ -12,6 +12,13 @@ insert into auth.users (
   ('00000000-0000-0000-0000-000000000103', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'lawyer@haqsathi.test', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now()),
   ('00000000-0000-0000-0000-000000000104', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'admin@haqsathi.test', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now());
 
+-- A request needs a name.
+update public.profiles set display_name = 'Synthetic Citizen'
+where user_id in (
+  '00000000-0000-0000-0000-000000000101',
+  '00000000-0000-0000-0000-000000000102'
+);
+
 -- Simulate a pre-existing Auth identity without HaqSathi projections. The
 -- migration backfill and insert trigger both call the same idempotent helper.
 insert into auth.users (

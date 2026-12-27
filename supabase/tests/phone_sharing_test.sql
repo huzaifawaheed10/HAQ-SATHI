@@ -45,6 +45,13 @@ update app_private.user_contacts
 set phone = '+000000323', emergency_phone = '+000000999'
 where user_id = '00000000-0000-0000-0000-000000000323';
 
+-- A request needs a name.
+update public.profiles set display_name = 'Synthetic Citizen'
+where user_id in (
+  '00000000-0000-0000-0000-000000000321',
+  '00000000-0000-0000-0000-000000000322'
+);
+
 -- Who may call what.
 select ok(not has_function_privilege('anon', function_name, 'execute'),
   'guests cannot call ' || function_name)
@@ -91,11 +98,28 @@ begin
   perform set_config('haqsathi_test.request', public.submit_consultation_request(
     '00000000-0000-0000-0000-000000000323', 'consultation', 'Synthetic request.',
     false, '00000000-0000-0000-0000-000000000402', array[]::text[])::text, true);
-  perform set_config('haqsathi_test.other_request', public.submit_consultation_request(
-    '00000000-0000-0000-0000-000000000323', 'legal_issue', 'Synthetic second request.',
-    false, '00000000-0000-0000-0000-000000000403', array[]::text[])::text, true);
 end;
 $$;
+-- A second request to the same lawyer, as one sent before the app allowed only
+-- one at a time: written by the owner of the database, with nobody signed in.
+reset role;
+set local request.jwt.claim.sub = '';
+do $$
+declare
+  v_id uuid;
+begin
+  insert into public.consultation_requests (
+    citizen_id, lawyer_id, purpose, description, idempotency_key
+  ) values (
+    '00000000-0000-0000-0000-000000000321',
+    '00000000-0000-0000-0000-000000000323', 'legal_issue',
+    'Synthetic second request.', '00000000-0000-0000-0000-000000000403'
+  ) returning id into v_id;
+  perform set_config('haqsathi_test.other_request', v_id::text, true);
+end;
+$$;
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000321';
 select results_eq(
   $$select * from public.get_my_phone_sharing(
     current_setting('haqsathi_test.request')::uuid)$$,
