@@ -48,12 +48,12 @@ void main() {
       ]);
     });
 
-    testWidgets('the English emergency steps', (tester) async {
+    testWidgets('the Urdu emergency steps', (tester) async {
       await show(tester, 'S08');
       final step = tester.renderObject<RenderParagraph>(
-        find.textContaining('police station.'),
+        find.textContaining('تھانہ پوچھیں'),
       );
-      expect(step.textDirection, TextDirection.ltr);
+      expect(step.textDirection, TextDirection.rtl);
     });
 
     testWidgets('the date and the words of a request', (tester) async {

@@ -10,6 +10,9 @@ import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../profile/data/supabase_citizen_profile_repository.dart';
+import '../../rights/data/bundled_rights_content_repository.dart';
+import '../../rights/domain/rights_article.dart';
+import '../../rights/presentation/article_sheet.dart';
 
 /// The saved emergency contact from the citizen profile, or null when unset.
 final emergencyContactProvider = FutureProvider.autoDispose<String?>((
@@ -35,6 +38,46 @@ const _recordItems = <String>[
   'What was said and who saw it',
 ];
 
+const _avoidItems = <String>[
+  'Do not run, push or fight.',
+  'Do not sign blank or unread papers.',
+  'Do not give false information.',
+  'Do not offer money.',
+];
+
+// Urdu drafts of the three lists above, not yet reviewed.
+const _immediateStepsUr = <String>[
+  'افسر کا نام، عہدہ اور تھانہ پوچھیں۔',
+  'پوچھیں کہ مخصوص الزام یا وارنٹ کیا ہے۔',
+  'خالی یا بغیر پڑھے کاغذ پر دستخط نہ کریں (آرٹیکل 13)۔',
+  'گھر کے کسی فرد یا وکیل کو فون کرنے پر اصرار کریں۔',
+];
+
+const _recordItemsUr = <String>[
+  'افسر کا نام، عہدہ اور تھانہ',
+  'روکے جانے کا وقت اور جگہ',
+  'کیا کہا گیا اور کس کس نے دیکھا',
+];
+
+const _avoidItemsUr = <String>[
+  'بھاگیں نہیں، دھکا نہ دیں اور لڑیں نہیں۔',
+  'خالی یا بغیر پڑھے کاغذ پر دستخط نہ کریں۔',
+  'غلط معلومات نہ دیں۔',
+  'پیسوں کی پیشکش نہ کریں۔',
+];
+
+/// The articles the guide names (FR-12).
+const _keyArticles = <(String no, String en, String ur)>[
+  ('9', 'Security of person', 'شخص کی سلامتی'),
+  ('10', 'Arrest and detention', 'گرفتاری اور نظربندی'),
+  (
+    '13',
+    'Double punishment and self-incrimination',
+    'دوہری سزا اور اپنے خلاف گواہی',
+  ),
+  ('14', 'Dignity and privacy of home', 'عزت اور گھر کی رازداری'),
+];
+
 /// S08 Emergency Guide. Steps are design text pending legal review. The sources
 /// of the helpline numbers are in docs/review/helplines.md.
 class EmergencyGuideScreen extends ConsumerStatefulWidget {
@@ -48,6 +91,26 @@ class EmergencyGuideScreen extends ConsumerStatefulWidget {
 class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
   String? _smsError;
   String? _callError;
+
+  /// Whether the last article asked for is not in this build.
+  bool _noArticle = false;
+
+  Future<void> _openArticle(String no) async {
+    setState(() => _noArticle = false);
+    RightsArticle? article;
+    try {
+      final all = await ref.read(rightsContentRepositoryProvider).articles();
+      article = all.where((a) => a.no == no).firstOrNull;
+    } catch (_) {
+      // Said below, as for an article that is not there.
+    }
+    if (!mounted) return;
+    if (article == null) {
+      setState(() => _noArticle = true);
+    } else {
+      showArticleSheet(context, ref, article);
+    }
+  }
 
   /// Whether another app opened the link. An app that is missing or fails is
   /// said on the screen, never passed over.
@@ -111,8 +174,8 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
       children: [
         HaqDraftBanner(
           note: ur
-              ? 'اردو مراحل قانونی جائزے کے بعد دستیاب ہوں گے۔'
-              : 'Urdu steps will be available after legal review.',
+              ? 'یہ اقدامات اور ان کا اردو ترجمہ مسودہ ہیں۔'
+              : 'These steps and their Urdu are drafts.',
         ),
         const SizedBox(height: 12),
         EntryCard(
@@ -126,7 +189,7 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              const _EnglishList(_immediateSteps),
+              _Bullets(ur ? _immediateStepsUr : _immediateSteps),
             ],
           ),
         ),
@@ -140,7 +203,51 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              const _EnglishList(_recordItems),
+              _Bullets(ur ? _recordItemsUr : _recordItems),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        EntryCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                ur ? 'ان کاموں سے بچیں' : 'What to avoid',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              _Bullets(ur ? _avoidItemsUr : _avoidItems),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        EntryCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                ur ? 'آپ کے حقوق' : 'Your rights',
+                style: theme.textTheme.titleMedium,
+              ),
+              for (final (no, en, urdu) in _keyArticles) ...[
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => _openArticle(no),
+                  child: Text(
+                    ur ? 'آرٹیکل $no: $urdu' : 'Article $no: $en',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+              if (_noArticle) ...[
+                const SizedBox(height: 8),
+                HaqActionNotice(
+                  message: ur
+                      ? 'یہ آرٹیکل ابھی اس ورژن میں شامل نہیں۔ یہ قانونی جائزے کا منتظر ہے۔'
+                      : 'This article is not in this version yet. It is waiting for legal review.',
+                ),
+              ],
             ],
           ),
         ),
@@ -273,21 +380,17 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
   }
 }
 
-/// The steps are in English until their Urdu text has been reviewed, so they
-/// read from left to right in both languages, as the consent text does.
-class _EnglishList extends StatelessWidget {
-  const _EnglishList(this.items);
+/// A list in the app's language, read in that language's direction.
+class _Bullets extends StatelessWidget {
+  const _Bullets(this.items);
   final List<String> items;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    child: Directionality(
-      textDirection: TextDirection.ltr,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [for (final item in items) Text('• $item')],
-      ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [for (final item in items) Text('• $item')],
     ),
   );
 }

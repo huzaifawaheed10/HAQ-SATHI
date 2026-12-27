@@ -537,23 +537,31 @@ Reviewer note: ____________________
 
 ## Part B: Emergency Guide
 
-The app shows these steps in English only. The Urdu will be written after this review.
+The app shows the English in English and the Urdu in Urdu. Both are unreviewed drafts. The English steps of "Immediate Steps" and "Keep a record" are unchanged; their Urdu and the "What to avoid" list were written on 27 December 2026.
 
 ### Immediate Steps (Stay Calm)
 
 1. Ask for the officer's name, rank and police station.
 
+   Urdu: افسر کا نام، عہدہ اور تھانہ پوچھیں۔
+
 Reviewer note: ____________________
 
 2. Ask what the specific charge or warrant is.
+
+   Urdu: پوچھیں کہ مخصوص الزام یا وارنٹ کیا ہے۔
 
 Reviewer note: ____________________
 
 3. Do not sign blank or unread papers (Art. 13).
 
+   Urdu: خالی یا بغیر پڑھے کاغذ پر دستخط نہ کریں (آرٹیکل 13)۔
+
 Reviewer note: ____________________
 
 4. Insist on calling a family member or lawyer.
+
+   Urdu: گھر کے کسی فرد یا وکیل کو فون کرنے پر اصرار کریں۔
 
 Reviewer note: ____________________
 
@@ -561,13 +569,51 @@ Reviewer note: ____________________
 
 1. The officer's name, rank and station
 
+   Urdu: افسر کا نام، عہدہ اور تھانہ
+
 Reviewer note: ____________________
 
 2. Time and place of the stop
 
+   Urdu: روکے جانے کا وقت اور جگہ
+
 Reviewer note: ____________________
 
 3. What was said and who saw it
+
+   Urdu: کیا کہا گیا اور کس کس نے دیکھا
+
+Reviewer note: ____________________
+
+### What to avoid
+
+1. Do not run, push or fight.
+
+   Urdu: بھاگیں نہیں، دھکا نہ دیں اور لڑیں نہیں۔
+
+Reviewer note: ____________________
+
+2. Do not sign blank or unread papers.
+
+   Urdu: خالی یا بغیر پڑھے کاغذ پر دستخط نہ کریں۔
+
+Reviewer note: ____________________
+
+3. Do not give false information.
+
+   Urdu: غلط معلومات نہ دیں۔
+
+Reviewer note: ____________________
+
+4. Do not offer money.
+
+   Urdu: پیسوں کی پیشکش نہ کریں۔
+
+Reviewer note: ____________________
+
+### Articles the guide opens
+
+Articles 9, 10, 13 and 14 (their text is in Part A).
 
 Reviewer note: ____________________
 

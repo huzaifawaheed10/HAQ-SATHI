@@ -34,7 +34,7 @@ Paths are under `lib/` unless they start with another folder.
 
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
-| 12 | Partly | An Emergency tab and a button on Ask Rights open a guide with steps and what to write down. **The steps are in English only and unreviewed; of the key articles 9, 10, 13 and 14 only 13 is named; there is no separate "what to avoid" list** | `features/emergency/presentation/emergency_guide_screen.dart` |
+| 12 | Done | The guide has the steps in English and in Urdu, "What to avoid", and Articles 9, 10, 13 and 14, each opening. All of it is an unreviewed draft | `lib/features/emergency/presentation/emergency_guide_screen.dart`, `lib/features/rights/presentation/article_sheet.dart` |
 | 13 | Changed by the owner | The SMS to the saved contact opens filled in, without a location link | `features/emergency/presentation/emergency_guide_screen.dart` |
 | 14 | Done | Two helplines with tap to call; sources in [review/helplines.md](review/helplines.md) | `features/emergency/presentation/emergency_guide_screen.dart` |
 
@@ -91,7 +91,7 @@ Paths are under `lib/` unless they start with another folder.
 
 ## Non-functional requirements not met
 
-- **Every screen in English and Urdu:** the emergency steps are English only.
+- **Every screen in English and Urdu:** met for the emergency steps since job 8; their Urdu is unreviewed.
 - **Core rights features offline:** they work offline. A release build holds reviewed articles only, and none is reviewed yet, so it says "No reviewed articles yet" (`lib/features/rights/data/bundled_rights_content_repository.dart`).
 - **Legal review:** no summary or emergency step is reviewed yet ([review/legal_review.md](review/legal_review.md)). The success measure of section 8 needs that.
 - **Usability test with 5 to 8 people:** not done.
