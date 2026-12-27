@@ -2131,3 +2131,9 @@ For the nine grouped requirement sections in the section-by-section chart, the c
 - `test/app/walk_through_test.dart` opens every screen of each account type in English and Urdu and requires a way out, and runs the changes that happen while the app is open.
 - One dead end found and fixed: a reinstated lawyer stayed on the account page.
 - Checked: `flutter analyze` clean; `flutter test -j 8` +1712 ~1, all passed. Not checked on a phone.
+
+## Job 10: debug APK and report (part 9, 28 December 2026)
+
+- Debug APK built from `e4be530`, kept at `build/logs/job10/app-e4be530.apk`, not installed.
+- SHA-256: `374520ec51f627eceb729b503b3af9df5d6035bb7a8e944254b4f976f919a9a0`.
+- Report: `build/logs/job_10.md`. Job 9 has not been received.
