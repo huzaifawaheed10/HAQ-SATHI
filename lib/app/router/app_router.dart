@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../connectivity/connectivity_status.dart';
+import '../../features/account/domain/account_status.dart';
 import '../../features/account/presentation/account_resolution_controller.dart';
 import '../../features/account/presentation/account_screen.dart';
 import '../../features/account/presentation/consent_screen.dart';
@@ -36,6 +37,11 @@ import 'route_access.dart';
 import 'office_location_lifecycle_gate.dart';
 import 'visited_screens.dart';
 
+bool _restricted(AccountStatus account) =>
+    !account.isActive ||
+    (account.role == AccountRole.lawyer &&
+        account.lawyerStatus != LawyerApplicationStatus.verified);
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final locationGate = ref.read(officeLocationLifecycleGateProvider);
   locationGate.onRelease = () => scheduleMicrotask(() {
@@ -46,8 +52,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   // The page a guest was asked to sign in for.
   String? wanted;
-  // The account is being checked again because the internet came back.
-  var reconnected = false;
+  // Something held the person on the account page: a suspension, a switched-off
+  // account or a check that failed.
+  var held = false;
   ref.listen(accountResolutionProvider, (_, _) => refresh.value++);
   final lifecycle = _AccountResumeObserver(() {
     if (!locationGate.pending) {
@@ -62,11 +69,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final resolution = ref.read(accountResolutionProvider);
       final auth = ref.read(authenticationControllerProvider);
       final path = state.uri.path;
-      // The page that said the account could not be checked gives way to the
-      // account's first screen.
       var target = entryRedirect(path, resolution, auth);
-      if (reconnected && resolution is AccountReady) {
-        reconnected = false;
+      // Once nothing holds them there, the account page gives way to the
+      // account's first screen.
+      if (resolution is AccountResolutionError ||
+          (resolution is AccountReady && _restricted(resolution.account))) {
+        held = true;
+      } else if (held && resolution is AccountReady) {
+        held = false;
         if (path == '/account') {
           target = entryRedirect('/', resolution, auth);
         }
@@ -222,7 +232,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(onlineStatusProvider, (_, next) {
     if (next.value == true &&
         ref.read(accountResolutionProvider) is AccountResolutionError) {
-      reconnected = true;
       ref.read(accountResolutionProvider.notifier).retry();
     }
   });

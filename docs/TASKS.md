@@ -2124,3 +2124,10 @@ For the nine grouped requirement sections in the section-by-section chart, the c
 - One Settings card (language, text size, dark mode, Sign out) on both profiles and behind "Settings" in the Admin Console. The loose Sign out buttons are gone.
 - Signing out also removes the emergency contact from the phone; reminders were removed already.
 - Checked: `flutter analyze` clean; `flutter test -j 8` +1683 ~1, all passed. Not checked on a phone.
+
+## Job 10: search and walk-through (parts 6 and 7, 28 December 2026)
+
+- The seven phrases that search missed now show the right article first. Only search words were added to the draft articles.
+- `test/app/walk_through_test.dart` opens every screen of each account type in English and Urdu and requires a way out, and runs the changes that happen while the app is open.
+- One dead end found and fixed: a reinstated lawyer stayed on the account page.
+- Checked: `flutter analyze` clean; `flutter test -j 8` +1712 ~1, all passed. Not checked on a phone.
