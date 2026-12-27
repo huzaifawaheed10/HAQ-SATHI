@@ -91,6 +91,8 @@ Future<RunningApp> pumpApp(
   WidgetTester tester, {
   AccountStatus account = eligibleCitizen,
   List<Override> overrides = const [],
+  bool signedIn = true,
+  Object? accountError,
 }) async {
   // Ends an app that this test started before.
   await tester.pumpWidget(const SizedBox());
@@ -98,7 +100,10 @@ Future<RunningApp> pumpApp(
   tester.view.physicalSize = const Size(1080, 3200);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  final session = FakeCitizenSession()..status = account;
+  final session = FakeCitizenSession()
+    ..status = account
+    ..statusError = accountError
+    ..signedIn = signedIn;
   addTearDown(session.events.close);
   final app = RunningApp._(tester, session);
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -128,8 +133,12 @@ Future<RunningApp> pumpApp(
       child: const HaqSathiApp(),
     ),
   );
-  for (var i = 0; i < 100; i++) {
-    if (app.container.read(accountResolutionProvider) is AccountReady) break;
+  for (var i = 0; signedIn && i < 100; i++) {
+    final account = app.container.read(accountResolutionProvider);
+    if (account is AccountReady ||
+        (accountError != null && account is AccountResolutionError)) {
+      break;
+    }
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 10)),
     );

@@ -9,6 +9,7 @@ import '../../../app/router/signed_in_user.dart';
 import '../../../app/router/visited_screens.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/public_help_links.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
@@ -184,6 +185,10 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
             ),
             _AdminTab.content => _ContentTab(ur: ur),
           },
+          if (_tab == _AdminTab.overview) ...[
+            const SizedBox(height: 16),
+            const PublicHelpLinks(),
+          ],
         ],
       ),
     );

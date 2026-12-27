@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/public_help_links.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/authentication_repository.dart';
 import '../domain/oauth_attempt.dart';
@@ -78,24 +79,6 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
                 : text.openingProvider,
           ),
         ] else ...[
-          if (offline) ...[
-            Text(
-              text.authNetworkFailure,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (auth is AuthenticationRecoverableFailure) ...[
-            Text(
-              authenticationFailureMessage(auth.failure, text),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: controller.retryRestoration,
-              child: Text(text.retry),
-            ),
-          ],
           if (!signingIn) ...[
             Text(text.chooseRegistration),
             const SizedBox(height: 8),
@@ -172,6 +155,24 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
             ],
           ],
           const SizedBox(height: 16),
+          if (offline) ...[
+            Text(
+              text.authNetworkFailure,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (auth is AuthenticationRecoverableFailure) ...[
+            Text(
+              authenticationFailureMessage(auth.failure, text),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: controller.retryRestoration,
+              child: Text(text.retry),
+            ),
+          ],
           OutlinedButton.icon(
             onPressed: !signingIn && selected == null
                 ? null
@@ -195,6 +196,8 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
             child: Text(signingIn ? text.newHere : text.alreadyRegistered),
           ),
         ],
+        const SizedBox(height: 24),
+        const PublicHelpLinks(),
         const SizedBox(height: 24),
         const _WhyHaqSathi(),
       ],

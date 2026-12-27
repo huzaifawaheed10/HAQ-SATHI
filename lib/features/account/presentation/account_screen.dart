@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/public_help_links.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../../app/router/route_access.dart';
@@ -21,7 +23,9 @@ class AccountScreen extends ConsumerWidget {
     if (state is AccountLoading) {
       message = text.checkingAccount;
     } else if (state is AccountResolutionError) {
-      message = text.accountError;
+      message = ref.watch(onlineStatusProvider).value == false
+          ? text.offlineNotice
+          : text.accountError;
     } else if (state is AccountReady && !state.account.isActive) {
       message = text.accountInactive;
     } else if (state is AccountReady &&
@@ -47,6 +51,8 @@ class AccountScreen extends ConsumerWidget {
         EntryCard(
           child: Text(message, style: Theme.of(context).textTheme.titleMedium),
         ),
+        const SizedBox(height: 16),
+        const PublicHelpLinks(),
         const SizedBox(height: 16),
         if (adminReviewOwner(state, auth) != null) ...[
           FilledButton(

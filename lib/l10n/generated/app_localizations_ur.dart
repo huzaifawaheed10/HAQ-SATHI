@@ -470,7 +470,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get authUnexpectedFailure => 'عمل جاری نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
 
   @override
-  String get getStarted => 'شروع کریں';
+  String get getStarted => 'سائن ان کریں یا اکاؤنٹ بنائیں';
 
   @override
   String get signInTitle => 'حق ساتھی میں خوش آمدید';
@@ -569,4 +569,14 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get newHere => 'نئے ہیں؟ اکاؤنٹ بنائیں';
+
+  @override
+  String get askRights => 'حقوق جانیں';
+
+  @override
+  String get emergencyGuide => 'ایمرجنسی گائیڈ';
+
+  @override
+  String get offlineNotice =>
+      'آپ آف لائن ہیں۔ حقوق اور ایمرجنسی گائیڈ انٹرنیٹ کے بغیر کام کرتے ہیں۔';
 }

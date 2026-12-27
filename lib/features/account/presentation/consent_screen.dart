@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/public_help_links.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../domain/account_status.dart';
@@ -56,6 +57,8 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
             onPressed: () => setState(() => _declined = false),
             child: Text(text.consentReview),
           ),
+          const SizedBox(height: 16),
+          const PublicHelpLinks(),
         ] else ...[
           Text(text.consentEnglishNotice),
           const SizedBox(height: 16),

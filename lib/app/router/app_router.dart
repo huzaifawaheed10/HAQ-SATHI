@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../connectivity/connectivity_status.dart';
 import '../../features/account/presentation/account_resolution_controller.dart';
 import '../../features/account/presentation/account_screen.dart';
 import '../../features/account/presentation/consent_screen.dart';
@@ -30,6 +31,7 @@ import '../../features/earnings/presentation/earnings_screen.dart';
 import '../../features/cases/presentation/new_case_screen.dart';
 import '../../features/notices/presentation/notices_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../widgets/public_help_links.dart';
 import 'route_access.dart';
 import 'office_location_lifecycle_gate.dart';
 import 'visited_screens.dart';
@@ -42,8 +44,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     }
   });
   final refresh = ValueNotifier<int>(0);
+  // The page a guest was asked to sign in for.
+  String? wanted;
+  // The account is being checked again because the internet came back.
+  var reconnected = false;
   ref.listen(accountResolutionProvider, (_, _) => refresh.value++);
-  ref.listen(authenticationControllerProvider, (_, _) => refresh.value++);
   final lifecycle = _AccountResumeObserver(() {
     if (!locationGate.pending) {
       // Recheck the account on return without leaving the screen in use.
@@ -54,11 +59,38 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     refreshListenable: refresh,
     redirect: (context, state) {
-      return entryRedirect(
-        state.uri.path,
-        ref.read(accountResolutionProvider),
-        ref.read(authenticationControllerProvider),
-      );
+      final resolution = ref.read(accountResolutionProvider);
+      final auth = ref.read(authenticationControllerProvider);
+      final path = state.uri.path;
+      // The page that said the account could not be checked gives way to the
+      // account's first screen.
+      var target = entryRedirect(path, resolution, auth);
+      if (reconnected && resolution is AccountReady) {
+        reconnected = false;
+        if (path == '/account') {
+          target = entryRedirect('/', resolution, auth);
+        }
+      }
+      if (resolution is AccountSignedOut &&
+          target == '/auth' &&
+          (path == citizenHistoryPath ||
+              path.startsWith(lawyerDirectoryPath))) {
+        wanted = state.uri.toString();
+      }
+      // After sign-in, the first screen gives way to the page that was wanted.
+      final landing = target ?? path;
+      if (wanted != null &&
+          resolution is AccountReady &&
+          citizenProfileOwner(resolution, auth) != null &&
+          (landing == lawyerDirectoryPath ||
+              landing == lawyerApplicationStatusPath)) {
+        final page = wanted!;
+        wanted = null;
+        if (entryRedirect(Uri.parse(page).path, resolution, auth) == null) {
+          return page;
+        }
+      }
+      return target;
     },
     routes: [
       GoRoute(
@@ -181,6 +213,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 
+  // An account that could not be checked is checked again once the phone has a
+  // connection. The page that said so then gives way.
+  ref.listen(onlineStatusProvider, (_, next) {
+    if (next.value == true &&
+        ref.read(accountResolutionProvider) is AccountResolutionError) {
+      reconnected = true;
+      ref.read(accountResolutionProvider.notifier).retry();
+    }
+  });
+
   // Screens opened over another one do not change this location.
   void rememberScreen() {
     final location = router.routerDelegate.currentConfiguration.uri;
@@ -264,6 +306,11 @@ class AppStartScreen extends ConsumerWidget {
                 onPressed: () => context.go('/auth'),
                 child: Text(AppLocalizations.of(context).getStarted),
               ),
+            const SizedBox(height: 16),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
+              child: PublicHelpLinks(),
+            ),
           ],
         ),
       ),

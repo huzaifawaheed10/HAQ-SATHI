@@ -8,21 +8,58 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../core/platform/external_app.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/presentation/authentication_controller.dart';
+import '../../auth/presentation/authentication_state.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../profile/data/supabase_citizen_profile_repository.dart';
+import '../../profile/domain/citizen_profile.dart';
 import '../../rights/data/bundled_rights_content_repository.dart';
 import '../../rights/domain/rights_article.dart';
 import '../../rights/presentation/article_sheet.dart';
+import '../data/emergency_contact_store.dart';
 
 /// The saved emergency contact from the citizen profile, or null when unset.
 final emergencyContactProvider = FutureProvider.autoDispose<String?>((
   ref,
 ) async {
   final owner = ref.watch(signedInUserProvider);
-  if (owner == null) return null;
-  final profile = await ref.read(citizenProfileRepositoryProvider).load(owner);
-  final phone = profile.emergencyPhone?.trim();
-  return phone == null || phone.isEmpty ? null : phone;
+  // Only whether it failed, so that a renewed session loads nothing again.
+  final failed = ref.watch(
+    authenticationControllerProvider.select(
+      (auth) => auth is AuthenticationRecoverableFailure,
+    ),
+  );
+  final store = ref.read(emergencyContactStoreProvider);
+  Future<({String owner, String phone})?> kept() async {
+    try {
+      return await store.read();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  if (owner == null) {
+    // A session that could not be renewed for want of internet is still this
+    // person's phone. A guest has no contact.
+    return failed ? (await kept())?.phone : null;
+  }
+  final saved = await kept();
+  final mine = saved?.owner == owner ? saved!.phone : null;
+  try {
+    final profile = await ref
+        .read(citizenProfileRepositoryProvider)
+        .load(owner);
+    final phone = profile.emergencyPhone?.trim() ?? '';
+    try {
+      await (phone.isEmpty ? store.clear() : store.write(owner, phone));
+    } catch (_) {
+      // The contact still shows; only the copy on the phone is missing.
+    }
+    return phone.isEmpty ? null : phone;
+  } catch (_) {
+    if (mine != null) return mine;
+    rethrow;
+  }
 }, retry: (_, _) => null);
 
 const _immediateSteps = <String>[
@@ -91,6 +128,15 @@ class EmergencyGuideScreen extends ConsumerStatefulWidget {
 class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
   String? _smsError;
   String? _callError;
+
+  /// A guest's number for one message. It is not saved anywhere.
+  final _number = TextEditingController();
+
+  @override
+  void dispose() {
+    _number.dispose();
+    super.dispose();
+  }
 
   /// Whether the last article asked for is not in this build.
   bool _noArticle = false;
@@ -161,6 +207,9 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
     final ur = isUrduContext(context);
     final theme = Theme.of(context);
     final contact = ref.watch(emergencyContactProvider);
+    final guest = ref.watch(
+      authenticationControllerProvider,
+    ) is AuthenticationUnauthenticated;
 
     return EntryPage(
       title: ur ? 'ایمرجنسی گائیڈ' : 'Emergency Guide',
@@ -261,50 +310,77 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              contact.when(
-                loading: () => const LinearProgressIndicator(),
-                error: (_, _) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      ur ? 'ایمرجنسی رابطہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔' : 'Your emergency contact could not be loaded. Try again.',
-                    ),
-                    const SizedBox(height: 8),
-                    // Loads the saved contact again, as the message asks.
-                    OutlinedButton(
-                      onPressed: () => ref.invalidate(emergencyContactProvider),
-                      child: Text(AppLocalizations.of(context).retry),
-                    ),
-                  ],
+              if (guest) ...[
+                TextField(
+                  enableIMEPersonalizedLearning: false,
+                  controller: _number,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText: ur
+                        ? 'گھر والے کا فون نمبر'
+                        : "A family member's number",
+                  ),
+                  onChanged: (_) => setState(() {}),
                 ),
-                data: (phone) => phone == null
-                    ? Text(
+                const SizedBox(height: 8),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: HaqPalette.urgentRed,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed:
+                      _number.text.trim().isEmpty ||
+                          !CitizenProfile.validPhone(_number.text)
+                      ? null
+                      : () => _sendFamilyAlert(_number.text.trim()),
+                  child: Text(ur ? 'SMS کھولیں' : 'Open Pre-Filled SMS'),
+                ),
+              ] else
+                contact.when(
+                  loading: () => const LinearProgressIndicator(),
+                  error: (_, _) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
                         ur
-                            ? 'پہلے پروفائل میں ایمرجنسی رابطہ شامل کریں۔'
-                            : 'Add an emergency contact in your profile first.',
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            ur
-                                ? 'ایمرجنسی رابطہ: ${isolated(phone)}'
-                                : 'Emergency contact: $phone',
-                          ),
-                          const SizedBox(height: 8),
-                          FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: HaqPalette.urgentRed,
-                              foregroundColor: Colors.white,
-                            ),
-                            onPressed: () => _sendFamilyAlert(phone),
-                            child: Text(
-                              ur ? 'SMS کھولیں' : 'Open Pre-Filled SMS',
-                            ),
-                          ),
-                        ],
+                            ? 'ایمرجنسی رابطہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔'
+                            : 'Your emergency contact could not be loaded. Try again.',
                       ),
-              ),
+                      const SizedBox(height: 8),
+                      // Loads the saved contact again, as the message asks.
+                      OutlinedButton(
+                        onPressed: () =>
+                            ref.invalidate(emergencyContactProvider),
+                        child: Text(AppLocalizations.of(context).retry),
+                      ),
+                    ],
+                  ),
+                  data: (phone) => phone == null
+                      ? Text(
+                          ur ? 'پہلے پروفائل میں ایمرجنسی رابطہ شامل کریں۔' : 'Add an emergency contact in your profile first.',
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              ur
+                                  ? 'ایمرجنسی رابطہ: ${isolated(phone)}'
+                                  : 'Emergency contact: $phone',
+                            ),
+                            const SizedBox(height: 8),
+                            FilledButton(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: HaqPalette.urgentRed,
+                                foregroundColor: Colors.white,
+                              ),
+                              onPressed: () => _sendFamilyAlert(phone),
+                              child: Text(
+                                ur ? 'SMS کھولیں' : 'Open Pre-Filled SMS',
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
               if (_smsError != null) ...[
                 const SizedBox(height: 6),
                 Text(

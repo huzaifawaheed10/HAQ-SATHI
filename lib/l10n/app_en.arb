@@ -140,7 +140,7 @@
   "authSessionExpired": "Your session has expired. Please sign in again.",
   "authProviderUnavailable": "The sign-in provider could not be opened. Please try again.",
   "authUnexpectedFailure": "Unable to continue. Please try again.",
-  "getStarted": "Get started",
+  "getStarted": "Sign in or create account",
   "signInTitle": "Welcome to HaqSathi",
   "signInDescription": "Continue with Google. A new account is a citizen account until a lawyer application is approved.",
   "chooseRegistration": "Choose how you want to join",
@@ -169,5 +169,8 @@
   "consentFailure": "We could not save your answer. Please try again.",
   "consentSaving": "Saving your answer…",
   "alreadyRegistered": "Already registered? Sign in",
-  "newHere": "New here? Create account"
+  "newHere": "New here? Create account",
+  "askRights": "Ask Rights",
+  "emergencyGuide": "Emergency Guide",
+  "offlineNotice": "You are offline. Ask Rights and the Emergency Guide work without internet."
 }
