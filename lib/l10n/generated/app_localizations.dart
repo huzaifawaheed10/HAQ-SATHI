@@ -908,7 +908,7 @@ abstract class AppLocalizations {
   /// No description provided for @getStarted.
   ///
   /// In en, this message translates to:
-  /// **'Get started'**
+  /// **'Sign in or create account'**
   String get getStarted;
 
   /// No description provided for @signInTitle.
@@ -1084,6 +1084,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New here? Create account'**
   String get newHere;
+
+  /// No description provided for @askRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Rights'**
+  String get askRights;
+
+  /// No description provided for @emergencyGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Guide'**
+  String get emergencyGuide;
+
+  /// No description provided for @offlineNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Ask Rights and the Emergency Guide work without internet.'**
+  String get offlineNotice;
 }
 
 class _AppLocalizationsDelegate

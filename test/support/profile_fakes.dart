@@ -46,11 +46,14 @@ class FakeCitizenSession
   Object? restoreError;
   Duration restoreDelay = Duration.zero;
 
+  /// False for a phone that nobody is signed in on.
+  bool signedIn = true;
+
   @override
-  Future<AuthenticationIdentity> restoreSession() async {
+  Future<AuthenticationIdentity?> restoreSession() async {
     if (restoreDelay > Duration.zero) await Future<void>.delayed(restoreDelay);
     if (restoreError case final error?) throw error;
-    return const AuthenticationIdentity('first');
+    return signedIn ? const AuthenticationIdentity('first') : null;
   }
 
   /// The SDK renewed the token of the signed-in user, as it does each hour.

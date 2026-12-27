@@ -482,7 +482,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authUnexpectedFailure => 'Unable to continue. Please try again.';
 
   @override
-  String get getStarted => 'Get started';
+  String get getStarted => 'Sign in or create account';
 
   @override
   String get signInTitle => 'Welcome to HaqSathi';
@@ -580,4 +580,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newHere => 'New here? Create account';
+
+  @override
+  String get askRights => 'Ask Rights';
+
+  @override
+  String get emergencyGuide => 'Emergency Guide';
+
+  @override
+  String get offlineNotice =>
+      'You are offline. Ask Rights and the Emergency Guide work without internet.';
 }

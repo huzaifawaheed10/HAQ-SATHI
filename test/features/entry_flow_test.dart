@@ -161,7 +161,7 @@ void main() {
     'account creation notice is visible in both entry modes and languages',
     (tester) async {
       await start(tester);
-      await tester.tap(find.text('Get started'));
+      await tester.tap(find.text('Sign in or create account'));
       await tester.pumpAndSettle();
       const englishNotice = 'A new account is a citizen account';
       const urduNotice = 'نیا اکاؤنٹ شہری اکاؤنٹ ہوتا ہے';
@@ -175,8 +175,12 @@ void main() {
   );
 
   Future<void> openSignUp(WidgetTester tester) async {
+    // Tall, so that the whole page is built.
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await start(tester);
-    await tester.tap(find.text('Get started'));
+    await tester.tap(find.text('Sign in or create account'));
     await tester.pumpAndSettle();
   }
 
@@ -364,7 +368,7 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    await tester.tap(find.text('Get started'));
+    await tester.tap(find.text('Sign in or create account'));
     await tester.pumpAndSettle();
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
@@ -418,7 +422,7 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    await tester.tap(find.text('Get started'));
+    await tester.tap(find.text('Sign in or create account'));
     await tester.pumpAndSettle();
     accounts.request = Completer<AccountStatus>();
     await signInEvent(tester);
@@ -455,7 +459,7 @@ void main() {
   ) async {
     accounts.current = account();
     await start(tester);
-    await tester.tap(find.text('Get started'));
+    await tester.tap(find.text('Sign in or create account'));
     await tester.pumpAndSettle();
     await signInEvent(tester);
     await tester.pumpAndSettle();
@@ -639,7 +643,7 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
     await start(tester);
-    await tester.tap(find.text('Get started'));
+    await tester.tap(find.text('Sign in or create account'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('اردو'));
     await tester.pumpAndSettle();

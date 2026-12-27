@@ -10,6 +10,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/public_help_links.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../app/widgets/leave_scope.dart';
@@ -64,6 +65,8 @@ class LawyerProfileScreen extends ConsumerWidget {
         ],
         if (state is LawyerProfileReady && owner != null)
           _LawyerProfileForm(key: ValueKey(owner), ready: state),
+        const SizedBox(height: 16),
+        const PublicHelpLinks(),
       ],
     );
   }

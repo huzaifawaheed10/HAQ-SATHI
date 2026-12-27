@@ -23,7 +23,10 @@ void showArticleSheet(
   final draft = ref.read(rightsAreDraftsProvider);
   final router = GoRouter.maybeOf(context);
   final chosen = ref.read(requestArticleProvider.notifier);
-  unawaited(_count(ref, article.no));
+  // A guest is not counted.
+  if (ref.read(signedInUserProvider) != null) {
+    unawaited(_count(ref, article.no));
+  }
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

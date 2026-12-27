@@ -33,10 +33,7 @@ bool featureRouteAllowed(
   AccountResolutionState resolution,
   AuthenticationState auth,
 ) {
-  if (path == citizenRightsPath ||
-      path == citizenEmergencyPath ||
-      path == citizenRequestSentPath ||
-      path == citizenNoticesPath) {
+  if (path == citizenRequestSentPath || path == citizenNoticesPath) {
     return citizenProfileOwner(resolution, auth) != null;
   }
   if (path == lawyerEarningsPath ||
@@ -124,6 +121,8 @@ String? entryRedirect(
   AccountResolutionState resolution,
   AuthenticationState auth,
 ) {
+  // Both need no account, no consent and no internet.
+  if (path == citizenRightsPath || path == citizenEmergencyPath) return null;
   final isPortfolio =
       path.startsWith('$lawyerDirectoryPath/') &&
       path.split('/').length == 4 &&
