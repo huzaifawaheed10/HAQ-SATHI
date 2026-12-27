@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,12 +8,11 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../discovery/presentation/discovery_style.dart';
-import '../data/article_opening_repository.dart';
 import '../data/bundled_rights_content_repository.dart';
 import '../domain/rights_article.dart';
 import '../domain/rights_search.dart';
+import 'article_sheet.dart';
 import 'exact_text.dart';
-import 'listen_button.dart';
 
 final rightsArticlesProvider = FutureProvider.autoDispose<List<RightsArticle>>(
   (ref) => ref.watch(rightsContentRepositoryProvider).articles(),
@@ -36,27 +33,6 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
   final _search = TextEditingController();
   String _query = '';
   String? _articleChip;
-
-  void _open(RightsArticle article) {
-    unawaited(_count(article));
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _ArticleSheet(
-        article: article,
-        ur: isUrduContext(context),
-        draft: ref.read(rightsAreDraftsProvider),
-      ),
-    );
-  }
-
-  /// Reading works without a connection, so a count that fails is left out
-  /// without a word.
-  Future<void> _count(RightsArticle article) async {
-    try {
-      await ref.read(articleOpeningRepositoryProvider).count(article.no);
-    } catch (_) {}
-  }
 
   @override
   void dispose() {
@@ -138,7 +114,7 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
               _ArticleTile(
                 article: article,
                 ur: ur,
-                onOpen: () => _open(article),
+                onOpen: () => showArticleSheet(context, ref, article),
               ),
               const SizedBox(height: 10),
             ],
@@ -368,83 +344,6 @@ class _ArticleTile extends StatelessWidget {
           ),
           ExactText(article: article, ur: ur),
         ],
-      ),
-    );
-  }
-}
-
-class _ArticleSheet extends StatelessWidget {
-  const _ArticleSheet({
-    required this.article,
-    required this.ur,
-    required this.draft,
-  });
-  final RightsArticle article;
-  final bool ur;
-  final bool draft;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (draft) ...[
-                const HaqDraftBanner(),
-                const SizedBox(height: 12),
-              ],
-              Text(
-                'Art. ${article.no} · ${article.title}',
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              ListenButton(article: article, ur: ur),
-              const SizedBox(height: 12),
-              // Each language in its own direction, as in the design.
-              Text(
-                article.simpleEn,
-                style: theme.textTheme.bodyLarge,
-                textDirection: TextDirection.ltr,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                article.simpleUr,
-                style: theme.textTheme.bodyLarge,
-                textDirection: TextDirection.rtl,
-              ),
-              const SizedBox(height: 8),
-              ExactText(article: article, ur: ur),
-              const SizedBox(height: 16),
-              Text(
-                ur ? 'اہم الفاظ' : 'Keywords',
-                style: theme.textTheme.labelLarge,
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final keyword
-                      in (ur && article.keywordsUr.isNotEmpty
-                              ? article.keywordsUr
-                              : article.keywords)
-                          .take(12))
-                    Chip(label: Text(keyword)),
-                ],
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(ur ? 'بند کریں' : 'Close'),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

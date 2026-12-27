@@ -7,16 +7,46 @@ import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/features/emergency/presentation/emergency_guide_screen.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
+import 'package:haqsathi/features/rights/data/article_opening_repository.dart';
+import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
+import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
+class _Rights implements RightsContentRepository {
+  List<RightsArticle> items = const [
+    RightsArticle(
+      no: '10',
+      title: 'Synthetic arrest title',
+      category: 'police',
+      keywords: ['arrest'],
+      simpleEn: 'Synthetic summary of an arrest.',
+      simpleUr: 'گرفتاری کا مصنوعی خلاصہ۔',
+    ),
+  ];
+
+  @override
+  Future<List<RightsArticle>> articles() async => items;
+}
+
+class _Openings implements ArticleOpeningRepository {
+  final counted = <String>[];
+
+  @override
+  Future<void> count(String articleNo) async => counted.add(articleNo);
+}
+
 void main() {
   late FakeCitizenSession auth;
   late FakeProfiles profiles;
+  late _Rights rights;
+  late _Openings openings;
 
   setUp(() {
+    rights = _Rights();
+    openings = _Openings();
     auth = FakeCitizenSession();
     profiles = FakeProfiles();
   });
@@ -34,6 +64,8 @@ void main() {
       ...signedInOverrides(auth),
       citizenProfileRepositoryProvider.overrideWithValue(profiles),
       if (open != null) externalAppProvider.overrideWithValue(open),
+      rightsContentRepositoryProvider.overrideWithValue(rights),
+      articleOpeningRepositoryProvider.overrideWithValue(openings),
     ],
   );
 
@@ -103,10 +135,7 @@ void main() {
     await start(tester);
 
     expect(find.text('Draft, not yet legally reviewed'), findsOneWidget);
-    expect(
-      find.text('Urdu steps will be available after legal review.'),
-      findsOneWidget,
-    );
+    expect(find.text('These steps and their Urdu are drafts.'), findsOneWidget);
     expect(find.text('Immediate Steps (Stay Calm)'), findsOneWidget);
     expect(
       find.text("• Ask for the officer's name, rank and police station."),
@@ -218,5 +247,63 @@ void main() {
     expect(find.text('Location link not included.'), findsOneWidget);
     expect(find.text('Not connected yet'), findsNothing);
     expect(find.text('Police emergency: 15'), findsOneWidget);
+  });
+
+  testWidgets('in Urdu the steps and the record are in Urdu', (tester) async {
+    await start(tester, locale: const Locale('ur'));
+
+    expect(find.text('• افسر کا نام، عہدہ اور تھانہ پوچھیں۔'), findsOneWidget);
+    expect(find.text('• کیا کہا گیا اور کس کس نے دیکھا'), findsOneWidget);
+    expect(find.textContaining("Ask for the officer's name"), findsNothing);
+    expect(
+      find.text('یہ اقدامات اور ان کا اردو ترجمہ مسودہ ہیں۔'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('lists what to avoid', (tester) async {
+    await start(tester);
+
+    expect(find.text('What to avoid'), findsOneWidget);
+    for (final line in [
+      '• Do not run, push or fight.',
+      '• Do not sign blank or unread papers.',
+      '• Do not give false information.',
+      '• Do not offer money.',
+    ]) {
+      expect(find.text(line), findsOneWidget);
+    }
+  });
+
+  testWidgets('lists what to avoid in Urdu', (tester) async {
+    await start(tester, locale: const Locale('ur'));
+
+    expect(find.text('ان کاموں سے بچیں'), findsOneWidget);
+    expect(find.text('• پیسوں کی پیشکش نہ کریں۔'), findsOneWidget);
+  });
+
+  testWidgets('names Articles 9, 10, 13 and 14 and opens one', (tester) async {
+    await start(tester);
+
+    for (final no in ['9', '10', '13', '14']) {
+      expect(find.textContaining('Article $no:'), findsOneWidget);
+    }
+    await tapText(tester, 'Article 10: Arrest and detention');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Art. 10 · Synthetic arrest title'), findsOneWidget);
+    expect(openings.counted, ['10']);
+  });
+
+  testWidgets('says so when an article is not in this version', (tester) async {
+    rights.items = const [];
+    await start(tester);
+    await tapText(tester, 'Article 9: Security of person');
+
+    expect(
+      find.textContaining('This article is not in this version yet'),
+      findsOneWidget,
+    );
+    expect(openings.counted, isEmpty);
   });
 }
