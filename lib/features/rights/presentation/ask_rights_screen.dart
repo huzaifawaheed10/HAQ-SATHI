@@ -11,7 +11,7 @@ import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../data/article_opening_repository.dart';
-import '../data/draft_rights_content_repository.dart';
+import '../data/bundled_rights_content_repository.dart';
 import '../domain/rights_article.dart';
 import '../domain/rights_search.dart';
 import 'exact_text.dart';
@@ -42,8 +42,11 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) =>
-          _ArticleSheet(article: article, ur: isUrduContext(context)),
+      builder: (_) => _ArticleSheet(
+        article: article,
+        ur: isUrduContext(context),
+        draft: ref.read(rightsAreDraftsProvider),
+      ),
     );
   }
 
@@ -66,6 +69,7 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
     final ur = isUrduContext(context);
     final theme = Theme.of(context);
     final articles = ref.watch(rightsArticlesProvider);
+    final drafts = ref.watch(rightsAreDraftsProvider);
     final online = switch (ref.watch(onlineStatusProvider)) {
       AsyncData(:final value) => value,
       _ => true,
@@ -88,6 +92,17 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
         ],
       ),
       data: (items) {
+        if (items.isEmpty && !drafts) {
+          return HaqEmptyState(
+            icon: Icons.menu_book_outlined,
+            title: ur
+                ? 'ابھی کوئی جائزہ شدہ آرٹیکل نہیں'
+                : 'No reviewed articles yet',
+            body: ur
+                ? 'آرٹیکل قانونی جائزے کے منتظر ہیں، اس لیے اس ورژن میں شامل نہیں۔'
+                : 'The articles are waiting for legal review, so this version does not have them.',
+          );
+        }
         if (items.isEmpty) {
           return HaqEmptyState(
             icon: Icons.menu_book_outlined,
@@ -167,8 +182,7 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
           ),
           const SizedBox(height: 12),
         ],
-        const HaqDraftBanner(),
-        const SizedBox(height: 12),
+        if (drafts) ...[const HaqDraftBanner(), const SizedBox(height: 12)],
         EntryCard(
           child: Row(
             children: [
@@ -252,9 +266,13 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
         results,
         const SizedBox(height: 12),
         Text(
-          ur
-              ? 'خلاصے قانونی جائزے سے پہلے کے مسودے ہیں۔ انہیں قانونی مشورہ نہ سمجھیں۔'
-              : 'These summaries are drafts, not legal advice.',
+          drafts
+              ? (ur
+                    ? 'خلاصے قانونی جائزے سے پہلے کے مسودے ہیں۔ انہیں قانونی مشورہ نہ سمجھیں۔'
+                    : 'These summaries are drafts, not legal advice.')
+              : (ur
+                    ? 'خلاصے عام معلومات ہیں، قانونی مشورہ نہیں۔'
+                    : 'Summaries are general information, not legal advice.'),
           style: theme.textTheme.bodySmall,
         ),
       ],
@@ -356,9 +374,14 @@ class _ArticleTile extends StatelessWidget {
 }
 
 class _ArticleSheet extends StatelessWidget {
-  const _ArticleSheet({required this.article, required this.ur});
+  const _ArticleSheet({
+    required this.article,
+    required this.ur,
+    required this.draft,
+  });
   final RightsArticle article;
   final bool ur;
+  final bool draft;
 
   @override
   Widget build(BuildContext context) {
@@ -371,8 +394,10 @@ class _ArticleSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const HaqDraftBanner(),
-              const SizedBox(height: 12),
+              if (draft) ...[
+                const HaqDraftBanner(),
+                const SizedBox(height: 12),
+              ],
               Text(
                 'Art. ${article.no} · ${article.title}',
                 style: theme.textTheme.titleLarge,

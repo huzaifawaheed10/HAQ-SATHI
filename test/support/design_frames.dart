@@ -70,7 +70,7 @@ import 'package:haqsathi/features/profile/presentation/citizen_history_screen.da
 import 'package:haqsathi/features/profile/presentation/citizen_profile_screen.dart';
 import 'package:haqsathi/features/rights/data/phone_read_aloud.dart';
 import 'package:haqsathi/features/rights/domain/read_aloud.dart';
-import 'package:haqsathi/features/rights/data/draft_rights_content_repository.dart';
+import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 import 'package:material_ui/material_ui.dart';

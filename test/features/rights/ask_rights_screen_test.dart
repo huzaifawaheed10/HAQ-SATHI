@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/features/rights/data/article_opening_repository.dart';
-import 'package:haqsathi/features/rights/data/draft_rights_content_repository.dart';
+import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/data/phone_read_aloud.dart';
 import 'package:haqsathi/features/rights/domain/read_aloud.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/content_files.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -93,7 +94,11 @@ void main() {
   });
   tearDown(() => auth.events.close());
 
-  Future<void> start(WidgetTester tester, {bool urdu = false}) => pumpFeature(
+  Future<void> start(
+    WidgetTester tester, {
+    bool urdu = false,
+    bool drafts = true,
+  }) => pumpFeature(
     tester,
     screen: const AskRightsScreen(),
     locale: Locale(urdu ? 'ur' : 'en'),
@@ -103,6 +108,7 @@ void main() {
       articleOpeningRepositoryProvider.overrideWithValue(openings),
       onlineStatusProvider.overrideWith((ref) => Stream.value(true)),
       readAloudProvider.overrideWithValue(reader),
+      rightsAreDraftsProvider.overrideWithValue(drafts),
     ],
   );
 
@@ -218,17 +224,48 @@ void main() {
     expect(find.text('Keywords'), findsOneWidget);
   });
 
-  test(
-    'the bundled draft asset parses into articles in debug builds',
-    () async {
-      // flutter test runs with kDebugMode true, so the real asset is loaded.
-      final articles = await const DraftRightsContentRepository().articles();
+  test('the draft file parses into articles in debug builds', () async {
+    // flutter test runs with kDebugMode true, so the real asset is loaded.
+    final articles = await BundledRightsContentRepository(
+      bundle: ContentFiles(),
+    ).articles();
 
-      expect(articles, isNotEmpty);
-      expect(articles.map((a) => a.no), contains('10'));
-      expect(articles.every((a) => a.simpleUr.isNotEmpty), isTrue);
-    },
-  );
+    expect(articles, isNotEmpty);
+    expect(articles.map((a) => a.no), contains('10'));
+    expect(articles.every((a) => a.simpleUr.isNotEmpty), isTrue);
+  });
+
+  group('a release build', () {
+    testWidgets('says clearly that no article is reviewed yet', (tester) async {
+      repo.items = const [];
+      await start(tester, drafts: false);
+
+      expect(find.text('No reviewed articles yet'), findsOneWidget);
+      expect(find.textContaining('waiting for legal review'), findsOneWidget);
+      expect(find.text('Draft, not yet legally reviewed'), findsNothing);
+      expect(find.textContaining('summaries are drafts'), findsNothing);
+      // What does not depend on the articles stays.
+      expect(find.text('Open the emergency guide →'), findsOneWidget);
+    });
+
+    testWidgets('says it in Urdu', (tester) async {
+      repo.items = const [];
+      await start(tester, drafts: false, urdu: true);
+
+      expect(find.text('ابھی کوئی جائزہ شدہ آرٹیکل نہیں'), findsOneWidget);
+    });
+
+    testWidgets('shows a reviewed article without the draft mark', (
+      tester,
+    ) async {
+      await start(tester, drafts: false);
+      await tester.tap(find.text(_arrest.title));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Draft, not yet legally reviewed'), findsNothing);
+      expect(find.textContaining('not legal advice'), findsOneWidget);
+    });
+  });
 
   group('Listen', () {
     Future<void> openArticle(WidgetTester tester, {bool urdu = false}) async {

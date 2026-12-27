@@ -79,10 +79,11 @@ flutter:
       fonts:
         - asset: assets/fonts/NotoNastaliqUrdu.ttf
 
-  # DRAFT ONLY: unreviewed constitutional summaries for development. Must be
-  # removed or replaced by approved content before any production release.
+  # Reviewed articles only: a release build shows these. The unreviewed drafts
+  # are not listed here. They sit in android/app/src/debug/assets, which Android
+  # adds to debug builds only.
   assets:
-    - assets/content/articles_draft_UNREVIEWED.json
+    - assets/content/articles_reviewed.json
 
   # To add other assets to your application, add an assets section, like this:
   # assets:

@@ -10,6 +10,7 @@ final class RightsArticle {
     required this.simpleUr,
     this.official = '',
     this.pdfPage,
+    this.reviewedBy,
     this.keywordsUr = const [],
     this.keywordsRoman = const [],
   });
@@ -33,6 +34,9 @@ final class RightsArticle {
 
   /// Its first page in that PDF.
   final int? pdfPage;
+
+  /// Who approved it as a legal reviewer. Null while it is a draft.
+  final String? reviewedBy;
 
   factory RightsArticle.fromJson(Map<String, Object?> json) {
     String text(String key) {
@@ -63,6 +67,10 @@ final class RightsArticle {
       simpleUr: text('simpleUr'),
       official: (json['official'] as String? ?? '').trim(),
       pdfPage: json['pdfPage'] as int?,
+      reviewedBy: switch (json['reviewedBy']) {
+        final String name when name.trim().isNotEmpty => name.trim(),
+        _ => null,
+      },
     );
   }
 }

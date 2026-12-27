@@ -2,10 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/router/route_access.dart';
-import 'package:haqsathi/features/rights/data/draft_rights_content_repository.dart';
+import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 
+import '../../support/content_files.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -72,13 +73,16 @@ void main() {
   testWidgets('offline, the bundled articles load and search works', (
     tester,
   ) async {
-    // No content override: the draft asset bundled in the app is read.
+    // The app's own repository, reading the draft file as a debug build has it.
     await pumpFeature(
       tester,
       screen: const AskRightsScreen(),
       overrides: [
         ...signedInOverrides(auth),
         onlineStatusProvider.overrideWith((ref) => Stream.value(false)),
+        rightsContentRepositoryProvider.overrideWithValue(
+          BundledRightsContentRepository(bundle: ContentFiles()),
+        ),
       ],
     );
 

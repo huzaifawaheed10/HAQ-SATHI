@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 
+import '../../support/content_files.dart';
+
 List<Map<String, Object?>> _read(String path) => [
   for (final item in jsonDecode(File(path).readAsStringSync()) as List)
     (item as Map).cast<String, Object?>(),
@@ -15,7 +17,7 @@ const _numbers = [
 ];
 
 void main() {
-  final shipped = _read('assets/content/articles_draft_UNREVIEWED.json');
+  final shipped = _read(draftFilePath);
   final articles = shipped.map(RightsArticle.fromJson).toList();
 
   test('all 25 articles of the chapter are there, in order', () {
@@ -68,11 +70,7 @@ void main() {
 
     has(
       '10',
-      [
-        "without a magistrate's order",
-        'Preventive detention',
-        'enemy aliens',
-      ],
+      ["without a magistrate's order", 'Preventive detention', 'enemy aliens'],
       ['مجسٹریٹ کے حکم کے بغیر', 'احتیاطی نظربندی', 'دشمن'],
     );
     has('13', ['tried or punished', 'accused of an offence'], ['الزام']);
@@ -125,7 +123,7 @@ void main() {
   test('the copy in content/ is the same as the one in the app', () {
     expect(
       File('content/articles_draft_UNREVIEWED.json').readAsStringSync(),
-      File('assets/content/articles_draft_UNREVIEWED.json').readAsStringSync(),
+      File(draftFilePath).readAsStringSync(),
     );
   });
 }
