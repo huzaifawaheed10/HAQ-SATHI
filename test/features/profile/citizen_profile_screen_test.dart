@@ -313,20 +313,21 @@ void main() {
         container.read(appRouterProvider).go(citizenProfilePath);
         await tester.pumpAndSettle();
         expect(find.byType(CitizenProfileScreen), findsNothing);
-        if (role == AccountRole.admin) {
-          // Admins are sent to their own home screen instead.
-          expect(
-            container
-                .read(appRouterProvider)
-                .routerDelegate
-                .currentConfiguration
-                .uri
-                .path,
-            adminOverviewPath,
-          );
-        } else {
-          expect(find.text('Sign out'), findsOneWidget);
-        }
+        // Admins and lawyers are sent to their own home screen, an inactive
+        // account to the account page.
+        expect(
+          container
+              .read(appRouterProvider)
+              .routerDelegate
+              .currentConfiguration
+              .uri
+              .path,
+          switch (role) {
+            AccountRole.admin => adminOverviewPath,
+            AccountRole.lawyer => lawyerRequestsPath,
+            AccountRole.citizen => '/account',
+          },
+        );
         expect(profiles.loads, isEmpty);
       },
     );

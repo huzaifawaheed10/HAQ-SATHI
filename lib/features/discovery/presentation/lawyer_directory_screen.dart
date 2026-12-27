@@ -15,6 +15,7 @@ import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../notices/presentation/notices_button.dart';
 import '../../profile/presentation/citizen_profile_controller.dart';
+import '../../lawyer_profile/presentation/free_consultation.dart';
 import '../domain/lawyer_directory.dart';
 import 'choose_city_field.dart';
 import 'discovery_style.dart';
@@ -686,7 +687,11 @@ class _LawyerCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(text.directoryExperience(lawyer.experienceYears)),
-          Text(text.directoryFee(money)),
+          Text(
+            lawyer.feePaisa == 0
+                ? freeConsultationLabel(isUrduContext(context))
+                : text.directoryFee(money),
+          ),
           if (lawyer.proBono)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),

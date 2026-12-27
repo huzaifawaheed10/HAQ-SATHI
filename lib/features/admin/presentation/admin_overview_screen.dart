@@ -9,6 +9,7 @@ import '../../../app/router/signed_in_user.dart';
 import '../../../app/router/visited_screens.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/settings_card.dart';
 import '../../../app/widgets/public_help_links.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/places/cities.dart';
@@ -135,6 +136,22 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
         header: EntryScreenHeader.neutral(title: title, pill: null),
         backInside: _tab == _AdminTab.overview ? null : _showTabBefore,
         children: [
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              icon: const Icon(Icons.settings_outlined, size: 18),
+              label: Text(AppLocalizations.of(context).settingsTitle),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (_) => const SingleChildScrollView(
+                  padding: EdgeInsets.all(16),
+                  child: SettingsCard(),
+                ),
+              ),
+            ),
+          ),
           SegmentedButton<_AdminTab>(
             showSelectedIcon: false,
             segments: [

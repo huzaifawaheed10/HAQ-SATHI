@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
+import 'package:haqsathi/features/account/data/suspension_reason_repository.dart';
 import 'package:haqsathi/features/account/data/supabase_consent_repository.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
@@ -234,6 +235,8 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
       SupabaseCaseProgressRepository(c).isShared(_user, 'c1'),
   'a reminder': (c) =>
       SupabaseCaseProgressRepository(c).setReminder(_user, 'c1', 1440),
+  'the suspension reason': (c) =>
+      SupabaseSuspensionReasonRepository(c).reason(_user),
   'whether a request is open': (c) =>
       SupabaseRequestFollowUpRepository(c).hasOpenRequest(_user, 'l1'),
   'cancelling a request': (c) =>

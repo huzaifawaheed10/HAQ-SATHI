@@ -2,14 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/locale/app_locale_controller.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
-import '../../../app/theme/app_text_size_controller.dart';
-import '../../../app/theme/app_theme_mode_controller.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/settings_card.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -93,22 +91,12 @@ class CitizenProfileScreen extends ConsumerWidget {
               _Activity(owner: owner),
             ],
             const SizedBox(height: 12),
-            const _AppearanceSettings(),
+            const SettingsCard(),
             const _LawyerApplicationLink(),
             const SizedBox(height: 12),
             Text(
               '${text.profileStorageNote} ${text.profileArticleCountNote}',
               style: Theme.of(context).textTheme.bodySmall,
-            ),
-            TextButton(
-              onPressed: () async {
-                if (await LeaveScope.confirm(context, signingOut: true)) {
-                  await ref
-                      .read(authenticationControllerProvider.notifier)
-                      .signOut();
-                }
-              },
-              child: Text(text.signOut),
             ),
           ],
         ),
@@ -180,79 +168,6 @@ class _LawyerApplicationLink extends ConsumerWidget {
         title: AppLocalizations.of(context).lawyerApplicationTitle,
         subtitle: status,
         onTap: () => context.push(lawyerApplicationStatusPath),
-      ),
-    );
-  }
-}
-
-class _AppearanceSettings extends ConsumerWidget {
-  const _AppearanceSettings();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final urdu = Localizations.localeOf(context).languageCode == 'ur';
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final largeText = ref.watch(appLargeTextProvider);
-    final text = AppLocalizations.of(context);
-    return EntryCard(
-      // The switch and the chips draw their ripple on it.
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              text.settingsTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(text.settingsLanguage),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              children: [
-                ChoiceChip(
-                  label: const Text('English'),
-                  selected: !urdu,
-                  onSelected: (_) =>
-                      ref.read(appLocaleProvider.notifier).select('en'),
-                ),
-                ChoiceChip(
-                  label: const Text('اردو'),
-                  selected: urdu,
-                  onSelected: (_) =>
-                      ref.read(appLocaleProvider.notifier).select('ur'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(text.settingsTextSize),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              children: [
-                ChoiceChip(
-                  label: Text(text.settingsTextNormal),
-                  selected: !largeText,
-                  onSelected: (_) =>
-                      ref.read(appLargeTextProvider.notifier).select(false),
-                ),
-                ChoiceChip(
-                  label: Text(text.settingsTextLarge),
-                  selected: largeText,
-                  onSelected: (_) =>
-                      ref.read(appLargeTextProvider.notifier).select(true),
-                ),
-              ],
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(text.settingsDarkMode),
-              value: dark,
-              onChanged: ref.read(appThemeModeProvider.notifier).selectDark,
-            ),
-          ],
-        ),
       ),
     );
   }

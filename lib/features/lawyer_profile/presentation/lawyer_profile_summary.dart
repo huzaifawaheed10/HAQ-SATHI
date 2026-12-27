@@ -7,6 +7,7 @@ import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discovery/presentation/discovery_style.dart' show DiscoveryStyle;
 import '../domain/lawyer_profile.dart';
+import 'free_consultation.dart';
 
 /// Read-only profile (Screen 06): only confirmed values and reported metrics.
 /// Contacts and the office pin are shown only in the edit form.
@@ -118,7 +119,11 @@ class LawyerProfileSummary extends StatelessWidget {
             const SizedBox(width: 8),
             metric(
               text.portfolioConsultationLabel,
-              ur ? '$amount روپے' : 'Rs $amount',
+              profile.consultationFeePaisa == 0
+                  ? freeConsultationLabel(ur)
+                  : ur
+                  ? '$amount روپے'
+                  : 'Rs $amount',
               color: palette.green,
             ),
           ],

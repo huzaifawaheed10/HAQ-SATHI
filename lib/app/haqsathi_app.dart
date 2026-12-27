@@ -12,6 +12,7 @@ import '../features/cases/presentation/reminder_row.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'locale/app_locale_controller.dart';
 import 'router/app_router.dart';
+import '../features/emergency/data/emergency_contact_store.dart';
 import 'theme/app_theme_mode_controller.dart';
 import 'theme/app_text_size_controller.dart';
 import 'widgets/entry_header.dart';
@@ -23,6 +24,17 @@ class HaqSathiApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // The next person on this phone must not get the reminders of this one.
     ref.listen(authenticationControllerProvider, (_, auth) {
+      // Nor their emergency contact. Only signing out removes it: a start
+      // without a session or without internet must keep it.
+      if (auth is AuthenticationInProgress &&
+          auth.operation == AuthenticationOperation.signOut) {
+        unawaited(
+          ref
+              .read(emergencyContactStoreProvider)
+              .clear()
+              .catchError((Object _) {}),
+        );
+      }
       if (auth is AuthenticationUnauthenticated) {
         unawaited(
           setPhoneReminders(

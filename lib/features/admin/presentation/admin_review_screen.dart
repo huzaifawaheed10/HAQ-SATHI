@@ -10,7 +10,6 @@ import '../../../app/widgets/leave_scope.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../auth/presentation/authentication_controller.dart';
 import '../../lawyer_application/domain/lawyer_application.dart';
 import '../domain/admin_review.dart';
 import 'admin_review_controller.dart';
@@ -117,11 +116,6 @@ class AdminReviewScreen extends ConsumerWidget {
                     ? context.pop()
                     : context.go(adminOverviewPath),
           child: Text(MaterialLocalizations.of(context).backButtonTooltip),
-        ),
-        TextButton(
-          onPressed: () =>
-              ref.read(authenticationControllerProvider.notifier).signOut(),
-          child: Text(text.signOut),
         ),
       ],
     );

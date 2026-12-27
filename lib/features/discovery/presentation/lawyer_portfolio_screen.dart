@@ -10,6 +10,7 @@ import '../../../app/widgets/feedback_states.dart' show isUrduContext;
 import '../../../core/places/cities.dart';
 import '../../../core/platform/external_app.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../lawyer_profile/presentation/free_consultation.dart';
 import '../domain/lawyer_directory.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
@@ -164,11 +165,13 @@ class _PortfolioDetails extends ConsumerWidget {
               Expanded(
                 child: _metric(
                   context,
-                  text.portfolioFeeValue(
-                    NumberFormat.decimalPattern(
-                      Localizations.localeOf(context).toString(),
-                    ).format((lawyer.feePaisa / 100).round()),
-                  ),
+                  lawyer.feePaisa == 0
+                      ? freeConsultationLabel(isUrduContext(context))
+                      : text.portfolioFeeValue(
+                          NumberFormat.decimalPattern(
+                            Localizations.localeOf(context).toString(),
+                          ).format((lawyer.feePaisa / 100).round()),
+                        ),
                   text.portfolioConsultationLabel,
                 ),
               ),

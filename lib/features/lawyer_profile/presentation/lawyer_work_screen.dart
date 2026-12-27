@@ -16,7 +16,6 @@ import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../auth/presentation/authentication_controller.dart';
 import '../../cases/data/phone_hearing_reminders.dart';
 import '../../cases/domain/case_progress.dart';
 import '../../cases/domain/hearing_reminder.dart';
@@ -25,6 +24,7 @@ import '../../cases/presentation/reminder_row.dart';
 import '../../notices/presentation/notices_button.dart';
 import '../../phone_sharing/presentation/phone_sharing_section.dart';
 import '../data/lawyer_work_repository.dart';
+import 'free_consultation.dart';
 import 'lawyer_profile_controller.dart';
 import 'next_hearings.dart';
 
@@ -253,11 +253,6 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
             },
             child: Text(_pick(ur, '+ New Case', '+ نیا مقدمہ')),
           ),
-        TextButton(
-          onPressed: () =>
-              ref.read(authenticationControllerProvider.notifier).signOut(),
-          child: Text(_pick(ur, 'Sign out', 'سائن آؤٹ')),
-        ),
       ],
     );
   }
@@ -383,7 +378,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
   ].expand((block) => [block, const SizedBox(height: 12)]).toList();
 }
 
-/// Read-only identity from the lawyer's existing profile. Availability toggles are left out.
+/// Who the lawyer is to citizens, and the two switches of the design.
 class _IdentityCard extends ConsumerWidget {
   const _IdentityCard();
 
@@ -413,8 +408,117 @@ class _IdentityCard extends ConsumerWidget {
             if (profile.displayName case final name?)
               Text(name, style: Theme.of(context).textTheme.titleMedium),
             if (details.isNotEmpty) Text(details.join(' · ')),
+            const Divider(height: 24),
+            _Availability(state: state),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _Availability extends ConsumerWidget {
+  const _Availability({required this.state});
+  final LawyerProfileReady state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ur = isUrduContext(context);
+    final profile = state.profile;
+    // What a citizen needs to see before a lawyer is listed.
+    final incomplete =
+        (profile.city?.trim().isEmpty ?? true) ||
+        profile.practiceAreaIds.isEmpty;
+    final missing = [
+      if (profile.city?.trim().isEmpty ?? true) _pick(ur, 'city', 'شہر'),
+      if (profile.practiceAreaIds.isEmpty) _pick(ur, 'practice area', 'شعبہ'),
+      if (profile.consultationFeePaisa == 0)
+        _pick(ur, 'consultation fee', 'مشاورتی فیس'),
+    ];
+
+    Future<void> setAvailable(bool on) async {
+      if (on && incomplete) return;
+      if (on &&
+          profile.consultationFeePaisa == 0 &&
+          !await confirmFreeConsultation(context)) {
+        return;
+      }
+      if (!context.mounted) return;
+      await ref
+          .read(lawyerProfileControllerProvider.notifier)
+          .setSwitches(state, available: on);
+    }
+
+    // The switches draw their ripple on it.
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              _pick(
+                ur,
+                'Available for new requests',
+                'نئی درخواستوں کے لیے دستیاب',
+              ),
+            ),
+            value: profile.available,
+            onChanged: state.busy ? null : setAvailable,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              _pick(ur, 'Take free cases (pro bono)', 'مفت مقدمات لیں'),
+            ),
+            value: profile.acceptsProBono,
+            onChanged: state.busy
+                ? null
+                : (on) => ref
+                      .read(lawyerProfileControllerProvider.notifier)
+                      .setSwitches(state, proBono: on),
+          ),
+          if (state.busy) const LinearProgressIndicator(),
+          if (state.message case final message?
+              when message != LawyerProfileMessage.saved)
+            Text(
+              _pick(
+                ur,
+                'The change could not be saved. Check your profile.',
+                'تبدیلی محفوظ نہیں ہو سکی۔ اپنی پروفائل دیکھیں۔',
+              ),
+            ),
+          if (!profile.available) ...[
+            Text(
+              _pick(
+                ur,
+                'Citizens cannot see you yet.',
+                'شہری آپ کو ابھی نہیں دیکھ سکتے۔',
+              ),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            if (missing.isNotEmpty) ...[
+              Text(
+                '${_pick(ur, 'Missing:', 'باقی:')} '
+                '${missing.join(_pick(ur, ', ', '، '))}',
+              ),
+              TextButton(
+                onPressed: () => context.go(lawyerProfilePath),
+                child: Text(
+                  _pick(ur, 'Open my profile', 'میری پروفائل کھولیں'),
+                ),
+              ),
+            ] else
+              Text(
+                _pick(
+                  ur,
+                  'Switch on Available to be listed.',
+                  'فہرست میں آنے کے لیے دستیابی آن کریں۔',
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }
