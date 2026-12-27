@@ -72,5 +72,8 @@ app.*.map.json
 # Local Supabase configuration
 /supabase.local.json
 
+# The settings of the project for real users (never committed)
+/supabase.production.json
+
 # Local SQL with test accounts (never committed)
 /sql/

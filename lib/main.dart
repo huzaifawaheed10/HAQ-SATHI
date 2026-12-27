@@ -24,8 +24,8 @@ Future<void> main() async {
         debug: false,
         authOptions: FlutterAuthClientOptions(
           // The SDK owns the PKCE verifier and callback exchange.
-          detectSessionInUriPredicate: usesDevelopmentAndroidOAuthRedirect
-              ? isDevelopmentAndroidOAuthCallback
+          detectSessionInUriPredicate: androidOAuthRedirect() != null
+              ? isAndroidOAuthCallback
               : null,
         ),
       );

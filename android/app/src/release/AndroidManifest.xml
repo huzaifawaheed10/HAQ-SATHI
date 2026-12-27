@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".MainActivity">
+            <!-- Supabase's app_links listener owns the callback, not GoRouter. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+            <!-- A verified https link: only this app opens it, once the web
+                 address lists the app's signing key (docs/release_build.md). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${authLinkHost}" />
+                <data android:path="/auth/callback" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

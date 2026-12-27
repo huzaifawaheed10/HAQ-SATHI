@@ -161,3 +161,15 @@ What was built is in [TASKS.md](TASKS.md), under "Job 6".
 | What happens to an applicant's own requests when the application is approved? | They end, unless there is a case |
 | A Facebook button in the first version? | No |
 
+
+**Job 9: getting ready for Google Play**
+
+| Question | Answer |
+|---|---|
+| Should the privacy text change? | Yes. Write the next version as a draft in English and Urdu: a lawyer sees your name and city with a request, Google delivers the alerts, and what deleting an account removes and keeps. No "nearby discovery". The current text stays in use until a lawyer has approved the new one |
+| Phone alerts? | With Firebase, after the phone checks. Not built yet |
+| Who reviews the legal texts? | A lawyer, still to be found |
+| Can people delete their account? | Yes. A citizen's profile, numbers, requests, notices and consent records go. A lawyer's public profile, licence details, private cases, notes and fees go; clients keep what was shared with them. Reports and admin actions stay 2 years without the name; for a suspended lawyer also the licence number and reason. The last admin cannot delete |
+| App ID and name? | `com.huzaifawaheed.haqsathi`, HaqSathi |
+| The security SQL? | Not applied yet. Its tests run again in the private repository on top of the newest migration |
+| "About you" while no name is saved, and the rule for "Available" (job 10 choices)? | Both stay |
