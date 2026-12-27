@@ -11,6 +11,7 @@ import 'suspension_reason.dart';
 import '../domain/account_status.dart';
 import 'account_resolution_controller.dart';
 import 'consent_controller.dart';
+import 'delete_account.dart';
 import 'development_consent.dart';
 
 class ConsentScreen extends ConsumerStatefulWidget {
@@ -106,6 +107,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
               ref.read(authenticationControllerProvider.notifier).signOut(),
           child: Text(text.signOut),
         ),
+        const DeleteAccountButton(),
       ],
     );
   }

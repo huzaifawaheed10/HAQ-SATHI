@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/leave_scope.dart';
@@ -11,10 +12,19 @@ import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lawyer_application/domain/lawyer_application.dart';
+import '../data/former_suspensions_repository.dart';
 import '../domain/admin_review.dart';
 import 'admin_review_controller.dart';
 import 'suspended_lawyers.dart';
 import 'verified_lawyers.dart';
+
+/// Nothing while the server cannot say.
+final _formerSuspensionsProvider =
+    FutureProvider.autoDispose<Map<String, FormerSuspension>>((ref) async {
+      final owner = ref.watch(adminOwnerProvider);
+      if (owner == null) return const {};
+      return ref.watch(formerSuspensionsRepositoryProvider).load(owner);
+    }, retry: (_, _) => null);
 
 class AdminReviewScreen extends ConsumerWidget {
   const AdminReviewScreen({super.key});
@@ -23,6 +33,7 @@ class AdminReviewScreen extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     final state = ref.watch(adminReviewControllerProvider);
     final ur = Localizations.localeOf(context).languageCode == 'ur';
+    final former = ref.watch(_formerSuspensionsProvider).value ?? const {};
     // What the applicant entered, in its own order after an Urdu label.
     String own(String value) => ur ? isolated(value) : value;
     // The design's title for this screen (frame S12). The Account page link
@@ -75,6 +86,21 @@ class AdminReviewScreen extends ConsumerWidget {
                   Text(
                     '${text.adminReviewSubmitted}: ${DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(item.submittedAt.toLocal())}',
                   ),
+                  if (former[item.id] case final old?) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      text.formerSuspension(
+                        DateFormat.yMMMd(
+                          Localizations.localeOf(context).toString(),
+                        ).format(old.suspendedAt.toLocal()),
+                        own(old.council),
+                        own(old.reason),
+                      ),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   if (!validFullName(item.name ?? '')) ...[
                     Text(text.adminReviewNameMissing),

@@ -590,4 +590,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineNotice =>
       'You are offline. Ask Rights and the Emergency Guide work without internet.';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountCitizen =>
+      'This deletes your account, your profile, your phone numbers, your requests and notices, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Reports you made stay for 2 years without your name.';
+
+  @override
+  String get deleteAccountLawyer =>
+      'This deletes your account, your public profile, your licence details, and your private cases, notes and fees. Clients keep the updates you shared with them. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too.';
+
+  @override
+  String get deleteAccountAdmin =>
+      'This deletes your account. The record of your admin actions stays for 2 years without your name.';
+
+  @override
+  String get deleteAccountContinue => 'Continue';
+
+  @override
+  String get deleteAccountFinal => 'This cannot be undone.';
+
+  @override
+  String get deleteAccountFinalYes => 'Delete for good';
+
+  @override
+  String get deleteAccountKeep => 'Keep my account';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted.';
+
+  @override
+  String get deleteAccountLastAdmin =>
+      'You are the only admin. Add another admin before you delete your account.';
+
+  @override
+  String get deleteAccountNotAvailable =>
+      'Deleting is not available yet. Your account was not deleted.';
+
+  @override
+  String get deleteAccountUnconfirmed =>
+      'We could not confirm that your account was deleted. Check your connection and try again.';
+
+  @override
+  String formerSuspension(String date, String council, String reason) {
+    return 'A deleted account with this licence number was suspended on $date ($council). Reason: $reason';
+  }
 }

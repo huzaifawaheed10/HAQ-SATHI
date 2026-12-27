@@ -579,4 +579,51 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get offlineNotice =>
       'آپ آف لائن ہیں۔ حقوق اور ایمرجنسی گائیڈ انٹرنیٹ کے بغیر کام کرتے ہیں۔';
+
+  @override
+  String get deleteAccount => 'میرا اکاؤنٹ حذف کریں';
+
+  @override
+  String get deleteAccountCitizen =>
+      'اس سے آپ کا اکاؤنٹ، پروفائل، فون نمبر، درخواستیں اور نوٹسز، اور رازداری کی عبارت کی منظوری کا ریکارڈ حذف ہو جاتا ہے۔ وکیل اپنے مقدمے کا ریکارڈ رکھتا ہے، لیکن آپ کے اکاؤنٹ سے تعلق کے بغیر۔ آپ کی کی گئی رپورٹیں آپ کے نام کے بغیر 2 سال تک رہتی ہیں۔';
+
+  @override
+  String get deleteAccountLawyer =>
+      'اس سے آپ کا اکاؤنٹ، عوامی پروفائل، لائسنس کی تفصیلات، اور نجی مقدمات، نوٹس اور فیس حذف ہو جاتے ہیں۔ جو اپڈیٹس آپ نے مؤکلوں کے ساتھ شیئر کیں وہ ان کے پاس رہتی ہیں۔ رپورٹیں اور ایڈمن کے اقدامات آپ کے نام کے بغیر 2 سال تک رہتے ہیں۔ اگر آپ معطل ہیں تو آپ کا لائسنس نمبر اور وجہ بھی 2 سال تک رہتے ہیں۔';
+
+  @override
+  String get deleteAccountAdmin =>
+      'اس سے آپ کا اکاؤنٹ حذف ہو جاتا ہے۔ آپ کے ایڈمن اقدامات کا ریکارڈ آپ کے نام کے بغیر 2 سال تک رہتا ہے۔';
+
+  @override
+  String get deleteAccountContinue => 'جاری رکھیں';
+
+  @override
+  String get deleteAccountFinal => 'اسے واپس نہیں کیا جا سکتا۔';
+
+  @override
+  String get deleteAccountFinalYes => 'ہمیشہ کے لیے حذف کریں';
+
+  @override
+  String get deleteAccountKeep => 'میرا اکاؤنٹ رہنے دیں';
+
+  @override
+  String get deleteAccountDone => 'آپ کا اکاؤنٹ حذف کر دیا گیا۔';
+
+  @override
+  String get deleteAccountLastAdmin =>
+      'آپ واحد ایڈمن ہیں۔ اپنا اکاؤنٹ حذف کرنے سے پہلے کوئی اور ایڈمن شامل کریں۔';
+
+  @override
+  String get deleteAccountNotAvailable =>
+      'حذف کرنے کی سہولت ابھی دستیاب نہیں۔ آپ کا اکاؤنٹ حذف نہیں ہوا۔';
+
+  @override
+  String get deleteAccountUnconfirmed =>
+      'ہم تصدیق نہیں کر سکے کہ آپ کا اکاؤنٹ حذف ہوا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String formerSuspension(String date, String council, String reason) {
+    return 'اس لائسنس نمبر والا ایک حذف شدہ اکاؤنٹ $date کو معطل کیا گیا تھا ($council)۔ وجہ: $reason';
+  }
 }
