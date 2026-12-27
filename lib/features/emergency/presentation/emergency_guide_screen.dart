@@ -172,13 +172,12 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
   Future<void> _sendFamilyAlert(String phone) async {
     final ur = isUrduContext(context);
     setState(() => _smsError = null);
-    const message =
-        'HaqSathi alert: police have stopped or arrested me. '
-        'Please check on me and help me reach a lawyer.';
+    // In the language of the app, so that the family reads what the sender does.
+    final message = AppLocalizations.of(context).emergencyFamilyMessage;
     final uri = Uri(
       scheme: 'sms',
       path: phone,
-      query: 'body=${Uri.encodeQueryComponent(message)}',
+      query: 'body=${Uri.encodeComponent(message)}',
     );
     final opened = await _open(uri);
     if (!opened && mounted) {

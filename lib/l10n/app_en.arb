@@ -191,5 +191,6 @@
   "officialConstitution": "Official Constitution (PDF)",
   "helplineSources": "Helpline sources",
   "privacyPolicy": "Privacy policy",
-  "policyDraft": "Draft for legal review. It is not final."
+  "policyDraft": "Draft for legal review. It is not final.",
+  "emergencyFamilyMessage": "HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer."
 }

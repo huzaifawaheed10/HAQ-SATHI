@@ -642,4 +642,8 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get policyDraft => 'قانونی جائزے کے لیے مسودہ۔ یہ حتمی نہیں ہے۔';
+
+  @override
+  String get emergencyFamilyMessage =>
+      'حق ساتھی الرٹ: پولیس نے مجھے روکا یا گرفتار کیا ہے۔ براہ کرم میری خبر لیں اور وکیل تک پہنچنے میں میری مدد کریں۔';
 }

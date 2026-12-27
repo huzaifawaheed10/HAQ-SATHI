@@ -132,6 +132,19 @@ void main() {
     }
   });
 
+  test('the words of job 9 put their article first', () {
+    for (final (query, article) in [
+      ('double punishment', '13'),
+      ('harassment', '14'),
+      ('ہراساں', '14'),
+      // As a person would type it in a sentence.
+      ('my boss is harassing me', '14'),
+      ('مجھے ہراساں کیا جا رہا ہے', '14'),
+    ]) {
+      expect(_found(query).firstOrNull, article, reason: query);
+    }
+  });
+
   test('Arabic letter forms and diacritics are the same word', () {
     // Arabic yeh and kaf, and a zabar and a pesh.
     expect(_found('گرفتاري').first, '10');
