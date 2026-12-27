@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/privacy_policy_link.dart';
 import '../../../app/widgets/public_help_links.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -102,6 +103,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
             child: Text(text.consentDecline),
           ),
         ],
+        const PrivacyPolicyLink(),
         TextButton(
           onPressed: () =>
               ref.read(authenticationControllerProvider.notifier).signOut(),

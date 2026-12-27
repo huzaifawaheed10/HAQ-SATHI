@@ -25,6 +25,7 @@ const lawyerNoticesPath = '/lawyer/notices';
 const adminOverviewPath = '/admin/overview';
 const adminReportsPath = '/admin/reports';
 const aboutYouPath = '/welcome';
+const privacyPolicyPath = '/privacy';
 
 /// Gate for the feature screens added after the first routing slice. Each one
 /// reuses the same owner check as its existing peers.
@@ -121,8 +122,12 @@ String? entryRedirect(
   AccountResolutionState resolution,
   AuthenticationState auth,
 ) {
-  // Both need no account, no consent and no internet.
-  if (path == citizenRightsPath || path == citizenEmergencyPath) return null;
+  // These need no account, no consent and no internet.
+  if (path == citizenRightsPath ||
+      path == citizenEmergencyPath ||
+      path == privacyPolicyPath) {
+    return null;
+  }
   final isPortfolio =
       path.startsWith('$lawyerDirectoryPath/') &&
       path.split('/').length == 4 &&
@@ -161,6 +166,7 @@ String? entryRedirect(
     adminOverviewPath,
     adminReportsPath,
     aboutYouPath,
+    privacyPolicyPath,
   };
   if (_welcomePending(resolution, auth)) {
     return path == aboutYouPath ? null : aboutYouPath;

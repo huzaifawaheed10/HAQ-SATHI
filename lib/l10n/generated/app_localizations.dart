@@ -1180,6 +1180,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A deleted account with this licence number was suspended on {date} ({council}). Reason: {reason}'**
   String formerSuspension(String date, String council, String reason);
+
+  /// No description provided for @notGovernment.
+  ///
+  /// In en, this message translates to:
+  /// **'HaqSathi is not a government app. It gives legal information, not legal advice.'**
+  String get notGovernment;
+
+  /// No description provided for @officialConstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Constitution (PDF)'**
+  String get officialConstitution;
+
+  /// No description provided for @helplineSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpline sources'**
+  String get helplineSources;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @policyDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft for legal review. It is not final.'**
+  String get policyDraft;
 }
 
 class _AppLocalizationsDelegate

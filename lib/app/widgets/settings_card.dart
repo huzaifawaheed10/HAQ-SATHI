@@ -9,6 +9,7 @@ import '../theme/app_text_size_controller.dart';
 import '../theme/app_theme_mode_controller.dart';
 import 'entry_page.dart';
 import 'leave_scope.dart';
+import 'privacy_policy_link.dart';
 
 /// Language, text size, dark mode and Sign out, the same for everyone.
 class SettingsCard extends ConsumerWidget {
@@ -77,6 +78,7 @@ class SettingsCard extends ConsumerWidget {
               value: dark,
               onChanged: ref.read(appThemeModeProvider.notifier).selectDark,
             ),
+            const PrivacyPolicyLink(),
             TextButton(
               onPressed: () async {
                 if (!await LeaveScope.confirm(context, signingOut: true)) {

@@ -32,7 +32,10 @@ import '../../features/earnings/presentation/earnings_screen.dart';
 import '../../features/cases/presentation/new_case_screen.dart';
 import '../../features/notices/presentation/notices_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../widgets/not_government_notice.dart';
+import '../widgets/privacy_policy_link.dart';
 import '../widgets/public_help_links.dart';
+import '../../features/legal/presentation/privacy_policy_screen.dart';
 import 'route_access.dart';
 import 'office_location_lifecycle_gate.dart';
 import 'visited_screens.dart';
@@ -124,6 +127,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: adminReviewPath,
         builder: (_, _) => const AdminReviewScreen(),
+      ),
+      GoRoute(
+        path: privacyPolicyPath,
+        builder: (_, _) => const PrivacyPolicyScreen(),
       ),
       GoRoute(
         path: citizenRightsPath,
@@ -283,48 +290,59 @@ class AppStartScreen extends ConsumerWidget {
     final title = AppLocalizations.of(context).appTitle;
 
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.primary,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                'HS',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: colors.onPrimary,
-                  fontWeight: FontWeight.w800,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    'HS',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: colors.onPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 16),
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                if (ref.watch(accountResolutionProvider) is AccountLoading)
+                  const CircularProgressIndicator()
+                else
+                  FilledButton(
+                    onPressed: () => context.go('/auth'),
+                    child: Text(AppLocalizations.of(context).getStarted),
+                  ),
+                const SizedBox(height: 16),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: PublicHelpLinks(),
+                ),
+                const SizedBox(height: 16),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: NotGovernmentNotice(),
+                ),
+                const PrivacyPolicyLink(),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: colors.primary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 24),
-            if (ref.watch(accountResolutionProvider) is AccountLoading)
-              const CircularProgressIndicator()
-            else
-              FilledButton(
-                onPressed: () => context.go('/auth'),
-                child: Text(AppLocalizations.of(context).getStarted),
-              ),
-            const SizedBox(height: 16),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24),
-              child: PublicHelpLinks(),
-            ),
-          ],
+          ),
         ),
       ),
     );
