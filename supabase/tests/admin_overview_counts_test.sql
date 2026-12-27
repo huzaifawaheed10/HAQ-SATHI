@@ -108,6 +108,8 @@ insert into public.reports (
   'synthetic resolution', '00000000-0000-0000-0000-000000000308', now()
 );
 
+-- Written by the database itself: nobody is signed in.
+set local request.jwt.claim.sub = '';
 insert into public.consultation_requests (
   citizen_id, lawyer_id, purpose, description, status, idempotency_key, decided_at
 ) values
