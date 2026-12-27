@@ -10,6 +10,7 @@ import '../../auth/presentation/authentication_controller.dart';
 import '../../../app/router/route_access.dart';
 import '../domain/account_status.dart';
 import 'account_resolution_controller.dart';
+import 'delete_account.dart';
 import 'suspension_reason.dart';
 
 class AccountScreen extends ConsumerWidget {
@@ -110,6 +111,7 @@ class AccountScreen extends ConsumerWidget {
               ref.read(authenticationControllerProvider.notifier).signOut(),
           child: Text(text.signOut),
         ),
+        const DeleteAccountButton(),
       ],
     );
   }

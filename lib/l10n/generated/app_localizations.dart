@@ -1102,6 +1102,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are offline. Ask Rights and the Emergency Guide work without internet.'**
   String get offlineNotice;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountCitizen.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your account, your profile, your phone numbers, your requests and notices, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Reports you made stay for 2 years without your name.'**
+  String get deleteAccountCitizen;
+
+  /// No description provided for @deleteAccountLawyer.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your account, your public profile, your licence details, and your private cases, notes and fees. Clients keep the updates you shared with them. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too.'**
+  String get deleteAccountLawyer;
+
+  /// No description provided for @deleteAccountAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your account. The record of your admin actions stays for 2 years without your name.'**
+  String get deleteAccountAdmin;
+
+  /// No description provided for @deleteAccountContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get deleteAccountContinue;
+
+  /// No description provided for @deleteAccountFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get deleteAccountFinal;
+
+  /// No description provided for @deleteAccountFinalYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for good'**
+  String get deleteAccountFinalYes;
+
+  /// No description provided for @deleteAccountKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my account'**
+  String get deleteAccountKeep;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountLastAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only admin. Add another admin before you delete your account.'**
+  String get deleteAccountLastAdmin;
+
+  /// No description provided for @deleteAccountNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting is not available yet. Your account was not deleted.'**
+  String get deleteAccountNotAvailable;
+
+  /// No description provided for @deleteAccountUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm that your account was deleted. Check your connection and try again.'**
+  String get deleteAccountUnconfirmed;
+
+  /// No description provided for @formerSuspension.
+  ///
+  /// In en, this message translates to:
+  /// **'A deleted account with this licence number was suspended on {date} ({council}). Reason: {reason}'**
+  String formerSuspension(String date, String council, String reason);
 }
 
 class _AppLocalizationsDelegate

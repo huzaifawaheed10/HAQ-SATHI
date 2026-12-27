@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/account/presentation/delete_account.dart';
 import '../../features/auth/presentation/authentication_controller.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../locale/app_locale_controller.dart';
@@ -93,6 +94,7 @@ class SettingsCard extends ConsumerWidget {
               },
               child: Text(text.signOut),
             ),
+            const DeleteAccountButton(),
           ],
         ),
       ),

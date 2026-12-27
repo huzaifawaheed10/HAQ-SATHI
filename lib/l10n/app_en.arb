@@ -172,5 +172,19 @@
   "newHere": "New here? Create account",
   "askRights": "Ask Rights",
   "emergencyGuide": "Emergency Guide",
-  "offlineNotice": "You are offline. Ask Rights and the Emergency Guide work without internet."
+  "offlineNotice": "You are offline. Ask Rights and the Emergency Guide work without internet.",
+  "deleteAccount": "Delete my account",
+  "deleteAccountCitizen": "This deletes your account, your profile, your phone numbers, your requests and notices, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Reports you made stay for 2 years without your name.",
+  "deleteAccountLawyer": "This deletes your account, your public profile, your licence details, and your private cases, notes and fees. Clients keep the updates you shared with them. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too.",
+  "deleteAccountAdmin": "This deletes your account. The record of your admin actions stays for 2 years without your name.",
+  "deleteAccountContinue": "Continue",
+  "deleteAccountFinal": "This cannot be undone.",
+  "deleteAccountFinalYes": "Delete for good",
+  "deleteAccountKeep": "Keep my account",
+  "deleteAccountDone": "Your account was deleted.",
+  "deleteAccountLastAdmin": "You are the only admin. Add another admin before you delete your account.",
+  "deleteAccountNotAvailable": "Deleting is not available yet. Your account was not deleted.",
+  "deleteAccountUnconfirmed": "We could not confirm that your account was deleted. Check your connection and try again.",
+  "formerSuspension": "A deleted account with this licence number was suspended on {date} ({council}). Reason: {reason}",
+  "@formerSuspension": {"placeholders": {"date": {"type": "String"}, "council": {"type": "String"}, "reason": {"type": "String"}}}
 }
