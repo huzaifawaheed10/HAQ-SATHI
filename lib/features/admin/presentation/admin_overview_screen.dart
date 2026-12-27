@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/router/visited_screens.dart';
+import '../../../app/release_view.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/settings_card.dart';
@@ -124,7 +125,9 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
       _AdminTab.overview: ur ? 'جائزہ' : 'Overview',
       _AdminTab.licenses: ur ? 'لائسنس' : 'Licenses',
       _AdminTab.reports: ur ? 'رپورٹس' : 'Reports',
-      _AdminTab.content: ur ? 'مواد' : 'Content',
+      // Nothing works behind this one yet.
+      if (ref.watch(showUnfinishedProvider))
+        _AdminTab.content: ur ? 'مواد' : 'Content',
     };
 
     return RefreshIndicator(
@@ -351,7 +354,7 @@ String _statusLabel(RequestStatus status, bool ur) => switch (status) {
 
 /// A figure under its label. A null value means that the server cannot give
 /// it yet, which is not an error.
-class _FigureCard<T extends Object> extends StatelessWidget {
+class _FigureCard<T extends Object> extends ConsumerWidget {
   const _FigureCard({
     required this.label,
     required this.value,
@@ -362,7 +365,13 @@ class _FigureCard<T extends Object> extends StatelessWidget {
   final Widget Function(T value) figure;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // A figure the server cannot give is left out of a release.
+    if (!ref.watch(showUnfinishedProvider) &&
+        value.hasValue &&
+        value.value == null) {
+      return const SizedBox.shrink();
+    }
     final ur = isUrduContext(context);
     return EntryCard(
       child: Column(

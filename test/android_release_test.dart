@@ -52,4 +52,59 @@ void main() {
     // The development scheme stays with the debug build.
     expect(manifest, isNot(contains('haqsathi.dev')));
   });
+
+  group('the look', () {
+    const res = 'android/app/src/main/res';
+
+    /// Width and height, from the header of a PNG file.
+    (int, int) size(String path) {
+      final bytes = File(path).readAsBytesSync();
+      int at(int i) =>
+          bytes[i] << 24 |
+          bytes[i + 1] << 16 |
+          bytes[i + 2] << 8 |
+          bytes[i + 3];
+      return (at(16), at(20));
+    }
+
+    test('the name under the icon is HaqSathi', () {
+      expect(
+        read('android/app/src/main/AndroidManifest.xml'),
+        contains('android:label="HaqSathi"'),
+      );
+    });
+
+    test('the icon comes in every size and as an adaptive icon', () {
+      for (final (density, pixels) in [
+        ('mdpi', 48),
+        ('hdpi', 72),
+        ('xhdpi', 96),
+        ('xxhdpi', 144),
+        ('xxxhdpi', 192),
+      ]) {
+        expect(size('$res/mipmap-$density/ic_launcher.png'), (pixels, pixels));
+      }
+      final adaptive = read('$res/mipmap-anydpi-v26/ic_launcher.xml');
+      expect(adaptive, contains('@color/ic_launcher_background'));
+      expect(adaptive, contains('@drawable/ic_launcher_foreground'));
+      expect(adaptive, contains('<monochrome'));
+    });
+
+    test('the store has its icon and banner', () {
+      expect(size('docs/play_store/icon-512.png'), (512, 512));
+      expect(size('docs/play_store/banner-1024x500.png'), (1024, 500));
+    });
+
+    test('the opening screen shows the icon on green, not white', () {
+      for (final folder in ['drawable', 'drawable-v21']) {
+        final launch = read('$res/$folder/launch_background.xml');
+        expect(launch, contains('@color/ic_launcher_background'));
+        expect(launch, contains('@drawable/ic_launcher_foreground'));
+      }
+      expect(
+        read('$res/values-v31/styles.xml'),
+        contains('android:windowSplashScreenBackground'),
+      );
+    });
+  });
 }

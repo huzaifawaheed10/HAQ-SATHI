@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/release_view.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/platform/external_app.dart';
@@ -221,7 +222,7 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
             else if (sharing != null) ...[
               ..._sharing(context, sharing, waiting: waiting),
               ..._endRequest(sharing, waiting: waiting),
-            ] else if (!waiting)
+            ] else if (!waiting && ref.watch(showUnfinishedProvider))
               const HaqNotConnectedNote(),
           ],
         ),
