@@ -32,6 +32,25 @@ final class SupabaseAdminReviewRepository implements AdminReviewRepository {
   }
 
   @override
+  Future<int> rejectedCount(String userId) async {
+    final rows = await _request(
+      userId,
+      client.rpc<dynamic>(
+        'admin_get_lawyer_applications',
+        params: {'p_status': 'rejected'},
+        get: true,
+      ),
+    );
+    if (rows is! List ||
+        rows.any(
+          (row) => row is! Map<String, dynamic> || row['status'] != 'rejected',
+        )) {
+      throw const FormatException('Invalid review list');
+    }
+    return rows.length;
+  }
+
+  @override
   Future<List<PendingApplication>> pending(String userId) async {
     final rows = await _request(
       userId,

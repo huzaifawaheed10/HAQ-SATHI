@@ -2,8 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/presentation/consultation_request_screen.dart';
+import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
+import 'package:haqsathi/features/rights/presentation/request_article.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/content_files.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 import 'request_sent_navigation_test.dart' show FakePortfolio;
@@ -17,6 +20,7 @@ class _Consultation implements ConsultationRepository {
   /// What each try brings: an outcome or an error.
   final tries = <Object>[];
   final texts = <String>[];
+  final articles = <List<String>>[];
 
   @override
   Future<String?> attempt(String owner, String lawyer) async => earlier;
@@ -32,9 +36,11 @@ class _Consultation implements ConsultationRepository {
     String owner,
     String lawyer,
     String purpose,
-    String description,
-  ) async {
+    String description, [
+    List<String> articles = const [],
+  ]) async {
     texts.add(description);
+    this.articles.add(articles);
     final next = tries.removeAt(0);
     if (next is RequestOutcome) return next;
     throw next;
@@ -76,6 +82,104 @@ void main() {
     await tester.tap(sendButton());
     await settle(tester);
   }
+
+  group('matched rights', () {
+    Future<void> openWith(WidgetTester tester, {String? from}) async {
+      await pumpFeature(
+        tester,
+        screen: const ConsultationRequestScreen(lawyerId: 'L1'),
+        overrides: [
+          ...signedInOverrides(auth),
+          lawyerPortfolioRepositoryProvider.overrideWithValue(FakePortfolio()),
+          consultationRepositoryProvider.overrideWithValue(server),
+          rightsContentRepositoryProvider.overrideWithValue(
+            BundledRightsContentRepository(bundle: ContentFiles()),
+          ),
+          if (from != null)
+            requestArticleProvider.overrideWithBuild((ref, self) => from),
+        ],
+      );
+    }
+
+    Finder chip(String no) => find.widgetWithText(FilterChip, 'Art. $no');
+    bool chosen(WidgetTester tester, String no) =>
+        tester.widget<FilterChip>(chip(no)).selected;
+
+    Future<void> describe(WidgetTester tester, String text) async {
+      await tapText(tester, 'Legal issue');
+      await tester.enterText(find.byType(TextField), text);
+      await settle(tester);
+    }
+
+    Future<void> choose(WidgetTester tester, String no) async {
+      await tester.ensureVisible(chip(no));
+      await tester.tap(chip(no));
+      await settle(tester);
+    }
+
+    testWidgets('the articles that match the words are offered, and a chosen '
+        'one goes with the request', (tester) async {
+      server.tries.add(RequestOutcome.sent);
+      await openWith(tester);
+      expect(find.text('Matched rights (optional)'), findsNothing);
+      expect(find.byType(FilterChip), findsNothing);
+
+      await describe(tester, 'bolne ki azadi');
+      expect(find.text('Matched rights (optional)'), findsOneWidget);
+      expect(chosen(tester, '19'), isFalse);
+      await choose(tester, '19');
+      await send(tester);
+
+      expect(server.articles.single, ['19']);
+    });
+
+    testWidgets('an article that was not chosen stays out', (tester) async {
+      server.tries.add(RequestOutcome.sent);
+      await openWith(tester);
+      await describe(tester, 'bolne ki azadi');
+      await send(tester);
+
+      expect(server.articles.single, isEmpty);
+    });
+
+    testWidgets('the article a person came from is chosen already, and stays '
+        'beside the matches', (tester) async {
+      server.tries.add(RequestOutcome.sent);
+      await openWith(tester, from: '14');
+      expect(chosen(tester, '14'), isTrue);
+
+      await describe(tester, 'bolne ki azadi');
+      await choose(tester, '19');
+      await send(tester);
+
+      expect(server.articles.single, ['14', '19']);
+    });
+
+    testWidgets('nothing is offered while there are no articles', (
+      tester,
+    ) async {
+      await pumpFeature(
+        tester,
+        screen: const ConsultationRequestScreen(lawyerId: 'L1'),
+        overrides: [
+          ...signedInOverrides(auth),
+          lawyerPortfolioRepositoryProvider.overrideWithValue(FakePortfolio()),
+          consultationRepositoryProvider.overrideWithValue(server),
+          rightsContentRepositoryProvider.overrideWithValue(
+            BundledRightsContentRepository(
+              bundle: ContentFiles(),
+              drafts: false,
+            ),
+          ),
+        ],
+      );
+      await tapText(tester, 'Legal issue');
+      await tester.enterText(find.byType(TextField), 'bolne ki azadi');
+      await settle(tester);
+      expect(find.text('Matched rights (optional)'), findsNothing);
+      expect(find.byType(FilterChip), findsNothing);
+    });
+  });
 
   testWidgets('a refused request was not sent, and its text stays', (
     tester,

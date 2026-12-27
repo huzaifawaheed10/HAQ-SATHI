@@ -27,6 +27,9 @@ class FakeReview implements AdminReviewRepository {
   bool fail = false;
   int calls = 0;
   @override
+  Future<int> rejectedCount(String userId) async => 0;
+
+  @override
   Future<List<PendingApplication>> pending(String userId) async {
     if (fail) throw Exception('private');
     if (userId == 'second') return [];

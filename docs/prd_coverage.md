@@ -1,6 +1,6 @@
 # PRD coverage
 
-What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`. The phone and the live server were not used for this check.
+What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`, and updated on 28 December 2026. The phone and the live server were not used for this check.
 
 - **Done:** built as the requirement says.
 - **Changed by the owner:** built as a later decision of the owner says. See [decisions.md](decisions.md) or PRD section 12.
@@ -15,7 +15,7 @@ Paths are under `lib/` unless they start with another folder.
 |---|---|---|---|
 | 1 | Changed by the owner | Google and Facebook sign-in. The one-time code by phone is deferred. The role comes from the server, never from a card | `features/auth/data/supabase_authentication_repository.dart`, `features/auth/presentation/authentication_screen.dart` |
 | 2 | Done | Consent with a version; a new version must be accepted again | `features/account/presentation/consent_screen.dart`, `features/account/data/supabase_consent_repository.dart` |
-| 3 | Partly | Name, phone, city, emergency contact and sign-in method. **Missing: the simple activity summary** | `features/profile/presentation/citizen_profile_screen.dart` |
+| 3 | Done | Name, phone, city, emergency contact, sign-in method, and the counts of requests and shared cases | `features/profile/presentation/citizen_profile_screen.dart` |
 | 4 | Done | All the listed details; the licence number cannot be changed by the lawyer | `features/lawyer_profile/presentation/lawyer_profile_screen.dart`, `features/lawyer_profile/domain/lawyer_profile.dart` |
 | 5 | Changed by the owner | Language, light or dark, text size, privacy note, log out. "Delete my history" is gone, because no questions are saved | `features/profile/presentation/citizen_profile_screen.dart` |
 
@@ -28,7 +28,7 @@ Paths are under `lib/` unless they start with another folder.
 | 8 | Done | Listen in the article sheet reads the summary in the app's language and says when the phone has no voice for it. Not yet heard on a phone | `lib/features/rights/presentation/listen_button.dart`, `lib/features/rights/data/phone_read_aloud.dart` |
 | 9 | Done | All 25 articles from 8 to 28, with 9A, 10A, 19A and 25A, browsed by number. 13 summaries are new drafts | `assets/content/articles_draft_UNREVIEWED.json`, `test/features/rights/rights_content_test.dart` |
 | 10 | Changed by the owner | Questions are not saved | [decisions.md](decisions.md) |
-| 11 | Missing | Optional. No "Explain simply" | |
+| 11 | Changed by the owner | Optional. The owner decided on 28 December 2026 not to build "Explain simply" | |
 
 ## Emergency help
 
@@ -43,7 +43,7 @@ Paths are under `lib/` unless they start with another folder.
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
 | 15 | Changed by the owner | Verified, available lawyers with the listed details. Lawyers of the citizen's city come first instead of distances | `features/discovery/data/supabase_lawyer_directory_repository.dart` |
-| 16 | Partly | Purpose and description. **Missing: the matched article numbers are not sent from the app**, though the lawyer's card can show them | `features/discovery/data/consultation_repository.dart`, `features/discovery/presentation/consultation_request_screen.dart` |
+| 16 | Done | Purpose, description and, if the person chooses, the articles that match the description. An article read just before is chosen already | `features/discovery/presentation/consultation_request_screen.dart`, `features/rights/presentation/article_sheet.dart` |
 | 17 | Done | Accept or decline, status in History, a notice after a suspension | `features/lawyer_profile/presentation/lawyer_work_screen.dart`, `features/notices/presentation/notices_screen.dart` |
 | 18 | Done | Each side shares its number by choice and can switch it off | `features/phone_sharing/presentation/phone_sharing_section.dart` |
 | 19 | Done | Report with a reason and optional details | `features/discovery/presentation/report_lawyer_screen.dart` |
@@ -72,8 +72,8 @@ Paths are under `lib/` unless they start with another folder.
 
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
-| 30 | Partly | Search, filter button, categories, the note about no emergency, one list with the citizen's city first. **Missing: separate "nearby" and "top lawyers" parts** | `features/discovery/presentation/lawyer_directory_screen.dart` |
-| 31 | Partly | Experience, fee, category, language, city, free cases only. Only available lawyers are ever listed. **Missing: an "available now" switch.** Distance is replaced by the city (owner). Ratings stay hidden (PRD section 12) | `features/discovery/presentation/lawyer_directory_screen.dart` |
+| 30 | Changed by the owner | Search, filter button, categories, the note about no emergency, one list with the citizen's city first. The owner decided on 28 December 2026 that there are no separate "nearby" and "top lawyers" parts | `features/discovery/presentation/lawyer_directory_screen.dart` |
+| 31 | Changed by the owner | Experience, fee, category, language, city, free cases only. Only available lawyers are ever listed, so there is no "available now" switch (owner, 28 December 2026). Distance is replaced by the city (owner). Ratings stay hidden (PRD section 12) | `features/discovery/presentation/lawyer_directory_screen.dart` |
 | 32 | Changed by the owner | The portfolio without a distance | `features/discovery/presentation/lawyer_portfolio_screen.dart` |
 | 33 | Changed by the owner | Address, hours and a pin from the device; no distances are worked out | `features/lawyer_profile/presentation/lawyer_profile_screen.dart` |
 | 34 | Changed by the owner | Documents are given to the lawyer outside the app | [decisions.md](decisions.md) |
@@ -84,10 +84,10 @@ Paths are under `lib/` unless they start with another folder.
 |---|---|---|---|
 | 35 | Changed by the owner | As FR-5, on one screen | `features/profile/presentation/citizen_profile_screen.dart` |
 | 36 | Done | Empty, offline, loading, choose city (in place of "location off") and request sent | `app/widgets/feedback_states.dart`, `features/discovery/presentation/request_sent_screen.dart` |
-| 37 | Partly | Waiting and verified lawyers, open reports, requests by status, lawyers by city, most opened articles (owner). **Missing: the number of rejected lawyers** | `features/admin/presentation/admin_overview_screen.dart` |
+| 37 | Done | Waiting, verified and rejected lawyers, open reports, requests by status, lawyers by city, most opened articles (owner) | `features/admin/presentation/admin_overview_screen.dart` |
 | 38 | Changed by the owner | Details, a reason for rejecting that the lawyer sees, and resubmit. No checklist | `features/admin/presentation/admin_review_screen.dart`, `features/lawyer_application/presentation/lawyer_application_status_screen.dart` |
-| 39 | Missing | No editing of helplines or summaries. A plan with a recommendation is written | `docs/admin_content_plan.md` |
-| 40 | Partly | Approvals, rejections, suspensions and reinstatements. Content edits do not exist yet (FR-39) | `features/admin/presentation/admin_activity_list.dart` |
+| 39 | Changed by the owner | Summaries and helplines are reviewed outside the app and shipped with it (owner, 28 December 2026). The other plan is in `docs/admin_content_plan.md` | `docs/admin_content_plan.md` |
+| 40 | Changed by the owner | Approvals, rejections, suspensions and reinstatements. There are no content edits in the app to record (FR-39) | `features/admin/presentation/admin_activity_list.dart` |
 
 ## Non-functional requirements not met
 

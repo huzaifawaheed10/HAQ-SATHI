@@ -28,6 +28,15 @@ final pendingLawyerCountProvider = FutureProvider.autoDispose<int>((ref) async {
 
 /// The figures of the admin-only function, or null while the server does not
 /// have it.
+/// Rejected licence applications.
+final rejectedLawyerCountProvider = FutureProvider.autoDispose<int>((
+  ref,
+) async {
+  final admin = ref.watch(signedInUserProvider);
+  if (admin == null) throw StateError('Session unavailable');
+  return ref.read(adminReviewRepositoryProvider).rejectedCount(admin);
+}, retry: (_, _) => null);
+
 final overviewCountsProvider = FutureProvider.autoDispose<AdminOverviewCounts?>(
   (ref) async {
     final admin = ref.watch(signedInUserProvider);
@@ -78,12 +87,16 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
 
   Future<void> _refresh() async {
     ref.invalidate(pendingLawyerCountProvider);
+    ref.invalidate(rejectedLawyerCountProvider);
     ref.invalidate(recentActivityProvider);
     ref.invalidate(overviewCountsProvider);
     ref.invalidate(articleOpeningsProvider);
     // Errors are already shown per card; refresh only waits for the reloads.
     await Future.wait([
       ref.read(pendingLawyerCountProvider.future).then((_) {}, onError: (_) {}),
+      ref
+          .read(rejectedLawyerCountProvider.future)
+          .then((_) {}, onError: (_) {}),
       ref.read(recentActivityProvider.future).then((_) {}, onError: (_) {}),
       ref.read(overviewCountsProvider.future).then((_) {}, onError: (_) {}),
       ref.read(articleOpeningsProvider.future).then((_) {}, onError: (_) {}),
@@ -101,6 +114,7 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
     final pending = ref.watch(pendingLawyerCountProvider);
+    final rejected = ref.watch(rejectedLawyerCountProvider);
     final counts = ref.watch(overviewCountsProvider);
     final openings = ref.watch(articleOpeningsProvider);
     final title = ur ? 'ایڈمن کنسول' : 'Admin Console';
@@ -135,7 +149,10 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
           const SizedBox(height: 16),
           if (switch (_tab) {
             _AdminTab.overview =>
-              _failed(pending) || _failed(counts) || _failed(openings),
+              _failed(pending) ||
+                  _failed(rejected) ||
+                  _failed(counts) ||
+                  _failed(openings),
             _AdminTab.licenses => _failed(pending),
             _AdminTab.reports || _AdminTab.content => false,
           }) ...[
@@ -152,6 +169,7 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
             _AdminTab.overview => _OverviewTab(
               ur: ur,
               pending: pending,
+              rejected: rejected,
               counts: counts,
               openings: openings,
             ),
@@ -179,11 +197,13 @@ class _OverviewTab extends StatelessWidget {
   const _OverviewTab({
     required this.ur,
     required this.pending,
+    required this.rejected,
     required this.counts,
     required this.openings,
   });
   final bool ur;
   final AsyncValue<int> pending;
+  final AsyncValue<int> rejected;
   final AsyncValue<AdminOverviewCounts?> counts;
   final AsyncValue<List<ArticleOpenings>?> openings;
 
@@ -223,9 +243,26 @@ class _OverviewTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _count(
-          ur ? 'تصدیق شدہ وکلا' : 'Verified lawyers',
-          (counts) => counts.verifiedLawyers,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _count(
+                  ur ? 'تصدیق شدہ وکلا' : 'Verified lawyers',
+                  (counts) => counts.verifiedLawyers,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _FigureCard(
+                  label: ur ? 'مسترد وکلا' : 'Rejected lawyers',
+                  value: rejected,
+                  figure: _Number.new,
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         _FigureCard(

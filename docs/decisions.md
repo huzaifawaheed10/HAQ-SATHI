@@ -142,3 +142,11 @@ What was built is in [TASKS.md](TASKS.md), under "Job 6".
 | Does "Choose your city" save the city in the profile? | Yes, and it says so |
 | The design's line "Reminder: Hearing in 2 hours" | Built, for hearings in the next 24 hours |
 | May the test lawyer be suspended, to try "Reinstate" for real? | Yes, once, on the dev project, and reinstated right away |
+
+## Answers of 28 December 2026
+
+| Question | Answer |
+|---|---|
+| Admin Content: build it, or review outside the app? (FR-39) | Review outside the app, and ship only reviewed articles |
+| Are "nearby", "top lawyers" and "available now" still wanted? (FR-30, FR-31) | No. The citizen's city already comes first, only available lawyers are listed, and there are no ratings |
+| Should "Explain simply" be built? (FR-11, optional) | No |

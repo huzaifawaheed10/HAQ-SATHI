@@ -243,6 +243,8 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
   'the admin figures': (c) => SupabaseAdminOverviewRepository(c).counts(_user),
   'the activity log': (c) => SupabaseAdminActivityRepository(c).recent(_user),
   'the applications': (c) => SupabaseAdminReviewRepository(c).pending(_user),
+  'the rejected figure': (c) =>
+      SupabaseAdminReviewRepository(c).rejectedCount(_user),
   'a licence decision': (c) =>
       SupabaseAdminReviewRepository(c)
           .decide(_user, _application, approve: true),

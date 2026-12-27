@@ -137,8 +137,9 @@ class _Consultations extends _Part implements ConsultationRepository {
     String owner,
     String lawyer,
     String purpose,
-    String description,
-  ) async {
+    String description, [
+    List<String> articles = const [],
+  ]) async {
     server.requests.add(FakeRequest(purpose, description));
     return RequestOutcome.sent;
   }
@@ -382,6 +383,9 @@ class _Earnings extends _Part implements EarningsRepository {
 
 final class _Review extends _Part implements AdminReviewRepository {
   _Review(super.server);
+
+  @override
+  Future<int> rejectedCount(String userId) async => 0;
 
   @override
   Future<List<PendingApplication>> pending(String userId) async => [

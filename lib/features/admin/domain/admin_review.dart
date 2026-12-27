@@ -17,6 +17,9 @@ final class PendingApplication {
 
 abstract interface class AdminReviewRepository {
   Future<List<PendingApplication>> pending(String userId);
+
+  /// How many applications were rejected and not sent again.
+  Future<int> rejectedCount(String userId);
   Future<void> decide(
     String userId,
     PendingApplication application, {

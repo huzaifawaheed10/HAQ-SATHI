@@ -1263,6 +1263,9 @@ class _Admin
   final AdminOverviewCounts? figures;
 
   @override
+  Future<int> rejectedCount(String userId) async => 2;
+
+  @override
   Future<AdminOverviewCounts?> counts(String adminId) async => figures;
 
   @override

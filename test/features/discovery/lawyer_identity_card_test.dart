@@ -29,8 +29,9 @@ class _NoConsultation implements ConsultationRepository {
     String owner,
     String lawyer,
     String purpose,
-    String description,
-  ) => throw UnimplementedError('these tests do not send a request');
+    String description, [
+    List<String> articles = const [],
+  ]) => throw UnimplementedError('these tests do not send a request');
 }
 
 /// Synthetic portfolio; [load] decides whether it loads, waits or fails.

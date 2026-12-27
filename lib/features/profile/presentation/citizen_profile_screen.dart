@@ -19,6 +19,7 @@ import '../../auth/domain/authentication_repository.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../domain/citizen_profile.dart';
+import 'citizen_history_screen.dart';
 import 'citizen_profile_controller.dart';
 
 Color _green(BuildContext context) =>
@@ -80,6 +81,10 @@ class CitizenProfileScreen extends ConsumerWidget {
             ] else if (state is ProfileReady) ...[
               _ProfileForm(key: ValueKey(owner), ready: state),
             ],
+            if (owner != null) ...[
+              const SizedBox(height: 12),
+              _Activity(owner: owner),
+            ],
             const SizedBox(height: 12),
             const _AppearanceSettings(),
             const _LawyerApplicationLink(),
@@ -101,6 +106,38 @@ class CitizenProfileScreen extends ConsumerWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// How many requests the person sent and how many cases are shared with
+/// them, as History lists them.
+class _Activity extends ConsumerWidget {
+  const _Activity({required this.owner});
+  final String owner;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final urdu = Localizations.localeOf(context).languageCode == 'ur';
+    String t(String en, String ur) => urdu ? ur : en;
+    final history = ref.watch(citizenHistoryProvider(owner));
+    return LinkCard(
+      icon: Icons.history,
+      title: t('Your activity', 'آپ کی سرگرمی'),
+      subtitle: history.when(
+        skipLoadingOnRefresh: !history.hasError,
+        loading: () => t('Loading…', 'لوڈ ہو رہا ہے…'),
+        error: (_, _) => t('Could not load', 'لوڈ نہیں ہو سکا'),
+        data: (history) {
+          final requests = history.requests.length;
+          final cases = history.cases.where((item) => !item.withdrawn).length;
+          return t(
+            'Requests: $requests · Shared cases: $cases',
+            'درخواستیں: $requests · شیئر کیے گئے کیس: $cases',
+          );
+        },
+      ),
+      onTap: () => context.go(citizenHistoryPath),
     );
   }
 }
