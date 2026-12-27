@@ -1422,6 +1422,18 @@ Latest owner decision supersedes the history-deletion uncertainty above: deletio
 - **Localization file (`app_ur.arb`)** (`lib/l10n/app_ur.arb`), 1:
   - "ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔" ("No emergency? You can still talk to a lawyer about any legal question.")
 
+### 2026-12-28 Job 8: search, summaries, release content, Emergency Guide, smaller items
+
+- **Scope:** owner's request. No hosted writes. Full report: `build/logs/job_8.md`.
+- **Search (FR-6), `c3b8cb4`:** a whole sentence in English, Urdu or Roman Urdu finds the article by its search words.
+- **Summaries, `9c5795d`:** corrected against the official text, with a short first sentence. All stay unreviewed drafts.
+- **Release content, `b08d59e`:** a release build has only reviewed articles (none yet). The draft file is in the Android debug assets.
+- **Emergency Guide (FR-12), `bf545de`:** Urdu drafts of the steps, "What to avoid", and Articles 9, 10, 13 and 14.
+- **Smaller items, `ab58e91`:** matched articles on a request (FR-16), request and shared-case counts on the citizen profile (FR-3), rejected lawyers on Admin Overview (FR-37).
+- **App verification:** `flutter analyze`: no issues found. `flutter test -j 8`: 1,615 passed, 1 skipped (the development pin check), 0 failed.
+- **Debug APK:** built from `ab58e91`, SHA-256 `43184716fdff6de40dc17eba6793f5ea7b5ff3c1d7fdbdfd5e193305cb382384`, not installed.
+- **Not checked:** the phone, and a release build (non-debug variants are off).
+
 ### 2026-12-27 Job 7: the PRD check, the official text, Listen, verified lawyers, earnings
 
 - **Scope:** owner's request. No hosted writes. Full report: `build/logs/job_7.md`. PRD check: [prd_coverage.md](prd_coverage.md) (`724e815`).
