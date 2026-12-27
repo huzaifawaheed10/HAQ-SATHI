@@ -21,6 +21,7 @@ const _stubPaths = [
   lawyerRequestsPath,
   lawyerProfilePath,
   citizenHistoryPath,
+  citizenProfilePath,
   lawyerDirectoryPath,
   citizenRightsPath,
   citizenEmergencyPath,

@@ -21,9 +21,20 @@ enum RequestOutcome {
   earlierArrived,
 }
 
+/// Why the server refused a request.
+enum RequestRefusal {
+  /// A request to this lawyer is still open.
+  alreadyOpen,
+
+  /// The citizen has no name saved.
+  needsName,
+  other,
+}
+
 /// The server refused the request, so nothing was sent.
 final class RequestRefused implements Exception {
-  const RequestRefused();
+  const RequestRefused([this.reason = RequestRefusal.other]);
+  final RequestRefusal reason;
 }
 
 /// Keeps the key of a request until the server confirmed it, so that a
@@ -131,7 +142,11 @@ class ConsultationRepository {
         return RequestOutcome.earlierArrived;
       }
       await _attempts.remove(owner, lawyer);
-      throw const RequestRefused();
+      throw RequestRefused(switch (error.code) {
+        'PT409' => RequestRefusal.alreadyOpen,
+        'PT422' => RequestRefusal.needsName,
+        _ => RequestRefusal.other,
+      });
     }
     if (result is! String ||
         result.isEmpty ||

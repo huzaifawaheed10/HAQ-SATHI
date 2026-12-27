@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router/route_access.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/platform/external_app.dart';
 import '../../../core/text/bidi_isolate.dart';
@@ -90,6 +92,13 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
       // No app for calls; said below.
     }
     if (!opened && mounted) setState(() => _callFailed = true);
+  }
+
+  /// Opens the profile with the phone field ready.
+  Future<void> _addNumber() async {
+    final profile = widget.withLawyer ? citizenProfilePath : lawyerProfilePath;
+    await context.push('$profile?field=phone');
+    if (mounted) ref.invalidate(_provider);
   }
 
   Future<void> _share(bool share) async {
@@ -271,6 +280,13 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
         ? t("Lawyer's phone number", 'وکیل کا فون نمبر')
         : t("Citizen's phone number", 'شہری کا فون نمبر');
     return [
+      Text(
+        t(
+          'Next step: share your number, or call.',
+          'اگلا قدم: اپنا نمبر شیئر کریں، یا کال کریں۔',
+        ),
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       // Hidden until the server has confirmed that it is still shared.
       if (!waiting)
         if (other == null)
@@ -324,13 +340,18 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
             ? null
             : _share,
       ),
-      if (!sharing.hasPhone)
+      if (!sharing.hasPhone) ...[
         Text(
           t(
             'Save your phone number in your profile first.',
             'پہلے اپنی پروفائل میں اپنا فون نمبر محفوظ کریں۔',
           ),
         ),
+        OutlinedButton(
+          onPressed: _addNumber,
+          child: Text(t('Add your phone number', 'اپنا فون نمبر شامل کریں')),
+        ),
+      ],
       if (!waiting && wanted != null && wanted != sharing.sharesPhone)
         _notice(
           t(

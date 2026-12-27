@@ -33,7 +33,10 @@ Color _mint(BuildContext context) =>
     : const Color(0xFFE3EFE9);
 
 class CitizenProfileScreen extends ConsumerWidget {
-  const CitizenProfileScreen({super.key});
+  const CitizenProfileScreen({super.key, this.focusPhone = false});
+
+  /// Opened to add a phone number.
+  final bool focusPhone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,7 +82,11 @@ class CitizenProfileScreen extends ConsumerWidget {
                 child: Text(text.retry),
               ),
             ] else if (state is ProfileReady) ...[
-              _ProfileForm(key: ValueKey(owner), ready: state),
+              _ProfileForm(
+                key: ValueKey(owner),
+                ready: state,
+                focusPhone: focusPhone,
+              ),
             ],
             if (owner != null) ...[
               const SizedBox(height: 12),
@@ -252,8 +259,13 @@ class _AppearanceSettings extends ConsumerWidget {
 }
 
 class _ProfileForm extends ConsumerStatefulWidget {
-  const _ProfileForm({super.key, required this.ready});
+  const _ProfileForm({
+    super.key,
+    required this.ready,
+    required this.focusPhone,
+  });
   final ProfileReady ready;
+  final bool focusPhone;
 
   @override
   ConsumerState<_ProfileForm> createState() => _ProfileFormState();
@@ -333,6 +345,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               text.profilePhone,
               _phone,
               phone: true,
+              focus: widget.focusPhone,
               helper: text.profilePhoneHelper,
             ),
             _labelled(
@@ -420,6 +433,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     TextEditingController controller, {
     bool phone = false,
     bool last = false,
+    bool focus = false,
     String? helper,
   }) {
     final text = AppLocalizations.of(context);
@@ -427,6 +441,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       label,
       TextFormField(
         controller: controller,
+        autofocus: focus,
         enabled: widget.ready.save != ProfileSave.saving,
         keyboardType: phone ? TextInputType.phone : TextInputType.text,
         textDirection: phone ? TextDirection.ltr : null,

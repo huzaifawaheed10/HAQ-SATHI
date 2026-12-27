@@ -7,8 +7,11 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
+import '../../../core/platform/external_app.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../profile/data/supabase_citizen_profile_repository.dart';
+import '../../profile/domain/citizen_profile.dart';
 import '../../rights/data/bundled_rights_content_repository.dart';
 import '../../rights/domain/rights_article.dart';
 import '../../rights/domain/rights_search.dart';
@@ -17,6 +20,14 @@ import '../data/consultation_repository.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 import 'lawyer_identity_card.dart';
+import 'open_request.dart';
+
+/// The saved profile, for the name that goes with a request.
+final _profileProvider = FutureProvider.autoDispose
+    .family<CitizenProfile, String>(
+      (ref, owner) => ref.watch(citizenProfileRepositoryProvider).load(owner),
+      retry: (_, _) => null,
+    );
 
 final _articlesProvider = FutureProvider.autoDispose<List<RightsArticle>>(
   (ref) => ref.watch(rightsContentRepositoryProvider).articles(),
@@ -76,11 +87,19 @@ enum _RequestProblem {
 
   /// The request of an earlier try had arrived, with another text.
   earlierArrived,
+
+  /// The name could not be saved, so nothing was sent.
+  nameNotSaved,
 }
 
 class _RequestFormState extends ConsumerState<_RequestForm> {
   final description = TextEditingController();
+
+  /// Asked here only when the profile has none.
+  final name = TextEditingController();
   String? purpose;
+  bool _nameSaved = false;
+  bool _callFailed = false;
 
   /// The articles that go with the request. A person can choose none.
   final chosen = <String>{};
@@ -140,6 +159,27 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       problem = null;
     });
     final router = GoRouter.of(context);
+    final profile = ref.read(_profileProvider(widget.owner)).value;
+    if (_needsName(profile)) {
+      try {
+        await ref
+            .read(citizenProfileRepositoryProvider)
+            .updateDetails(
+              widget.owner,
+              displayName: name.text.trim(),
+              city: profile!.city,
+            );
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          busy = false;
+          problem = _RequestProblem.nameNotSaved;
+        });
+        return;
+      }
+      if (!mounted || ref.read(directoryOwnerProvider) != widget.owner) return;
+      _nameSaved = true;
+    }
     _RequestProblem? next;
     try {
       final outcome = await ref.read(consultationRepositoryProvider).submit(
@@ -155,8 +195,14 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       if (outcome == RequestOutcome.earlierArrived) {
         next = _RequestProblem.earlierArrived;
       }
-    } on RequestRefused {
+    } on RequestRefused catch (refused) {
       next = _RequestProblem.refused;
+      // The button then offers the open request instead.
+      if (refused.reason == RequestRefusal.alreadyOpen) {
+        ref.invalidate(
+          openRequestProvider((owner: widget.owner, lawyerId: widget.lawyerId)),
+        );
+      }
     } catch (_) {
       next = _RequestProblem.unconfirmed;
     }
@@ -178,6 +224,24 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         },
       ).toString(),
     );
+  }
+
+  bool _needsName(CitizenProfile? profile) =>
+      !_nameSaved &&
+      profile != null &&
+      (profile.displayName?.trim() ?? '').isEmpty;
+
+  Future<void> _call15() async {
+    setState(() => _callFailed = false);
+    var opened = false;
+    try {
+      opened = await ref.read(externalAppProvider)(
+        Uri(scheme: 'tel', path: '15'),
+      );
+    } catch (_) {
+      // No app for calls; said below.
+    }
+    if (!opened && mounted) setState(() => _callFailed = true);
   }
 
   /// The articles that match what is written, and those already chosen.
@@ -210,6 +274,10 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           ur
               ? 'آپ کی پہلی درخواست پہنچ چکی تھی۔ وکیل کو وہی تحریر نظر آتی ہے جو آپ نے پہلے بھیجی تھی۔ یہ تحریر نہیں بھیجی گئی۔'
               : 'Your first request had already arrived. The lawyer sees the text you sent first. This text was not sent.',
+        _RequestProblem.nameNotSaved =>
+          ur
+              ? 'آپ کا نام محفوظ نہیں ہو سکا، اس لیے درخواست نہیں بھیجی گئی۔ دوبارہ کوشش کریں۔'
+              : 'Your name could not be saved, so nothing was sent. Please try again.',
       },
       actionLabel: problem == _RequestProblem.earlierUnknown
           ? AppLocalizations.of(context).retry
@@ -221,6 +289,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   @override
   void dispose() {
     description.dispose();
+    name.dispose();
     super.dispose();
   }
 
@@ -236,6 +305,19 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         problem == _RequestProblem.earlierArrived;
     final title = t('Send Request', 'درخواست بھیجیں');
     final offered = _offered();
+    final profile = ref.watch(_profileProvider(widget.owner));
+    final askName = _needsName(profile.value);
+    final open =
+        !sent &&
+        (ref
+                .watch(
+                  openRequestProvider((
+                    owner: widget.owner,
+                    lawyerId: widget.lawyerId,
+                  )),
+                )
+                .value ??
+            false);
     return UnsavedEntries(
       hasEntries: () =>
           !sent && (purpose != null || description.text.trim().isNotEmpty),
@@ -277,6 +359,45 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
               ),
             ),
           ),
+          if (purpose == 'emergency') ...[
+            EntryCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t(
+                      'A lawyer may not see this for hours. If you are in danger, do not wait.',
+                      'ممکن ہے وکیل اسے کئی گھنٹے تک نہ دیکھے۔ اگر آپ خطرے میں ہیں تو انتظار نہ کریں۔',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: _call15,
+                        icon: const Icon(Icons.call_outlined, size: 18),
+                        label: Text(t('Call 15', '15 پر کال کریں')),
+                      ),
+                      OutlinedButton(
+                        onPressed: () => context.push(citizenEmergencyPath),
+                        child: Text(t('Emergency Guide', 'ہنگامی رہنمائی')),
+                      ),
+                    ],
+                  ),
+                  if (_callFailed)
+                    Text(
+                      t(
+                        'The phone app could not be opened. Dial 15 yourself.',
+                        'فون ایپ نہیں کھل سکی۔ خود 15 ڈائل کریں۔',
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           TextField(
             enableIMEPersonalizedLearning: false,
             controller: description,
@@ -309,6 +430,20 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
               ],
             ),
           ],
+          if (askName) ...[
+            const SizedBox(height: 8),
+            TextField(
+              enableIMEPersonalizedLearning: false,
+              controller: name,
+              enabled: !locked,
+              maxLength: 80,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: t('Your name', 'آپ کا نام'),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
           const SizedBox(height: 12),
           EntryCard(
             child: Column(
@@ -316,8 +451,8 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
               children: [
                 Text(
                   t(
-                    'Your phone number will not be shared.',
-                    'آپ کا فون نمبر شیئر نہیں کیا جائے گا۔',
+                    'The lawyer will see your name and city, not your phone number.',
+                    'وکیل کو آپ کا نام اور شہر نظر آئے گا، فون نمبر نہیں۔',
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -339,10 +474,30 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             _notice(problem),
             const SizedBox(height: 12),
           ],
-          FilledButton(
-            onPressed: locked || purpose == null ? null : _send,
-            child: Text(t('Send Request', 'درخواست بھیجیں')),
-          ),
+          if (open) ...[
+            Text(
+              t(
+                'You already have an open request to this lawyer.',
+                'اس وکیل کے پاس آپ کی ایک درخواست پہلے سے کھلی ہے۔',
+              ),
+            ),
+            FilledButton(
+              onPressed: () => context.go(citizenHistoryPath),
+              child: Text(t('View your request', 'اپنی درخواست دیکھیں')),
+            ),
+          ] else
+            FilledButton(
+              onPressed:
+                  locked ||
+                      purpose == null ||
+                      profile.isLoading ||
+                      (askName &&
+                          (name.text.trim().isEmpty ||
+                              !CitizenProfile.validText(name.text.trim())))
+                  ? null
+                  : _send,
+              child: Text(t('Send Request', 'درخواست بھیجیں')),
+            ),
           const SizedBox(height: 12),
           NextStepsCard(
             title: t('What happens next', 'آگے کیا ہوگا'),

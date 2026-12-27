@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,6 +80,36 @@ class LawyerWorkScreen extends ConsumerStatefulWidget {
 class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
   _RequestFilter _filter = _RequestFilter.sent;
 
+  /// Loading again after a pull or a return: the lists stay meanwhile, so that
+  /// nothing half typed is lost.
+  bool _quiet = false;
+
+  Future<void> _refresh(String owner) async {
+    setState(() => _quiet = true);
+    final shown = lawyerWorkProvider((owner: owner, cases: widget.cases));
+    final cases = lawyerWorkProvider((owner: owner, cases: true));
+    ref.invalidate(shown);
+    if (!widget.cases) {
+      ref.invalidate(cases);
+      ref.invalidate(phoneSharingProvider);
+    }
+    try {
+      await Future.wait([
+        ref.read(shown.future),
+        if (!widget.cases) ref.read(cases.future),
+      ]);
+      if (mounted) setState(() => _quiet = false);
+    } catch (_) {
+      // Said on the page, above what was loaded before.
+    }
+  }
+
+  /// After an action the page starts again.
+  void _reload(ProviderOrFamily provider) {
+    setState(() => _quiet = false);
+    ref.invalidate(provider);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -144,14 +175,17 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     final identityLoading =
         !widget.cases &&
         ref.watch(lawyerProfileControllerProvider) is LawyerProfileLoading;
-    final waiting = state.isLoading || cases.isLoading || identityLoading;
-    final loaded = items != null && !waiting && !state.hasError;
+    bool starting(AsyncValue<Object?> value) =>
+        value.isLoading && !(_quiet && value.hasValue);
+    final waiting = starting(state) || starting(cases) || identityLoading;
+    final loaded = items != null && !waiting && (_quiet || !state.hasError);
 
     return EntryPage(
       title: title,
       compactHeader: true,
       brandedAppBar: true,
       showBackButton: false,
+      onRefresh: () => _refresh(owner),
       header: EntryScreenHeader.neutral(
         title: title,
         pill: null,
@@ -163,12 +197,12 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       ),
       children: [
         if (!widget.cases) ...[
-          if (cases.hasValue && !cases.hasError)
+          if (cases.hasValue && (_quiet || !cases.hasError))
             NextHearings(cases: cases.requireValue),
           if (cases.hasValue || cases.hasError) const _IdentityCard(),
         ],
         if (waiting) const LinearProgressIndicator(),
-        if (!waiting && state.hasError) ...[
+        if (!waiting && state.hasError && !state.isLoading) ...[
           Text(
             _pick(
               ur,
@@ -178,12 +212,12 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
           ),
           OutlinedButton(
             onPressed: () {
-              ref.invalidate(provider);
+              _reload(provider);
               if (cases.hasError) ref.invalidate(casesProvider);
             },
             child: Text(AppLocalizations.of(context).retry),
           ),
-        ] else if (!waiting && cases.hasError) ...[
+        ] else if (!waiting && cases.hasError && !cases.isLoading) ...[
           Text(
             _pick(
               ur,
@@ -192,7 +226,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
             ),
           ),
           OutlinedButton(
-            onPressed: () => ref.invalidate(casesProvider),
+            onPressed: () => _reload(casesProvider),
             child: Text(AppLocalizations.of(context).retry),
           ),
           const SizedBox(height: 12),
@@ -204,7 +238,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
               owner,
               ur,
               onChanged: () {
-                if (mounted) ref.invalidate(provider);
+                if (mounted) _reload(provider);
               },
             )
           else
@@ -215,7 +249,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
             // app. A saved case comes back as true and the list is reloaded.
             onPressed: () async {
               final saved = await context.push<bool>(lawyerNewCasePath);
-              if (saved == true && mounted) ref.invalidate(provider);
+              if (saved == true && mounted) _reload(provider);
             },
             child: Text(_pick(ur, '+ New Case', '+ نیا مقدمہ')),
           ),
@@ -406,6 +440,8 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
 
   Future<void> _decide(bool accept) async {
     if (busy || uncertain) return;
+    if (!accept && !await _confirmDecline()) return;
+    if (!mounted || busy || uncertain) return;
     setState(() => busy = true);
     try {
       await ref
@@ -421,6 +457,36 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
         });
       }
     }
+  }
+
+  Future<bool> _confirmDecline() async {
+    final ur = isUrduContext(context);
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: Text(
+              _pick(ur, 'Decline this request?', 'اس درخواست سے انکار کریں؟'),
+            ),
+            content: Text(
+              _pick(
+                ur,
+                'The citizen will be told. This cannot be undone.',
+                'شہری کو اطلاع دی جائے گی۔ یہ عمل واپس نہیں ہو سکتا۔',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: Text(_pick(ur, 'Keep it', 'رہنے دیں')),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(_pick(ur, 'Decline', 'انکار کریں')),
+              ),
+            ],
+          ),
+        ) ??
+        false;
   }
 
   /// The saved case is shown on Cases. Its request stays here.
@@ -453,6 +519,11 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             style: theme.textTheme.titleMedium,
           ),
           Text(meta),
+          if (item.citizenName != null || item.citizenCity != null)
+            Text(
+              '${_pick(ur, 'From:', 'از:')} ${[if (item.citizenName case final name?) isolated(name), if (item.citizenCity case final city?) cityLabel(city, urdu: ur)].join(' · ')}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           if (item.body != null && item.body!.trim().isNotEmpty)
             Text(isolatedLines(item.body!)),
           if (item.articles.isNotEmpty) ...[
