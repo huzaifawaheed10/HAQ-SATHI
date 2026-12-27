@@ -58,7 +58,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // Something held the person on the account page: a suspension, a switched-off
   // account or a check that failed.
   var held = false;
-  ref.listen(accountResolutionProvider, (_, _) => refresh.value++);
+  // Somebody was signed in the last time the account was known.
+  var wasSignedIn = false;
+  GoRouter? current;
+  ref.listen(accountResolutionProvider, (_, next) {
+    if (next is AccountReady) {
+      wasSignedIn = true;
+    } else if (next is AccountSignedOut && wasSignedIn) {
+      wasSignedIn = false;
+      wanted = null;
+      // Leave a page that needs an account before the router checks it again:
+      // it was on screen at sign-out, and no guest asked for it.
+      final shown = current?.routerDelegate.currentConfiguration.uri.path;
+      final target = shown == null
+          ? null
+          : entryRedirect(
+              shown,
+              next,
+              ref.read(authenticationControllerProvider),
+            );
+      if (target != null) current!.go(target);
+    }
+    refresh.value++;
+  });
   final lifecycle = _AccountResumeObserver(() {
     if (!locationGate.pending) {
       // Recheck the account on return without leaving the screen in use.
@@ -268,6 +290,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     router.dispose();
     refresh.dispose();
   });
+  current = router;
   return router;
 });
 

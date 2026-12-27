@@ -1,3 +1,5 @@
+import 'package:haqsathi/app/locale/app_locale_controller.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -114,6 +116,19 @@ void main() {
       });
     }
 
+    testWidgets('signing out through My Profile keeps no page for the next '
+        'person', (tester) async {
+      final app = await start(tester);
+      await app.go(citizenHistoryPath);
+      await app.tapText('My Profile');
+      await app.tapText('Sign out');
+      expect(app.session.signOuts, 1);
+
+      app.session.switchTo('second');
+      await app.wait(const Duration(seconds: 1));
+      expect(app.path, isNot(citizenHistoryPath));
+    });
+
     testWidgets('an article a guest opens is not counted', (tester) async {
       final app = await start(tester, signedIn: false);
       await app.go(citizenEmergencyPath);
@@ -137,6 +152,34 @@ void main() {
       expect(contacts.value, isNull);
       expect(profiles.contacts, isEmpty);
     });
+
+    for (final (language, message) in [
+      (
+        'en',
+        'HaqSathi alert: police have stopped or arrested me. Please check on '
+            'me and help me reach a lawyer.',
+      ),
+      (
+        'ur',
+        'حق ساتھی الرٹ: پولیس نے مجھے روکا یا گرفتار کیا ہے۔ براہ کرم میری '
+            'خبر لیں اور وکیل تک پہنچنے میں میری مدد کریں۔',
+      ),
+    ]) {
+      testWidgets('the family message is written in $language', (tester) async {
+        final app = await start(tester, signedIn: false);
+        app.container.read(appLocaleProvider.notifier).select(language);
+        await app.go(citizenEmergencyPath);
+        await tester.enterText(find.byType(TextField), '0300 1234567');
+        await app.wait(Duration.zero);
+        await app.tapText(
+          language == 'ur' ? 'SMS کھولیں' : 'Open Pre-Filled SMS',
+        );
+
+        // Decoded as Android does it: a plus sign stays a plus sign.
+        final body = opened.single.query.substring('body='.length);
+        expect(Uri.decodeComponent(body), message);
+      });
+    }
   });
 
   group('for every account', () {

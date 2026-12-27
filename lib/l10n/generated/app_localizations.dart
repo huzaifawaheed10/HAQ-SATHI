@@ -1210,6 +1210,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draft for legal review. It is not final.'**
   String get policyDraft;
+
+  /// No description provided for @emergencyFamilyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer.'**
+  String get emergencyFamilyMessage;
 }
 
 class _AppLocalizationsDelegate

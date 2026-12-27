@@ -653,4 +653,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get policyDraft => 'Draft for legal review. It is not final.';
+
+  @override
+  String get emergencyFamilyMessage =>
+      'HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer.';
 }
