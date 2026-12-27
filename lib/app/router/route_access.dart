@@ -24,6 +24,7 @@ const citizenNoticesPath = '/citizen/notices';
 const lawyerNoticesPath = '/lawyer/notices';
 const adminOverviewPath = '/admin/overview';
 const adminReportsPath = '/admin/reports';
+const aboutYouPath = '/welcome';
 
 /// Gate for the feature screens added after the first routing slice. Each one
 /// reuses the same owner check as its existing peers.
@@ -57,7 +58,6 @@ String? adminReviewOwner(
       auth is! AuthenticationAuthenticated ||
       auth.identity.userId != resolution.userId ||
       resolution.userId.isEmpty ||
-      auth.attempt != null ||
       routeAccessRedirect(
             adminReviewPath,
             RouteRequirement.admin,
@@ -82,7 +82,6 @@ String? lawyerProfileOwner(
       auth is! AuthenticationAuthenticated ||
       auth.identity.userId != resolution.userId ||
       resolution.userId.isEmpty ||
-      auth.attempt != null ||
       routeAccessRedirect(
             lawyerProfilePath,
             RouteRequirement.lawyer,
@@ -103,7 +102,6 @@ String? citizenProfileOwner(
       auth is! AuthenticationAuthenticated ||
       auth.identity.userId != resolution.userId ||
       resolution.userId.isEmpty ||
-      auth.attempt != null ||
       routeAccessRedirect(
             citizenProfilePath,
             RouteRequirement.citizen,
@@ -163,7 +161,11 @@ String? entryRedirect(
     lawyerNoticesPath,
     adminOverviewPath,
     adminReportsPath,
+    aboutYouPath,
   };
+  if (_welcomePending(resolution, auth)) {
+    return path == aboutYouPath ? null : aboutYouPath;
+  }
   if (featureRouteAllowed(path, resolution, auth)) return null;
   if (path == adminReviewPath && adminReviewOwner(resolution, auth) != null) {
     return null;
@@ -214,7 +216,7 @@ String? entryRedirect(
     final String destination;
     if ((!restricted || activeSuspendedLawyer) && consentRequired) {
       destination = '/consent';
-    } else if (restricted || _registrationPending(resolution, auth)) {
+    } else if (restricted) {
       destination = '/account';
     } else {
       destination = _landingPath(resolution, auth);
@@ -230,16 +232,22 @@ String? entryRedirect(
   return '/auth';
 }
 
-/// A registration choice that is still waiting on the Account screen. Such an
-/// attempt is only kept for the signed-in user it was bound to, and only while
-/// it is valid.
-bool _registrationPending(AccountReady resolution, AuthenticationState auth) {
-  if (auth is! AuthenticationAuthenticated) return false;
+/// A citizen who just signed in passes "About you" before anything else. It
+/// asks nothing when a name is saved, and sends the Lawyer card on to the
+/// application.
+bool _welcomePending(
+  AccountResolutionState resolution,
+  AuthenticationState auth,
+) {
+  if (resolution is! AccountReady || auth is! AuthenticationAuthenticated) {
+    return false;
+  }
   final attempt = auth.attempt;
   return attempt != null &&
-      !attempt.abandoned &&
       attempt.userId == resolution.userId &&
-      attempt.validAt(DateTime.now());
+      attempt.validAt(DateTime.now()) &&
+      resolution.account.lawyerStatus == null &&
+      citizenProfileOwner(resolution, auth) != null;
 }
 
 /// The first screen for a ready, consented, unrestricted account. Each landing

@@ -9,6 +9,7 @@ import '../../features/account/presentation/account_screen.dart';
 import '../../features/account/presentation/consent_screen.dart';
 import '../../features/auth/presentation/authentication_controller.dart';
 import '../../features/auth/presentation/authentication_screen.dart';
+import '../../features/profile/presentation/about_you_screen.dart';
 import '../../features/profile/presentation/citizen_profile_screen.dart';
 import '../../features/lawyer_profile/presentation/lawyer_profile_screen.dart';
 import '../../features/lawyer_profile/presentation/lawyer_work_screen.dart';
@@ -125,6 +126,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/auth',
         builder: (context, _) => const AuthenticationScreen(),
       ),
+      GoRoute(path: aboutYouPath, builder: (_, _) => const AboutYouScreen()),
       GoRoute(path: '/account', builder: (context, _) => const AccountScreen()),
       GoRoute(path: '/consent', builder: (context, _) => const ConsentScreen()),
       GoRoute(

@@ -121,17 +121,20 @@ void main() {
     },
   );
 
-  test('network and provider launch failures are recoverable', () async {
+  test('a launch failure can be tried again at once', () async {
     await settle();
     fake.signInFailure = const AuthenticationFailure(
       AuthenticationFailureKind.network,
     );
-    await getController().signIn(AuthenticationProvider.facebook);
+    await getController().signIn(AuthenticationProvider.google);
     expect(
       (getState() as AuthenticationRecoverableFailure).failure,
       AuthenticationFailureKind.network,
     );
-    expect(store.value?.abandoned, isTrue);
+    fake.signInFailure = null;
+    await getController().signIn(AuthenticationProvider.google);
+    expect(fake.signInCalls, 2);
+    expect(getState(), isA<AuthenticationAwaitingProvider>());
   });
 
   test('a provider launch failure is mapped safely', () async {
@@ -146,37 +149,31 @@ void main() {
     );
   });
 
-  test(
-    'prevents duplicate provider launches while pending and awaiting',
-    () async {
-      await settle();
-      fake.signInResult = Completer<void>();
-      final first = getController().signIn(AuthenticationProvider.google);
-      expect(getState(), isA<AuthenticationInProgress>());
-      await getController().signIn(AuthenticationProvider.google);
-      await settle();
-      expect(fake.signInCalls, 1);
-      fake.signInResult!.complete();
-      await first;
-      await getController().signIn(AuthenticationProvider.facebook);
-      expect(fake.signInCalls, 1);
-    },
-  );
-
-  test('dismissing provider wait blocks retry; a later session remains authoritative', () async {
+  test('one launch at a time, and a new try replaces the old one', () async {
     await settle();
-    await getController().signIn(AuthenticationProvider.google);
-    await getController().dismissProviderWait();
-    expect(getState(), isA<AuthenticationProviderAbandoned>());
-    await getController().signIn(AuthenticationProvider.facebook);
-    expect(fake.signInCalls, 1);
-    fake.events.add(
-      const AuthenticationEvent.authenticated(AuthenticationIdentity('user')),
+    fake.signInResult = Completer<void>();
+    final first = getController().signIn(
+      AuthenticationProvider.google,
+      intent: RegistrationIntent.lawyer,
     );
-    await settle();
-    expect(getState(), isA<AuthenticationAuthenticated>());
+    expect(getState(), isA<AuthenticationInProgress>());
     await getController().signIn(AuthenticationProvider.google);
+    await settle();
     expect(fake.signInCalls, 1);
+    fake.signInResult!.complete();
+    await first;
+    expect(
+      (getState() as AuthenticationAwaitingProvider).intent,
+      RegistrationIntent.lawyer,
+    );
+
+    fake.signInResult = null;
+    await getController().signIn(
+      AuthenticationProvider.google,
+      intent: RegistrationIntent.citizen,
+    );
+    expect(fake.signInCalls, 2);
+    expect(store.value?.intent, RegistrationIntent.citizen);
   });
 
   test('new auth event beats an older restoration result', () async {
@@ -318,27 +315,6 @@ void main() {
     );
   }
 
-  test('abandoned choice is removed before a late session and a second launch is blocked', () async {
-    await settle();
-    await getController().signIn(
-      AuthenticationProvider.google,
-      intent: RegistrationIntent.lawyer,
-    );
-    await getController().dismissProviderWait();
-    expect(store.value?.abandoned, isTrue);
-    expect(store.value?.intent, isNull);
-    await getController().signIn(AuthenticationProvider.facebook);
-    expect(fake.signInCalls, 1);
-    fake.events.add(
-      const AuthenticationEvent.authenticated(
-        AuthenticationIdentity('synthetic-late'),
-      ),
-    );
-    await settle();
-    expect((getState() as AuthenticationAuthenticated).attempt, isNull);
-    expect(store.value, isNull);
-  });
-
   test('restart while waiting retains a valid hint; subsequent session can bind it', () async {
     await settle();
     await getController().signIn(
@@ -361,7 +337,7 @@ void main() {
     );
   });
 
-  test('ambiguous restored session clears an unbound hint', () async {
+  test('a sign-in that arrives after a restart keeps the choice', () async {
     await settle();
     store.value = OAuthAttempt(
       startedAt: DateTime.now().toUtc(),
@@ -371,54 +347,27 @@ void main() {
     fake.restore = Completer<AuthenticationIdentity?>();
     container.invalidate(authenticationControllerProvider);
     getState();
-    fake.restore!.complete(const AuthenticationIdentity('already-signed-in'));
+    fake.restore!.complete(const AuthenticationIdentity('arrived-late'));
     await settle();
-    expect((getState() as AuthenticationAuthenticated).attempt?.intent, isNull);
-    expect(store.value?.uncertain, isTrue);
+    final attempt = (getState() as AuthenticationAuthenticated).attempt;
+    expect(attempt?.intent, RegistrationIntent.lawyer);
+    expect(attempt?.userId, 'arrived-late');
   });
 
-  test(
-    'expired hint is cleared while the browser safety lock remains',
-    () async {
-      await settle();
-      store.value = OAuthAttempt(
-        startedAt: DateTime.now().toUtc().subtract(const Duration(minutes: 31)),
-        provider: 'google',
-        intent: RegistrationIntent.lawyer,
-      );
-      container.invalidate(authenticationControllerProvider);
-      getState();
-      await settle();
-      expect(store.value?.intent, isNull);
-      expect(store.value?.abandoned, isTrue);
-      expect(getState(), isA<AuthenticationProviderAbandoned>());
-    },
-  );
-
-  test('a later flow after a closed-browser acknowledgement requires a fresh choice', () async {
+  test('an old try is forgotten and blocks nothing', () async {
     await settle();
-    await getController().signIn(
-      AuthenticationProvider.google,
+    store.value = OAuthAttempt(
+      startedAt: DateTime.now().toUtc().subtract(const Duration(minutes: 31)),
+      provider: 'google',
       intent: RegistrationIntent.lawyer,
     );
-    await getController().dismissProviderWait();
-    await getController().acknowledgeBrowserClosed();
-    expect(getState(), isA<AuthenticationUnauthenticated>());
-    await getController().signIn(
-      AuthenticationProvider.facebook,
-      intent: RegistrationIntent.citizen,
-    );
-    expect(store.value?.uncertain, isTrue);
-    fake.events.add(
-      const AuthenticationEvent.authenticated(
-        AuthenticationIdentity('ambiguous-return'),
-      ),
-    );
+    container.invalidate(authenticationControllerProvider);
+    getState();
     await settle();
-    final hint = (getState() as AuthenticationAuthenticated).attempt;
-    expect(hint?.intent, isNull);
-    expect(hint?.uncertain, isTrue);
-    expect(hint?.userId, 'ambiguous-return');
+    expect(store.value, isNull);
+    expect(getState(), isA<AuthenticationUnauthenticated>());
+    await getController().signIn(AuthenticationProvider.google);
+    expect(fake.signInCalls, 1);
   });
 
   test(
@@ -445,47 +394,24 @@ void main() {
         (getState() as AuthenticationAuthenticated).identity.userId,
         'synthetic-b',
       );
-      expect(
-        (getState() as AuthenticationAuthenticated).attempt?.intent,
-        isNull,
-      );
-      expect(store.value?.uncertain, isTrue);
+      expect((getState() as AuthenticationAuthenticated).attempt, isNull);
+      expect(store.value, isNull);
     },
   );
 
-  test('ordinary sign in has no registration choice', () async {
+  test('a plain sign-in is remembered without a choice', () async {
     await settle();
-    await getController().signIn(AuthenticationProvider.facebook);
+    await getController().signIn(AuthenticationProvider.google);
     fake.events.add(
       const AuthenticationEvent.authenticated(
         AuthenticationIdentity('existing-user'),
       ),
     );
     await settle();
-    expect((getState() as AuthenticationAuthenticated).attempt, isNull);
-    expect(store.value, isNull);
+    final attempt = (getState() as AuthenticationAuthenticated).attempt;
+    expect(attempt, isNotNull);
+    expect(attempt?.intent, isNull);
   });
-
-  test(
-    'a refresh event cannot attribute an unbound registration choice',
-    () async {
-      await settle();
-      await getController().signIn(
-        AuthenticationProvider.google,
-        intent: RegistrationIntent.lawyer,
-      );
-      fake.events.add(
-        const AuthenticationEvent.authenticated(
-          AuthenticationIdentity('synthetic-refresh'),
-          isSignIn: false,
-        ),
-      );
-      await settle();
-      final attempt = (getState() as AuthenticationAuthenticated).attempt;
-      expect(attempt?.intent, isNull);
-      expect(attempt?.uncertain, isTrue);
-    },
-  );
 
   test('a failed durable write never launches the provider', () async {
     await settle();

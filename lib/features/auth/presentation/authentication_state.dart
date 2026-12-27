@@ -28,15 +28,12 @@ final class AuthenticationInProgress extends AuthenticationState {
   final AuthenticationOperation operation;
 }
 
-/// Opening an OAuth browser is not evidence of a successful sign-in.
+/// Opening an OAuth browser is not evidence of a successful sign-in. A new try
+/// can be made at any time.
 final class AuthenticationAwaitingProvider extends AuthenticationState {
-  const AuthenticationAwaitingProvider(this.provider);
+  const AuthenticationAwaitingProvider(this.provider, {this.intent});
   final AuthenticationProvider provider;
-}
-
-/// The browser may remain open even after the local choice was abandoned.
-final class AuthenticationProviderAbandoned extends AuthenticationState {
-  const AuthenticationProviderAbandoned();
+  final RegistrationIntent? intent;
 }
 
 final class AuthenticationRecoverableFailure extends AuthenticationState {

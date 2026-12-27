@@ -13,6 +13,22 @@ final authenticationRepositoryProvider = Provider<AuthenticationRepository>(
   (ref) => SupabaseAuthenticationRepository(ref.watch(supabaseClientProvider)),
 );
 
+/// The name the sign-in provider gave, as a start for the name field. The
+/// person can change it, and it grants nothing.
+final suggestedNameProvider = Provider<String?>((ref) {
+  try {
+    final data = ref
+        .watch(supabaseClientProvider)
+        .auth
+        .currentUser
+        ?.userMetadata;
+    final name = data?['full_name'] ?? data?['name'];
+    return name is String && name.trim().isNotEmpty ? name.trim() : null;
+  } catch (_) {
+    return null;
+  }
+});
+
 /// SDK exceptions are mapped by code/status only; their messages are discarded.
 AuthenticationFailure mapSupabaseAuthenticationFailure(Object error) {
   if (error is AuthenticationFailure) return error;
@@ -57,7 +73,11 @@ final class SupabaseAuthenticationRepository
   final SupabaseClient _client;
 
   /// An optional launcher allows adapter tests to avoid opening a browser.
-  final Future<bool> Function(OAuthProvider provider)? launchOAuth;
+  final Future<bool> Function(
+    OAuthProvider provider,
+    Map<String, String>? queryParams,
+  )?
+  launchOAuth;
 
   @override
   Stream<AuthenticationEvent> get changes => _client.auth.onAuthStateChange
@@ -127,10 +147,16 @@ final class SupabaseAuthenticationRepository
         AuthenticationProvider.google => OAuthProvider.google,
         AuthenticationProvider.facebook => OAuthProvider.facebook,
       };
+      // Google's account list every time, so that the next person on the
+      // phone can pick their own account.
+      final query = provider == AuthenticationProvider.google
+          ? {'prompt': 'select_account'}
+          : null;
       final launched =
-          await (launchOAuth?.call(sdkProvider) ??
+          await (launchOAuth?.call(sdkProvider, query) ??
               _client.auth.signInWithOAuth(
                 sdkProvider,
+                queryParams: query,
                 redirectTo: usesDevelopmentAndroidOAuthRedirect
                     ? developmentAndroidOAuthRedirect
                     : null,

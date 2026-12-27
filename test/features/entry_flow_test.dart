@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
@@ -16,13 +17,13 @@ import 'package:haqsathi/features/auth/domain/authentication_failure.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
-import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
 import 'package:haqsathi/features/auth/domain/oauth_attempt.dart';
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
-import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
+import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 
 import '../support/fake_oauth_attempt_store.dart';
 import '../support/account_home.dart';
+import '../support/profile_fakes.dart';
 import 'lawyer_application/lawyer_application_test.dart' show FakeApplications;
 
 class FakeAuth implements AuthenticationRepository {
@@ -47,6 +48,14 @@ class FakeAuth implements AuthenticationRepository {
     signOuts++;
     events.add(const AuthenticationEvent.signedOut());
   }
+}
+
+class _Network implements ConnectivityRepository {
+  bool online = true;
+  @override
+  Future<bool> isOnline() async => online;
+  @override
+  Stream<bool> onlineChanges() => const Stream.empty();
 }
 
 class FakeAccounts implements AccountStatusRepository {
@@ -93,16 +102,21 @@ void main() {
   late FakeAccounts accounts;
   late FakeConsent consent;
   late FakeApplications applications;
+  late FakeProfiles profiles;
+  late FakeOAuthAttemptStore attempts;
+  late _Network network;
 
   Future<void> start(WidgetTester tester, {DateTime Function()? clock}) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           authenticationRepositoryProvider.overrideWithValue(auth),
-          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
+          oauthAttemptStoreProvider.overrideWithValue(attempts),
+          connectivityRepositoryProvider.overrideWithValue(network),
+          suggestedNameProvider.overrideWithValue('Synthetic Google Name'),
           if (clock != null) oauthClockProvider.overrideWithValue(clock),
           accountStatusRepositoryProvider.overrideWithValue(accounts),
-          ...landingOverrides(),
+          ...landingOverrides(profiles: profiles),
           consentRepositoryProvider.overrideWithValue(consent),
           lawyerApplicationRepositoryProvider.overrideWithValue(applications),
         ],
@@ -135,6 +149,9 @@ void main() {
     accounts = FakeAccounts();
     consent = FakeConsent();
     applications = FakeApplications();
+    profiles = FakeProfiles();
+    attempts = FakeOAuthAttemptStore();
+    network = _Network();
   });
   tearDown(() async {
     await auth.events.close();
@@ -146,28 +163,202 @@ void main() {
       await start(tester);
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
-      const englishNotice =
-          'If you do not have an account, a Citizen account may be created.';
-      const urduNotice =
-          'اگر آپ کا اکاؤنٹ نہیں ہے تو شہری اکاؤنٹ بنایا جا سکتا ہے۔';
-      expect(find.textContaining(englishNotice), findsOneWidget);
-      expect(auth.launches, isEmpty);
-      await tester.tap(find.text('Create account'));
-      await tester.pumpAndSettle();
+      const englishNotice = 'A new account is a citizen account';
+      const urduNotice = 'نیا اکاؤنٹ شہری اکاؤنٹ ہوتا ہے';
       expect(find.textContaining(englishNotice), findsOneWidget);
       expect(auth.launches, isEmpty);
       await tester.tap(find.text('اردو'));
       await tester.pumpAndSettle();
       expect(find.textContaining(urduNotice), findsOneWidget);
       expect(auth.launches, isEmpty);
-      await tester.tap(find.text('EN'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Sign in'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining(englishNotice), findsOneWidget);
-      expect(auth.launches, isEmpty);
     },
   );
+
+  Future<void> openSignUp(WidgetTester tester) async {
+    await start(tester);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> press(WidgetTester tester, String label) async {
+    if (find.text(label).evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
+    await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
+  /// Signs up with [card] and comes back from the browser.
+  Future<void> signUp(WidgetTester tester, String card) async {
+    await openSignUp(tester);
+    await press(tester, card);
+    await press(tester, 'Continue with Google');
+    await signInEvent(tester);
+    await tester.pumpAndSettle();
+  }
+
+  VoidCallback? google(WidgetTester tester) => tester
+      .widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, 'Continue with Google'),
+      )
+      .onPressed;
+
+  group('sign-up', () {
+    testWidgets('shows the two cards first, with no Admin card and no '
+        'Facebook', (tester) async {
+      await openSignUp(tester);
+
+      expect(find.text('Citizen'), findsOneWidget);
+      expect(find.text('Lawyer'), findsOneWidget);
+      expect(find.text('Admin'), findsNothing);
+      expect(find.text('Continue with Facebook'), findsNothing);
+      expect(google(tester), isNull);
+
+      await press(tester, 'Already registered? Sign in');
+      expect(find.text('Citizen'), findsNothing);
+      expect(google(tester), isNotNull);
+      await press(tester, 'New here? Create account');
+      expect(find.text('Citizen'), findsOneWidget);
+    });
+
+    testWidgets('coming back from Google without signing in costs nothing', (
+      tester,
+    ) async {
+      await openSignUp(tester);
+      await press(tester, 'Lawyer');
+      await press(tester, 'Continue with Google');
+
+      expect(find.text('Apply to be listed as a lawyer.'), findsOneWidget);
+      expect(find.textContaining('browser'), findsNothing);
+      expect(google(tester), isNotNull);
+
+      await press(tester, 'Continue with Google');
+      expect(auth.launches, hasLength(2));
+      expect(attempts.value?.intent, RegistrationIntent.lawyer);
+    });
+
+    testWidgets('the card of a try made before a restart is still chosen', (
+      tester,
+    ) async {
+      attempts.value = OAuthAttempt(
+        startedAt: DateTime.now().toUtc(),
+        provider: 'google',
+        intent: RegistrationIntent.lawyer,
+      );
+      await openSignUp(tester);
+
+      expect(find.text('Apply to be listed as a lawyer.'), findsOneWidget);
+      expect(google(tester), isNotNull);
+    });
+
+    testWidgets('without internet it says so and opens no browser', (
+      tester,
+    ) async {
+      network.online = false;
+      await openSignUp(tester);
+      await press(tester, 'Citizen');
+      await press(tester, 'Continue with Google');
+
+      expect(auth.launches, isEmpty);
+      expect(
+        find.text(
+          'Connection unavailable. Check your connection and try again.',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('About you', () {
+    setUp(() {
+      accounts.current = account();
+      profiles.first = const CitizenProfile();
+    });
+
+    testWidgets('a new citizen saves a name and a city, then finds a lawyer', (
+      tester,
+    ) async {
+      await signUp(tester, 'Citizen');
+
+      expect(location(tester), aboutYouPath);
+      expect(find.text('About you'), findsWidgets);
+      expect(
+        find.widgetWithText(TextField, 'Synthetic Google Name'),
+        findsOneWidget,
+      );
+      await press(tester, 'Save and continue');
+
+      expect(profiles.details.single.name, 'Synthetic Google Name');
+      expect(location(tester), lawyerDirectoryPath);
+    });
+
+    testWidgets('it can be skipped, and nothing is saved', (tester) async {
+      await signUp(tester, 'Citizen');
+      await press(tester, 'Skip for now');
+
+      expect(profiles.details, isEmpty);
+      expect(location(tester), lawyerDirectoryPath);
+    });
+
+    testWidgets('"I am a lawyer" opens the application form', (tester) async {
+      await signUp(tester, 'Citizen');
+      await press(tester, 'I am a lawyer');
+
+      expect(location(tester), lawyerApplicationPath);
+    });
+
+    testWidgets('a name that is saved already is not asked again', (
+      tester,
+    ) async {
+      profiles.first = const CitizenProfile(displayName: 'Synthetic Person');
+      await signUp(tester, 'Citizen');
+
+      expect(location(tester), lawyerDirectoryPath);
+      expect(find.text('About you'), findsNothing);
+    });
+
+    testWidgets('the Lawyer card opens the application form', (tester) async {
+      await signUp(tester, 'Lawyer');
+
+      expect(location(tester), lawyerApplicationPath);
+      expect(applications.submissions, 0);
+    });
+
+    testWidgets('it comes after the privacy page', (tester) async {
+      accounts.current = account(consent: false);
+      await signUp(tester, 'Citizen');
+      expect(find.text('Privacy & Safety'), findsOneWidget);
+
+      accounts.current = account();
+      await press(tester, 'Accept and continue');
+      expect(location(tester), aboutYouPath);
+    });
+
+    for (final (role, status, home) in [
+      (
+        AccountRole.lawyer,
+        LawyerApplicationStatus.verified,
+        lawyerRequestsPath,
+      ),
+      (AccountRole.admin, null, adminOverviewPath),
+    ]) {
+      for (final card in ['Citizen', 'Lawyer']) {
+        testWidgets('an account that is ${role.name} goes to its own home '
+            'after the $card card', (tester) async {
+          accounts.current = account(role: role, lawyerStatus: status);
+          await signUp(tester, card);
+
+          expect(location(tester), home);
+        });
+      }
+    }
+  });
 
   testWidgets('sign-in lists only what the app does (design frame S01)', (
     tester,
@@ -195,48 +386,32 @@ void main() {
     expect(auth.launches, isEmpty);
   });
 
-  testWidgets(
-    'OAuth launch waits for session, supports cancellation guidance and safe error',
-    (tester) async {
-      await start(tester);
-      await tester.tap(find.text('Get started'));
-      await tester.pumpAndSettle();
-      auth.launch = Completer<void>();
-      await tester.tap(find.text('Continue with Google'));
-      await tester.pump();
-      expect(find.text('Opening sign-in…'), findsOneWidget);
-      auth.launch!.complete();
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Complete sign-in in your browser'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('You are signed in. Your workspace is not available yet.'),
-        findsNothing,
-      );
-      await tester.tap(find.text('Return to sign in'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('browser may still be open'), findsOneWidget);
-      expect(find.text('Continue with Facebook'), findsNothing);
-      expect(auth.launches, [AuthenticationProvider.google]);
-    },
-  );
+  testWidgets('while the browser opens it says so', (tester) async {
+    await openSignUp(tester);
+    await press(tester, 'Already registered? Sign in');
+    auth.launch = Completer<void>();
+    await tester.ensureVisible(find.text('Continue with Google'));
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pump();
+    expect(find.text('Opening sign-in…'), findsOneWidget);
+    auth.launch!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Opening sign-in…'), findsNothing);
+    expect(auth.launches, [AuthenticationProvider.google]);
+  });
 
   testWidgets('provider launch error is presented safely', (tester) async {
-    await start(tester);
-    await tester.tap(find.text('Get started'));
-    await tester.pumpAndSettle();
+    await openSignUp(tester);
     auth.failure = const AuthenticationFailure(
       AuthenticationFailureKind.network,
     );
-    await tester.tap(find.text('Continue with Facebook'));
-    await tester.pumpAndSettle();
+    await press(tester, 'Citizen');
+    await press(tester, 'Continue with Google');
     expect(
       find.text('Connection unavailable. Check your connection and try again.'),
       findsOneWidget,
     );
-    expect(auth.launches, [AuthenticationProvider.facebook]);
+    expect(auth.launches, [AuthenticationProvider.google]);
   });
 
   testWidgets('account loading, error, retry and inactive sign-out', (
@@ -286,32 +461,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(location(tester), lawyerDirectoryPath);
     expect(find.text('Find a lawyer'), findsWidgets);
-    expect(
-      find.text('You are signed in. Your workspace is not available yet.'),
-      findsNothing,
-    );
-  });
-
-  testWidgets('a confirmed citizen choice opens Find a lawyer', (tester) async {
-    accounts.current = account();
-    await start(tester);
-    await tester.tap(find.text('Get started'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Create account'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Citizen'));
-    await tester.pump();
-    await tester.ensureVisible(find.text('Continue with Google'));
-    await tester.tap(find.text('Continue with Google'));
-    await tester.pumpAndSettle();
-    await signInEvent(tester);
-    await tester.pumpAndSettle();
-    expect(find.text('Confirm your choice'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Confirm and continue'), 100);
-    await tester.tap(find.text('Confirm and continue'));
-    await tester.pumpAndSettle();
-    expect(find.text('Confirm your choice'), findsNothing);
-    expect(location(tester), lawyerDirectoryPath);
+    expect(find.text('You are signed in.'), findsNothing);
   });
 
   testWidgets(
@@ -326,17 +476,17 @@ void main() {
       await tester.tap(find.text('Decline'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Consent-gated features are unavailable'),
+        find.textContaining('please accept the privacy text'),
         findsOneWidget,
       );
       expect(consent.versions, isEmpty);
-      await tester.tap(find.text('Review consent'));
+      await tester.tap(find.text('Read the privacy text'));
       await tester.pumpAndSettle();
       consent.request = Completer<void>();
       await tester.scrollUntilVisible(find.text('Accept and continue'), 300);
       await tester.tap(find.text('Accept and continue'));
       await tester.pump();
-      expect(find.text('Recording your choice…'), findsOneWidget);
+      expect(find.text('Saving your answer…'), findsOneWidget);
       expect(consent.versions, ['privacy-safety-v1']);
       expect(
         tester
@@ -350,10 +500,7 @@ void main() {
       consent.request!.complete();
       await tester.pumpAndSettle();
       await openAccountHome(tester);
-      expect(
-        find.text('You are signed in. Your workspace is not available yet.'),
-        findsOneWidget,
-      );
+      expect(find.text('You are signed in.'), findsOneWidget);
     },
   );
 
@@ -363,7 +510,7 @@ void main() {
     await signInEvent(tester);
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('required consent version is not available'),
+      find.textContaining('cannot show the current privacy text'),
       findsOneWidget,
     );
     expect(find.text('Accept and continue'), findsNothing);
@@ -381,7 +528,7 @@ void main() {
     await tester.tap(find.text('Accept and continue'));
     await tester.pumpAndSettle();
     expect(
-      find.text('We could not record your consent. Please try again.'),
+      find.text('We could not save your answer. Please try again.'),
       findsOneWidget,
     );
     expect(find.textContaining('private backend'), findsNothing);
@@ -391,10 +538,7 @@ void main() {
     await tester.pumpAndSettle();
     await openAccountHome(tester);
     expect(consent.versions, ['privacy-safety-v1', 'privacy-safety-v1']);
-    expect(
-      find.text('You are signed in. Your workspace is not available yet.'),
-      findsOneWidget,
-    );
+    expect(find.text('You are signed in.'), findsOneWidget);
   });
 
   testWidgets('late consent completion cannot restore a signed-out account', (
@@ -453,7 +597,7 @@ void main() {
     expect(find.textContaining('lawyer account is suspended'), findsOneWidget);
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
-    expect(find.text('Continue with Facebook'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
   });
 
   testWidgets('active suspended lawyer renews consent and remains restricted', (
@@ -482,10 +626,7 @@ void main() {
     consent.request!.complete();
     await tester.pumpAndSettle();
     expect(find.textContaining('lawyer account is suspended'), findsOneWidget);
-    expect(
-      find.text('You are signed in. Your workspace is not available yet.'),
-      findsNothing,
-    );
+    expect(find.text('You are signed in.'), findsNothing);
   });
 
   testWidgets('entry language switch changes locale and returns to English', (
@@ -518,242 +659,4 @@ void main() {
     );
     expect(consent.versions, isEmpty);
   });
-
-  testWidgets(
-    'lawyer choice waits for current consent and does not submit an application',
-    (tester) async {
-      accounts.current = account(
-        consent: false,
-        lawyerStatus: LawyerApplicationStatus.pending,
-      );
-      await start(tester);
-      await tester.tap(find.text('Get started'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Create account'));
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<OutlinedButton>(
-              find.widgetWithText(OutlinedButton, 'Continue with Google'),
-            )
-            .onPressed,
-        isNull,
-      );
-      await tester.tap(find.text('Lawyer'));
-      await tester.pump();
-      await tester.scrollUntilVisible(find.text('Continue with Google'), 100);
-      await tester.tap(find.text('Continue with Google'));
-      await tester.pumpAndSettle();
-      expect(find.text('Confirm your choice'), findsNothing);
-      await signInEvent(tester);
-      await tester.pumpAndSettle();
-      expect(find.text('Privacy & Safety'), findsOneWidget);
-      expect(find.text('Confirm your choice'), findsNothing);
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(HaqSathiApp)),
-      );
-      expect(
-        (container.read(
-          authenticationControllerProvider,
-        ) as AuthenticationAuthenticated).attempt?.intent,
-        RegistrationIntent.lawyer,
-      );
-      accounts.current = account(lawyerStatus: LawyerApplicationStatus.pending);
-      await tester.scrollUntilVisible(find.text('Accept and continue'), 300);
-      await tester.tap(find.text('Accept and continue'));
-      await tester.pumpAndSettle();
-      expect(find.text('Confirm your choice'), findsOneWidget);
-      expect(find.text('Current account: Citizen'), findsOneWidget);
-      expect(find.text('Lawyer application: Pending review'), findsOneWidget);
-      expect(find.textContaining('nothing is submitted here'), findsOneWidget);
-      applications.current = const LawyerApplication(
-        status: ApplicationStatus.pending,
-        license: 'SYNTHETIC',
-        barCouncil: 'Synthetic Council',
-      );
-      await tester.scrollUntilVisible(find.text('Confirm and continue'), 100);
-      await tester.tap(find.text('Confirm and continue'));
-      await tester.pumpAndSettle();
-      expect(find.text('Confirm your choice'), findsNothing);
-      // A confirmed lawyer interest continues to the application, which shows
-      // the pending review instead of the holding page.
-      expect(location(tester), lawyerApplicationPath);
-      expect(
-        find.textContaining('pending administrator review'),
-        findsOneWidget,
-      );
-      expect(applications.submissions, 0);
-      expect(consent.versions, ['privacy-safety-v1']);
-    },
-  );
-
-  testWidgets(
-    'ambiguous late return requires a new choice for the resolved account',
-    (tester) async {
-      accounts.current = account(
-        lawyerStatus: LawyerApplicationStatus.rejected,
-      );
-      await start(tester);
-      await tester.tap(find.text('Get started'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Create account'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Lawyer'));
-      await tester.pump();
-      await tester.scrollUntilVisible(find.text('Continue with Google'), 100);
-      await tester.tap(find.text('Continue with Google'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Return to sign in'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('I have closed the browser'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Create account'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Citizen'));
-      await tester.pump();
-      await tester.scrollUntilVisible(find.text('Continue with Facebook'), 100);
-      await tester.tap(find.text('Continue with Facebook'));
-      await tester.pumpAndSettle();
-      await signInEvent(tester);
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('could not be matched safely'),
-        findsOneWidget,
-      );
-      expect(find.text('Current account: Citizen'), findsOneWidget);
-      expect(
-        find.textContaining('Lawyer application: Rejected'),
-        findsOneWidget,
-      );
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Confirm and continue'),
-            )
-            .onPressed,
-        isNull,
-      );
-      await tester.tap(find.text('Lawyer'));
-      await tester.pump();
-      await tester.ensureVisible(find.text('Confirm and continue'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Confirm and continue'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('could not be matched safely'), findsNothing);
-      expect(location(tester), lawyerApplicationPath);
-    },
-  );
-
-  testWidgets('cancellation clears the visible role before retry', (
-    tester,
-  ) async {
-    await start(tester);
-    await tester.tap(find.text('Get started'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Create account'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lawyer'));
-    await tester.pump();
-    await tester.ensureVisible(find.text('Continue with Google'));
-    await tester.tap(find.text('Continue with Google'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Return to sign in'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('I have closed the browser'));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<OutlinedButton>(
-            find.widgetWithText(OutlinedButton, 'Continue with Google'),
-          )
-          .onPressed,
-      isNull,
-    );
-    expect(
-      find.text('Express interest in applying as a lawyer.'),
-      findsNothing,
-    );
-    expect(auth.launches, [AuthenticationProvider.google]);
-  });
-
-  testWidgets('expired role while waiting requires a fresh selection', (
-    tester,
-  ) async {
-    var now = DateTime.now().toUtc();
-    await start(tester, clock: () => now);
-    await tester.tap(find.text('Get started'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Create account'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Citizen'));
-    await tester.pump();
-    await tester.ensureVisible(find.text('Continue with Google'));
-    await tester.tap(find.text('Continue with Google'));
-    await tester.pumpAndSettle();
-    now = now.add(const Duration(minutes: 30));
-    await tester.pump(const Duration(minutes: 30));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('browser may still be open'), findsOneWidget);
-    await tester.tap(find.text('I have closed the browser'));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<OutlinedButton>(
-            find.widgetWithText(OutlinedButton, 'Continue with Google'),
-          )
-          .onPressed,
-      isNull,
-    );
-  });
-
-  testWidgets(
-    'expired intent can be chosen again after consent without sign-out',
-    (tester) async {
-      var now = DateTime.now().toUtc();
-      accounts.current = account(consent: false);
-      await start(tester, clock: () => now);
-      await tester.tap(find.text('Get started'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Create account'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Lawyer'));
-      await tester.pump();
-      await tester.ensureVisible(find.text('Continue with Google'));
-      await tester.tap(find.text('Continue with Google'));
-      await tester.pumpAndSettle();
-      await signInEvent(tester);
-      await tester.pumpAndSettle();
-      expect(find.text('Privacy & Safety'), findsOneWidget);
-      now = now.add(const Duration(minutes: 30));
-      await tester.pump(const Duration(minutes: 30));
-      await tester.pumpAndSettle();
-      accounts.current = account();
-      await tester.scrollUntilVisible(find.text('Accept and continue'), 300);
-      await tester.tap(find.text('Accept and continue'));
-      // Consent first reaches the landing; the holding page is then opened
-      // directly to choose again.
-      await tester.pumpAndSettle();
-      await openAccountHome(tester);
-      await tester.tap(find.text('Choose registration interest'));
-      await tester.pumpAndSettle();
-      expect(find.text('Confirm your choice'), findsOneWidget);
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Confirm and continue'),
-            )
-            .onPressed,
-        isNull,
-      );
-      await tester.tap(find.text('Citizen'));
-      await tester.pump();
-      await tester.ensureVisible(find.text('Confirm and continue'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Confirm and continue'));
-      await tester.pumpAndSettle();
-      expect(auth.signOuts, 0);
-      expect(consent.versions, ['privacy-safety-v1']);
-      expect(find.text('Confirm your choice'), findsNothing);
-    },
-  );
 }
