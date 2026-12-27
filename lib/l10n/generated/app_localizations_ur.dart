@@ -626,4 +626,20 @@ class AppLocalizationsUr extends AppLocalizations {
   String formerSuspension(String date, String council, String reason) {
     return 'اس لائسنس نمبر والا ایک حذف شدہ اکاؤنٹ $date کو معطل کیا گیا تھا ($council)۔ وجہ: $reason';
   }
+
+  @override
+  String get notGovernment =>
+      'حق ساتھی سرکاری ایپ نہیں ہے۔ یہ قانونی معلومات دیتی ہے، قانونی مشورہ نہیں۔';
+
+  @override
+  String get officialConstitution => 'سرکاری آئین کی فائل';
+
+  @override
+  String get helplineSources => 'ہیلپ لائن کے ذرائع';
+
+  @override
+  String get privacyPolicy => 'رازداری کی پالیسی';
+
+  @override
+  String get policyDraft => 'قانونی جائزے کے لیے مسودہ۔ یہ حتمی نہیں ہے۔';
 }

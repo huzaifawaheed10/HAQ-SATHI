@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
+import '../../../app/widgets/not_government_notice.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../account/domain/account_status.dart';
@@ -147,6 +148,8 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
               : 'Describe what happened, or search an article.',
           style: theme.textTheme.titleMedium,
         ),
+        const SizedBox(height: 12),
+        const NotGovernmentNotice(),
         const SizedBox(height: 12),
         if (!online) ...[
           const HaqOfflineBanner(),

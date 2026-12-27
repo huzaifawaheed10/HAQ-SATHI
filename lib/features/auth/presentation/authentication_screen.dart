@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/not_government_notice.dart';
+import '../../../app/widgets/privacy_policy_link.dart';
 import '../../../app/widgets/public_help_links.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/authentication_repository.dart';
@@ -198,6 +200,9 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
         ],
         const SizedBox(height: 24),
         const PublicHelpLinks(),
+        const SizedBox(height: 24),
+        const NotGovernmentNotice(),
+        const PrivacyPolicyLink(),
         const SizedBox(height: 24),
         const _WhyHaqSathi(),
       ],

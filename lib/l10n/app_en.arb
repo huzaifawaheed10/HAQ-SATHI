@@ -186,5 +186,10 @@
   "deleteAccountNotAvailable": "Deleting is not available yet. Your account was not deleted.",
   "deleteAccountUnconfirmed": "We could not confirm that your account was deleted. Check your connection and try again.",
   "formerSuspension": "A deleted account with this licence number was suspended on {date} ({council}). Reason: {reason}",
-  "@formerSuspension": {"placeholders": {"date": {"type": "String"}, "council": {"type": "String"}, "reason": {"type": "String"}}}
+  "@formerSuspension": {"placeholders": {"date": {"type": "String"}, "council": {"type": "String"}, "reason": {"type": "String"}}},
+  "notGovernment": "HaqSathi is not a government app. It gives legal information, not legal advice.",
+  "officialConstitution": "Official Constitution (PDF)",
+  "helplineSources": "Helpline sources",
+  "privacyPolicy": "Privacy policy",
+  "policyDraft": "Draft for legal review. It is not final."
 }

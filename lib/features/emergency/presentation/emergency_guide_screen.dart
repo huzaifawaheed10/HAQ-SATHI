@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
+import '../../../app/widgets/not_government_notice.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/platform/external_app.dart';
@@ -451,6 +452,8 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
             color: DiscoveryStyle.green(context),
           ),
         ),
+        const SizedBox(height: 12),
+        const NotGovernmentNotice(),
       ],
     );
   }

@@ -637,4 +637,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String formerSuspension(String date, String council, String reason) {
     return 'A deleted account with this licence number was suspended on $date ($council). Reason: $reason';
   }
+
+  @override
+  String get notGovernment =>
+      'HaqSathi is not a government app. It gives legal information, not legal advice.';
+
+  @override
+  String get officialConstitution => 'Official Constitution (PDF)';
+
+  @override
+  String get helplineSources => 'Helpline sources';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get policyDraft => 'Draft for legal review. It is not final.';
 }

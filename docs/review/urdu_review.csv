@@ -847,3 +847,8 @@ deleteAccountLastAdmin,Delete account,You are the only admin. Add another admin 
 deleteAccountNotAvailable,Delete account,Deleting is not available yet. Your account was not deleted.,حذف کرنے کی سہولت ابھی دستیاب نہیں۔ آپ کا اکاؤنٹ حذف نہیں ہوا۔,,
 deleteAccountUnconfirmed,Delete account,We could not confirm that your account was deleted. Check your connection and try again.,ہم تصدیق نہیں کر سکے کہ آپ کا اکاؤنٹ حذف ہوا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔,,
 formerSuspension,Admin licence check,A deleted account with this licence number was suspended on {date} ({council}). Reason: {reason},اس لائسنس نمبر والا ایک حذف شدہ اکاؤنٹ {date} کو معطل کیا گیا تھا ({council})۔ وجہ: {reason},,
+notGovernment,Start; Ask Rights; Emergency Guide,"HaqSathi is not a government app. It gives legal information, not legal advice.",حق ساتھی سرکاری ایپ نہیں ہے۔ یہ قانونی معلومات دیتی ہے، قانونی مشورہ نہیں۔,,
+officialConstitution,Start; Ask Rights; Emergency Guide,Official Constitution (PDF),سرکاری آئین کی فائل,,
+helplineSources,Start; Ask Rights; Emergency Guide,Helpline sources,ہیلپ لائن کے ذرائع,,
+privacyPolicy,Start; Settings; Privacy,Privacy policy,رازداری کی پالیسی,,
+policyDraft,Privacy policy,Draft for legal review. It is not final.,قانونی جائزے کے لیے مسودہ۔ یہ حتمی نہیں ہے۔,,

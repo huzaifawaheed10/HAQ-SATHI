@@ -299,7 +299,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Draft, not yet legally reviewed'), findsNothing);
-      expect(find.textContaining('not legal advice'), findsOneWidget);
+      // The line under the list; the notice on top speaks of the app.
+      expect(
+        find.text(
+          'Summaries are general information, not legal advice.',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
     });
   });
 
