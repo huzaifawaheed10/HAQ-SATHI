@@ -129,61 +129,70 @@ void main() {
     });
   });
 
-  group('registration choice on the Account screen', () {
-    AuthenticationAuthenticated withAttempt(OAuthAttempt attempt) =>
-        AuthenticationAuthenticated(
-          const AuthenticationIdentity('synthetic'),
-          attempt: attempt,
-        );
-
-    test(
-      'a valid registration choice for this user keeps the holding page',
-      () {
-        final pending = withAttempt(
-          OAuthAttempt(
-            startedAt: DateTime.now().toUtc(),
-            provider: 'google',
-            uncertain: true,
-            userId: 'synthetic',
-          ),
-        );
-        expect(entryRedirect('/', _ready(), pending), '/account');
-        expect(
-          entryRedirect(lawyerDirectoryPath, _ready(), pending),
-          '/account',
-        );
-      },
+  group('after a sign-in made in this app', () {
+    AuthenticationAuthenticated signedInWith({
+      DateTime? startedAt,
+      String userId = 'synthetic',
+    }) => AuthenticationAuthenticated(
+      const AuthenticationIdentity('synthetic'),
+      attempt: OAuthAttempt(
+        startedAt: startedAt ?? DateTime.now().toUtc(),
+        provider: 'google',
+        userId: userId,
+      ),
     );
 
-    test(
-      'an expired registration choice still opens Account, not a work screen',
-      () {
-        final expired = withAttempt(
-          OAuthAttempt(
-            startedAt: DateTime.now().toUtc().subtract(
-              const Duration(minutes: 31),
-            ),
-            provider: 'google',
-            uncertain: true,
-            userId: 'synthetic',
-          ),
-        );
-        // Any unresolved attempt keeps the existing owner gates closed, so the
-        // Account screen remains the place to resolve it.
-        expect(entryRedirect('/', _ready(), expired), '/account');
-      },
-    );
+    test('a new citizen passes "About you" first', () {
+      final pending = signedInWith();
+      for (final path in ['/', '/auth', lawyerDirectoryPath]) {
+        expect(entryRedirect(path, _ready(), pending), aboutYouPath);
+      }
+      expect(entryRedirect(aboutYouPath, _ready(), pending), isNull);
+    });
 
-    test('a registration choice bound to another user also opens Account', () {
-      final other = withAttempt(
-        OAuthAttempt(
-          startedAt: DateTime.now().toUtc(),
-          provider: 'google',
-          uncertain: true,
-          userId: 'someone-else',
-        ),
+    test('the privacy page still comes first', () {
+      expect(
+        entryRedirect('/', _ready(consent: false), signedInWith()),
+        '/consent',
       );
-      expect(entryRedirect('/', _ready(), other), '/account');
+    });
+
+    test('a lawyer, an admin and an applicant go to their own home', () {
+      final pending = signedInWith();
+      final lawyer = _ready(
+        role: AccountRole.lawyer,
+        lawyer: LawyerApplicationStatus.verified,
+      );
+      expect(entryRedirect('/', lawyer, pending), lawyerRequestsPath);
+      expect(
+        entryRedirect('/', _ready(role: AccountRole.admin), pending),
+        adminOverviewPath,
+      );
+      expect(
+        entryRedirect(
+          '/',
+          _ready(lawyer: LawyerApplicationStatus.pending),
+          pending,
+        ),
+        lawyerApplicationStatusPath,
+      );
+    });
+
+    test('an old try, or one of another person, changes nothing', () {
+      for (final other in [
+        signedInWith(
+          startedAt: DateTime.now().toUtc().subtract(
+            const Duration(minutes: 31),
+          ),
+        ),
+        signedInWith(userId: 'someone-else'),
+      ]) {
+        expect(entryRedirect('/', _ready(), other), lawyerDirectoryPath);
+        expect(
+          entryRedirect(aboutYouPath, _ready(), other),
+          lawyerDirectoryPath,
+        );
+      }
     });
   });
 }

@@ -14,22 +14,30 @@ class FakeSupabaseClient implements SupabaseClient {
 void main() {
   test('maps both approved providers to the SDK without treating launch as authentication', () async {
     final launched = <OAuthProvider>[];
+    final queries = <Map<String, String>?>[];
     final repository = SupabaseAuthenticationRepository(
       FakeSupabaseClient(),
-      launchOAuth: (provider) async {
+      launchOAuth: (provider, query) async {
         launched.add(provider);
+        queries.add(query);
         return true;
       },
     );
     await repository.startSignIn(AuthenticationProvider.google);
     await repository.startSignIn(AuthenticationProvider.facebook);
     expect(launched, [OAuthProvider.google, OAuthProvider.facebook]);
+    // Google is asked for its account list every time, so that the next
+    // person on the phone can pick their own account.
+    expect(queries, [
+      {'prompt': 'select_account'},
+      null,
+    ]);
   });
 
   test('a browser launch failure produces a safe typed failure', () async {
     final repository = SupabaseAuthenticationRepository(
       FakeSupabaseClient(),
-      launchOAuth: (_) async => false,
+      launchOAuth: (_, _) async => false,
     );
     await expectLater(
       repository.startSignIn(AuthenticationProvider.google),
@@ -48,7 +56,7 @@ void main() {
     () async {
       final repository = SupabaseAuthenticationRepository(
         FakeSupabaseClient(),
-        launchOAuth: (_) async => throw TimeoutException('private detail'),
+        launchOAuth: (_, _) async => throw TimeoutException('private detail'),
       );
       await expectLater(
         repository.startSignIn(AuthenticationProvider.facebook),

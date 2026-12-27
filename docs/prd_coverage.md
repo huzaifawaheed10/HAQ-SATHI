@@ -13,7 +13,7 @@ Paths are under `lib/` unless they start with another folder.
 
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
-| 1 | Changed by the owner | Google and Facebook sign-in. The one-time code by phone is deferred. The role comes from the server, never from a card | `features/auth/data/supabase_authentication_repository.dart`, `features/auth/presentation/authentication_screen.dart` |
+| 1 | Changed by the owner | Google sign-in; no Facebook button in the first version (owner). The one-time code by phone is deferred. The role comes from the server, never from a card | `features/auth/data/supabase_authentication_repository.dart`, `features/auth/presentation/authentication_screen.dart` |
 | 2 | Done | Consent with a version; a new version must be accepted again | `features/account/presentation/consent_screen.dart`, `features/account/data/supabase_consent_repository.dart` |
 | 3 | Done | Name, phone, city, emergency contact, sign-in method, and the counts of requests and shared cases | `features/profile/presentation/citizen_profile_screen.dart` |
 | 4 | Done | All the listed details; the licence number cannot be changed by the lawyer | `features/lawyer_profile/presentation/lawyer_profile_screen.dart`, `features/lawyer_profile/domain/lawyer_profile.dart` |

@@ -150,3 +150,14 @@ What was built is in [TASKS.md](TASKS.md), under "Job 6".
 | Admin Content: build it, or review outside the app? (FR-39) | Review outside the app, and ship only reviewed articles |
 | Are "nearby", "top lawyers" and "available now" still wanted? (FR-30, FR-31) | No. The citizen's city already comes first, only available lawyers are listed, and there are no ratings |
 | Should "Explain simply" be built? (FR-11, optional) | No |
+
+**Job 10: sign-up and the three sides**
+
+| Question | Answer |
+|---|---|
+| Do Ask Rights and the Emergency Guide need an account? | No |
+| What does sending a request need? | A name. The lawyer sees the name and city with the request |
+| How many open requests can a citizen have with one lawyer? | One. A request that has no answer yet can be cancelled |
+| What happens to an applicant's own requests when the application is approved? | They end, unless there is a case |
+| A Facebook button in the first version? | No |
+

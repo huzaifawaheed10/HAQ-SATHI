@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -19,27 +20,43 @@ class AuthenticationScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
-  bool registration = false;
+  /// "Already registered? Sign in" was chosen. The cards come first.
+  bool signingIn = false;
   RegistrationIntent? choice;
+  bool offline = false;
+
+  /// Says that there is no internet before a browser opens that could only
+  /// show an error.
+  Future<void> _google(RegistrationIntent? intent) async {
+    setState(() => offline = false);
+    var online = true;
+    try {
+      online = await ref.read(connectivityRepositoryProvider).isOnline();
+    } catch (_) {
+      // Not knowing is no reason to stop.
+    }
+    if (!mounted) return;
+    if (!online) {
+      setState(() => offline = true);
+      return;
+    }
+    await ref
+        .read(authenticationControllerProvider.notifier)
+        .signIn(AuthenticationProvider.google, intent: intent);
+  }
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    ref.listen(authenticationControllerProvider, (previous, next) {
-      if (choice != null &&
-          (next is AuthenticationProviderAbandoned ||
-              next is AuthenticationRecoverableFailure)) {
-        setState(() => choice = null);
-      }
-    });
     final auth = ref.watch(authenticationControllerProvider);
     final controller = ref.read(authenticationControllerProvider.notifier);
     final busy =
         auth is AuthenticationInProgress ||
         auth is AuthenticationInitializing ||
         auth is AuthenticationAuthenticated;
-    final waiting = auth is AuthenticationAwaitingProvider;
-    final abandoned = auth is AuthenticationProviderAbandoned;
+    // The card of the last try, also after a restart of the app.
+    final selected =
+        choice ?? (auth is AuthenticationAwaitingProvider ? auth.intent : null);
     return EntryPage(
       title: text.appTitle,
       // The design's sign-up frame (S01) has the wordmark and language pill.
@@ -60,24 +77,14 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
                 ? text.checkingAccount
                 : text.openingProvider,
           ),
-        ] else if (waiting) ...[
-          Text(text.waitingProvider),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: () {
-              setState(() => choice = null);
-              controller.dismissProviderWait();
-            },
-            child: Text(text.returnToSignIn),
-          ),
-        ] else if (abandoned) ...[
-          EntryCard(child: Text(text.abandonedProvider)),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: controller.acknowledgeBrowserClosed,
-            child: Text(text.browserClosed),
-          ),
         ] else ...[
+          if (offline) ...[
+            Text(
+              text.authNetworkFailure,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (auth is AuthenticationRecoverableFailure) ...[
             Text(
               authenticationFailureMessage(auth.failure, text),
@@ -89,29 +96,7 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
               child: Text(text.retry),
             ),
           ],
-          Wrap(
-            spacing: 8,
-            children: [
-              ChoiceChip(
-                label: Text(text.signInMode),
-                selected: !registration,
-                onSelected: (_) => setState(() {
-                  registration = false;
-                  choice = null;
-                }),
-              ),
-              ChoiceChip(
-                label: Text(text.registrationMode),
-                selected: registration,
-                onSelected: (_) => setState(() {
-                  registration = true;
-                  choice = null;
-                }),
-              ),
-            ],
-          ),
-          if (registration) ...[
-            const SizedBox(height: 16),
+          if (!signingIn) ...[
             Text(text.chooseRegistration),
             const SizedBox(height: 8),
             Row(
@@ -122,9 +107,9 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
                   Expanded(
                     child: Semantics(
                       button: true,
-                      selected: choice == item,
+                      selected: selected == item,
                       child: Material(
-                        color: choice == item
+                        color: selected == item
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.surface,
                         shape: RoundedRectangleBorder(
@@ -147,7 +132,7 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
                                   item == RegistrationIntent.citizen
                                       ? Icons.person_outline
                                       : Icons.work_outline,
-                                  color: choice == item
+                                  color: selected == item
                                       ? Theme.of(context).colorScheme.onPrimary
                                       : Theme.of(context).colorScheme.primary,
                                 ),
@@ -158,7 +143,7 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
                                       : text.lawyerChoice,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: choice == item
+                                    color: selected == item
                                         ? Theme.of(context)
                                               .colorScheme
                                               .onPrimary
@@ -177,10 +162,10 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
                 ],
               ],
             ),
-            if (choice != null) ...[
+            if (selected != null) ...[
               const SizedBox(height: 8),
               Text(
-                choice == RegistrationIntent.citizen
+                selected == RegistrationIntent.citizen
                     ? text.citizenChoiceHelp
                     : text.lawyerChoiceHelp,
               ),
@@ -188,12 +173,9 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
           ],
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            onPressed: registration && choice == null
+            onPressed: !signingIn && selected == null
                 ? null
-                : () => controller.signIn(
-                    AuthenticationProvider.google,
-                    intent: registration ? choice : null,
-                  ),
+                : () => _google(signingIn ? null : selected),
             icon: const CircleAvatar(
               radius: 10,
               backgroundColor: Color(0xFFEA4335),
@@ -204,23 +186,13 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
             ),
             label: Text(text.signInGoogle),
           ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: registration && choice == null
-                ? null
-                : () => controller.signIn(
-                    AuthenticationProvider.facebook,
-                    intent: registration ? choice : null,
-                  ),
-            icon: const CircleAvatar(
-              radius: 10,
-              backgroundColor: Color(0xFF1877F2),
-              child: Text(
-                'f',
-                style: TextStyle(color: Colors.white, fontSize: 12, height: 1),
-              ),
-            ),
-            label: Text(text.signInFacebook),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => setState(() {
+              signingIn = !signingIn;
+              offline = false;
+            }),
+            child: Text(signingIn ? text.newHere : text.alreadyRegistered),
           ),
         ],
         const SizedBox(height: 24),

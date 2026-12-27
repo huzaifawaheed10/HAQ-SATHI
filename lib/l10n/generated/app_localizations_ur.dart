@@ -477,13 +477,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get signInDescription =>
-      'گوگل یا فیس بک کے ساتھ جاری رکھیں۔ اگر آپ کا اکاؤنٹ نہیں ہے تو شہری اکاؤنٹ بنایا جا سکتا ہے۔ سائن ان کے بعد آپ کے اکاؤنٹ کی رسائی چیک کی جائے گی۔';
-
-  @override
-  String get registrationMode => 'اکاؤنٹ بنائیں';
-
-  @override
-  String get signInMode => 'سائن ان';
+      'گوگل کے ساتھ جاری رکھیں۔ وکیل کی درخواست منظور ہونے تک نیا اکاؤنٹ شہری اکاؤنٹ ہوتا ہے۔';
 
   @override
   String get chooseRegistration => 'شامل ہونے کا طریقہ منتخب کریں';
@@ -499,72 +493,17 @@ class AppLocalizationsUr extends AppLocalizations {
       'قانونی معلومات حاصل کریں اور وکلا سے رابطہ کریں۔';
 
   @override
-  String get lawyerChoiceHelp => 'بطور وکیل درخواست دینے میں دلچسپی ظاہر کریں۔';
-
-  @override
-  String get abandonedProvider =>
-      'آپ کا انتخاب ختم کر دیا گیا ہے۔ براؤزر اب بھی کھلا ہو سکتا ہے۔ دوبارہ سائن ان سے پہلے اسے بند کریں۔ دیر سے واپسی پر دوبارہ انتخاب ضروری ہو سکتا ہے۔';
-
-  @override
-  String get browserClosed => 'میں نے براؤزر بند کر دیا ہے';
-
-  @override
-  String get chooseAgain =>
-      'واپسی کو آپ کے تازہ انتخاب سے یقینی طور پر نہیں ملایا جا سکا۔ اس اکاؤنٹ کے لیے دوبارہ انتخاب کریں۔';
-
-  @override
-  String get chooseRegistrationAgain => 'رجسٹریشن کی دلچسپی منتخب کریں';
-
-  @override
-  String get confirmRegistration => 'اپنے انتخاب کی تصدیق کریں';
-
-  @override
-  String get confirmCitizen => 'آپ نے بطور شہری شامل ہونا منتخب کیا۔';
-
-  @override
-  String get confirmLawyer => 'آپ نے بطور وکیل درخواست دینا منتخب کیا۔';
-
-  @override
-  String get registrationAuthority =>
-      'آپ کے موجودہ اکاؤنٹ اور درخواست کی حیثیت رسائی کا تعین کرتی ہے۔ منتظم کی منظوری ضروری ہے؛ یہاں کوئی درخواست جمع نہیں ہوتی۔ درخواست دینے کے لیے الگ وکیل درخواست کھولیں۔';
+  String get lawyerChoiceHelp =>
+      'بطور وکیل فہرست میں شامل ہونے کی درخواست دیں۔';
 
   @override
   String get serverCitizen => 'موجودہ اکاؤنٹ: شہری';
 
   @override
-  String get serverLawyer => 'موجودہ اکاؤنٹ: وکیل';
-
-  @override
-  String get serverAdmin => 'موجودہ اکاؤنٹ: منتظم';
-
-  @override
-  String get applicationPending => 'وکیل کی درخواست: جائزہ زیر التوا';
-
-  @override
-  String get applicationRejected =>
-      'وکیل کی درخواست: مسترد؛ درستگی اور دوبارہ جمع کرانے کے لیے اپنی درخواست کھولیں۔';
-
-  @override
-  String get confirmChoice => 'تصدیق کریں اور جاری رکھیں';
-
-  @override
-  String get discardChoice => 'انتخاب ختم کریں';
-
-  @override
   String get signInGoogle => 'گوگل کے ساتھ جاری رکھیں';
 
   @override
-  String get signInFacebook => 'فیس بک کے ساتھ جاری رکھیں';
-
-  @override
   String get openingProvider => 'سائن ان کھل رہا ہے…';
-
-  @override
-  String get waitingProvider =>
-      'براؤزر میں سائن ان مکمل کریں، پھر حق ساتھی پر واپس آئیں۔ اگر آپ نے منسوخ کیا ہے تو دوبارہ کوشش کریں۔';
-
-  @override
-  String get returnToSignIn => 'سائن ان پر واپس جائیں';
 
   @override
   String get retry => 'دوبارہ کوشش کریں';
@@ -581,7 +520,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get accountRestricted =>
-      'اس وقت اس اکاؤنٹ کے لیے ورک اسپیس دستیاب نہیں ہے۔';
+      'یہ اکاؤنٹ ابھی وکیل کے کام کے لیے استعمال نہیں ہو سکتا۔ سائن آؤٹ کریں یا بعد میں دوبارہ کوشش کریں۔';
 
   @override
   String get accountInactive =>
@@ -589,22 +528,21 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get lawyerSuspended =>
-      'یہ وکیل اکاؤنٹ معطل ہے۔ بحالی کے لیے منتظم کا جائزہ ضروری ہے۔';
+      'یہ وکیل اکاؤنٹ معطل ہے۔ اسے صرف منتظم دوبارہ کھول سکتا ہے۔';
 
   @override
-  String get accountReady =>
-      'آپ سائن ان ہیں۔ آپ کا ورک اسپیس ابھی دستیاب نہیں ہے۔';
+  String get accountReady => 'آپ سائن ان ہیں۔';
 
   @override
   String get consentTitle => 'رازداری اور تحفظ';
 
   @override
   String get consentEnglishNotice =>
-      'ڈیولپمنٹ کے لیے یہ رضامندی صرف انگریزی میں دستیاب ہے۔ اردو متن کا جائزہ باقی ہے۔';
+      'رازداری کا متن فی الحال صرف انگریزی میں ہے۔ اردو متن کا جائزہ باقی ہے۔';
 
   @override
   String get consentUnavailable =>
-      'مطلوبہ رضامندی کا متن اس ایپ میں دستیاب نہیں۔ بعد میں دوبارہ کوشش کریں۔';
+      'ایپ کا یہ ورژن رازداری کا موجودہ متن نہیں دکھا سکتا۔ ایپ اپ ڈیٹ کر کے دوبارہ کوشش کریں۔';
 
   @override
   String get consentAccept => 'قبول کریں اور جاری رکھیں';
@@ -614,15 +552,21 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get consentDeclined =>
-      'موجودہ رضامندی قبول کرنے تک متعلقہ سہولیات دستیاب نہیں ہوں گی۔';
+      'اپنا اکاؤنٹ استعمال کرنے کے لیے رازداری کا متن قبول کریں۔ آپ اسے کسی بھی وقت دوبارہ پڑھ سکتے ہیں۔';
 
   @override
-  String get consentReview => 'رضامندی پڑھیں';
+  String get consentReview => 'رازداری کا متن پڑھیں';
 
   @override
   String get consentFailure =>
-      'آپ کی رضامندی محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+      'آپ کا جواب محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
 
   @override
-  String get consentSaving => 'آپ کا انتخاب محفوظ کیا جا رہا ہے…';
+  String get consentSaving => 'آپ کا جواب محفوظ کیا جا رہا ہے…';
+
+  @override
+  String get alreadyRegistered => 'پہلے سے رجسٹرڈ ہیں؟ سائن ان کریں';
+
+  @override
+  String get newHere => 'نئے ہیں؟ اکاؤنٹ بنائیں';
 }

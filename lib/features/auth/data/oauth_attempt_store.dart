@@ -9,7 +9,7 @@ final oauthAttemptStoreProvider = Provider<OAuthAttemptStore>(
   (ref) => PreferencesOAuthAttemptStore(SharedPreferencesAsync()),
 );
 
-/// Only an ephemeral local hint and flow lock are stored. No tokens or roles.
+/// Only an ephemeral local hint is stored. No tokens or roles.
 final class PreferencesOAuthAttemptStore implements OAuthAttemptStore {
   PreferencesOAuthAttemptStore(this.preferences);
   final SharedPreferencesAsync preferences;
@@ -24,51 +24,31 @@ final class PreferencesOAuthAttemptStore implements OAuthAttemptStore {
       if (data is! Map<String, dynamic>) throw const FormatException();
       final startedAt = DateTime.parse(data['startedAt'] as String).toUtc();
       final provider = data['provider'];
-      final abandoned = data['abandoned'];
-      final released = data['released'];
-      final uncertain = data['uncertain'];
       final userId = data['userId'];
       final choice = data['intent'];
-      if ((provider != 'google' &&
-              provider != 'facebook' &&
-              !(provider == 'unknown' && abandoned == true)) ||
-          abandoned is! bool ||
-          released is! bool ||
-          uncertain is! bool ||
-          (released && !abandoned) ||
+      // "abandoned" was written by an earlier version of the app, for a try
+      // that was given up.
+      if ((provider != 'google' && provider != 'facebook') ||
+          data['abandoned'] == true ||
           (userId != null && (userId is! String || userId.isEmpty)) ||
-          (choice != null && choice != 'citizen' && choice != 'lawyer') ||
-          (abandoned && (choice != null || userId != null))) {
+          (choice != null && choice != 'citizen' && choice != 'lawyer')) {
         throw const FormatException();
       }
       return OAuthAttempt(
         startedAt: startedAt,
         provider: provider as String,
-        abandoned: abandoned,
-        released: released,
-        uncertain: uncertain,
         userId: userId as String?,
         intent: choice == null
             ? null
             : RegistrationIntent.values.byName(choice as String),
       );
     } on FormatException {
-      return _recoverInvalidRecord();
+      await clear();
+      return null;
     } on TypeError {
-      return _recoverInvalidRecord();
+      await clear();
+      return null;
     }
-  }
-
-  Future<OAuthAttempt> _recoverInvalidRecord() async {
-    // The old browser state is unknowable: forget the choice but retain a
-    // conservative lock until the user confirms that browser was closed.
-    final marker = OAuthAttempt(
-      startedAt: DateTime.now().toUtc(),
-      provider: 'unknown',
-      abandoned: true,
-    );
-    await write(marker);
-    return marker;
   }
 
   @override
@@ -78,9 +58,6 @@ final class PreferencesOAuthAttemptStore implements OAuthAttemptStore {
       'startedAt': attempt.startedAt.toUtc().toIso8601String(),
       'provider': attempt.provider,
       'intent': attempt.intent?.name,
-      'abandoned': attempt.abandoned,
-      'released': attempt.released,
-      'uncertain': attempt.uncertain,
       'userId': attempt.userId,
     }),
   );

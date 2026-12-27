@@ -489,13 +489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInDescription =>
-      'Continue with Google or Facebook. If you do not have an account, a Citizen account may be created. Your account access is checked after sign-in.';
-
-  @override
-  String get registrationMode => 'Create account';
-
-  @override
-  String get signInMode => 'Sign in';
+      'Continue with Google. A new account is a citizen account until a lawyer application is approved.';
 
   @override
   String get chooseRegistration => 'Choose how you want to join';
@@ -511,72 +505,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Find legal information and connect with lawyers.';
 
   @override
-  String get lawyerChoiceHelp => 'Express interest in applying as a lawyer.';
-
-  @override
-  String get abandonedProvider =>
-      'Your choice has been cleared. The browser may still be open. Close it before starting another sign-in. A late return may require you to choose again.';
-
-  @override
-  String get browserClosed => 'I have closed the browser';
-
-  @override
-  String get chooseAgain =>
-      'The return could not be matched safely to your latest choice. Please choose again for this account.';
-
-  @override
-  String get chooseRegistrationAgain => 'Choose registration interest';
-
-  @override
-  String get confirmRegistration => 'Confirm your choice';
-
-  @override
-  String get confirmCitizen => 'You chose to join as a citizen.';
-
-  @override
-  String get confirmLawyer => 'You chose to apply as a lawyer.';
-
-  @override
-  String get registrationAuthority =>
-      'Your existing account and application status determine your access. Administrator approval is required; nothing is submitted here. Open the separate lawyer application to apply.';
+  String get lawyerChoiceHelp => 'Apply to be listed as a lawyer.';
 
   @override
   String get serverCitizen => 'Current account: Citizen';
 
   @override
-  String get serverLawyer => 'Current account: Lawyer';
-
-  @override
-  String get serverAdmin => 'Current account: Administrator';
-
-  @override
-  String get applicationPending => 'Lawyer application: Pending review';
-
-  @override
-  String get applicationRejected =>
-      'Lawyer application: Rejected; open your application to correct and resubmit.';
-
-  @override
-  String get confirmChoice => 'Confirm and continue';
-
-  @override
-  String get discardChoice => 'Discard choice';
-
-  @override
   String get signInGoogle => 'Continue with Google';
 
   @override
-  String get signInFacebook => 'Continue with Facebook';
-
-  @override
   String get openingProvider => 'Opening sign-in…';
-
-  @override
-  String get waitingProvider =>
-      'Complete sign-in in your browser, then return to HaqSathi. If you cancelled, return here to try again.';
-
-  @override
-  String get returnToSignIn => 'Return to sign in';
 
   @override
   String get retry => 'Try again';
@@ -593,7 +531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountRestricted =>
-      'This account cannot access its workspace right now.';
+      'This account cannot be used for lawyer work right now. Sign out, or try again later.';
 
   @override
   String get accountInactive =>
@@ -601,22 +539,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lawyerSuspended =>
-      'This lawyer account is suspended. Reinstatement requires administrator review.';
+      'This lawyer account is suspended. Only an administrator can open it again.';
 
   @override
-  String get accountReady =>
-      'You are signed in. Your workspace is not available yet.';
+  String get accountReady => 'You are signed in.';
 
   @override
   String get consentTitle => 'Privacy & Safety';
 
   @override
   String get consentEnglishNotice =>
-      'This development consent is available in English only. An Urdu version is awaiting review.';
+      'The privacy text is in English only for now. An Urdu version is waiting for review.';
 
   @override
   String get consentUnavailable =>
-      'The required consent version is not available for review in this app. Please try again later.';
+      'This version of the app cannot show the current privacy text. Update the app, then try again.';
 
   @override
   String get consentAccept => 'Accept and continue';
@@ -626,15 +563,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentDeclined =>
-      'Consent-gated features are unavailable until you accept the current consent.';
+      'To use your account, please accept the privacy text. You can read it again at any time.';
 
   @override
-  String get consentReview => 'Review consent';
+  String get consentReview => 'Read the privacy text';
 
   @override
   String get consentFailure =>
-      'We could not record your consent. Please try again.';
+      'We could not save your answer. Please try again.';
 
   @override
-  String get consentSaving => 'Recording your choice…';
+  String get consentSaving => 'Saving your answer…';
+
+  @override
+  String get alreadyRegistered => 'Already registered? Sign in';
+
+  @override
+  String get newHere => 'New here? Create account';
 }

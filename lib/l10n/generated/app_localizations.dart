@@ -920,20 +920,8 @@ abstract class AppLocalizations {
   /// No description provided for @signInDescription.
   ///
   /// In en, this message translates to:
-  /// **'Continue with Google or Facebook. If you do not have an account, a Citizen account may be created. Your account access is checked after sign-in.'**
+  /// **'Continue with Google. A new account is a citizen account until a lawyer application is approved.'**
   String get signInDescription;
-
-  /// No description provided for @registrationMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Create account'**
-  String get registrationMode;
-
-  /// No description provided for @signInMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get signInMode;
 
   /// No description provided for @chooseRegistration.
   ///
@@ -962,56 +950,8 @@ abstract class AppLocalizations {
   /// No description provided for @lawyerChoiceHelp.
   ///
   /// In en, this message translates to:
-  /// **'Express interest in applying as a lawyer.'**
+  /// **'Apply to be listed as a lawyer.'**
   String get lawyerChoiceHelp;
-
-  /// No description provided for @abandonedProvider.
-  ///
-  /// In en, this message translates to:
-  /// **'Your choice has been cleared. The browser may still be open. Close it before starting another sign-in. A late return may require you to choose again.'**
-  String get abandonedProvider;
-
-  /// No description provided for @browserClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'I have closed the browser'**
-  String get browserClosed;
-
-  /// No description provided for @chooseAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'The return could not be matched safely to your latest choice. Please choose again for this account.'**
-  String get chooseAgain;
-
-  /// No description provided for @chooseRegistrationAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose registration interest'**
-  String get chooseRegistrationAgain;
-
-  /// No description provided for @confirmRegistration.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm your choice'**
-  String get confirmRegistration;
-
-  /// No description provided for @confirmCitizen.
-  ///
-  /// In en, this message translates to:
-  /// **'You chose to join as a citizen.'**
-  String get confirmCitizen;
-
-  /// No description provided for @confirmLawyer.
-  ///
-  /// In en, this message translates to:
-  /// **'You chose to apply as a lawyer.'**
-  String get confirmLawyer;
-
-  /// No description provided for @registrationAuthority.
-  ///
-  /// In en, this message translates to:
-  /// **'Your existing account and application status determine your access. Administrator approval is required; nothing is submitted here. Open the separate lawyer application to apply.'**
-  String get registrationAuthority;
 
   /// No description provided for @serverCitizen.
   ///
@@ -1019,71 +959,17 @@ abstract class AppLocalizations {
   /// **'Current account: Citizen'**
   String get serverCitizen;
 
-  /// No description provided for @serverLawyer.
-  ///
-  /// In en, this message translates to:
-  /// **'Current account: Lawyer'**
-  String get serverLawyer;
-
-  /// No description provided for @serverAdmin.
-  ///
-  /// In en, this message translates to:
-  /// **'Current account: Administrator'**
-  String get serverAdmin;
-
-  /// No description provided for @applicationPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Lawyer application: Pending review'**
-  String get applicationPending;
-
-  /// No description provided for @applicationRejected.
-  ///
-  /// In en, this message translates to:
-  /// **'Lawyer application: Rejected; open your application to correct and resubmit.'**
-  String get applicationRejected;
-
-  /// No description provided for @confirmChoice.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm and continue'**
-  String get confirmChoice;
-
-  /// No description provided for @discardChoice.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard choice'**
-  String get discardChoice;
-
   /// No description provided for @signInGoogle.
   ///
   /// In en, this message translates to:
   /// **'Continue with Google'**
   String get signInGoogle;
 
-  /// No description provided for @signInFacebook.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with Facebook'**
-  String get signInFacebook;
-
   /// No description provided for @openingProvider.
   ///
   /// In en, this message translates to:
   /// **'Opening sign-in…'**
   String get openingProvider;
-
-  /// No description provided for @waitingProvider.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete sign-in in your browser, then return to HaqSathi. If you cancelled, return here to try again.'**
-  String get waitingProvider;
-
-  /// No description provided for @returnToSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Return to sign in'**
-  String get returnToSignIn;
 
   /// No description provided for @retry.
   ///
@@ -1112,7 +998,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountRestricted.
   ///
   /// In en, this message translates to:
-  /// **'This account cannot access its workspace right now.'**
+  /// **'This account cannot be used for lawyer work right now. Sign out, or try again later.'**
   String get accountRestricted;
 
   /// No description provided for @accountInactive.
@@ -1124,13 +1010,13 @@ abstract class AppLocalizations {
   /// No description provided for @lawyerSuspended.
   ///
   /// In en, this message translates to:
-  /// **'This lawyer account is suspended. Reinstatement requires administrator review.'**
+  /// **'This lawyer account is suspended. Only an administrator can open it again.'**
   String get lawyerSuspended;
 
   /// No description provided for @accountReady.
   ///
   /// In en, this message translates to:
-  /// **'You are signed in. Your workspace is not available yet.'**
+  /// **'You are signed in.'**
   String get accountReady;
 
   /// No description provided for @consentTitle.
@@ -1142,13 +1028,13 @@ abstract class AppLocalizations {
   /// No description provided for @consentEnglishNotice.
   ///
   /// In en, this message translates to:
-  /// **'This development consent is available in English only. An Urdu version is awaiting review.'**
+  /// **'The privacy text is in English only for now. An Urdu version is waiting for review.'**
   String get consentEnglishNotice;
 
   /// No description provided for @consentUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'The required consent version is not available for review in this app. Please try again later.'**
+  /// **'This version of the app cannot show the current privacy text. Update the app, then try again.'**
   String get consentUnavailable;
 
   /// No description provided for @consentAccept.
@@ -1166,26 +1052,38 @@ abstract class AppLocalizations {
   /// No description provided for @consentDeclined.
   ///
   /// In en, this message translates to:
-  /// **'Consent-gated features are unavailable until you accept the current consent.'**
+  /// **'To use your account, please accept the privacy text. You can read it again at any time.'**
   String get consentDeclined;
 
   /// No description provided for @consentReview.
   ///
   /// In en, this message translates to:
-  /// **'Review consent'**
+  /// **'Read the privacy text'**
   String get consentReview;
 
   /// No description provided for @consentFailure.
   ///
   /// In en, this message translates to:
-  /// **'We could not record your consent. Please try again.'**
+  /// **'We could not save your answer. Please try again.'**
   String get consentFailure;
 
   /// No description provided for @consentSaving.
   ///
   /// In en, this message translates to:
-  /// **'Recording your choice…'**
+  /// **'Saving your answer…'**
   String get consentSaving;
+
+  /// No description provided for @alreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Already registered? Sign in'**
+  String get alreadyRegistered;
+
+  /// No description provided for @newHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Create account'**
+  String get newHere;
 }
 
 class _AppLocalizationsDelegate

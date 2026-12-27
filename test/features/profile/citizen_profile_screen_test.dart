@@ -90,7 +90,7 @@ void main() {
       );
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('Choose registration interest'), findsOneWidget);
+      expect(find.text('You are signed in.'), findsOneWidget);
       expect(find.text('000-111'), findsNothing);
       await tap(tester, 'My Profile');
       expect(profiles.loads, ['first', 'first']);
