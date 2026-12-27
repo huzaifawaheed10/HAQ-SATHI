@@ -172,6 +172,33 @@ final class LawyerProfileController extends Notifier<LawyerProfileState> {
     await _read(scope, owner, original.profile, confirmed: confirmed);
   }
 
+  /// The two switches on Requests. Everything else stays as it is saved.
+  Future<void> setSwitches(
+    LawyerProfileReady original, {
+    bool? available,
+    bool? proBono,
+  }) {
+    final saved = original.profile;
+    return save(
+      original,
+      city: saved.city,
+      bio: saved.bio,
+      officeAddress: saved.officeAddress,
+      officeHours: saved.officeHours,
+      education: saved.education,
+      caseHighlights: saved.caseHighlights,
+      languages: saved.languages,
+      courts: saved.courts,
+      practiceAreaIds: saved.practiceAreaIds,
+      years: saved.experienceYears,
+      feePaisa: saved.consultationFeePaisa,
+      available: available ?? saved.available,
+      proBono: proBono ?? saved.acceptsProBono,
+      phone: saved.phone,
+      emergencyPhone: saved.emergencyPhone,
+    );
+  }
+
   /// Reads what the server holds after a change. The next save needs it, and
   /// after a change without a clear answer it tells what arrived. The form
   /// stays on the screen, so what was typed is kept.

@@ -2115,3 +2115,12 @@ For the nine grouped requirement sections in the section-by-section chart, the c
 - Requests, Cases, History, Notices and the application status reload on returning and on pulling down.
 - Names, cancelling and the one-open-request rule need migration `20261228120000`. Without it the app works as before.
 - Checked: `flutter analyze` clean; `flutter test -j 8` +1662 ~1, all passed. Database tests green on GitHub for `a28bb06`. Not checked on a phone.
+
+## Job 10: lawyer and admin (part 4, 28 December 2026)
+
+- Requests has the design's two switches and says why citizens cannot see a lawyer yet. A save cannot put a profile online without a city and a practice area, and a fee of 0 is confirmed and shown as "Free consultation".
+- A suspended lawyer sees the admin's reason, and the suspend dialog warns not to name the reporter.
+- The application form says what approval changes.
+- One Settings card (language, text size, dark mode, Sign out) on both profiles and behind "Settings" in the Admin Console. The loose Sign out buttons are gone.
+- Signing out also removes the emergency contact from the phone; reminders were removed already.
+- Checked: `flutter analyze` clean; `flutter test -j 8` +1683 ~1, all passed. Not checked on a phone.

@@ -7,6 +7,7 @@ import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/public_help_links.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
+import 'suspension_reason.dart';
 import '../domain/account_status.dart';
 import 'account_resolution_controller.dart';
 import 'consent_controller.dart';
@@ -42,6 +43,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
             account.account.lawyerStatus ==
                 LawyerApplicationStatus.suspended) ...[
           Text(text.lawyerSuspended),
+          const SuspensionReason(),
           const SizedBox(height: 16),
         ],
         if (!versionKnown) ...[

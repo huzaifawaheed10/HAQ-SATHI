@@ -36,5 +36,5 @@ final class PreferencesEmergencyContactStore implements EmergencyContactStore {
       .setString(_key, jsonEncode({'owner': owner, 'phone': phone}));
 
   @override
-  Future<void> clear() => SharedPreferencesAsync().remove(_key);
+  Future<void> clear() async => SharedPreferencesAsync().remove(_key);
 }

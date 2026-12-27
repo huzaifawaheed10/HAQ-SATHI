@@ -555,6 +555,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls.last.query.name, 'Syn');
   });
+  testWidgets('a fee of 0 reads "Free consultation"', (tester) async {
+    repo.results = const [
+      DirectoryLawyer(
+        id: 'other',
+        name: 'Synthetic Lawyer',
+        city: 'Test City',
+        experienceYears: 5,
+        feePaisa: 0,
+        proBono: false,
+        categories: [category],
+        languages: ['ur'],
+      ),
+    ];
+    await start(tester);
+    await open(tester);
+    await reveal(tester, find.text('Synthetic Lawyer'));
+
+    expect(find.text('Free consultation'), findsOneWidget);
+  });
+
   testWidgets('directory has no Search, Back or Sign out controls', (
     tester,
   ) async {

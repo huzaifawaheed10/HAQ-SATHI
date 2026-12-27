@@ -234,6 +234,12 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
               enableIMEPersonalizedLearning: false,
             ),
             const SizedBox(height: 16),
+            Text(
+              Localizations.localeOf(context).languageCode == 'ur'
+                  ? 'منظوری کے بعد یہ اکاؤنٹ وکیل کا اکاؤنٹ بن جائے گا۔ وکیلوں کو بھیجی گئی آپ کی وہ درخواستیں ختم ہو جائیں گی جن کا کوئی مقدمہ نہیں۔'
+                  : 'After approval, this account becomes a lawyer account. Your own requests to lawyers that have no case will end.',
+            ),
+            const SizedBox(height: 12),
             if (widget.ready.submitting) const LinearProgressIndicator(),
             FilledButton(
               onPressed: widget.ready.submitting

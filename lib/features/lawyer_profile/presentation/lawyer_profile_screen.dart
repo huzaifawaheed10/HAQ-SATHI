@@ -10,6 +10,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/settings_card.dart';
 import '../../../app/widgets/public_help_links.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
@@ -21,6 +22,7 @@ import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../profile/domain/citizen_profile.dart';
+import 'free_consultation.dart';
 import 'lawyer_profile_controller.dart';
 import 'lawyer_profile_summary.dart';
 
@@ -72,6 +74,8 @@ class LawyerProfileScreen extends ConsumerWidget {
             ready: state,
             focusPhone: focusPhone,
           ),
+        const SizedBox(height: 16),
+        const SettingsCard(),
         const SizedBox(height: 16),
         const PublicHelpLinks(),
       ],
@@ -128,6 +132,9 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
   late bool available = widget.ready.profile.available;
   late bool proBono = widget.ready.profile.acceptsProBono;
   bool requestingLocation = false;
+
+  /// Available was asked for without a city or a practice area.
+  bool _incomplete = false;
 
   /// The editor is open. A link to the phone field starts with it.
   late bool editing = widget.focusPhone;
@@ -576,15 +583,44 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                 isPhone: true,
               ),
               const SizedBox(height: 8),
+              if (_incomplete)
+                Text(
+                  t(
+                    'To be Available, add your city and a practice area.',
+                    'دستیاب ہونے کے لیے اپنا شہر اور کم از کم ایک شعبہ شامل کریں۔',
+                  ),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               FilledButton(
                 onPressed:
                     ready.busy ||
                         requestingLocation ||
                         ready.message == LawyerProfileMessage.unconfirmed
                     ? null
-                    : () {
+                    : () async {
                         if (!form.currentState!.validate()) return;
-                        ref
+                        final saved = ready.profile;
+                        // Stops a save that would put an incomplete profile
+                        // online. One that is online already can still be
+                        // changed.
+                        final missing =
+                            available &&
+                            (cityToStore(city.text).trim().isEmpty ||
+                                selectedAreas.isEmpty) &&
+                            !(saved.available &&
+                                ((saved.city?.trim().isEmpty ?? true) ||
+                                    saved.practiceAreaIds.isEmpty));
+                        setState(() => _incomplete = missing);
+                        if (missing) return;
+                        final fees = feeInPaisa(fee.text)!;
+                        if (fees == 0 &&
+                            (saved.consultationFeePaisa != 0 ||
+                                (available && !saved.available)) &&
+                            !await confirmFreeConsultation(context)) {
+                          return;
+                        }
+                        if (!context.mounted) return;
+                        await ref
                             .read(lawyerProfileControllerProvider.notifier)
                             .save(
                               ready,

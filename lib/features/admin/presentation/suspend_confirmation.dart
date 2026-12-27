@@ -32,6 +32,9 @@ List<String> suspensionLines(
   ur
       ? '• آپ کی وجہ وکیل کے ریکارڈ میں محفوظ ہوگی، اور وکیل کا اکاؤنٹ اسے پڑھ سکتا ہے۔'
       : '• Your reason is saved on the lawyer\'s record, and the lawyer\'s account can read it.',
+  ur
+      ? '• اپنی وجہ میں رپورٹ کرنے والے کا نام نہ لکھیں۔'
+      : '• Do not name the person who reported in your reason.',
   if (closesReport)
     ur
         ? '• یہ رپورٹ "کارروائی ہوئی" کے طور پر بند ہو جائے گی۔'

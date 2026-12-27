@@ -10,6 +10,7 @@ import '../../auth/presentation/authentication_controller.dart';
 import '../../../app/router/route_access.dart';
 import '../domain/account_status.dart';
 import 'account_resolution_controller.dart';
+import 'suspension_reason.dart';
 
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
@@ -49,7 +50,13 @@ class AccountScreen extends ConsumerWidget {
           const SizedBox(height: 16),
         ],
         EntryCard(
-          child: Text(message, style: Theme.of(context).textTheme.titleMedium),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(message, style: Theme.of(context).textTheme.titleMedium),
+              if (message == text.lawyerSuspended) const SuspensionReason(),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         const PublicHelpLinks(),
