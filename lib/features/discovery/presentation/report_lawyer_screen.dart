@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/release_view.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
@@ -394,10 +395,11 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
               ),
             ],
             notConnected: [
-              t(
-                'Flagging serious or repeated reports',
-                'سنگین یا بار بار کی شکایات کو نمایاں کرنا',
-              ),
+              if (ref.watch(showUnfinishedProvider))
+                t(
+                  'Flagging serious or repeated reports',
+                  'سنگین یا بار بار کی شکایات کو نمایاں کرنا',
+                ),
             ],
           ),
           TextButton(

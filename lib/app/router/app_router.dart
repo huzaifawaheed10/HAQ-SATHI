@@ -305,13 +305,7 @@ class AppStartScreen extends ConsumerWidget {
                     color: colors.primary,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Text(
-                    'HS',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: colors.onPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  child: Icon(Icons.balance, color: colors.onPrimary, size: 32),
                 ),
                 const SizedBox(height: 16),
                 Text(

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
+import '../../../app/release_view.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
@@ -80,12 +81,14 @@ class AdminReportsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         const AdminActivityList(),
-        const SizedBox(height: 16),
-        _NotConnectedCard(
-          label: ur ? 'مضمون کے خلاصے کا جائزہ' : 'Article summary audit',
-        ),
-        const SizedBox(height: 12),
-        _NotConnectedCard(label: ur ? 'ہیلپ لائنز' : 'Helplines'),
+        if (ref.watch(showUnfinishedProvider)) ...[
+          const SizedBox(height: 16),
+          _NotConnectedCard(
+            label: ur ? 'مضمون کے خلاصے کا جائزہ' : 'Article summary audit',
+          ),
+          const SizedBox(height: 12),
+          _NotConnectedCard(label: ur ? 'ہیلپ لائنز' : 'Helplines'),
+        ],
         const SizedBox(height: 16),
         EntryCard(
           child: Row(
