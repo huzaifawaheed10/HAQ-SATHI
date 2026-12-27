@@ -87,6 +87,14 @@ const _phrases = <(String, String)>[
   ('ہماری مادری زبان', '28'),
   ('a law against fundamental rights', '8'),
   ('punished under a new law for an old act', '12'),
+  // The owner's misses of 28 December 2026.
+  ('police ne mara', '14'),
+  ('پولیس نے مجھے مارا', '14'),
+  ('شوہر مجھے مارتا ہے', '14'),
+  ('mera shohar mujhe marta hai', '14'),
+  ('honour killing', '9'),
+  ('double jeopardy', '13'),
+  ('ek jurm ki do dafa saza', '13'),
 ];
 
 void main() {
