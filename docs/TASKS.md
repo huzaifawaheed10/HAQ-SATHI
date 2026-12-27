@@ -2137,3 +2137,13 @@ For the nine grouped requirement sections in the section-by-section chart, the c
 - Debug APK built from `e4be530`, kept at `build/logs/job10/app-e4be530.apk`, not installed.
 - SHA-256: `374520ec51f627eceb729b503b3af9df5d6035bb7a8e944254b4f976f919a9a0`.
 - Report: `build/logs/job_10.md`. Job 9 has not been received.
+
+## Job 9: Google Play preparation (28 December 2026)
+
+- Release builds with `com.huzaifawaheed.haqsathi`, target 36. They refuse to build without a key, a project for real users and a sign-in address. See `docs/release_build.md`.
+- Delete my account on every profile. Migration `20261229090000_account_deletion.sql` is tested on GitHub (`37bb298`) and not applied.
+- "Not a government app" with official sources, a draft privacy policy in two languages, web pages (not published), Play form drafts.
+- Scales icon, name "HaqSathi", green opening screen, store text and banner. Unfinished items are hidden in release builds.
+- Print-ready review files in `docs/review/print/`.
+- Sign-out keeps no page; the family SMS is in the app's language and has spaces instead of plus signs; three searches put the right article first.
+- Checked: `flutter analyze` clean; `flutter test -j 8` +1757 ~1, all passed. Debug APK from `87a23f0` at `build/logs/job9/app-87a23f0.apk`, not installed. Not checked on a phone.
