@@ -240,5 +240,6 @@
   "citizenActionFailed": "Could not confirm that it was done. Check the list before trying again.",
   "refusedBlocked": "This cannot be sent or shared between you and this person.",
   "refusedTerms": "Accept the terms of use first. Sign out and in again to see them.",
-  "refusedLimit": "You have reached the limit. Try again tomorrow."
+  "refusedLimit": "You have reached the limit. Try again tomorrow.",
+  "profileNameLocked": "Not saved. Your name cannot be changed after a licence application. Put your name back and save again."
 }

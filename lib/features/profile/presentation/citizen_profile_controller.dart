@@ -30,6 +30,9 @@ enum ProfileSave {
   detailsUnconfirmed,
   contactsUnconfirmed,
   partial,
+
+  /// Nothing was saved: the name cannot be changed any more.
+  nameLocked,
 }
 
 final class ProfileReady extends CitizenProfileState {
@@ -145,7 +148,12 @@ final class CitizenProfileController extends Notifier<CitizenProfileState> {
               ProfileFailure.denied,
               detailsSaved: failure == ProfileSave.partial,
             )
-          : ProfileReady(confirmed, failure);
+          : ProfileReady(
+              confirmed,
+              error == ProfileFailure.nameLocked
+                  ? ProfileSave.nameLocked
+                  : failure,
+            );
     }
   }
 

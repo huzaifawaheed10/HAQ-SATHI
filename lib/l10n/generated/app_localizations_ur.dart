@@ -803,4 +803,8 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get refusedLimit => 'آپ حد تک پہنچ چکے ہیں۔ کل دوبارہ کوشش کریں۔';
+
+  @override
+  String get profileNameLocked =>
+      'محفوظ نہیں ہوا۔ لائسنس کی درخواست کے بعد نام تبدیل نہیں ہو سکتا۔ اپنا نام واپس لکھ کر دوبارہ محفوظ کریں۔';
 }

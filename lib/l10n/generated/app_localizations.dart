@@ -1492,6 +1492,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have reached the limit. Try again tomorrow.'**
   String get refusedLimit;
+
+  /// No description provided for @profileNameLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Your name cannot be changed after a licence application. Put your name back and save again.'**
+  String get profileNameLocked;
 }
 
 class _AppLocalizationsDelegate

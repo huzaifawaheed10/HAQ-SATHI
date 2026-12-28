@@ -74,7 +74,14 @@ final class CitizenProfile {
       phone == other.phone && emergencyPhone == other.emergencyPhone;
 }
 
-enum ProfileFailure implements Exception { denied, offline, unavailable }
+enum ProfileFailure implements Exception {
+  denied,
+  offline,
+  unavailable,
+
+  /// The name was checked for a licence, so it stays as it is.
+  nameLocked,
+}
 
 abstract interface class CitizenProfileRepository {
   Future<CitizenProfile> load(String userId);
