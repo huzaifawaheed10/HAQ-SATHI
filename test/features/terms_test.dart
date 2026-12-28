@@ -90,6 +90,36 @@ void main() {
     expect(_words(policy, 'en'), contains('[CONTACT EMAIL]'));
   });
 
+  test('the privacy policy says what is kept to recognise somebody again', () {
+    final policy = _asset('privacy_policy.json');
+    final (en, ur) = (_words(policy, 'en'), _words(policy, 'ur'));
+    for (final fact in [
+      'suspended citizen deletes the account',
+      'had blocked the deleted account',
+      'a code of the Google sign-in for 2 years',
+      'not from your email address',
+      'a secret key that exists only in our database',
+      'the reason and the date of the suspension',
+      'starts as suspended',
+      'an administrator can reinstate',
+      'Blocks are put back',
+      'a daily task erases',
+      'We do not tell them why',
+    ]) {
+      expect(en, contains(fact), reason: fact);
+    }
+    for (final fact in [
+      'کوڈ 2 سال تک',
+      'ای میل پتے سے نہیں',
+      'خفیہ کلید',
+      'معطل ہی شروع ہوتا ہے',
+      'وجہ نہیں بتاتے',
+    ]) {
+      expect(ur, contains(fact), reason: fact);
+    }
+    expect((policy['ur']! as List).length, (policy['en']! as List).length);
+  });
+
   testWidgets('the sign-up page says the age and opens the terms', (
     tester,
   ) async {
