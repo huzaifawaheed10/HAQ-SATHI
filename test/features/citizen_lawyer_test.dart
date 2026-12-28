@@ -21,26 +21,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../support/app_harness.dart';
+import '../support/fake_history.dart';
 import '../support/fake_notices.dart';
 import '../support/fake_phone_sharing.dart';
 import '../support/feature_test_harness.dart';
 import '../support/profile_fakes.dart';
 import 'discovery/request_sent_navigation_test.dart' show FakePortfolio;
-
-class _FollowUp implements RequestFollowUpRepository {
-  bool open = false;
-  Object? cancelError;
-  final cancelled = <String>[];
-
-  @override
-  Future<bool> hasOpenRequest(String owner, String lawyer) async => open;
-
-  @override
-  Future<void> cancel(String owner, String requestId) async {
-    if (cancelError case final error?) throw error;
-    cancelled.add(requestId);
-  }
-}
 
 class _Sending implements ConsultationRepository {
   final sent = <String>[];
@@ -63,20 +49,6 @@ class _Sending implements ConsultationRepository {
 
   @override
   Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
-
-class _History implements CitizenHistoryRepository {
-  List<SentRequest> requests = const [];
-  int loads = 0;
-
-  @override
-  SupabaseClient get client => throw UnimplementedError();
-
-  @override
-  Future<CitizenHistory> load(String owner) async {
-    loads++;
-    return CitizenHistory(requests, const []);
-  }
 }
 
 class _Work implements LawyerWorkRepository {
@@ -126,9 +98,9 @@ SentRequest _sent({required Duration ago, String status = 'sent'}) =>
 
 void main() {
   late FakeCitizenSession auth;
-  late _FollowUp followUp;
+  late FakeFollowUp followUp;
   late _Sending sending;
-  late _History history;
+  late FakeHistory history;
   late _Work work;
   late FakeProfiles profiles;
   late FakePhoneSharing phone;
@@ -137,9 +109,9 @@ void main() {
 
   setUp(() {
     auth = FakeCitizenSession();
-    followUp = _FollowUp();
+    followUp = FakeFollowUp();
     sending = _Sending();
-    history = _History();
+    history = FakeHistory();
     work = _Work();
     profiles = FakeProfiles();
     phone = FakePhoneSharing();
@@ -253,27 +225,31 @@ void main() {
       await open(tester, const CitizenHistoryScreen());
       expect(find.textContaining('No answer after 3 days'), findsNothing);
 
-      await tapText(tester, 'Cancel request');
-      await tapText(tester, 'Keep it');
+      await chooseFromMenu(tester, 'Cancel request');
+      await tester.tap(find.text('Keep it'));
+      await waitForMotion(tester);
       expect(followUp.cancelled, isEmpty);
 
       final loads = history.loads;
-      await tapText(tester, 'Cancel request');
+      await chooseFromMenu(tester, 'Cancel request');
       await tester.tap(find.widgetWithText(FilledButton, 'Cancel request'));
-      await settle(tester);
+      await waitForMotion(tester);
       expect(followUp.cancelled, ['r1']);
       expect(history.loads, greaterThan(loads));
     });
 
     testWidgets('a cancel that cannot be done says so', (tester) async {
       history.requests = [_sent(ago: const Duration(hours: 1))];
-      followUp.cancelError = const RequestCancelUnavailable();
+      followUp.cancelError = StateError('no answer');
       await open(tester, const CitizenHistoryScreen());
-      await tapText(tester, 'Cancel request');
+      await chooseFromMenu(tester, 'Cancel request');
       await tester.tap(find.widgetWithText(FilledButton, 'Cancel request'));
-      await settle(tester);
+      await waitForMotion(tester);
 
-      expect(find.text('Cancelling is not available yet.'), findsOneWidget);
+      expect(
+        find.textContaining('Could not confirm that the request was cancelled'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('after 3 days without an answer it suggests another lawyer', (
@@ -293,24 +269,10 @@ void main() {
       ];
       await open(tester, const CitizenHistoryScreen());
 
-      expect(find.text('Cancel request'), findsNothing);
       expect(find.textContaining('No answer after 3 days'), findsNothing);
-    });
-
-    testWidgets('after acceptance it names the next step and opens the phone '
-        'field', (tester) async {
-      history.requests = [
-        _sent(ago: const Duration(days: 1), status: 'accepted'),
-      ];
-      phone = FakePhoneSharing(hasPhone: false);
-      await open(tester, const CitizenHistoryScreen());
-
-      expect(
-        find.text('Next step: share your number, or call.'),
-        findsOneWidget,
-      );
-      await tapText(tester, 'Add your phone number');
-      expect(find.text('STUB $citizenProfilePath?field=phone'), findsOneWidget);
+      await openMenu(tester);
+      expect(find.text('Block'), findsOneWidget);
+      expect(find.text('Cancel request'), findsNothing);
     });
   });
 

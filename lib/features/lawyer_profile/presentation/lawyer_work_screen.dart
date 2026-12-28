@@ -22,8 +22,8 @@ import '../../cases/domain/hearing_reminder.dart';
 import '../../cases/presentation/case_actions.dart';
 import '../../cases/presentation/reminder_row.dart';
 import '../../contacts/presentation/contact_gone.dart';
-import '../../notices/presentation/notices_button.dart';
-import '../../phone_sharing/presentation/phone_sharing_section.dart';
+import '../../notices/presentation/notices_badge.dart';
+import '../../phone_sharing/presentation/request_contact.dart';
 import '../data/lawyer_work_repository.dart';
 import 'free_consultation.dart';
 import 'lawyer_profile_controller.dart';
@@ -186,7 +186,6 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     return EntryPage(
       title: title,
       onRefresh: () => _refresh(owner),
-      action: widget.cases ? null : NoticesButton(owner: owner, lawyer: true),
       bottomNavigationBar: LawyerNavigation(
         selectedIndex: widget.cases ? 1 : 0,
         ur: ur,
@@ -688,12 +687,25 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                 ),
               ),
             ),
-            PhoneSharingSection(
+            const SizedBox(height: 8),
+            RequestContact(
               userId: widget.owner,
               requestId: item.id,
               withLawyer: false,
               onEnded: () => ref.invalidate(
                 lawyerWorkProvider((owner: widget.owner, cases: false)),
+              ),
+              builder: (_, menu, contact) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  contact,
+                  for (final entry in menu)
+                    OutlinedButton(
+                      onPressed: entry.onTap,
+                      child: Text(entry.label),
+                    ),
+                ],
               ),
             ),
           ],

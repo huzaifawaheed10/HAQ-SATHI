@@ -3,13 +3,11 @@ import 'package:haqsathi/features/phone_sharing/domain/phone_sharing.dart';
 /// Holds one request. [load] and [send] can be replaced to fail or wait.
 final class FakePhoneSharing implements PhoneSharingRepository {
   FakePhoneSharing({
-    this.connected = true,
     this.canShare = true,
     this.hasPhone = true,
     this.otherPhone,
     this.canEnd = false,
   });
-  final bool connected;
   final bool canShare;
   final bool hasPhone;
   String? otherPhone;
@@ -26,11 +24,10 @@ final class FakePhoneSharing implements PhoneSharingRepository {
   Future<void> Function(bool share)? onSend;
 
   @override
-  Future<PhoneSharing?> load(String userId, String requestId) async {
+  Future<PhoneSharing> load(String userId, String requestId) async {
     loads++;
     if (!asked.contains('$userId/$requestId')) asked.add('$userId/$requestId');
     await onLoad?.call();
-    if (!connected) return null;
     return PhoneSharing(
       canShare: canShare,
       hasPhone: hasPhone,

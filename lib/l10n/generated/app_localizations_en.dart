@@ -381,13 +381,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileName => 'Name';
 
   @override
-  String get profilePhone => 'Phone number';
+  String get profilePhone =>
+      'Phone (shared with a lawyer only after they accept)';
 
   @override
   String get profileCity => 'My city';
 
   @override
-  String get profileEmergency => 'Emergency contact number';
+  String get profileEmergency => 'Emergency contact (used by Family Alert)';
 
   @override
   String get profilePrivacy =>
@@ -1408,4 +1409,295 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get requestPhoneNotSaved =>
       'Your phone number could not be saved, so nothing was sent. Please try again.';
+
+  @override
+  String get historyTitle => 'My Cases & History';
+
+  @override
+  String get historyNothing =>
+      'Nothing here yet. Your requests, cases and saved questions will appear here.';
+
+  @override
+  String get historyFailed => 'Your requests and cases could not be loaded.';
+
+  @override
+  String get historyLatest => 'Latest update:';
+
+  @override
+  String get historyUpdates => 'All updates';
+
+  @override
+  String get historyProgress => 'Case progress';
+
+  @override
+  String get historyNotShared =>
+      'The lawyer stopped sharing this case. You see what was shared before.';
+
+  @override
+  String get historyNotListed => 'Lawyer not listed now';
+
+  @override
+  String get historyDates => 'Upcoming dates';
+
+  @override
+  String historyHearing(String title) {
+    return 'Hearing · $title';
+  }
+
+  @override
+  String get historyDocuments =>
+      'Send documents to your lawyer through WhatsApp or email. HaqSathi does not store them.';
+
+  @override
+  String get historyHelp => 'Need more help?';
+
+  @override
+  String get historyHelpAsk => 'Ask a new question in [Ask Rights]';
+
+  @override
+  String get historyHelpLawyer => 'Find another lawyer in the [Lawyers] tab';
+
+  @override
+  String get statusAccepted => 'Accepted';
+
+  @override
+  String get statusDeclined => 'Declined';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get purposeEmergency => 'Emergency';
+
+  @override
+  String get purposeLegalIssue => 'Legal issue';
+
+  @override
+  String get purposeConsultation => 'Consultation';
+
+  @override
+  String get requestMine => 'My request';
+
+  @override
+  String get requestWaiting =>
+      'No answer after 3 days: you can ask another lawyer.';
+
+  @override
+  String get requestFindOther => 'Find another lawyer';
+
+  @override
+  String get requestCancel => 'Cancel request';
+
+  @override
+  String get requestCancelTitle => 'Cancel this request?';
+
+  @override
+  String get requestCancelWhat =>
+      'The lawyer will be told. This cannot be undone.';
+
+  @override
+  String get requestCancelKeep => 'Keep it';
+
+  @override
+  String get requestCancelFailed =>
+      'Could not confirm that the request was cancelled. Pull down to check.';
+
+  @override
+  String get callLawyer => 'Call Lawyer';
+
+  @override
+  String get callCitizen => 'Call';
+
+  @override
+  String callFailed(String number) {
+    return 'The phone app could not be opened. Dial $number yourself.';
+  }
+
+  @override
+  String get whatsApp => 'WhatsApp';
+
+  @override
+  String get whatsAppFailed => 'WhatsApp could not be opened.';
+
+  @override
+  String get phoneLawyerHidden =>
+      'The lawyer has not shared a phone number yet.';
+
+  @override
+  String get phoneCitizenHidden =>
+      'The citizen has not shared a phone number yet.';
+
+  @override
+  String get phoneCannot =>
+      'Phone numbers cannot be shared on this request now.';
+
+  @override
+  String get phoneFailed => 'Phone sharing could not be loaded.';
+
+  @override
+  String get phoneUnconfirmed =>
+      'Could not confirm whether your number is shared.';
+
+  @override
+  String get phoneNotChanged => 'Not changed. Please try again.';
+
+  @override
+  String get phoneShare => 'Share my phone number';
+
+  @override
+  String get phoneShareCitizen => 'Share my phone number with this citizen';
+
+  @override
+  String get phoneStop => 'Stop sharing my phone number';
+
+  @override
+  String get phoneAdd => 'Add my phone number';
+
+  @override
+  String get phoneAddFirst => '[Save your phone number] in your profile first.';
+
+  @override
+  String get phoneShareTitle => 'Share your phone number?';
+
+  @override
+  String get phoneShareLawyerSees =>
+      'Only this lawyer can see it, for this request only. You can stop at any time, and it stops when the request ends. The lawyer may have saved it by then.';
+
+  @override
+  String get phoneShareCitizenSees =>
+      'Only this citizen can see it, for this request only. You can stop at any time, and it stops when the request ends. The citizen may have saved it by then.';
+
+  @override
+  String get phoneShareYes => 'Share';
+
+  @override
+  String get endUnconfirmed =>
+      'Could not confirm whether the request has ended.';
+
+  @override
+  String get endNotDone => 'Not ended. Please try again.';
+
+  @override
+  String get shareFile => 'Share PDF / FIR via Phone Share Sheet';
+
+  @override
+  String get shareFileFailed => 'The file could not be shared.';
+
+  @override
+  String get rateLawyer => 'Rate this lawyer';
+
+  @override
+  String get rateNote =>
+      'You can rate each lawyer once. Everyone sees the average, never your name.';
+
+  @override
+  String rateStars(int stars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: '$stars stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rateSend => 'Send rating';
+
+  @override
+  String rateDone(int stars) {
+    return 'Thank you. You gave $stars of 5 stars.';
+  }
+
+  @override
+  String get rateAlready => 'You have rated this lawyer already.';
+
+  @override
+  String get rateRefused =>
+      'This lawyer cannot be rated now. Nothing was saved.';
+
+  @override
+  String get rateFailed =>
+      'Could not confirm your rating. Check your internet and try again.';
+
+  @override
+  String get questionSaved => 'Saved question';
+
+  @override
+  String get questionWaits => 'Only on this phone, until there is internet.';
+
+  @override
+  String questionsAll(int count) {
+    return 'Show all $count questions';
+  }
+
+  @override
+  String get questionsFailed => 'Your saved questions could not be loaded.';
+
+  @override
+  String get profileChangeName => 'Change my name';
+
+  @override
+  String get profileStored =>
+      'Stored: your questions and lawyer requests. Not stored: your location.';
+
+  @override
+  String get historyDelete => 'Delete my history';
+
+  @override
+  String get historyDeleteTitle => 'Delete your history?';
+
+  @override
+  String get historyDeleteWhat =>
+      'This deletes every question you asked, from your account and from this phone. Your requests and cases stay. It cannot be undone.';
+
+  @override
+  String get historyDeleteYes => 'Delete';
+
+  @override
+  String get historyDeleted => 'Your questions were deleted.';
+
+  @override
+  String get historyNotDeleted =>
+      'Your questions could not be deleted. Check your internet and try again.';
+
+  @override
+  String get settingsMore => 'More settings';
+
+  @override
+  String get noticesTitle => 'Notices';
+
+  @override
+  String noticesNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new',
+      zero: 'Nothing new',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityTitle => 'Your activity';
+
+  @override
+  String activityCounts(int requests, int cases) {
+    return 'Requests: $requests · Shared cases: $cases';
+  }
+
+  @override
+  String get applicationNone => 'Not applied yet';
+
+  @override
+  String get applicationPending => 'Pending review';
+
+  @override
+  String get applicationRejected => 'Rejected';
+
+  @override
+  String get loading => 'Loading…';
+
+  @override
+  String get notLoaded => 'Could not load';
 }

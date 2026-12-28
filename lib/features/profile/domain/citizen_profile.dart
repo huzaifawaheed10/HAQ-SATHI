@@ -61,6 +61,21 @@ final class CitizenProfile {
             _digit.allMatches(value).length >= 3);
   }
 
+  /// "Ayesha Khan" as "Ayesha K.", for a place with little room. Only the
+  /// first word of a name in Urdu: one Urdu letter alone reads as nothing.
+  String? get shortName {
+    final words = (displayName ?? '')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .toList();
+    if (words.isEmpty) return null;
+    final last = String.fromCharCode(words.last.runes.first).toUpperCase();
+    return words.length > 1 && RegExp('[A-Z]').hasMatch(last)
+        ? '${words.first} $last.'
+        : words.first;
+  }
+
   bool get isValid =>
       validText(displayName) &&
       validText(city) &&

@@ -7,13 +7,17 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Answers each path with what [answer] returns: the status and the body.
 Future<(SupabaseRequestFollowUpRepository, List<String>)> _repository(
-  (int, Object?) Function(String path, String query) answer,
-) async {
+  (int, Object?) Function(String path, String query) answer, {
+  void Function(Object? body)? onBody,
+}) async {
   final asked = <String>[];
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   addTearDown(() => server.close(force: true));
   server.listen((request) async {
     asked.add(request.uri.path);
+    if (request.method == 'POST') {
+      onBody?.call(jsonDecode(await utf8.decodeStream(request)));
+    }
     final (status, body) = answer(request.uri.path, request.uri.query);
     request.response
       ..statusCode = status
@@ -95,11 +99,36 @@ void main() {
     expect(asked, [cancel]);
   });
 
-  test('a server without cancelling says so', () async {
-    final (repository, _) = await _repository((_, _) => _missing);
-    await expectLater(
-      repository.cancel('owner', 'r1'),
-      throwsA(isA<RequestCancelUnavailable>()),
-    );
+  group('a rating', () {
+    const rate = '/rest/v1/rpc/rate_lawyer';
+
+    test('goes to the server with the request it is about', () async {
+      Object? sent;
+      final (repository, asked) = await _repository(
+        (_, _) => (204, null),
+        onBody: (body) => sent = body,
+      );
+      await repository.rate('owner', 'r1', 4);
+      expect(asked, [rate]);
+      expect(sent, {'p_request_id': 'r1', 'p_stars': 4});
+    });
+
+    for (final (code, status, problem) in [
+      ('PT409', 409, RatingProblem.alreadyRated),
+      ('42501', 403, RatingProblem.refused),
+      ('XX', 502, RatingProblem.unconfirmed),
+    ]) {
+      test('$code is ${problem.name}', () async {
+        final (repository, _) = await _repository(
+          (_, _) => (status, {'code': code, 'message': 'no'}),
+        );
+        await expectLater(
+          repository.rate('owner', 'r1', 4),
+          throwsA(
+            isA<RatingFailure>().having((e) => e.problem, 'problem', problem),
+          ),
+        );
+      });
+    }
   });
 }

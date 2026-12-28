@@ -265,11 +265,8 @@ void main() {
 
     expectReadInOrder(tester, [
       'Synthetic situation',
-      'Phone numbers',
-      "Citizen's phone number:",
-      '+000000323',
+      'Call',
       'Share my phone number with this citizen',
-      'Only this citizen can see it',
     ]);
   });
 
@@ -288,6 +285,9 @@ void main() {
     await tapText(tester, 'Accepted (1)');
     expect(sharing.asked, ['first/r2']);
     await tapText(tester, 'Share my phone number with this citizen');
+    expect(find.textContaining('Only this citizen can see it'), findsOneWidget);
+    expect(sharing.sent, isEmpty);
+    await tapText(tester, 'Share');
     expect(sharing.sent, [true]);
   });
 

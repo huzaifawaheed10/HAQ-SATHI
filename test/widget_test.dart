@@ -131,6 +131,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(accounts.calls, 2);
     expect(path(), citizenProfilePath);
-    expect(find.text('Profile & Settings'), findsWidgets);
+    expect(find.text('My Profile'), findsWidgets);
   });
 }

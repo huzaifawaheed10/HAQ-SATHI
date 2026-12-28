@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
-import 'package:haqsathi/features/phone_sharing/presentation/phone_sharing_section.dart';
+import 'package:haqsathi/features/phone_sharing/presentation/request_contact.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/app_actions.dart' show tapLink;
 import '../../support/fake_phone_sharing.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
@@ -26,11 +28,13 @@ void main() {
     tester,
     locale: locale,
     screen: Scaffold(
-      body: PhoneSharingSection(
+      body: RequestContact(
         userId: 'u1',
         requestId: 'r1',
         withLawyer: withLawyer,
         onEnded: onEnded ?? () {},
+        builder: (_, menu, contact) =>
+            Column(children: [if (menu.isNotEmpty) HaqMenu(menu), contact]),
       ),
     ),
     overrides: [
@@ -40,85 +44,105 @@ void main() {
     ],
   );
 
-  bool switchValue(WidgetTester tester) =>
-      tester.widget<Switch>(find.byType(Switch)).value;
-  bool switchEnabled(WidgetTester tester) =>
-      tester.widget<Switch>(find.byType(Switch)).onChanged != null;
+  /// Shares the own number, and says yes to the question.
+  Future<void> share(WidgetTester tester) async {
+    await chooseFromMenu(tester, 'Share my phone number');
+    await tester.tap(find.text('Share'));
+    await waitForMotion(tester);
+  }
 
-  testWidgets('it is off at first and says what sharing means', (tester) async {
+  const share_ = 'Share my phone number';
+  const stop = 'Stop sharing my phone number';
+
+  testWidgets('a number that is not shared gives no buttons', (tester) async {
     await pump(tester, FakePhoneSharing());
 
-    expect(switchValue(tester), isFalse);
-    expect(find.text('Share my phone number with this lawyer'), findsOneWidget);
     expect(
-      find.textContaining('The lawyer may have saved it by then.'),
+      find.text('The lawyer has not shared a phone number yet.'),
       findsOneWidget,
     );
-    expect(find.text("Lawyer's phone number: Not shared"), findsOneWidget);
+    expect(find.text('Call Lawyer'), findsNothing);
+    expect(find.text('WhatsApp'), findsNothing);
   });
 
-  testWidgets('a shared number can be called from the phone app', (
-    tester,
-  ) async {
-    final opened = <Uri>[];
+  testWidgets('a shared number can be called and written to', (tester) async {
+    final opened = <String>[];
     var works = true;
     await pump(
       tester,
-      FakePhoneSharing(otherPhone: '+00 000 000323'),
+      FakePhoneSharing(otherPhone: '0300 0000323'),
       openApp: (uri) async {
-        opened.add(uri);
+        opened.add('$uri');
         return works;
       },
     );
 
-    await tapText(tester, 'Call');
-    expect('${opened.single}', 'tel:+00000000323');
+    await tapText(tester, 'Call Lawyer');
+    await tapText(tester, 'WhatsApp');
+    expect(opened, ['tel:03000000323', 'https://wa.me/923000000323']);
     expect(find.textContaining('could not be opened'), findsNothing);
 
     works = false;
-    await tapText(tester, 'Call');
+    await tapText(tester, 'Call Lawyer');
     expect(
-      find.text('The phone app could not be opened. Dial the number yourself.'),
+      find.text(
+        'The phone app could not be opened. '
+        'Dial \u20680300 0000323\u2069 yourself.',
+      ),
       findsOneWidget,
     );
+    await tapText(tester, 'WhatsApp');
+    expect(find.text('WhatsApp could not be opened.'), findsOneWidget);
   });
 
-  testWidgets('without a shared number there is nobody to call', (
+  testWidgets('a number that has no WhatsApp can only be called', (
     tester,
   ) async {
-    await pump(tester, FakePhoneSharing());
-    expect(find.text('Call'), findsNothing);
+    await pump(tester, FakePhoneSharing(otherPhone: '1099'));
+    expect(find.text('Call Lawyer'), findsOneWidget);
+    expect(find.text('WhatsApp'), findsNothing);
   });
 
-  testWidgets('switching it on and off sends one call each', (tester) async {
+  testWidgets('sharing the own number asks first, and stopping does not', (
+    tester,
+  ) async {
     final sharing = FakePhoneSharing();
     await pump(tester, sharing);
 
-    await tapText(tester, 'Share my phone number with this lawyer');
-    expect(sharing.sent, [true]);
-    expect(switchValue(tester), isTrue);
+    await chooseFromMenu(tester, share_);
+    expect(find.text('Share your phone number?'), findsOneWidget);
+    expect(
+      find.textContaining('The lawyer may have saved it by then.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await waitForMotion(tester);
+    expect(sharing.sent, isEmpty);
 
-    await tapText(tester, 'Share my phone number with this lawyer');
+    await share(tester);
+    expect(sharing.sent, [true]);
+
+    await chooseFromMenu(tester, stop);
     expect(sharing.sent, [true, false]);
-    expect(switchValue(tester), isFalse);
     expect(find.textContaining('Not changed'), findsNothing);
+    await openMenu(tester);
+    expect(find.text(share_), findsOneWidget);
   });
 
-  testWidgets('the switch waits for the server', (tester) async {
+  testWidgets('it waits for the server', (tester) async {
     final answer = Completer<void>();
     final sharing = FakePhoneSharing()..onSend = (_) => answer.future;
     await pump(tester, sharing);
 
-    await tapText(tester, 'Share my phone number with this lawyer');
-    expect(switchValue(tester), isFalse);
-    expect(switchEnabled(tester), isFalse);
+    await share(tester);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(HaqMenu), findsNothing);
 
     sharing.shares = true;
     answer.complete();
-    await settle(tester);
-    expect(switchValue(tester), isTrue);
-    expect(switchEnabled(tester), isTrue);
+    await waitForMotion(tester);
+    await openMenu(tester);
+    expect(find.text(stop), findsOneWidget);
   });
 
   testWidgets('a refusal changes nothing and says so', (tester) async {
@@ -126,15 +150,13 @@ void main() {
       ..onSend = (_) async => throw StateError('no');
     await pump(tester, sharing);
 
-    await tapText(tester, 'Share my phone number with this lawyer');
-
-    expect(switchValue(tester), isFalse);
+    await share(tester);
     expect(find.text('Not changed. Please try again.'), findsOneWidget);
     expect(find.textContaining('StateError'), findsNothing);
 
     sharing.onSend = null;
-    await tapText(tester, 'Share my phone number with this lawyer');
-    expect(switchValue(tester), isTrue);
+    await share(tester);
+    expect(sharing.shares, isTrue);
     expect(find.text('Not changed. Please try again.'), findsNothing);
   });
 
@@ -146,10 +168,11 @@ void main() {
     };
     await pump(tester, sharing);
 
-    await tapText(tester, 'Share my phone number with this lawyer');
+    await share(tester);
 
-    expect(switchValue(tester), isTrue);
     expect(find.textContaining('Not changed'), findsNothing);
+    await openMenu(tester);
+    expect(find.text(stop), findsOneWidget);
   });
 
   testWidgets('when the server cannot be asked, nothing is claimed', (
@@ -157,15 +180,15 @@ void main() {
   ) async {
     final sharing = FakePhoneSharing(otherPhone: '+000000323');
     await pump(tester, sharing);
-    expect(find.textContaining('+000000323'), findsOneWidget);
+    expect(find.text('Call Lawyer'), findsOneWidget);
 
     sharing
       ..onLoad = (() async => throw StateError('offline'))
       ..onSend = (_) async => throw StateError('offline');
-    await tapText(tester, 'Share my phone number with this lawyer');
+    await share(tester);
 
-    expect(find.byType(Switch), findsNothing);
-    expect(find.textContaining('+000000323'), findsNothing);
+    expect(find.byType(HaqMenu), findsNothing);
+    expect(find.text('Call Lawyer'), findsNothing);
     expect(
       find.text('Could not confirm whether your number is shared.'),
       findsOneWidget,
@@ -173,7 +196,7 @@ void main() {
 
     sharing.onLoad = null;
     await tapText(tester, 'Try again');
-    expect(switchValue(tester), isFalse);
+    expect(find.text('Call Lawyer'), findsOneWidget);
     expect(find.text('Not changed. Please try again.'), findsOneWidget);
   });
 
@@ -185,26 +208,17 @@ void main() {
     await pump(tester, sharing);
 
     expect(find.text('Phone sharing could not be loaded.'), findsOneWidget);
-    expect(find.byType(Switch), findsNothing);
+    expect(find.byType(HaqMenu), findsNothing);
 
     sharing.onLoad = null;
     await tapText(tester, 'Try again');
-    expect(find.byType(Switch), findsOneWidget);
+    expect(find.byType(HaqMenu), findsOneWidget);
   });
 
-  testWidgets('without the server part it is not connected yet', (
-    tester,
-  ) async {
-    await pump(tester, FakePhoneSharing(connected: false));
-
-    expect(find.text('Not connected yet'), findsOneWidget);
-    expect(find.byType(Switch), findsNothing);
-  });
-
-  testWidgets('a request that cannot share offers no switch', (tester) async {
+  testWidgets('a request that cannot share offers nothing', (tester) async {
     await pump(tester, FakePhoneSharing(canShare: false));
 
-    expect(find.byType(Switch), findsNothing);
+    expect(find.byType(HaqMenu), findsNothing);
     expect(
       find.text('Phone numbers cannot be shared on this request now.'),
       findsOneWidget,
@@ -218,29 +232,32 @@ void main() {
     var ended = 0;
     await pump(tester, sharing, onEnded: () => ended++);
 
-    await tapText(tester, 'End request');
+    await chooseFromMenu(tester, 'End request');
     expect(find.text('End this request?'), findsOneWidget);
     expect(find.textContaining('This cannot be undone.'), findsOneWidget);
-    await tapText(tester, 'Cancel');
+    await tester.tap(find.text('Cancel'));
+    await waitForMotion(tester);
     expect((sharing.ends, ended), (0, 0));
 
-    await tapText(tester, 'End request');
+    await chooseFromMenu(tester, 'End request');
     await tester.tap(find.widgetWithText(FilledButton, 'End request'));
-    await tester.pumpAndSettle();
+    await waitForMotion(tester);
     expect((sharing.ends, ended), (1, 1));
-    expect(find.text('End request'), findsNothing);
     expect(find.textContaining('Not ended'), findsNothing);
+    await openMenu(tester);
+    expect(find.text('End request'), findsNothing);
   });
 
   testWidgets('a request that did not end says so', (tester) async {
     final sharing = FakePhoneSharing(canEnd: true)
       ..onEnd = () async => throw StateError('no');
     await pump(tester, sharing);
-    await tapText(tester, 'End request');
+    await chooseFromMenu(tester, 'End request');
     await tester.tap(find.widgetWithText(FilledButton, 'End request'));
-    await tester.pumpAndSettle();
+    await waitForMotion(tester);
 
     expect(find.text('Not ended. Please try again.'), findsOneWidget);
+    await openMenu(tester);
     expect(find.text('End request'), findsOneWidget);
   });
 
@@ -253,19 +270,20 @@ void main() {
       throw StateError('no');
     };
     await pump(tester, sharing);
-    await tapText(tester, 'End request');
+    await chooseFromMenu(tester, 'End request');
     await tester.tap(find.widgetWithText(FilledButton, 'End request'));
-    await tester.pumpAndSettle();
+    await waitForMotion(tester);
 
     expect(
       find.text('Could not confirm whether the request has ended.'),
       findsOneWidget,
     );
-    expect(find.text('End request'), findsNothing);
+    expect(find.byType(HaqMenu), findsNothing);
   });
 
   testWidgets('a request with a case cannot be ended here', (tester) async {
     await pump(tester, FakePhoneSharing());
+    await openMenu(tester);
     expect(find.text('End request'), findsNothing);
   });
 
@@ -274,44 +292,75 @@ void main() {
   ) async {
     await pump(tester, FakePhoneSharing(hasPhone: false));
 
-    expect(switchEnabled(tester), isFalse);
-    expect(
-      find.text('Save your phone number in your profile first.'),
-      findsOneWidget,
-    );
+    await openMenu(tester);
+    expect(find.text(share_), findsNothing);
+    await tester.tap(find.text('Add my phone number'));
+    await waitForMotion(tester);
+    await waitForMotion(tester);
+    expect(find.text('STUB /citizen/profile?field=phone'), findsOneWidget);
   });
 
-  testWidgets('the number of the other person keeps its order in Urdu', (
-    tester,
-  ) async {
-    await pump(
+  group('for the lawyer', () {
+    bool? switchValue(WidgetTester tester) =>
+        tester.widget<Switch>(find.byType(Switch)).value;
+
+    testWidgets('sharing is a switch on the card, off at first', (
       tester,
-      FakePhoneSharing(otherPhone: '+00 000 321'),
-      withLawyer: false,
-      locale: const Locale('ur'),
-    );
+    ) async {
+      final sharing = FakePhoneSharing();
+      await pump(tester, sharing, withLawyer: false);
+      expect(
+        find.text('The citizen has not shared a phone number yet.'),
+        findsOneWidget,
+      );
+      expect(switchValue(tester), isFalse);
 
-    final line = tester.state<EditableTextState>(find.byType(EditableText));
-    double left(String part) {
-      final start = line.textEditingValue.text.indexOf(part);
-      return line.renderEditable
-          .getBoxesForSelection(
-            TextSelection(baseOffset: start, extentOffset: start + part.length),
-          )
-          .single
-          .left;
-    }
+      await tapText(tester, 'Share my phone number with this citizen');
+      await waitForMotion(tester);
+      expect(
+        find.textContaining('Only this citizen can see it'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Share'));
+      await waitForMotion(tester);
+      expect(sharing.sent, [true]);
+      expect(switchValue(tester), isTrue);
 
-    expect(left('+00'), lessThan(left('321')));
-    // On a line of its own, so that its spaces do not break it in two.
-    expect(line.textEditingValue.text, endsWith(':\n\u2068+00 000 321\u2069'));
-    expect(find.textContaining('شہری'), findsWidgets);
+      await tapText(tester, 'Share my phone number with this citizen');
+      expect(sharing.sent, [true, false]);
+      expect(switchValue(tester), isFalse);
+    });
+
+    testWidgets('without a saved number the switch stays off', (tester) async {
+      await pump(tester, FakePhoneSharing(hasPhone: false), withLawyer: false);
+
+      expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+      await tapLink(tester, 'Save your phone number');
+      await waitForMotion(tester);
+      expect(find.text('STUB /lawyer/profile?field=phone'), findsOneWidget);
+    });
+
+    testWidgets('a shared number of the citizen can be called', (tester) async {
+      final opened = <Uri>[];
+      await pump(
+        tester,
+        FakePhoneSharing(otherPhone: '+92 300 0000321'),
+        withLawyer: false,
+        openApp: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      );
+      await tapText(tester, 'Call');
+      await tapText(tester, 'WhatsApp');
+      expect(opened.map((uri) => uri.scheme), ['tel', 'https']);
+    });
   });
 
   testWidgets('coming back to the app asks the server again', (tester) async {
     final sharing = FakePhoneSharing(otherPhone: '+000000323');
     await pump(tester, sharing);
-    expect(find.textContaining('+000000323'), findsOneWidget);
+    expect(find.text('Call Lawyer'), findsOneWidget);
     expect(sharing.loads, 1);
 
     // The other person switches it off in the meantime.
@@ -319,10 +368,13 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
-    expect(find.textContaining('+000000323'), findsNothing);
+    expect(find.text('Call Lawyer'), findsNothing);
     await settle(tester);
 
     expect(sharing.loads, 2);
-    expect(find.text("Lawyer's phone number: Not shared"), findsOneWidget);
+    expect(
+      find.text('The lawyer has not shared a phone number yet.'),
+      findsOneWidget,
+    );
   });
 }

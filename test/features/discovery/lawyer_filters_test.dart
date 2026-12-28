@@ -293,7 +293,7 @@ void main() {
           .write([const LawyerFilters(freeOnly: true)]);
       final app = await open(tester);
       await app.tap(find.byTooltip('Close'));
-      await app.go(citizenProfilePath);
+      await app.go(settingsPath);
       await app.tapText('Sign out');
       await app.wait(const Duration(seconds: 1));
       expect(phone.values[SavedFiltersStore.key], isNull);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
@@ -30,8 +31,12 @@ class FakeCitizenSession
   /// so the app shows its loading state for frames; zero answers at once.
   Duration statusDelay = Duration.zero;
 
-  ProviderContainer container(FakeProfiles profiles) => ProviderContainer.test(
+  ProviderContainer container(
+    FakeProfiles profiles, [
+    List<Override> more = const [],
+  ]) => ProviderContainer.test(
     overrides: [
+      ...more,
       authenticationRepositoryProvider.overrideWithValue(this),
       accountStatusRepositoryProvider.overrideWithValue(this),
       oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),

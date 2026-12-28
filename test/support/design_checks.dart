@@ -175,6 +175,8 @@ List<String> _crowded(WidgetTester tester) {
   final items = <_Item>[];
   void visit(Element element, _Item? parent) {
     final widget = element.widget;
+    // Only its three dots are drawn, not the area to tap around them.
+    if (widget is PopupMenuButton) return;
     final kind = switch (widget) {
       // An icon is a letter of the icon font.
       RichText(:final text) when !_isIcon(text) => _Kind.text,

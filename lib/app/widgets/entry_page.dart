@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../locale/app_locale_controller.dart';
 import 'entry_header.dart';
+import 'haq_parts.dart';
 import 'leave_scope.dart';
 
 /// A screen: the top bar of the design, the scrolling content under it, and the
@@ -181,7 +182,8 @@ class EntryCard extends StatelessWidget {
     super.key,
     this.title,
     this.end,
-    this.chips = false,
+    this.menu,
+    this.tight = false,
     required this.child,
   });
   final String? title;
@@ -189,19 +191,32 @@ class EntryCard extends StatelessWidget {
   /// At the end of the row of the [title].
   final Widget? end;
 
-  /// The [child] is a row of chips. Each has room to tap above and below it,
-  /// which takes the place of the space in the card.
-  final bool chips;
+  /// In the corner, after [end].
+  final HaqMenu? menu;
+
+  /// The [child] is made of chips or links. Each has room to tap above and
+  /// below it, which takes the place of the space in the card.
+  final bool tight;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => menu == null
+      ? _card(context)
+      : Stack(
+          children: [
+            _card(context),
+            // Its 48 dp to tap reach into the space around the first row.
+            PositionedDirectional(top: 0, end: 0, child: menu!),
+          ],
+        );
+
+  Widget _card(BuildContext context) => Container(
     width: double.infinity,
     padding: EdgeInsets.fromLTRB(
       14,
-      chips && title == null ? 4 : 14,
+      tight && title == null ? 4 : 14,
       14,
-      chips ? 4 : 14,
+      tight ? 4 : 14,
     ),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
@@ -229,9 +244,10 @@ class EntryCard extends StatelessWidget {
                     ),
                   ),
                   ?end,
+                  if (menu != null) const SizedBox(width: 26),
                 ],
               ),
-              if (!chips) const SizedBox(height: 8),
+              if (!tight) const SizedBox(height: 8),
               child,
             ],
           ),

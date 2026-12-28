@@ -27,8 +27,7 @@ final class PhoneSharing {
 }
 
 abstract interface class PhoneSharingRepository {
-  /// Null when the server cannot share phone numbers yet.
-  Future<PhoneSharing?> load(String userId, String requestId);
+  Future<PhoneSharing> load(String userId, String requestId);
 
   /// Switches the user's own number on or off for this request. After an error
   /// the result is unknown: [load] tells what the server holds.

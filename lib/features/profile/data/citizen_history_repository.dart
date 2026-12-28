@@ -15,15 +15,26 @@ class SentRequest {
     this.description,
     this.status, {
     required this.id,
+    this.lawyerId,
     this.lawyerName,
+    this.wasAccepted = false,
+    this.stars,
     this.purpose,
     this.sentAt,
     this.contact = ContactState.active,
   });
   final String id;
+  final String? lawyerId;
 
   /// Null while the lawyer is not listed, empty for a lawyer without a name.
   final String? lawyerName;
+
+  /// The lawyer accepted it once, also when it has ended since then. Only then
+  /// can the citizen rate that lawyer.
+  final bool wasAccepted;
+
+  /// The stars that the citizen gave this lawyer, on any request.
+  final int? stars;
   final String description;
 
   /// sent, accepted, declined or cancelled.
@@ -108,22 +119,35 @@ class CitizenHistoryRepository {
       return result;
     }
 
-    final requests = await read(
-      client
-          .from('consultation_requests')
-          .select('id,lawyer_id,description,status,purpose,created_at')
-          .eq('citizen_id', owner)
-          .order('created_at', ascending: false),
-    );
-    final cases = await read(
-      client
-          .from('case_shares')
-          .select(
-            'case_id,lawyer_user_id,title,court,stage,progress_percent,hearing_at,withdrawn_at',
-          )
-          .eq('citizen_id', owner)
-          .order('shared_at', ascending: false),
-    );
+    final [requests, cases, ratings] = await Future.wait([
+      read(
+        client
+            .from('consultation_requests')
+            .select(
+              'id,lawyer_id,description,status,purpose,created_at,accepted_at',
+            )
+            .eq('citizen_id', owner)
+            .order('created_at', ascending: false),
+      ),
+      read(
+        client
+            .from('case_shares')
+            .select(
+              'case_id,lawyer_user_id,title,court,stage,progress_percent,hearing_at,withdrawn_at',
+            )
+            .eq('citizen_id', owner)
+            .order('shared_at', ascending: false),
+      ),
+      read(
+        client
+            .from('lawyer_ratings')
+            .select('lawyer_id,stars')
+            .eq('citizen_id', owner),
+      ),
+    ]);
+    final stars = {
+      for (final r in ratings) r['lawyer_id']: (r['stars'] as num).toInt(),
+    };
     // The server gives a name only for a lawyer who is listed.
     final lawyerIds = {
       for (final r in requests) r['lawyer_id'] as String,
@@ -182,7 +206,10 @@ class CitizenHistoryRepository {
               r['description'] as String,
               r['status'] as String,
               id: r['id'] as String,
+              lawyerId: r['lawyer_id'] as String,
               lawyerName: names[r['lawyer_id']],
+              wasAccepted: r['accepted_at'] != null,
+              stars: stars[r['lawyer_id']],
               purpose: r['purpose'] as String?,
               sentAt: _time(r['created_at']),
               contact: gone[r['id']] ?? ContactState.active,

@@ -740,7 +740,7 @@ abstract class AppLocalizations {
   /// No description provided for @profilePhone.
   ///
   /// In en, this message translates to:
-  /// **'Phone number'**
+  /// **'Phone (shared with a lawyer only after they accept)'**
   String get profilePhone;
 
   /// No description provided for @profileCity.
@@ -752,7 +752,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileEmergency.
   ///
   /// In en, this message translates to:
-  /// **'Emergency contact number'**
+  /// **'Emergency contact (used by Family Alert)'**
   String get profileEmergency;
 
   /// No description provided for @profilePrivacy.
@@ -2512,6 +2512,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your phone number could not be saved, so nothing was sent. Please try again.'**
   String get requestPhoneNotSaved;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Cases & History'**
+  String get historyTitle;
+
+  /// No description provided for @historyNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Your requests, cases and saved questions will appear here.'**
+  String get historyNothing;
+
+  /// No description provided for @historyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests and cases could not be loaded.'**
+  String get historyFailed;
+
+  /// No description provided for @historyLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest update:'**
+  String get historyLatest;
+
+  /// No description provided for @historyUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'All updates'**
+  String get historyUpdates;
+
+  /// No description provided for @historyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Case progress'**
+  String get historyProgress;
+
+  /// No description provided for @historyNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'The lawyer stopped sharing this case. You see what was shared before.'**
+  String get historyNotShared;
+
+  /// No description provided for @historyNotListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Lawyer not listed now'**
+  String get historyNotListed;
+
+  /// No description provided for @historyDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming dates'**
+  String get historyDates;
+
+  /// No description provided for @historyHearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Hearing · {title}'**
+  String historyHearing(String title);
+
+  /// No description provided for @historyDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Send documents to your lawyer through WhatsApp or email. HaqSathi does not store them.'**
+  String get historyDocuments;
+
+  /// No description provided for @historyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need more help?'**
+  String get historyHelp;
+
+  /// No description provided for @historyHelpAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a new question in [Ask Rights]'**
+  String get historyHelpAsk;
+
+  /// No description provided for @historyHelpLawyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Find another lawyer in the [Lawyers] tab'**
+  String get historyHelpLawyer;
+
+  /// No description provided for @statusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get statusAccepted;
+
+  /// No description provided for @statusDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get statusDeclined;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @purposeEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get purposeEmergency;
+
+  /// No description provided for @purposeLegalIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal issue'**
+  String get purposeLegalIssue;
+
+  /// No description provided for @purposeConsultation.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation'**
+  String get purposeConsultation;
+
+  /// No description provided for @requestMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My request'**
+  String get requestMine;
+
+  /// No description provided for @requestWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer after 3 days: you can ask another lawyer.'**
+  String get requestWaiting;
+
+  /// No description provided for @requestFindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Find another lawyer'**
+  String get requestFindOther;
+
+  /// No description provided for @requestCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get requestCancel;
+
+  /// No description provided for @requestCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get requestCancelTitle;
+
+  /// No description provided for @requestCancelWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'The lawyer will be told. This cannot be undone.'**
+  String get requestCancelWhat;
+
+  /// No description provided for @requestCancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get requestCancelKeep;
+
+  /// No description provided for @requestCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm that the request was cancelled. Pull down to check.'**
+  String get requestCancelFailed;
+
+  /// No description provided for @callLawyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Lawyer'**
+  String get callLawyer;
+
+  /// No description provided for @callCitizen.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callCitizen;
+
+  /// No description provided for @callFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone app could not be opened. Dial {number} yourself.'**
+  String callFailed(String number);
+
+  /// No description provided for @whatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsApp;
+
+  /// No description provided for @whatsAppFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp could not be opened.'**
+  String get whatsAppFailed;
+
+  /// No description provided for @phoneLawyerHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The lawyer has not shared a phone number yet.'**
+  String get phoneLawyerHidden;
+
+  /// No description provided for @phoneCitizenHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The citizen has not shared a phone number yet.'**
+  String get phoneCitizenHidden;
+
+  /// No description provided for @phoneCannot.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone numbers cannot be shared on this request now.'**
+  String get phoneCannot;
+
+  /// No description provided for @phoneFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone sharing could not be loaded.'**
+  String get phoneFailed;
+
+  /// No description provided for @phoneUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm whether your number is shared.'**
+  String get phoneUnconfirmed;
+
+  /// No description provided for @phoneNotChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Not changed. Please try again.'**
+  String get phoneNotChanged;
+
+  /// No description provided for @phoneShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my phone number'**
+  String get phoneShare;
+
+  /// No description provided for @phoneShareCitizen.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my phone number with this citizen'**
+  String get phoneShareCitizen;
+
+  /// No description provided for @phoneStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing my phone number'**
+  String get phoneStop;
+
+  /// No description provided for @phoneAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add my phone number'**
+  String get phoneAdd;
+
+  /// No description provided for @phoneAddFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'[Save your phone number] in your profile first.'**
+  String get phoneAddFirst;
+
+  /// No description provided for @phoneShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your phone number?'**
+  String get phoneShareTitle;
+
+  /// No description provided for @phoneShareLawyerSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this lawyer can see it, for this request only. You can stop at any time, and it stops when the request ends. The lawyer may have saved it by then.'**
+  String get phoneShareLawyerSees;
+
+  /// No description provided for @phoneShareCitizenSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this citizen can see it, for this request only. You can stop at any time, and it stops when the request ends. The citizen may have saved it by then.'**
+  String get phoneShareCitizenSees;
+
+  /// No description provided for @phoneShareYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get phoneShareYes;
+
+  /// No description provided for @endUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm whether the request has ended.'**
+  String get endUnconfirmed;
+
+  /// No description provided for @endNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ended. Please try again.'**
+  String get endNotDone;
+
+  /// No description provided for @shareFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF / FIR via Phone Share Sheet'**
+  String get shareFile;
+
+  /// No description provided for @shareFileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be shared.'**
+  String get shareFileFailed;
+
+  /// No description provided for @rateLawyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this lawyer'**
+  String get rateLawyer;
+
+  /// No description provided for @rateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate each lawyer once. Everyone sees the average, never your name.'**
+  String get rateNote;
+
+  /// No description provided for @rateStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars, plural, =1{1 star} other{{stars} stars}}'**
+  String rateStars(int stars);
+
+  /// No description provided for @rateSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send rating'**
+  String get rateSend;
+
+  /// No description provided for @rateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. You gave {stars} of 5 stars.'**
+  String rateDone(int stars);
+
+  /// No description provided for @rateAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'You have rated this lawyer already.'**
+  String get rateAlready;
+
+  /// No description provided for @rateRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This lawyer cannot be rated now. Nothing was saved.'**
+  String get rateRefused;
+
+  /// No description provided for @rateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm your rating. Check your internet and try again.'**
+  String get rateFailed;
+
+  /// No description provided for @questionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved question'**
+  String get questionSaved;
+
+  /// No description provided for @questionWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this phone, until there is internet.'**
+  String get questionWaits;
+
+  /// No description provided for @questionsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} questions'**
+  String questionsAll(int count);
+
+  /// No description provided for @questionsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved questions could not be loaded.'**
+  String get questionsFailed;
+
+  /// No description provided for @profileChangeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Change my name'**
+  String get profileChangeName;
+
+  /// No description provided for @profileStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored: your questions and lawyer requests. Not stored: your location.'**
+  String get profileStored;
+
+  /// No description provided for @historyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my history'**
+  String get historyDelete;
+
+  /// No description provided for @historyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your history?'**
+  String get historyDeleteTitle;
+
+  /// No description provided for @historyDeleteWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes every question you asked, from your account and from this phone. Your requests and cases stay. It cannot be undone.'**
+  String get historyDeleteWhat;
+
+  /// No description provided for @historyDeleteYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get historyDeleteYes;
+
+  /// No description provided for @historyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your questions were deleted.'**
+  String get historyDeleted;
+
+  /// No description provided for @historyNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your questions could not be deleted. Check your internet and try again.'**
+  String get historyNotDeleted;
+
+  /// No description provided for @settingsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get settingsMore;
+
+  /// No description provided for @noticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notices'**
+  String get noticesTitle;
+
+  /// No description provided for @noticesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing new} other{{count} new}}'**
+  String noticesNew(int count);
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activity'**
+  String get activityTitle;
+
+  /// No description provided for @activityCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests: {requests} · Shared cases: {cases}'**
+  String activityCounts(int requests, int cases);
+
+  /// No description provided for @applicationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not applied yet'**
+  String get applicationNone;
+
+  /// No description provided for @applicationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get applicationPending;
+
+  /// No description provided for @applicationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get applicationRejected;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// No description provided for @notLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load'**
+  String get notLoaded;
 }
 
 class _AppLocalizationsDelegate

@@ -8,10 +8,12 @@ import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dar
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
 import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
+import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_history_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
+import '../../support/fake_history.dart';
 import '../../support/fake_phone_sharing.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
@@ -22,21 +24,6 @@ const _personGone = "This person's account is not active now.";
 const _lawyerGoneUr = 'یہ وکیل اس وقت حق ساتھی میں دستیاب نہیں۔';
 const _askAnotherUr = 'آپ یہ درخواست ختم کر کے کسی اور وکیل سے پوچھ سکتے ہیں۔';
 const _personGoneUr = 'اس شخص کا اکاؤنٹ اس وقت فعال نہیں۔';
-
-final class _History implements CitizenHistoryRepository {
-  _History(this.history);
-  CitizenHistory history;
-  int loads = 0;
-
-  @override
-  SupabaseClient get client => throw UnimplementedError();
-
-  @override
-  Future<CitizenHistory> load(String owner) async {
-    loads++;
-    return history;
-  }
-}
 
 final class _Work implements LawyerWorkRepository {
   _Work({this.requests = const [], this.cases = const []});
@@ -90,7 +77,7 @@ void main() {
   tearDown(() => auth.events.close());
 
   group('a citizen', () {
-    late _History history;
+    late FakeHistory history;
 
     Future<void> open(
       WidgetTester tester, {
@@ -98,13 +85,14 @@ void main() {
       List<SharedCase> cases = const [],
       Locale locale = const Locale('en'),
     }) {
-      history = _History(CitizenHistory(requests, cases));
+      history = FakeHistory(requests, cases);
       return pumpFeature(
         tester,
         screen: const CitizenHistoryScreen(),
         locale: locale,
         overrides: [
           ...signedInOverrides(auth),
+          citizenProfileRepositoryProvider.overrideWithValue(FakeProfiles()),
           citizenHistoryRepositoryProvider.overrideWithValue(history),
           phoneSharingRepositoryProvider.overrideWithValue(sharing),
         ],
@@ -112,7 +100,7 @@ void main() {
     }
 
     for (final (locale, gone, askAnother, numbers) in const [
-      ('en', _lawyerGone, _askAnother, 'Phone numbers'),
+      ('en', _lawyerGone, _askAnother, 'phone number'),
       ('ur', _lawyerGoneUr, _askAnotherUr, 'فون نمبر'),
     ]) {
       testWidgets('reads on the request that the lawyer is gone ($locale)', (
@@ -126,7 +114,7 @@ void main() {
 
         expect(find.text('$gone $askAnother'), findsOneWidget);
         // Nothing asks for a number or a call, and nothing asks the server.
-        expect(find.text(numbers), findsNothing);
+        expect(find.textContaining(numbers), findsNothing);
         expect(sharing.asked, isEmpty);
       });
     }
@@ -140,6 +128,7 @@ void main() {
       expect(find.textContaining('or call'), findsNothing);
       expect(find.textContaining('not listed now'), findsNothing);
       expect(find.text('Accepted'), findsOneWidget);
+      await openMenu(tester);
       expect(find.text('Block'), findsOneWidget);
     });
 
@@ -197,7 +186,7 @@ void main() {
       expect(find.text('$_lawyerGone $_askAnother'), findsOneWidget);
       expect(find.textContaining('Synthetic update'), findsOneWidget);
       // It would tell a deleted account from a suspended one.
-      expect(find.text('Future sharing withdrawn'), findsNothing);
+      expect(find.textContaining('stopped sharing'), findsNothing);
       // The request has the button.
       expect(find.text('End request'), findsNothing);
     });
@@ -215,9 +204,9 @@ void main() {
         cases: [_case(ContactState.active, true)],
       );
       expect(find.textContaining(_lawyerGone), findsNothing);
-      expect(find.text('Phone numbers'), findsOneWidget);
-      expect(find.text('Future sharing withdrawn'), findsOneWidget);
-      expect(find.text('Lawyer: not listed now'), findsNWidgets(2));
+      expect(sharing.asked, hasLength(1));
+      expect(find.textContaining('stopped sharing'), findsOneWidget);
+      expect(find.textContaining('Lawyer not listed now'), findsNWidgets(2));
     });
   });
 

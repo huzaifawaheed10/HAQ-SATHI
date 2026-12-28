@@ -2,7 +2,9 @@ package com.huzaifawaheed.haqsathi
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
+import android.net.Uri
 import android.speech.RecognizerIntent
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
@@ -14,6 +16,9 @@ import io.flutter.plugin.common.MethodChannel
 class OtherApps(private val activity: Activity) {
     private val speechRequest = 7432
     private var speech: MethodChannel.Result? = null
+    private val fileRequest = 7433
+    private var file: MethodChannel.Result? = null
+    private var shareTitle: String? = null
 
     fun listenTo(messenger: BinaryMessenger) {
         // The phone's speech recognition records and gives back only the words.
@@ -39,9 +44,59 @@ class OtherApps(private val activity: Activity) {
                 }
             }
         }
+        // A PDF or a picture goes from one app to another. HaqSathi only
+        // passes on its address and does not read it.
+        MethodChannel(messenger, "haqsathi/files").setMethodCallHandler { call, result ->
+            if (call.method != "share") {
+                result.notImplemented()
+            } else if (file != null) {
+                result.error("unavailable", "Already choosing", null)
+            } else {
+                val intent = Intent(Intent.ACTION_GET_CONTENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*")
+                    .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/pdf", "image/*"))
+                file = result
+                shareTitle = call.argument<String>("title")
+                try {
+                    @Suppress("DEPRECATION")
+                    activity.startActivityForResult(intent, fileRequest)
+                } catch (_: ActivityNotFoundException) {
+                    file = null
+                    result.error("unavailable", "No app to choose a file", null)
+                }
+            }
+        }
+    }
+
+    private fun shareFile(chosen: Uri?) {
+        val reply = file
+        file = null
+        if (chosen == null) {
+            reply?.success(false)
+            return
+        }
+        val send = Intent(Intent.ACTION_SEND)
+            .setType(activity.contentResolver.getType(chosen) ?: "application/octet-stream")
+            .putExtra(Intent.EXTRA_STREAM, chosen)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // The right to read it goes with this, also through the chooser.
+        send.clipData = ClipData.newRawUri(null, chosen)
+        try {
+            activity.startActivity(Intent.createChooser(send, shareTitle))
+            reply?.success(true)
+        } catch (_: ActivityNotFoundException) {
+            reply?.error("unavailable", "No app to share with", null)
+        } catch (_: SecurityException) {
+            reply?.error("unavailable", "The file cannot be passed on", null)
+        }
     }
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == fileRequest) {
+            shareFile(if (resultCode == Activity.RESULT_OK) data?.data else null)
+            return
+        }
         if (requestCode != speechRequest) return
         val reply = speech
         speech = null
@@ -56,5 +111,7 @@ class OtherApps(private val activity: Activity) {
     fun onDestroy() {
         speech?.success(null)
         speech = null
+        file?.success(false)
+        file = null
     }
 }

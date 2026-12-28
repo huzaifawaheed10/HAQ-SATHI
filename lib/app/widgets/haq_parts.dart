@@ -288,6 +288,77 @@ class HaqSwitchRow extends StatelessWidget {
   }
 }
 
+/// A row of a card that opens another page.
+class HaqLinkRow extends StatelessWidget {
+  const HaqLinkRow({
+    super.key,
+    this.icon,
+    required this.label,
+    this.detail,
+    this.end,
+    required this.onTap,
+  });
+
+  final IconData? icon;
+  final String label;
+  final String? detail;
+
+  /// Before the arrow.
+  final Widget? end;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    // One button for screen readers, with only its own text.
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  if (icon case final icon?) ...[
+                    Icon(icon, size: 20, color: p.green),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: texts.bodyMedium!.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        if (detail case final detail?)
+                          Text(
+                            detail,
+                            style: texts.bodySmall!.copyWith(color: p.mute),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (end case final end?) ...[const SizedBox(width: 8), end],
+                  Icon(Icons.chevron_right, size: 20, color: p.mute),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A field with its label above it.
 class LabeledField extends StatelessWidget {
   const LabeledField({super.key, required this.label, required this.child});

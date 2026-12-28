@@ -165,7 +165,7 @@ void main() {
       await tapText(tester, 'Open Pre-Filled SMS + GPS Pin');
 
       expect(opened.single.scheme, 'sms');
-      expect(opened.single.path, '000-222');
+      expect(opened.single.path, '000222');
       expect(
         body(),
         '$_message\nI am here: '
@@ -174,6 +174,15 @@ void main() {
       // Somebody who needs help does not wait long.
       expect(location.search, const Duration(seconds: 10));
       expect(settings.values, isEmpty);
+    });
+
+    testWidgets('goes to a number that was typed with Urdu digits', (
+      tester,
+    ) async {
+      profiles.first = const CitizenProfile(emergencyPhone: '۰۳۰۰ ۰۰۰۰۳۲۱');
+      await start(tester);
+      await tapText(tester, 'Open Pre-Filled SMS + GPS Pin');
+      expect(opened.single.path, '03000000321');
     });
 
     testWidgets('says that it looks for the place, once', (tester) async {

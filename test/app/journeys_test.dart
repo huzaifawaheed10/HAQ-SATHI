@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/admin/domain/admin_review.dart';
 import 'package:haqsathi/features/admin/domain/report_moderation.dart';
@@ -108,11 +109,13 @@ void main() {
 
     // The profile, then out.
     await app.tapText('History');
-    await app.tapText('My Profile');
+    await app.tap(find.byTooltip('My Profile'));
+    await app.tap(find.byTooltip('Change my name'));
     await type(app, find.byType(TextField).first, 'New Name');
     await app.tapText('Save Profile');
     expect(find.text('Profile saved.'), findsOneWidget);
     expect(profiles.details.single.name, 'New Name');
+    await app.tapText('More settings');
     await app.tapText('Sign out');
     expect(app.path, '/auth');
     expect(app.closed, 0);
@@ -223,14 +226,16 @@ void main() {
     app = await openAs(eligibleCitizen);
     await app.tapText('History');
     expect(find.textContaining('The hearing went well.'), findsOneWidget);
-    expect(find.text('Future sharing withdrawn'), findsOneWidget);
+    expect(
+      find.textContaining('The lawyer stopped sharing this case.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a number shows to the other person only after acceptance, and '
       'only until its owner switches it off', (tester) async {
     server.requests.add(FakeRequest('legal_issue', 'A dispute about rent.'));
-    const share = 'Share my phone number with this';
-    const lawyersNumber = '+000000323';
+    const share = 'Share my phone number with this citizen';
 
     Future<RunningApp> openAs(AccountStatus account) async {
       final app = await pumpApp(
@@ -242,32 +247,39 @@ void main() {
       return app;
     }
 
-    // Before acceptance neither side has the switch.
+    // Before acceptance neither side can share.
     var app = await openAs(eligibleCitizen);
     await app.tapText('History');
     expect(find.textContaining('A dispute about rent.'), findsOneWidget);
-    expect(find.textContaining(share), findsNothing);
+    await app.tap(find.byType(HaqMenu));
+    expect(find.text('Cancel request'), findsOneWidget);
+    expect(find.text('Share my phone number'), findsNothing);
 
     app = await openAs(verifiedLawyer);
-    expect(find.textContaining(share), findsNothing);
+    expect(find.text(share), findsNothing);
     await app.tapText('Accept');
     await app.tapText('Accepted (1)');
     expect(server.requests.single.sharing, isEmpty);
-    await app.tapText('$share citizen');
+    await app.tapText(share);
+    expect(server.requests.single.sharing, isEmpty);
+    await app.tapText('Share');
     expect(server.requests.single.sharing, {AccountRole.lawyer});
 
     app = await openAs(eligibleCitizen);
     await app.tapText('History');
-    expect(find.textContaining(lawyersNumber), findsOneWidget);
+    expect(find.text('Call Lawyer'), findsOneWidget);
     expect(server.requests.single.sharing, {AccountRole.lawyer});
 
     app = await openAs(verifiedLawyer);
     await app.tapText('Accepted (1)');
-    await app.tapText('$share citizen');
+    await app.tapText(share);
     app = await openAs(eligibleCitizen);
     await app.tapText('History');
-    expect(find.textContaining(lawyersNumber), findsNothing);
-    expect(find.text("Lawyer's phone number: Not shared"), findsOneWidget);
+    expect(find.text('Call Lawyer'), findsNothing);
+    expect(
+      find.text('The lawyer has not shared a phone number yet.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an admin approves a lawyer, dismisses a report and sees both '

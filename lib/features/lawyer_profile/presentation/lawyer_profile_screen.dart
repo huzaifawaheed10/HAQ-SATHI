@@ -10,8 +10,6 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/haq_parts.dart';
-import '../../../app/widgets/settings_card.dart';
-import '../../../app/widgets/public_help_links.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../app/widgets/leave_scope.dart';
@@ -22,6 +20,7 @@ import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../profile/domain/citizen_profile.dart';
+import '../../settings/presentation/settings_screen.dart' show SettingsButton;
 import 'free_consultation.dart';
 import 'lawyer_profile_controller.dart';
 import 'lawyer_profile_summary.dart';
@@ -49,6 +48,7 @@ class LawyerProfileScreen extends ConsumerWidget {
       chip: verified
           ? HaqChip(ur ? 'لائسنس کی تصدیق ہو چکی ہے' : 'License Verified')
           : null,
+      action: const SettingsButton(),
       bottomNavigationBar: LawyerNavigation(selectedIndex: 3, ur: ur),
       children: [
         if (state is LawyerProfileLoading)
@@ -68,10 +68,6 @@ class LawyerProfileScreen extends ConsumerWidget {
             ready: state,
             focusPhone: focusPhone,
           ),
-        const SizedBox(height: 16),
-        const SettingsCard(),
-        const SizedBox(height: 16),
-        const PublicHelpLinks(),
       ],
     );
   }

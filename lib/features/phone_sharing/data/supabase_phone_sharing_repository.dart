@@ -9,14 +9,11 @@ final phoneSharingRepositoryProvider = Provider<PhoneSharingRepository>(
 );
 
 /// Reads with get_my_phone_sharing, switches on with start_my_phone_sharing
-/// and off with withdraw_my_phone_sharing. A server without the first two has
-/// no sharing. A request ends with end_consultation_request.
+/// and off with withdraw_my_phone_sharing. A request ends with
+/// end_consultation_request.
 final class SupabasePhoneSharingRepository implements PhoneSharingRepository {
   const SupabasePhoneSharingRepository(this.client);
   final SupabaseClient client;
-
-  /// PostgREST's answer for a function it does not know.
-  static const _unknownFunction = 'PGRST202';
 
   Future<Object?> _call(
     String userId,
@@ -39,17 +36,11 @@ final class SupabasePhoneSharingRepository implements PhoneSharingRepository {
   }
 
   @override
-  Future<PhoneSharing?> load(String userId, String requestId) async {
-    final Object? rows, canEnd;
-    try {
-      [rows, canEnd] = await Future.wait([
-        _call(userId, 'get_my_phone_sharing', requestId, get: true),
-        _canEnd(userId, requestId),
-      ]);
-    } on PostgrestException catch (error) {
-      if (error.code == _unknownFunction) return null;
-      rethrow;
-    }
+  Future<PhoneSharing> load(String userId, String requestId) async {
+    final [rows, canEnd] = await Future.wait([
+      _call(userId, 'get_my_phone_sharing', requestId, get: true),
+      _call(userId, 'can_end_consultation_request', requestId, get: true),
+    ]);
     if (canEnd is! bool) throw const FormatException('Invalid phone sharing');
     if (rows case [
       {
@@ -69,21 +60,6 @@ final class SupabasePhoneSharingRepository implements PhoneSharingRepository {
     }
     // Without the rows: they can hold a phone number.
     throw const FormatException('Invalid phone sharing');
-  }
-
-  /// A server without the function cannot end a request.
-  Future<Object?> _canEnd(String userId, String requestId) async {
-    try {
-      return await _call(
-        userId,
-        'can_end_consultation_request',
-        requestId,
-        get: true,
-      );
-    } on PostgrestException catch (error) {
-      if (error.code == _unknownFunction) return false;
-      rethrow;
-    }
   }
 
   @override

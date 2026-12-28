@@ -6,6 +6,8 @@ import 'package:haqsathi/features/auth/presentation/authentication_controller.da
 import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/entry_page.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/theme/app_theme.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
@@ -37,6 +39,10 @@ const _stubPaths = [
   lawyerApplicationStatusPath,
   citizenNoticesPath,
   lawyerNoticesPath,
+  settingsPath,
+  blockedPeoplePath,
+  privacyPolicyPath,
+  termsPath,
 ];
 
 /// Overrides that sign in a fake citizen. The real controller runs unchanged.
@@ -141,4 +147,38 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pump();
   await tester.tap(target);
   await settle(tester);
+}
+
+/// Long enough for a menu, a dialog or a sheet to open or close.
+Future<void> waitForMotion(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
+/// Opens the three dots of the card with the text [on], or the first ones.
+Future<void> openMenu(WidgetTester tester, {String? on}) async {
+  final menus = find.byType(HaqMenu);
+  final menu = on == null
+      ? menus.first
+      : find.descendant(
+          of: find
+              .ancestor(of: find.text(on), matching: find.byType(EntryCard))
+              .first,
+          matching: menus,
+        );
+  await tester.ensureVisible(menu);
+  await tester.pump();
+  await tester.tap(menu);
+  await waitForMotion(tester);
+}
+
+/// Opens the three dots and chooses [item] behind them.
+Future<void> chooseFromMenu(
+  WidgetTester tester,
+  String item, {
+  String? on,
+}) async {
+  await openMenu(tester, on: on);
+  await tester.tap(find.text(item));
+  await waitForMotion(tester);
 }
