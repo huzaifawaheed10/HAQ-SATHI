@@ -36,6 +36,7 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
   final _search = TextEditingController();
   String _query = '';
   String? _articleChip;
+  final _browse = GlobalKey();
 
   @override
   void dispose() {
@@ -131,6 +132,9 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
       orElse: () => const <String>[],
     );
 
+    // A search shows its results right under the box.
+    final searching = _query.trim().isNotEmpty;
+
     return EntryPage(
       title: ur ? 'حقوق پوچھیں' : 'Ask Rights',
       compactHeader: true,
@@ -148,8 +152,6 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
               : 'Describe what happened, or search an article.',
           style: theme.textTheme.titleMedium,
         ),
-        const SizedBox(height: 12),
-        const NotGovernmentNotice(),
         const SizedBox(height: 12),
         if (!online) ...[
           const HaqOfflineBanner(),
@@ -217,7 +219,10 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
             ),
             prefixIcon: const Icon(Icons.search),
           ),
-          onChanged: (value) => setState(() => _query = value),
+          onChanged: (value) => setState(() {
+            _query = value;
+            _articleChip = null;
+          }),
         ),
         const SizedBox(height: 4),
         Text(
@@ -226,10 +231,11 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
               : 'To speak, tap the microphone on your keyboard.',
           style: theme.textTheme.bodySmall,
         ),
-        if (chipNumbers.isNotEmpty) ...[
+        if (chipNumbers.isNotEmpty && !searching) ...[
           const SizedBox(height: 12),
           Text(
             ur ? 'آرٹیکل نمبر کے مطابق دیکھیں' : 'Browse by article',
+            key: _browse,
             style: theme.textTheme.labelLarge,
           ),
           const SizedBox(height: 6),
@@ -237,13 +243,15 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              // A picked article leaves only its own button, so that it
+              // follows at once. Pressing that again brings the others back.
               for (final no in chipNumbers)
-                ChoiceChip(
-                  label: Text('Art. $no'),
-                  selected: _articleChip == no,
-                  onSelected: (selected) =>
-                      setState(() => _articleChip = selected ? no : null),
-                ),
+                if (_articleChip == null || _articleChip == no)
+                  ChoiceChip(
+                    label: Text('Art. $no'),
+                    selected: _articleChip == no,
+                    onSelected: (selected) => _pick(selected ? no : null),
+                  ),
             ],
           ),
         ],
@@ -260,8 +268,20 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
                     : 'Summaries are general information, not legal advice.'),
           style: theme.textTheme.bodySmall,
         ),
+        // Below the search, which is what people come here for.
+        const SizedBox(height: 12),
+        const NotGovernmentNotice(),
       ],
     );
+  }
+
+  void _pick(String? no) {
+    setState(() => _articleChip = no);
+    if (no == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final browse = _browse.currentContext;
+      if (browse != null) Scrollable.ensureVisible(browse);
+    });
   }
 }
 
