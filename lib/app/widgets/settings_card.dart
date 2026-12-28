@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/account/presentation/delete_account.dart';
 import '../../features/auth/presentation/authentication_controller.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../locale/app_locale_controller.dart';
+import '../router/route_access.dart';
 import '../theme/app_text_size_controller.dart';
 import '../theme/app_theme_mode_controller.dart';
 import 'entry_page.dart';
@@ -80,6 +82,10 @@ class SettingsCard extends ConsumerWidget {
             ),
             const PrivacyPolicyLink(),
             const TermsLink(),
+            TextButton(
+              onPressed: () => context.push(blockedPeoplePath),
+              child: Text(text.blockedPeople),
+            ),
             TextButton(
               onPressed: () async {
                 if (!await LeaveScope.confirm(context, signingOut: true)) {

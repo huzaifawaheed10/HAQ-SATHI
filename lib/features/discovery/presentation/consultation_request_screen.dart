@@ -21,6 +21,7 @@ import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 import 'lawyer_identity_card.dart';
 import 'open_request.dart';
+import '../../safety/domain/refusal_text.dart';
 
 /// The saved profile, for the name that goes with a request.
 final _profileProvider = FutureProvider.autoDispose
@@ -105,6 +106,9 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   final chosen = <String>{};
   bool loading = true, busy = false, sent = false;
   _RequestProblem? problem;
+
+  /// The server's rule behind a refusal, when it named one.
+  RequestRefusal _refusal = RequestRefusal.other;
   @override
   void initState() {
     super.initState();
@@ -197,6 +201,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       }
     } on RequestRefused catch (refused) {
       next = _RequestProblem.refused;
+      _refusal = refused.reason;
       // The button then offers the open request instead.
       if (refused.reason == RequestRefusal.alreadyOpen) {
         ref.invalidate(
@@ -256,8 +261,16 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
 
   Widget _notice(_RequestProblem problem) {
     final ur = isUrduContext(context);
+    final text = AppLocalizations.of(context);
+    final rule = refusalText(switch (_refusal) {
+      RequestRefusal.blocked => 'PT403',
+      RequestRefusal.terms => 'PT428',
+      RequestRefusal.tooMany => 'PT429',
+      _ => null,
+    }, text);
     return HaqActionNotice(
       message: switch (problem) {
+        _RequestProblem.refused when rule != null => rule,
         _RequestProblem.earlierUnknown =>
           ur
               ? 'معلوم نہیں ہو سکا کہ آپ کی پچھلی درخواست پہنچی یا نہیں۔ کنکشن دیکھیں اور دوبارہ کوشش کریں۔'

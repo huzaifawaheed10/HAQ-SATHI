@@ -28,8 +28,26 @@ enum RequestRefusal {
 
   /// The citizen has no name saved.
   needsName,
+
+  /// One of the two blocked the other.
+  blocked,
+
+  /// The terms of use are not accepted.
+  terms,
+
+  /// The daily limit is reached.
+  tooMany,
   other,
 }
+
+RequestRefusal requestRefusal(String? code) => switch (code) {
+  'PT409' => RequestRefusal.alreadyOpen,
+  'PT422' => RequestRefusal.needsName,
+  'PT403' => RequestRefusal.blocked,
+  'PT428' => RequestRefusal.terms,
+  'PT429' => RequestRefusal.tooMany,
+  _ => RequestRefusal.other,
+};
 
 /// The server refused the request, so nothing was sent.
 final class RequestRefused implements Exception {
@@ -142,11 +160,7 @@ class ConsultationRepository {
         return RequestOutcome.earlierArrived;
       }
       await _attempts.remove(owner, lawyer);
-      throw RequestRefused(switch (error.code) {
-        'PT409' => RequestRefusal.alreadyOpen,
-        'PT422' => RequestRefusal.needsName,
-        _ => RequestRefusal.other,
-      });
+      throw RequestRefused(requestRefusal(error.code));
     }
     if (result is! String ||
         result.isEmpty ||

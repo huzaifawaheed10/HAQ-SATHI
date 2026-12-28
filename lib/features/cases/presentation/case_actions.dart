@@ -444,7 +444,10 @@ void showMarkPaidDialog(
 
 /// Where an action stands after it failed with [error].
 ActionStep _stepAfter(Object error) => switch (error) {
-  CaseActionFailure(problem: CaseActionProblem.notDone) => ActionStep.notDone,
+  CaseActionFailure(
+    problem: CaseActionProblem.notDone || CaseActionProblem.blocked,
+  ) =>
+    ActionStep.notDone,
   CaseActionFailure(problem: CaseActionProblem.outdated) =>
     ActionStep.overtaken,
   _ => ActionStep.unconfirmed,
@@ -682,6 +685,9 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
       if (mounted) _finish();
     } catch (error) {
       final step = _stepAfter(error);
+      _blocked =
+          error is CaseActionFailure &&
+          error.problem == CaseActionProblem.blocked;
       if (step != ActionStep.unconfirmed) unconfirmed.remove(update.caseId);
       if (!mounted) return;
       setState(() => _step = step);
@@ -727,8 +733,14 @@ class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
     Navigator.pop(context);
   }
 
+  /// Whether the last refusal was because of a block.
+  bool _blocked = false;
+
   String? _message(bool ur) => switch (_step) {
     ActionStep.ready || ActionStep.sending => null,
+    ActionStep.notDone when _blocked => AppLocalizations.of(
+      context,
+    ).refusedBlocked,
     ActionStep.notDone => _pick(
       ur,
       'Not done. The update was not saved, and your text is kept. Try again.',

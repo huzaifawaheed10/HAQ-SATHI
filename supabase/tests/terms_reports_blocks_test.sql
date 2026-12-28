@@ -2,7 +2,7 @@
 -- on a hosted project. All rows are synthetic and rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(55);
+select plan(56);
 
 -- 701 and 702 citizens, 703 and 704 verified lawyers, 705 an administrator.
 insert into auth.users (
@@ -95,7 +95,7 @@ do $$
 begin
   perform set_config('haqsathi_test.request', public.submit_consultation_request(
     '00000000-0000-0000-0000-000000000703', 'consultation', 'Synthetic request.',
-    true, '00000000-0000-0000-0000-000000000801', array[]::text[])::text, true);
+    false, '00000000-0000-0000-0000-000000000801', array[]::text[])::text, true);
 end;
 $$;
 
@@ -103,8 +103,14 @@ $$;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000703';
 select lives_ok(
   $$select public.decide_consultation_request(
-    current_setting('haqsathi_test.request')::uuid, 'accepted', true)$$,
+    current_setting('haqsathi_test.request')::uuid, 'accepted', false)$$,
   'answering a request does not need the terms');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000701';
+select lives_ok(
+  $$select public.start_my_phone_sharing(
+    current_setting('haqsathi_test.request')::uuid)$$,
+  'the citizen shares a number');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000703';
 select throws_ok(
   $$select public.create_case(
     current_setting('haqsathi_test.request')::uuid, 'Synthetic', 'Synthetic client',

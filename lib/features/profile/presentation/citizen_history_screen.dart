@@ -14,6 +14,8 @@ import '../../discovery/presentation/lawyer_directory_provider.dart';
 import '../../notices/presentation/notices_button.dart';
 import '../../phone_sharing/presentation/phone_sharing_section.dart';
 import '../data/citizen_history_repository.dart';
+import '../../safety/domain/safety.dart';
+import '../../safety/presentation/safety_buttons.dart';
 
 final citizenHistoryProvider = FutureProvider.autoDispose
     .family<CitizenHistory, String>((ref, owner) {
@@ -345,6 +347,7 @@ class _CaseCard extends StatelessWidget {
               style: _muted(context),
             ),
           ],
+          if (item.id case final id?) BlockButton(target: CaseTarget(id)),
         ],
       ),
     );
@@ -504,6 +507,10 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
               onPressed: _busy ? null : _cancel,
               child: Text(_t(context, 'Cancel request', 'درخواست منسوخ کریں')),
             ),
+          BlockButton(
+            target: RequestTarget(item.id),
+            onBlocked: widget.onChanged,
+          ),
         ],
       ),
     );

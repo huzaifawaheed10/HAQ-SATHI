@@ -82,6 +82,8 @@ import 'fake_phone_sharing.dart';
 import 'feature_test_harness.dart';
 import 'profile_fakes.dart';
 
+import 'package:haqsathi/features/admin/data/citizen_moderation_repository.dart';
+
 /// One frame of the design file and the screen of the app that stands for it,
 /// filled with synthetic data. Nothing here reaches a backend.
 final class DesignFrame {
@@ -1220,7 +1222,19 @@ List<Override> _adminData(AdminOverviewCounts? figures) {
     verifiedLawyersRepositoryProvider.overrideWithValue(_Verified()),
     adminActivityRepositoryProvider.overrideWithValue(data),
     reportModerationRepositoryProvider.overrideWithValue(data),
+    citizenModerationRepositoryProvider.overrideWithValue(_NoCitizens()),
   ];
+}
+
+class _NoCitizens implements CitizenModerationRepository {
+  @override
+  Future<List<CitizenReport>> reports(String admin) async => const [];
+
+  @override
+  Future<List<SuspendedCitizen>> suspended(String admin) async => const [];
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 class _Verified implements VerifiedLawyersRepository {

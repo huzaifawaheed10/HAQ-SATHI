@@ -19,6 +19,7 @@ import '../data/report_moderation_repository.dart';
 import '../domain/report_moderation.dart';
 import 'suspend_confirmation.dart';
 import 'admin_activity_list.dart';
+import 'citizen_reports_section.dart';
 
 final adminReportsProvider = FutureProvider.autoDispose<List<ModerationReport>>(
   (ref) async {
@@ -74,6 +75,8 @@ class AdminReportsScreen extends ConsumerWidget {
       header: EntryScreenHeader.neutral(title: title, pill: null),
       children: [
         body,
+        const SizedBox(height: 16),
+        const CitizenReportsSection(),
         const SizedBox(height: 16),
         Text(
           ur ? 'حالیہ سرگرمی' : 'Recent activity',

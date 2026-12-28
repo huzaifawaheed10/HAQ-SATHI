@@ -15,6 +15,8 @@ import '../domain/lawyer_directory.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 import 'open_request.dart';
+import '../../safety/domain/safety.dart';
+import '../../safety/presentation/safety_buttons.dart';
 
 /// Passes the lawyer's public display name to the request screen as plain text.
 String _lawyerQuery(String? name) {
@@ -279,6 +281,10 @@ class _PortfolioDetails extends ConsumerWidget {
                 ? 'وکیل کی شکایت'
                 : 'Report Lawyer',
           ),
+        ),
+        BlockButton(
+          target: LawyerTarget(lawyer.id),
+          onBlocked: () => context.go(lawyerDirectoryPath),
         ),
       ],
     );

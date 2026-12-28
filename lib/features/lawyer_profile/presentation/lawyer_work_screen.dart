@@ -27,6 +27,8 @@ import '../data/lawyer_work_repository.dart';
 import 'free_consultation.dart';
 import 'lawyer_profile_controller.dart';
 import 'next_hearings.dart';
+import '../../safety/domain/safety.dart';
+import '../../safety/presentation/safety_buttons.dart';
 
 final lawyerWorkProvider = FutureProvider.autoDispose
     .family<List<LawyerWorkItem>, ({String owner, bool cases})>((ref, args) {
@@ -691,6 +693,18 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
               ),
             ),
           ],
+          Wrap(
+            spacing: 8,
+            children: [
+              ReportCitizenButton(target: RequestTarget(item.id)),
+              BlockButton(
+                target: RequestTarget(item.id),
+                onBlocked: () => ref.invalidate(
+                  lawyerWorkProvider((owner: widget.owner, cases: false)),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -759,6 +773,15 @@ class _CaseCard extends StatelessWidget {
             ),
           ],
           if (caseSharingNote(item.sharing, ur) case final note?) Text(note),
+          // Only a case that was shared has a citizen to name.
+          if (item.sharing != CaseSharing.private)
+            Wrap(
+              spacing: 8,
+              children: [
+                ReportCitizenButton(target: CaseTarget(item.id)),
+                BlockButton(target: CaseTarget(item.id), onBlocked: onChanged),
+              ],
+            ),
           if (stage != null)
             CaseActions(
               lawyerId: owner,

@@ -43,6 +43,9 @@ enum CaseActionProblem {
   /// The server refused it, or it was never sent. Nothing was changed.
   notDone,
 
+  /// Refused because one of the two blocked the other. Nothing was changed.
+  blocked,
+
   /// It was sent but no answer came back, so it may have been done.
   unconfirmed,
 

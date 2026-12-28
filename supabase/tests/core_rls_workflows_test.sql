@@ -34,6 +34,8 @@ insert into auth.users (
   'legacy-lawyer@haqsathi.test', '', now(),
   '{"provider":"email","providers":["email"]}', '{"role":"admin"}', now(), now()
 );
+insert into public.terms_acceptances (user_id, terms_version)
+values ('00000000-0000-0000-0000-000000000105', app_private.current_terms_version());
 delete from app_private.user_contacts
 where user_id = '00000000-0000-0000-0000-000000000105';
 delete from app_private.account_roles
