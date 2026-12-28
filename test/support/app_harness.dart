@@ -92,6 +92,12 @@ final class RunningApp {
     await tapText(entry);
   }
 
+  /// From History over My Profile to the settings of a citizen.
+  Future<void> openSettings() async {
+    await tap(find.byTooltip('My Profile'));
+    await tapText('More settings');
+  }
+
   /// Changes the language as the settings do.
   Future<void> chooseLanguage(String code) async {
     container.read(appLocaleProvider.notifier).select(code);

@@ -275,7 +275,7 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
           ),
         EntryCard(
           title: text.filterSaved,
-          chips: saved.isNotEmpty,
+          tight: saved.isNotEmpty,
           child: saved.isEmpty
               ? Text(
                   text.filterSavedNone,

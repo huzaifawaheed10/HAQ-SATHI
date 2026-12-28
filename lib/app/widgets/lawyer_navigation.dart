@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/notices/presentation/notices_badge.dart';
 import '../router/route_access.dart';
+import '../router/signed_in_user.dart';
 import 'leave_scope.dart';
 
 /// The design's bottom bar has a thin line on top of it.
@@ -23,7 +26,7 @@ class BottomBar extends StatelessWidget {
 }
 
 /// Lawyer bottom navigation. Index 2 is Earnings.
-class LawyerNavigation extends StatelessWidget {
+class LawyerNavigation extends ConsumerWidget {
   const LawyerNavigation({
     super.key,
     required this.selectedIndex,
@@ -34,7 +37,7 @@ class LawyerNavigation extends StatelessWidget {
   final bool ur;
 
   @override
-  Widget build(BuildContext context) => BottomBar(
+  Widget build(BuildContext context, WidgetRef ref) => BottomBar(
     child: NavigationBar(
       selectedIndex: selectedIndex,
       onDestinationSelected: (index) {
@@ -60,7 +63,14 @@ class LawyerNavigation extends StatelessWidget {
           label: ur ? 'آمدنی' : 'Earnings',
         ),
         NavigationDestination(
-          icon: const Icon(Icons.person_outline),
+          // The way to the notices.
+          icon: switch (ref.watch(lawyerOwnerProvider)) {
+            final owner? => NoticesBadge(
+              owner: owner,
+              child: const Icon(Icons.person_outline),
+            ),
+            null => const Icon(Icons.person_outline),
+          },
           label: ur ? 'پروفائل' : 'Profile',
         ),
       ],

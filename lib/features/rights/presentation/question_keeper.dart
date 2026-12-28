@@ -6,6 +6,7 @@ import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/router/signed_in_user.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../data/question_repository.dart';
+import '../domain/asked_question.dart';
 
 /// Saves what a citizen asked, with the numbers of the [articles] that
 /// matched. Guests, lawyers and administrators have no history of questions.
@@ -27,6 +28,16 @@ Future<void> keepQuestion(
   }
   await repository.save(owner, text, articles, askedAt: DateTime.now());
 }
+
+/// The questions a citizen asked, the newest first. Without internet the ones
+/// on this phone.
+final savedQuestionsProvider = FutureProvider.autoDispose
+    .family<List<AskedQuestion>, String>((ref, owner) {
+      if (ref.watch(citizenOwnerProvider) != owner) {
+        throw StateError('Account unavailable');
+      }
+      return ref.watch(questionRepositoryProvider).load(owner);
+    }, retry: (_, _) => null);
 
 /// Sends the questions that waited for the internet as soon as there is one.
 final questionSyncProvider = Provider<void>((ref) {

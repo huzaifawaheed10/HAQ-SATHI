@@ -18,9 +18,15 @@ Future<void> phoneBack(WidgetTester tester) async {
 }
 
 /// Taps the [words] of a link inside a sentence.
-Future<void> tapLink(WidgetTester tester, String words) async {
-  final link = find.textRange.ofSubstring(words);
-  await tester.ensureVisible(find.textContaining(words, findRichText: true));
+Future<void> tapLink(
+  WidgetTester tester,
+  String words, {
+  String? inside,
+}) async {
+  final sentence = find.textContaining(inside ?? words, findRichText: true);
+  await tester.ensureVisible(sentence);
   await tester.pump();
-  await tester.tapOnText(link);
+  await tester.tapOnText(
+    find.textRange.ofSubstring(words, descendentOf: sentence),
+  );
 }

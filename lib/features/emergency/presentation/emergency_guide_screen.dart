@@ -12,6 +12,7 @@ import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/external_app.dart';
+import '../../../core/platform/phone_links.dart';
 import '../../../core/platform/phone_location.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -252,7 +253,7 @@ class _FamilyAlertState extends ConsumerState<_FamilyAlert> {
       ref,
       Uri(
         scheme: 'sms',
-        path: phone,
+        path: dialled(phone),
         query: 'body=${Uri.encodeComponent(message)}',
       ),
     );

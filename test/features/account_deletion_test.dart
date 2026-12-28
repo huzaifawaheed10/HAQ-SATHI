@@ -58,11 +58,10 @@ const _suspended = AccountStatus(
 );
 
 void main() {
-  Future<RunningApp> profile(
+  Future<RunningApp> settings(
     WidgetTester tester,
     _Deletion deletion, {
     AccountStatus account = eligibleCitizen,
-    String path = citizenProfilePath,
     FakeEmergencyContactStore? contact,
   }) async {
     final app = await pumpApp(
@@ -74,12 +73,7 @@ void main() {
           emergencyContactStoreProvider.overrideWithValue(contact),
       ],
     );
-    await app.go(path);
-    await tester.scrollUntilVisible(
-      find.text('Delete my account'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await app.go(settingsPath);
     return app;
   }
 
@@ -89,7 +83,7 @@ void main() {
     final deletion = _Deletion();
     final contact = FakeEmergencyContactStore()
       ..value = (owner: 'first', phone: '000-222');
-    final app = await profile(tester, deletion, contact: contact);
+    final app = await settings(tester, deletion, contact: contact);
 
     await app.tapText('Delete my account');
     expect(find.textContaining('your requests and notices'), findsOneWidget);
@@ -113,7 +107,7 @@ void main() {
 
   testWidgets('either confirmation can be turned down', (tester) async {
     final deletion = _Deletion();
-    final app = await profile(tester, deletion);
+    final app = await settings(tester, deletion);
 
     await app.tapText('Delete my account');
     await app.tapText('Cancel');
@@ -126,12 +120,7 @@ void main() {
   });
 
   testWidgets('a lawyer is told what clients keep', (tester) async {
-    final app = await profile(
-      tester,
-      _Deletion(),
-      account: verifiedLawyer,
-      path: lawyerProfilePath,
-    );
+    final app = await settings(tester, _Deletion(), account: verifiedLawyer);
     await app.tapText('Delete my account');
     expect(find.textContaining('Clients keep the updates'), findsOneWidget);
     expect(
@@ -151,7 +140,7 @@ void main() {
       ],
     );
     await app.go(adminOverviewPath);
-    await app.tapText('Settings');
+    await app.tap(find.byTooltip('Settings'));
     await app.tapText('Delete my account');
     await app.tapText('Continue');
     await app.tapText('Delete for good');

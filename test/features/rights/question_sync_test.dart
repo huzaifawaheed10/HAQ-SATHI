@@ -68,7 +68,7 @@ void main() {
     app.session.signedIn = true;
     app.session.switchTo('first');
     await app.wait(const Duration(seconds: 1));
-    await app.go(citizenProfilePath);
+    await app.go(settingsPath);
     await app.tapText('Sign out');
     await app.wait(const Duration(seconds: 1));
     expect(questions.onPhone, isNull);

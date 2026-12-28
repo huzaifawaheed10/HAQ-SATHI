@@ -292,32 +292,33 @@ void main() {
   });
 
   group('settings', () {
-    for (final (who, account, path) in [
-      ('citizen', eligibleCitizen, citizenProfilePath),
-      ('lawyer', verifiedLawyer, lawyerProfilePath),
-    ]) {
-      testWidgets('are on the $who profile, with Sign out', (tester) async {
-        final app = await pumpApp(tester, account: account);
-        await app.go(path);
-        for (final text in ['Settings', 'Dark mode', 'Sign out']) {
-          await tester.scrollUntilVisible(
-            find.text(text),
-            300,
-            scrollable: find.byType(Scrollable).first,
-          );
-          expect(find.text(text), findsOneWidget);
-        }
-      });
-    }
-
-    testWidgets('open from the Admin Console', (tester) async {
-      final app = await pumpApp(tester, account: _admin);
-      await app.go(adminOverviewPath);
-      expect(find.text('Dark mode'), findsNothing);
-      await app.tapText('Settings');
-      expect(find.text('Dark mode'), findsOneWidget);
+    testWidgets('of a citizen are on My Profile, the rest behind it', (
+      tester,
+    ) async {
+      final app = await pumpApp(tester, account: eligibleCitizen);
+      await app.go(citizenProfilePath);
+      for (final text in ['Settings', 'Dark mode', 'More settings']) {
+        expect(find.text(text), findsOneWidget);
+      }
+      await app.tapText('More settings');
+      expect(app.path, settingsPath);
       expect(find.text('Sign out'), findsOneWidget);
     });
+
+    for (final (who, account, path) in [
+      ('a lawyer', verifiedLawyer, lawyerProfilePath),
+      ('an administrator', _admin, adminOverviewPath),
+    ]) {
+      testWidgets('of $who are behind the three dots', (tester) async {
+        final app = await pumpApp(tester, account: account);
+        await app.go(path);
+        expect(find.text('Dark mode'), findsNothing);
+        await app.tap(find.byTooltip('Settings'));
+        expect(app.path, settingsPath);
+        expect(find.text('Dark mode'), findsOneWidget);
+        expect(find.text('Sign out'), findsOneWidget);
+      });
+    }
 
     for (final (where, account, path) in [
       ('Requests', verifiedLawyer, lawyerRequestsPath),
@@ -349,12 +350,7 @@ void main() {
     );
     await app.go(citizenHistoryPath);
     await app.go(lawyerDirectoryPath);
-    await app.go(citizenProfilePath);
-    await tester.scrollUntilVisible(
-      find.text('Sign out'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await app.go(settingsPath);
     await app.tapText('Sign out');
 
     expect(contact.value, isNull);

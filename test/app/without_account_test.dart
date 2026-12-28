@@ -100,7 +100,7 @@ void main() {
         'person', (tester) async {
       final app = await start(tester);
       await app.go(citizenHistoryPath);
-      await app.tapText('My Profile');
+      await app.openSettings();
       await app.tapText('Sign out');
       expect(app.session.signOuts, 1);
 

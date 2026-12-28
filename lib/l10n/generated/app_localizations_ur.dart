@@ -367,13 +367,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get profileName => 'نام';
 
   @override
-  String get profilePhone => 'فون نمبر';
+  String get profilePhone =>
+      'فون (وکیل کے ساتھ صرف ان کے قبول کرنے کے بعد شیئر ہوتا ہے)';
 
   @override
   String get profileCity => 'میرا شہر';
 
   @override
-  String get profileEmergency => 'ہنگامی رابطہ نمبر';
+  String get profileEmergency => 'ہنگامی رابطہ (فیملی الرٹ کے لیے)';
 
   @override
   String get profilePrivacy =>
@@ -1389,4 +1390,293 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get requestPhoneNotSaved =>
       'آپ کا فون نمبر محفوظ نہیں ہو سکا، اس لیے درخواست نہیں بھیجی گئی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get historyTitle => 'میرے مقدمات اور تاریخچہ';
+
+  @override
+  String get historyNothing =>
+      'ابھی یہاں کچھ نہیں۔ آپ کی درخواستیں، مقدمات اور محفوظ سوالات یہاں نظر آئیں گے۔';
+
+  @override
+  String get historyFailed => 'آپ کی درخواستیں اور مقدمات لوڈ نہیں ہو سکے۔';
+
+  @override
+  String get historyLatest => 'تازہ ترین اپڈیٹ:';
+
+  @override
+  String get historyUpdates => 'تمام اپڈیٹس';
+
+  @override
+  String get historyProgress => 'مقدمے کی پیش رفت';
+
+  @override
+  String get historyNotShared =>
+      'وکیل نے یہ مقدمہ شیئر کرنا بند کر دیا ہے۔ آپ وہی دیکھ رہے ہیں جو پہلے شیئر ہوا تھا۔';
+
+  @override
+  String get historyNotListed => 'وکیل اس وقت فہرست میں نہیں';
+
+  @override
+  String get historyDates => 'آنے والی تاریخیں';
+
+  @override
+  String historyHearing(String title) {
+    return 'سماعت · $title';
+  }
+
+  @override
+  String get historyDocuments =>
+      'اپنی دستاویزات وکیل کو واٹس ایپ یا ای میل سے بھیجیں۔ حق ساتھی انہیں محفوظ نہیں کرتا۔';
+
+  @override
+  String get historyHelp => 'مزید مدد چاہیے؟';
+
+  @override
+  String get historyHelpAsk => '[حقوق] میں نیا سوال پوچھیں';
+
+  @override
+  String get historyHelpLawyer => '[وکلاء] ٹیب میں دوسرا وکیل تلاش کریں';
+
+  @override
+  String get statusAccepted => 'قبول شدہ';
+
+  @override
+  String get statusDeclined => 'مسترد';
+
+  @override
+  String get statusCancelled => 'منسوخ';
+
+  @override
+  String get purposeEmergency => 'ایمرجنسی';
+
+  @override
+  String get purposeLegalIssue => 'قانونی مسئلہ';
+
+  @override
+  String get purposeConsultation => 'مشاورت';
+
+  @override
+  String get requestMine => 'میری درخواست';
+
+  @override
+  String get requestWaiting =>
+      '3 دن سے کوئی جواب نہیں: آپ کسی اور وکیل سے پوچھ سکتے ہیں۔';
+
+  @override
+  String get requestFindOther => 'دوسرا وکیل تلاش کریں';
+
+  @override
+  String get requestCancel => 'درخواست منسوخ کریں';
+
+  @override
+  String get requestCancelTitle => 'یہ درخواست منسوخ کریں؟';
+
+  @override
+  String get requestCancelWhat =>
+      'وکیل کو اطلاع دی جائے گی۔ یہ عمل واپس نہیں ہو سکتا۔';
+
+  @override
+  String get requestCancelKeep => 'رہنے دیں';
+
+  @override
+  String get requestCancelFailed =>
+      'تصدیق نہیں ہو سکی کہ درخواست منسوخ ہوئی۔ دیکھنے کے لیے نیچے کھینچیں۔';
+
+  @override
+  String get callLawyer => 'وکیل کو کال کریں';
+
+  @override
+  String get callCitizen => 'کال کریں';
+
+  @override
+  String callFailed(String number) {
+    return 'فون ایپ نہیں کھل سکی۔ $number خود ڈائل کریں۔';
+  }
+
+  @override
+  String get whatsApp => 'واٹس ایپ';
+
+  @override
+  String get whatsAppFailed => 'واٹس ایپ نہیں کھل سکی۔';
+
+  @override
+  String get phoneLawyerHidden => 'وکیل نے ابھی اپنا فون نمبر شیئر نہیں کیا۔';
+
+  @override
+  String get phoneCitizenHidden => 'شہری نے ابھی اپنا فون نمبر شیئر نہیں کیا۔';
+
+  @override
+  String get phoneCannot =>
+      'اس درخواست پر اس وقت فون نمبر شیئر نہیں کیے جا سکتے۔';
+
+  @override
+  String get phoneFailed => 'فون نمبر کی شیئرنگ لوڈ نہیں ہو سکی۔';
+
+  @override
+  String get phoneUnconfirmed =>
+      'تصدیق نہیں ہو سکی کہ آپ کا نمبر شیئر ہے یا نہیں۔';
+
+  @override
+  String get phoneNotChanged => 'تبدیل نہیں ہوا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get phoneShare => 'میرا فون نمبر شیئر کریں';
+
+  @override
+  String get phoneShareCitizen => 'میرا فون نمبر اس شہری کے ساتھ شیئر کریں';
+
+  @override
+  String get phoneStop => 'میرا فون نمبر شیئر کرنا بند کریں';
+
+  @override
+  String get phoneAdd => 'اپنا فون نمبر شامل کریں';
+
+  @override
+  String get phoneAddFirst =>
+      'پہلے اپنے پروفائل میں [اپنا فون نمبر محفوظ کریں]۔';
+
+  @override
+  String get phoneShareTitle => 'اپنا فون نمبر شیئر کریں؟';
+
+  @override
+  String get phoneShareLawyerSees =>
+      'صرف یہی وکیل اسے دیکھ سکتا ہے، اور صرف اس درخواست کے لیے۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں، اور درخواست ختم ہونے پر یہ خود بند ہو جاتا ہے۔ ممکن ہے وکیل تب تک اسے محفوظ کر چکا ہو۔';
+
+  @override
+  String get phoneShareCitizenSees =>
+      'صرف یہی شہری اسے دیکھ سکتا ہے، اور صرف اس درخواست کے لیے۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں، اور درخواست ختم ہونے پر یہ خود بند ہو جاتا ہے۔ ممکن ہے شہری تب تک اسے محفوظ کر چکا ہو۔';
+
+  @override
+  String get phoneShareYes => 'شیئر کریں';
+
+  @override
+  String get endUnconfirmed => 'تصدیق نہیں ہو سکی کہ درخواست ختم ہوئی یا نہیں۔';
+
+  @override
+  String get endNotDone => 'ختم نہیں ہوئی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get shareFile => 'پی ڈی ایف یا ایف آئی آر فون کے شیئر مینو سے بھیجیں';
+
+  @override
+  String get shareFileFailed => 'فائل شیئر نہیں ہو سکی۔';
+
+  @override
+  String get rateLawyer => 'اس وکیل کو ریٹنگ دیں';
+
+  @override
+  String get rateNote =>
+      'آپ ہر وکیل کو ایک بار ریٹنگ دے سکتے ہیں۔ سب کو صرف اوسط نظر آتی ہے، آپ کا نام کبھی نہیں۔';
+
+  @override
+  String rateStars(int stars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: '$stars ستارے',
+      one: '1 ستارہ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rateSend => 'ریٹنگ بھیجیں';
+
+  @override
+  String rateDone(int stars) {
+    return 'شکریہ۔ آپ نے 5 میں سے $stars ستارے دیے۔';
+  }
+
+  @override
+  String get rateAlready => 'آپ اس وکیل کو پہلے ہی ریٹنگ دے چکے ہیں۔';
+
+  @override
+  String get rateRefused =>
+      'اس وکیل کو اس وقت ریٹنگ نہیں دی جا سکتی۔ کچھ محفوظ نہیں ہوا۔';
+
+  @override
+  String get rateFailed =>
+      'آپ کی ریٹنگ کی تصدیق نہیں ہو سکی۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get questionSaved => 'محفوظ سوال';
+
+  @override
+  String get questionWaits => 'انٹرنیٹ آنے تک صرف اس فون پر ہے۔';
+
+  @override
+  String questionsAll(int count) {
+    return 'تمام $count سوالات دکھائیں';
+  }
+
+  @override
+  String get questionsFailed => 'آپ کے محفوظ سوالات لوڈ نہیں ہو سکے۔';
+
+  @override
+  String get profileChangeName => 'میرا نام تبدیل کریں';
+
+  @override
+  String get profileStored =>
+      'محفوظ: آپ کے سوالات اور وکلا کو بھیجی گئی درخواستیں۔ محفوظ نہیں: آپ کا مقام۔';
+
+  @override
+  String get historyDelete => 'میرا تاریخچہ حذف کریں';
+
+  @override
+  String get historyDeleteTitle => 'اپنا تاریخچہ حذف کریں؟';
+
+  @override
+  String get historyDeleteWhat =>
+      'اس سے آپ کے پوچھے گئے تمام سوالات آپ کے اکاؤنٹ اور اس فون سے حذف ہو جائیں گے۔ آپ کی درخواستیں اور مقدمات رہیں گے۔ یہ عمل واپس نہیں ہو سکتا۔';
+
+  @override
+  String get historyDeleteYes => 'حذف کریں';
+
+  @override
+  String get historyDeleted => 'آپ کے سوالات حذف کر دیے گئے۔';
+
+  @override
+  String get historyNotDeleted =>
+      'آپ کے سوالات حذف نہیں ہو سکے۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get settingsMore => 'مزید ترتیبات';
+
+  @override
+  String get noticesTitle => 'اطلاعات';
+
+  @override
+  String noticesNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نئی',
+      zero: 'کوئی نئی اطلاع نہیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityTitle => 'آپ کی سرگرمی';
+
+  @override
+  String activityCounts(int requests, int cases) {
+    return 'درخواستیں: $requests · شیئر کیے گئے کیس: $cases';
+  }
+
+  @override
+  String get applicationNone => 'ابھی درخواست نہیں دی';
+
+  @override
+  String get applicationPending => 'جائزہ زیر التوا';
+
+  @override
+  String get applicationRejected => 'مسترد';
+
+  @override
+  String get loading => 'لوڈ ہو رہا ہے…';
+
+  @override
+  String get notLoaded => 'لوڈ نہیں ہو سکا';
 }

@@ -24,7 +24,7 @@ import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_re
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_profile_controller.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
 import 'package:haqsathi/features/notices/data/supabase_notices_repository.dart';
-import 'package:haqsathi/features/notices/presentation/notices_button.dart';
+import 'package:haqsathi/features/notices/presentation/notices_badge.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_history_screen.dart';

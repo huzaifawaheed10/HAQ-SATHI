@@ -1,15 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/supabase/server_refusal.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 
 final requestFollowUpRepositoryProvider = Provider<RequestFollowUpRepository>(
   (ref) => SupabaseRequestFollowUpRepository(ref.watch(supabaseClientProvider)),
 );
 
-/// The server cannot cancel a request yet.
-final class RequestCancelUnavailable implements Exception {
-  const RequestCancelUnavailable();
+enum RatingProblem {
+  /// This citizen gave this lawyer stars before. Those stay.
+  alreadyRated,
+
+  /// The server did not accept it. Nothing was saved.
+  refused,
+
+  /// No answer came back, so it may have been saved.
+  unconfirmed,
+}
+
+final class RatingFailure implements Exception {
+  const RatingFailure(this.problem);
+  final RatingProblem problem;
 }
 
 /// What a citizen can do with a request after sending it.
@@ -18,10 +30,13 @@ abstract interface class RequestFollowUpRepository {
   /// accepted and has no case yet.
   Future<bool> hasOpenRequest(String owner, String lawyer);
 
-  /// Cancels a request that has no answer. Throws [RequestCancelUnavailable]
-  /// on a server that cannot do it. After any other error the result is
+  /// Cancels a request that has no answer. After an error the result is
   /// unknown.
   Future<void> cancel(String owner, String requestId);
+
+  /// Gives the lawyer who accepted this request one to five [stars]. That is
+  /// possible once for each lawyer. Throws [RatingFailure].
+  Future<void> rate(String owner, String requestId, int stars);
 }
 
 final class SupabaseRequestFollowUpRepository
@@ -83,21 +98,34 @@ final class SupabaseRequestFollowUpRepository
   }
 
   @override
-  Future<void> cancel(String owner, String requestId) async {
-    _session(owner);
+  Future<void> cancel(String owner, String requestId) => _send(
+    owner,
+    client.rpc<dynamic>(
+      'cancel_consultation_request',
+      params: {'p_request_id': requestId},
+    ),
+  );
+
+  @override
+  Future<void> rate(String owner, String requestId, int stars) async {
     try {
       await _send(
         owner,
         client.rpc<dynamic>(
-          'cancel_consultation_request',
-          params: {'p_request_id': requestId},
+          'rate_lawyer',
+          params: {'p_request_id': requestId, 'p_stars': stars},
         ),
       );
     } on PostgrestException catch (error) {
-      if (error.code == _unknownFunction) {
-        throw const RequestCancelUnavailable();
-      }
-      rethrow;
+      throw RatingFailure(
+        error.code == 'PT409'
+            ? RatingProblem.alreadyRated
+            : serverRefused(error)
+            ? RatingProblem.refused
+            : RatingProblem.unconfirmed,
+      );
+    } catch (_) {
+      throw const RatingFailure(RatingProblem.unconfirmed);
     }
   }
 }

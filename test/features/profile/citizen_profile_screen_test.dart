@@ -8,26 +8,40 @@ import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/locale/app_locale_controller.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_profile_screen.dart';
+import 'package:haqsathi/features/rights/data/question_repository.dart';
+import 'package:haqsathi/features/rights/domain/asked_question.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/account_home.dart';
 import '../../support/app_actions.dart';
+import '../../support/fake_questions.dart';
 import '../../support/profile_fakes.dart';
+
+const _name = 'Name';
+const _phone = 'Phone (shared with a lawyer only after they accept)';
+const _city = 'My city';
+const _emergency = 'Emergency contact (used by Family Alert)';
 
 void main() {
   late FakeCitizenSession auth;
   late FakeProfiles profiles;
+  late FakeQuestions questions;
   late ProviderContainer container;
 
   setUp(() {
     auth = FakeCitizenSession();
     profiles = FakeProfiles();
-    container = auth.container(profiles);
+    questions = FakeQuestions();
+    container = auth.container(profiles, [
+      questionRepositoryProvider.overrideWithValue(questions),
+    ]);
   });
   tearDown(() => auth.events.close());
 
@@ -51,6 +65,13 @@ void main() {
     bool settle = true,
   }) async {
     final target = find.text(label);
+    if (target.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        target,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
     await tester.ensureVisible(target);
     await tester.pump();
     await tester.tap(target);
@@ -58,14 +79,26 @@ void main() {
     if (settle) await tester.pumpAndSettle();
   }
 
-  Finder field(int index) => find.byType(TextFormField).at(index);
-  String value(WidgetTester tester, int index) =>
-      tester.widget<TextFormField>(field(index)).controller!.text;
+  Finder field(String label) => find.descendant(
+    of: find.widgetWithText(LabeledField, label),
+    matching: find.byType(TextFormField),
+  );
+  String value(WidgetTester tester, String label) =>
+      tester.widget<TextFormField>(field(label)).controller!.text;
 
-  Future<void> edit(WidgetTester tester, int index, String text) async {
-    await tester.ensureVisible(field(index));
-    await tester.enterText(field(index), text);
+  Future<void> edit(WidgetTester tester, String label, String text) async {
+    if (label == _name && field(_name).evaluate().isEmpty) {
+      await tester.tap(find.byTooltip('Change my name'));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(field(label));
+    await tester.enterText(field(label), text);
     await tester.pumpAndSettle();
+  }
+
+  Future<void> signOut(WidgetTester tester) async {
+    await tap(tester, 'More settings');
+    await tap(tester, 'Sign out');
   }
 
   testWidgets(
@@ -77,24 +110,17 @@ void main() {
       expect(profiles.loads, ['first']);
       expect(find.text('TC'), findsOneWidget);
       expect(find.text('Signed in with Google'), findsOneWidget);
-      expect(value(tester, 0), 'Test Citizen');
-      expect(value(tester, 1), '000-111');
-      expect(value(tester, 2), 'City One');
-      expect(value(tester, 3), '000-222');
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Save Profile'),
-            )
-            .onPressed,
-        isNull,
-      );
+      expect(find.text(isolated('Test Citizen')), findsOneWidget);
+      expect(field(_name), findsNothing);
+      expect(value(tester, _phone), '000-111');
+      expect(value(tester, _city), 'City One');
+      expect(value(tester, _emergency), '000-222');
       await phoneBack(tester);
       expect(find.text('You are signed in.'), findsOneWidget);
       expect(find.text('000-111'), findsNothing);
       await tap(tester, 'My Profile');
       expect(profiles.loads, ['first', 'first']);
-      await tap(tester, 'Sign out');
+      await signOut(tester);
       expect(auth.signOuts, 1);
       expect(find.text('Continue with Google'), findsOneWidget);
       expect(find.byType(TextFormField), findsNothing);
@@ -125,10 +151,9 @@ void main() {
       await tap(tester, 'Try again');
       expect(profiles.loads, hasLength(3));
       expect(find.text('Signed in with Google'), findsNothing);
-      // Without a city there is only the list, so three text fields.
-      expect(find.byType(TextFormField), findsNWidgets(3));
-      for (var index = 0; index < 3; index++) {
-        expect(value(tester, index), isEmpty);
+      // Without a name its field is open. A city is chosen from a list.
+      for (final label in [_name, _phone, _emergency]) {
+        expect(value(tester, label), isEmpty);
       }
       expect(find.text('No city'), findsOneWidget);
       expect(profiles.contacts, isEmpty);
@@ -140,21 +165,21 @@ void main() {
     (tester) async {
       await start(tester);
       await tap(tester, 'My Profile');
-      await edit(tester, 0, 'n' * 121);
-      await edit(tester, 1, 'invalid');
-      await edit(tester, 2, 'c' * 121);
+      await edit(tester, _name, 'n' * 121);
+      await edit(tester, _phone, 'invalid');
+      await edit(tester, _city, 'c' * 121);
       // The city field takes no more than it can store.
-      expect(value(tester, 2), 'c' * 120);
-      await edit(tester, 3, '12');
+      expect(value(tester, _city), 'c' * 120);
+      await edit(tester, _emergency, '12');
       await tap(tester, 'Save Profile');
       expect(find.textContaining('up to 120 characters'), findsOneWidget);
       expect(find.textContaining('at least 3 digits'), findsNWidgets(2));
       expect(profiles.details, isEmpty);
       expect(profiles.contacts, isEmpty);
-      await edit(tester, 0, '  Updated Name ');
-      await edit(tester, 1, '+92 000 333');
-      await edit(tester, 2, 'City Two');
-      await edit(tester, 3, '');
+      await edit(tester, _name, '  Updated Name ');
+      await edit(tester, _phone, '+92 000 333');
+      await edit(tester, _city, 'City Two');
+      await edit(tester, _emergency, '');
       profiles.pendingContacts = Completer<void>();
       await tap(tester, 'Save Profile', settle: false);
       await tester.pump();
@@ -182,8 +207,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Profile saved.'), findsOneWidget);
       expect(find.text('UN'), findsOneWidget);
-      expect(value(tester, 0), 'Updated Name');
-      await edit(tester, 3, '000-444');
+      expect(value(tester, _name), 'Updated Name');
+      await edit(tester, _emergency, '000-444');
       expect(find.text('Profile saved.'), findsNothing);
       await tap(tester, 'Save Profile');
       expect(profiles.details, hasLength(1));
@@ -196,8 +221,8 @@ void main() {
     (tester) async {
       await start(tester);
       await tap(tester, 'My Profile');
-      await edit(tester, 2, 'Edited city');
-      await edit(tester, 3, '000-333');
+      await edit(tester, _city, 'Edited city');
+      await edit(tester, _emergency, '000-333');
       profiles.contactsError = ProfileFailure.denied;
       await tap(tester, 'Save Profile');
       expect(find.textContaining('Name and city saved.'), findsOneWidget);
@@ -205,7 +230,7 @@ void main() {
       expect(find.byType(TextFormField), findsNothing);
       expect(find.text('000-333', skipOffstage: false), findsNothing);
       expect(find.text('Profile saved.'), findsNothing);
-      await tap(tester, 'Sign out');
+      await signOut(tester);
       expect(auth.signOuts, 1);
     },
   );
@@ -215,13 +240,13 @@ void main() {
   ) async {
     await start(tester);
     await tap(tester, 'My Profile');
-    await edit(tester, 0, 'Edited');
-    await edit(tester, 1, '000-333');
+    await edit(tester, _name, 'Edited');
+    await edit(tester, _phone, '000-333');
     profiles.pendingDetails = Completer<void>();
     await tap(tester, 'Save Profile', settle: false);
     await tester.pump();
     expect(find.text('Saving profile…'), findsOneWidget);
-    await tap(tester, 'Sign out');
+    await signOut(tester);
     profiles.pendingDetails!.complete();
     await tester.pumpAndSettle();
     expect(profiles.contacts, isEmpty);
@@ -234,14 +259,14 @@ void main() {
   ) async {
     await start(tester);
     await tap(tester, 'My Profile');
-    await edit(tester, 0, 'Edited');
-    await edit(tester, 3, '000-333');
+    await edit(tester, _name, 'Edited');
+    await edit(tester, _emergency, '000-333');
     profiles.contactsError = Exception('private server message');
     await tap(tester, 'Save Profile');
     expect(find.textContaining('Name and city saved.'), findsOneWidget);
     expect(find.textContaining('private server message'), findsNothing);
     expect(find.text('Profile saved.'), findsNothing);
-    expect(value(tester, 3), '000-333');
+    expect(value(tester, _emergency), '000-333');
     profiles.contactsError = null;
     await tap(tester, 'Try again');
     expect(profiles.details, hasLength(1));
@@ -254,7 +279,7 @@ void main() {
     (tester) async {
       await start(tester);
       await tap(tester, 'My Profile');
-      await edit(tester, 1, '000-777');
+      await edit(tester, _phone, '000-777');
       auth.switchTo('second');
       await tester.pumpAndSettle();
       for (final detail in ['000-777', '000-222', 'Test Citizen', 'City One']) {
@@ -263,8 +288,8 @@ void main() {
       if (find.byType(CitizenProfileScreen).evaluate().isEmpty) {
         await tap(tester, 'My Profile');
       }
-      expect(value(tester, 0), 'Second');
-      expect(value(tester, 1), isEmpty);
+      expect(find.text(isolated('Second')), findsOneWidget);
+      expect(value(tester, _phone), isEmpty);
       expect(profiles.contacts, isEmpty);
     },
   );
@@ -359,12 +384,12 @@ void main() {
       expect(Directionality.of(context), TextDirection.rtl);
       expect(Theme.of(context).brightness, Brightness.dark);
       expect(
-        tester.widget<TextField>(find.byType(TextField).at(1)).textDirection,
+        tester.widget<TextField>(find.byType(TextField).first).textDirection,
         TextDirection.ltr,
       );
       tester.view.viewInsets = const FakeViewPadding(bottom: 260);
-      await edit(tester, 2, 'پشاور');
-      await edit(tester, 3, '۱۲۳۴۵');
+      await edit(tester, 'میرا شہر', 'پشاور');
+      await edit(tester, 'ہنگامی رابطہ (فیملی الرٹ کے لیے)', '۱۲۳۴۵');
       await tap(tester, 'پروفائل محفوظ کریں');
       expect(find.text('پروفائل محفوظ ہو گیا۔'), findsOneWidget);
       // Typed in Urdu, and stored so that it matches "Peshawar".
@@ -374,36 +399,94 @@ void main() {
     },
   );
 
-  testWidgets(
-    'profile uses the branded heading, citizen navigation, and nothing that does not work',
-    (tester) async {
-      await start(tester);
-      await tap(tester, 'My Profile');
-      expect(find.text('Profile & Settings'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(NavigationDestination), findsNWidgets(4));
-      expect(find.text('Family Alert'), findsNothing);
-      expect(find.text('Delete question history'), findsNothing);
-      expect(find.text('Not connected yet'), findsNothing);
-      expect(
-        find.text(
-          'Stored: your profile, requests and reports. Not stored: your questions and your location. We count how often an article is opened, without your name or your question.',
-        ),
-        findsOneWidget,
-      );
-    },
-  );
-
-  testWidgets('phone field shows the helper line under it', (tester) async {
+  testWidgets('has the parts of the design, in their order', (tester) async {
+    tester.view.physicalSize = const Size(400, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await start(tester);
     await tap(tester, 'My Profile');
-    // Accepting alone shares nothing: the citizen switches sharing on.
-    expect(
+    final parts = [
+      find.text('My Profile'),
+      find.text(isolated('Test Citizen')),
+      find.text('Signed in with Google'),
+      field(_phone),
+      field(_city),
+      field(_emergency),
+      find.text('Settings'),
+      find.text('Language'),
+      find.text('Text size'),
+      find.text('Dark mode'),
       find.text(
-        'A lawyer can see it only after accepting your request, and only if you share it.',
+        'Stored: your questions and lawyer requests. Not stored: your location.',
       ),
-      findsOneWidget,
+      find.text('Save Profile'),
+      find.text('Delete my history'),
+    ];
+    var above = -1.0;
+    for (final part in parts) {
+      final top = tester.getTopLeft(part).dy;
+      expect(top, greaterThan(above), reason: '$part');
+      above = top;
+    }
+    expect(find.widgetWithText(HaqChip, 'Citizen'), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      3,
     );
+  });
+
+  testWidgets('Save Profile without a change says that it is saved', (
+    tester,
+  ) async {
+    await start(tester);
+    await tap(tester, 'My Profile');
+    await tap(tester, 'Save Profile');
+    expect(find.text('Profile saved.'), findsOneWidget);
+    expect(profiles.details, isEmpty);
+    expect(profiles.contacts, isEmpty);
+    await edit(tester, _city, 'City Two');
+    expect(find.text('Profile saved.'), findsNothing);
+  });
+
+  group('Delete my history', () {
+    setUp(() {
+      questions.questions.add(
+        AskedQuestion(
+          id: 'q1',
+          text: 'Synthetic question',
+          articles: const ['10'],
+          askedAt: DateTime(2026, 12),
+          waits: false,
+        ),
+      );
+    });
+
+    testWidgets('asks first, then deletes the questions', (tester) async {
+      await start(tester);
+      await tap(tester, 'My Profile');
+      await tap(tester, 'Delete my history');
+      expect(
+        find.textContaining('Your requests and cases stay.'),
+        findsOneWidget,
+      );
+      await tap(tester, 'Cancel');
+      expect(questions.questions, hasLength(1));
+
+      await tap(tester, 'Delete my history');
+      await tap(tester, 'Delete');
+      expect(questions.questions, isEmpty);
+      expect(find.text('Your questions were deleted.'), findsOneWidget);
+    });
+
+    testWidgets('says when they are still there', (tester) async {
+      questions.offline = true;
+      await start(tester);
+      await tap(tester, 'My Profile');
+      await tap(tester, 'Delete my history');
+      await tap(tester, 'Delete');
+      expect(questions.questions, hasLength(1));
+      expect(find.textContaining('could not be deleted'), findsOneWidget);
+    });
   });
 
   testWidgets(
@@ -419,8 +502,13 @@ void main() {
           .textTheme;
       final title = styles.titleMedium!;
       final subtitle = styles.bodySmall!;
+      // Not the chip in the bar, which says the same.
+      final role = find.descendant(
+        of: find.byType(ListView),
+        matching: find.text('Citizen'),
+      );
       expect(
-        tester.getSize(find.text('Citizen')).height,
+        tester.getSize(role).height,
         moreOrLessEquals(title.fontSize! * title.height!, epsilon: 0.5),
       );
       expect(
@@ -433,7 +521,9 @@ void main() {
       // Each line is at least as tall as the font's letters can reach, so the
       // name cannot run into the sign-in line under it.
       final extent = _nastaliqExtent();
-      final name = tester.getRect(find.text('شہری'));
+      final name = tester.getRect(
+        find.descendant(of: find.byType(ListView), matching: find.text('شہری')),
+      );
       final signedIn = tester.getRect(find.text('گوگل کے ذریعے سائن ان'));
       expect(
         name.height,
@@ -468,13 +558,11 @@ void main() {
     expect(find.byType(CitizenProfileScreen), findsOneWidget);
   }
 
-  testWidgets('switching the theme keeps Profile & Settings open', (
-    tester,
-  ) async {
+  testWidgets('switching the theme keeps My Profile open', (tester) async {
     await start(tester);
     await tap(tester, 'My Profile');
     expect(location(), citizenProfilePath);
-    final darkMode = find.widgetWithText(SwitchListTile, 'Dark mode');
+    final darkMode = find.text('Dark mode');
     for (final brightness in [Brightness.dark, Brightness.light]) {
       await tester.ensureVisible(darkMode);
       await tester.pump();
@@ -488,7 +576,7 @@ void main() {
   });
 
   testWidgets(
-    'a session refresh rechecks the account but keeps Profile & Settings open',
+    'a session refresh rechecks the account but keeps My Profile open',
     (tester) async {
       await start(tester);
       await tap(tester, 'My Profile');

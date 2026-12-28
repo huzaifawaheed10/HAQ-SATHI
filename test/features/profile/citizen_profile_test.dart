@@ -42,4 +42,14 @@ void main() {
       expect(CitizenProfile.validPhone(value), isFalse);
     }
   });
+
+  test('a name is short where there is little room', () {
+    String? short(String? name) => CitizenProfile(displayName: name).shortName;
+    expect(short('Synthetic Khan'), 'Synthetic K.');
+    expect(short(' synthetic  middle khan '), 'synthetic K.');
+    expect(short('Synthetic'), 'Synthetic');
+    expect(short('عائشہ خان'), 'عائشہ');
+    expect(short('  '), isNull);
+    expect(short(null), isNull);
+  });
 }

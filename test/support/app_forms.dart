@@ -66,7 +66,8 @@ final appForms = <AppForm>[
     'the citizen profile',
     open: (app) async {
       await app.go(citizenHistoryPath);
-      await app.tapText('My Profile');
+      await app.tap(find.byTooltip('My Profile'));
+      await app.tap(find.byTooltip('Change my name'));
     },
     fill: (app) => typeInto(app, find.byType(TextField).first, 'New Name'),
     typed: () => fieldWith('New Name'),

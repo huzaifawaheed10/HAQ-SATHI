@@ -84,7 +84,7 @@ final _screens = <_Screen>[
     'History',
     eligibleCitizen,
     citizenHistoryPath,
-    'Unable to load history.',
+    'Your requests and cases could not be loaded.',
     () => _with(
       SilentHistory(),
       citizenHistoryRepositoryProvider.overrideWithValue,

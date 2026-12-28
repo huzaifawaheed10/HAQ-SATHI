@@ -77,7 +77,7 @@ class _NearbyLawyersScreenState extends ConsumerState<NearbyLawyersScreen> {
 
     return [
       EntryCard(
-        chips: true,
+        tight: true,
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           spacing: 8,
@@ -153,7 +153,7 @@ class _NearbyLawyersScreenState extends ConsumerState<NearbyLawyersScreen> {
       if (directory.categories.isNotEmpty)
         EntryCard(
           title: text.nearbyPopular,
-          chips: true,
+          tight: true,
           child: Wrap(
             spacing: 6,
             children: [

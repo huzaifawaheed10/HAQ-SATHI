@@ -1,12 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/safety/data/safety_repository.dart';
 import 'package:haqsathi/features/safety/domain/safety.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
 import '../support/design_frames.dart';
+import '../support/feature_test_harness.dart';
 import '../support/profile_fakes.dart';
 
 final class _Safety implements SafetyRepository {
@@ -90,6 +92,7 @@ void main() {
     tester,
   ) async {
     final app = await start(tester, citizenHistoryPath);
+    await openMenu(tester, on: isolated('Adv. Synthetic Mahmood Khan'));
     await block(tester, app);
     expect(safety.blockedTargets, ['request r1']);
     expect(find.text('Blocked. You can unblock in Settings.'), findsOneWidget);
@@ -98,6 +101,7 @@ void main() {
   testWidgets('a block that fails says so', (tester) async {
     safety.problem = SafetyProblem.unconfirmed;
     final app = await start(tester, citizenHistoryPath);
+    await openMenu(tester, on: isolated('Adv. Synthetic Mahmood Khan'));
     await block(tester, app);
     expect(
       find.textContaining('Could not confirm that they are blocked'),
@@ -110,6 +114,7 @@ void main() {
   ) async {
     safety.problem = SafetyProblem.nobodyThere;
     final app = await start(tester, citizenHistoryPath);
+    await openMenu(tester, on: isolated('Adv. Synthetic Mahmood Khan'));
     await block(tester, app);
     expect(find.text('There is nobody to block here now.'), findsOneWidget);
   });
@@ -174,8 +179,7 @@ void main() {
     tester,
   ) async {
     safety.people = const [BlockedPerson(userId: 'u9', name: 'Synthetic Nine')];
-    final app = await start(tester, citizenProfilePath);
-    await _show(tester, find.text('Blocked people'));
+    final app = await start(tester, settingsPath);
     await app.tapText('Blocked people');
     expect(app.path, blockedPeoplePath);
     expect(find.textContaining('Synthetic Nine'), findsOneWidget);

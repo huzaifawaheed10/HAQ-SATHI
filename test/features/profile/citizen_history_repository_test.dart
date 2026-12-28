@@ -24,6 +24,7 @@ void main() {
               'status': 'accepted',
               'purpose': 'consultation',
               'created_at': '2099-01-02T09:00:00Z',
+              'accepted_at': '2099-01-03T09:00:00Z',
             },
           if (table == 'case_shares')
             {
@@ -35,6 +36,7 @@ void main() {
             },
           if (table == 'lawyer_public_profiles')
             {'user_id': 'l1', 'display_name': ' Synthetic Lawyer '},
+          if (table == 'lawyer_ratings') {'lawyer_id': 'l1', 'stars': 4},
         ]),
       );
       await request.response.close();
@@ -59,9 +61,10 @@ void main() {
     final request = history.requests.single;
     expect((request.id, request.status), ('r1', 'accepted'));
     expect(request.lawyerName, 'Synthetic Lawyer');
+    expect(request.lawyerId, 'l1');
+    // This lawyer accepted it once, and has the citizen's stars already.
+    expect((request.wasAccepted, request.stars), (true, 4));
     // The server gave no name for this one: the lawyer is not listed.
     expect(history.cases.single.lawyerName, isNull);
-    // Questions are not saved, so none are asked for.
-    expect(selected.keys, isNot(contains('question_history')));
   });
 }

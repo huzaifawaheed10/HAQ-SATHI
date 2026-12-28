@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/notices/data/supabase_notices_repository.dart';
 import 'package:haqsathi/features/notices/domain/notice.dart';
 import 'package:haqsathi/features/notices/presentation/notices_screen.dart';
@@ -164,17 +165,12 @@ void main() {
     expect(find.text('No notices yet'), findsOneWidget);
   });
 
-  group('the bell', () {
-    Finder bell(int count) =>
-        find.byTooltip(count == 0 ? 'Notices' : 'Notices, $count new');
-
+  group('the number of new notices', () {
     for (final (name, account, home, list) in const [
       ('History', eligibleCitizen, citizenHistoryPath, citizenNoticesPath),
       ('Requests', verifiedLawyer, lawyerRequestsPath, lawyerNoticesPath),
     ]) {
-      testWidgets('on $name shows how many are new, and opens the list', (
-        tester,
-      ) async {
+      testWidgets('leads from $name to the list', (tester) async {
         server.notices = [
           newNotice('n2', NoticeKind.requestCancelled),
           newNotice('n1', NoticeKind.requestCancelled),
@@ -185,27 +181,34 @@ void main() {
           overrides: [notices()],
         );
         await app.go(home);
-        expect(bell(2), findsOneWidget);
-        expect(
-          find.descendant(of: bell(2), matching: find.text('2')),
-          findsOneWidget,
-        );
+        // On the name, or on the Profile tab of a lawyer.
+        final badge = find.widgetWithText(Badge, '2');
+        expect(badge, findsOneWidget);
+        await app.tap(badge);
+        if (account == verifiedLawyer) {
+          await app.tap(find.byTooltip('Settings'));
+        } else {
+          expect(find.widgetWithText(HaqChip, '2 new'), findsOneWidget);
+          await app.tapText('More settings');
+        }
+        expect(find.text('2 new'), findsOneWidget);
 
-        await app.tap(bell(2));
+        await app.tapText('Notices');
         expect(app.path, list);
         await app.back();
-        expect(app.path, home);
-        expect(bell(0), findsOneWidget);
+        expect(app.path, settingsPath);
+        expect(find.text('Nothing new'), findsOneWidget);
       });
     }
 
-    testWidgets('has no number when the notices cannot be loaded', (
+    testWidgets('is not there when the notices cannot be loaded', (
       tester,
     ) async {
       server.loadError = StateError('offline');
       final app = await pumpApp(tester, overrides: [notices()]);
       await app.go(citizenHistoryPath);
-      expect(bell(0), findsOneWidget);
+      expect(find.byTooltip('My Profile'), findsOneWidget);
+      expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, isFalse);
     });
   });
 
@@ -255,8 +258,8 @@ void main() {
           account: account,
           overrides: [notices()],
         );
-        if (account == eligibleCitizen) await app.go(citizenHistoryPath);
-        await app.tap(find.byTooltip('Notices, 1 new'));
+        await app.go(settingsPath);
+        await app.tapText('Notices');
         await app.tapText(text);
         expect(app.path, target);
       });
@@ -278,7 +281,8 @@ void main() {
     await app.go(citizenHistoryPath);
     expect(history.loads, 1);
     // Reading what was known already is no reason to load it again.
-    await app.tap(find.byTooltip('Notices, 1 new'));
+    await app.openSettings();
+    await app.tapText('Notices');
     await app.back();
     expect(history.loads, 1);
 
@@ -286,7 +290,7 @@ void main() {
       newNotice('n2', NoticeKind.caseShared),
       ...server.notices,
     ];
-    await app.tap(find.byTooltip('Notices'));
+    await app.tapText('Notices');
     await app.tapText('A lawyer shared a case with you.');
     expect(app.path, citizenHistoryPath);
     expect(history.loads, 2);

@@ -10,14 +10,13 @@ import '../../../app/router/visited_screens.dart';
 import '../../../app/release_view.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
-import '../../../app/widgets/settings_card.dart';
-import '../../../app/widgets/public_help_links.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_admin_overview_repository.dart';
 import '../data/supabase_admin_review_repository.dart';
+import '../../settings/presentation/settings_screen.dart' show SettingsButton;
 import '../domain/admin_overview.dart';
 import 'admin_activity_list.dart';
 
@@ -134,24 +133,9 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
       onRefresh: _refresh,
       child: EntryPage(
         title: title,
+        action: const SettingsButton(),
         backInside: _tab == _AdminTab.overview ? null : _showTabBefore,
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton.icon(
-              icon: const Icon(Icons.settings_outlined, size: 18),
-              label: Text(AppLocalizations.of(context).settingsTitle),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                useSafeArea: true,
-                builder: (_) => const SingleChildScrollView(
-                  padding: EdgeInsets.all(16),
-                  child: SettingsCard(),
-                ),
-              ),
-            ),
-          ),
           SegmentedButton<_AdminTab>(
             showSelectedIcon: false,
             segments: [
@@ -202,10 +186,6 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
             ),
             _AdminTab.content => _ContentTab(ur: ur),
           },
-          if (_tab == _AdminTab.overview) ...[
-            const SizedBox(height: 16),
-            const PublicHelpLinks(),
-          ],
         ],
       ),
     );

@@ -70,7 +70,7 @@ void main() {
   test('reads the sharing of one request', () async {
     answer = (request) => reply(request, 200, [_row]);
 
-    final sharing = (await repository.load('u1', 'r1'))!;
+    final sharing = await repository.load('u1', 'r1');
 
     expect(
       {
@@ -99,21 +99,11 @@ void main() {
       {..._row, 'other_phone': null},
     ]);
 
-    expect((await repository.load('u1', 'r1'))!.otherPhone, isNull);
+    expect((await repository.load('u1', 'r1')).otherPhone, isNull);
   });
 
-  test('a server without the function has no sharing yet', () async {
-    answer = refusal(404, 'PGRST202');
-
-    expect(await repository.load('u1', 'r1'), isNull);
-  });
-
-  test('a server that cannot end a request still shares', () async {
+  test('the answer whether a request can end is checked too', () async {
     answer = (request) => reply(request, 200, [_row]);
-    canEnd = refusal(404, 'PGRST202');
-
-    expect((await repository.load('u1', 'r1'))!.canEnd, isFalse);
-
     canEnd = refusal(502, 'GATEWAY');
     await expectLater(
       repository.load('u1', 'r1'),
@@ -136,6 +126,7 @@ void main() {
   test('every other problem stays an error', () async {
     for (final (status, code) in const [
       (403, '42501'),
+      (404, 'PGRST202'),
       (404, 'PGRST205'),
       (502, 'GATEWAY'),
     ]) {

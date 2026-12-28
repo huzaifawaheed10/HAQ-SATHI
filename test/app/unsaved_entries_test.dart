@@ -109,14 +109,17 @@ void main() {
   ) async {
     final app = await pumpApp(tester);
     await app.go(citizenHistoryPath);
-    await app.tapText('My Profile');
+    await app.tap(find.byTooltip('My Profile'));
+    await app.tap(find.byTooltip('Change my name'));
     await typeInto(app, find.byType(TextField).first, 'New Name');
+    await app.tapText('More settings');
     await app.tapText('Lawyer application');
     expect(app.path, lawyerApplicationStatusPath);
 
     await app.tapText('Rights');
     expect(find.text(_question), findsOneWidget);
     await app.tapText('Keep editing');
+    await app.back();
     await app.back();
     expect(fieldWith('New Name'), findsOneWidget);
   });
@@ -126,9 +129,11 @@ void main() {
   ) async {
     final app = await pumpApp(tester);
     await app.go(citizenHistoryPath);
-    await app.tapText('My Profile');
+    await app.tap(find.byTooltip('My Profile'));
+    await app.tap(find.byTooltip('Change my name'));
     await typeInto(app, find.byType(TextField).first, 'New Name');
 
+    await app.tapText('More settings');
     await app.tapText('Sign out');
     expect(find.text(_question), findsOneWidget);
     expect(app.session.signOuts, 0);

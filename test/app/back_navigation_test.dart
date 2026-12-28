@@ -207,7 +207,7 @@ void main() {
   ) async {
     final app = await pumpApp(tester);
     await app.go(citizenHistoryPath);
-    await app.tapText('My Profile');
+    await app.openSettings();
     await app.tapText('Lawyer application');
     await app.tapText('Start your application');
     expect(app.path, lawyerApplicationPath);
@@ -215,10 +215,10 @@ void main() {
     // The button at the end of the form, not the arrow or the phone's button.
     await app.tap(find.widgetWithText(TextButton, 'Back'));
     expect(app.path, lawyerApplicationStatusPath);
-    await app.back();
-    expect(app.path, citizenProfilePath);
-    await app.back();
-    expect(app.path, citizenHistoryPath);
+    for (final path in [settingsPath, citizenProfilePath, citizenHistoryPath]) {
+      await app.back();
+      expect(app.path, path);
+    }
   });
 
   testWidgets('Back on the sign-up screen, the first one, closes the app', (

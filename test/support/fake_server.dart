@@ -273,7 +273,7 @@ class _PhoneSharing extends _Part implements PhoneSharingRepository {
   AccountRole get _other => _phones.keys.firstWhere((role) => role != _me);
 
   @override
-  Future<PhoneSharing?> load(String userId, String requestId) async {
+  Future<PhoneSharing> load(String userId, String requestId) async {
     final request = server.requests[int.parse(requestId)];
     return PhoneSharing(
       canShare: request.status == 'accepted',

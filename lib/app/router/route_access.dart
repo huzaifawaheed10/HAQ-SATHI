@@ -33,6 +33,7 @@ const aboutYouPath = '/welcome';
 const privacyPolicyPath = '/privacy';
 const termsPath = '/terms';
 const blockedPeoplePath = '/blocked';
+const settingsPath = '/settings';
 
 /// Gate for the feature screens added after the first routing slice. Each one
 /// reuses the same owner check as its existing peers.
@@ -55,9 +56,10 @@ bool featureRouteAllowed(
   if (path == adminOverviewPath || path == adminReportsPath) {
     return adminReviewOwner(resolution, auth) != null;
   }
-  if (path == blockedPeoplePath) {
+  if (path == blockedPeoplePath || path == settingsPath) {
     return citizenProfileOwner(resolution, auth) != null ||
-        lawyerProfileOwner(resolution, auth) != null;
+        lawyerProfileOwner(resolution, auth) != null ||
+        (path == settingsPath && adminReviewOwner(resolution, auth) != null);
   }
   return false;
 }
@@ -188,6 +190,7 @@ String? entryRedirect(
     privacyPolicyPath,
     termsPath,
     blockedPeoplePath,
+    settingsPath,
   };
   if (_welcomePending(resolution, auth)) {
     return path == aboutYouPath ? null : aboutYouPath;

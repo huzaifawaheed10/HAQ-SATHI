@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
+import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
@@ -27,7 +29,11 @@ final class _NoHistory implements CitizenHistoryRepository {
 
 void main() {
   late FakeCitizenSession auth;
-  setUp(() => auth = FakeCitizenSession());
+  late FakeProfiles profiles;
+  setUp(() {
+    auth = FakeCitizenSession();
+    profiles = FakeProfiles();
+  });
   tearDown(() => auth.events.close());
 
   Future<void> start(WidgetTester tester) async {
@@ -37,7 +43,7 @@ void main() {
           authenticationRepositoryProvider.overrideWithValue(auth),
           accountStatusRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
-          ...landingOverrides(),
+          ...landingOverrides(profiles: profiles),
           citizenHistoryRepositoryProvider.overrideWithValue(_NoHistory()),
         ],
         child: const HaqSathiApp(),
@@ -62,51 +68,38 @@ void main() {
     matching: find.text(label),
   );
 
-  testWidgets(
-    'History opens Profile & Settings from its header and keeps the tab',
-    (tester) async {
-      await start(tester);
-      expect(location(tester), lawyerDirectoryPath);
-      await tester.tap(tab('History'));
-      await tester.pumpAndSettle();
-      expect(location(tester), citizenHistoryPath);
-      expect(find.text('History & Case'), findsWidgets);
-      expect(selectedTab(tester), 3);
-
-      final link = find.widgetWithText(TextButton, 'My Profile');
-      expect(link, findsOneWidget);
-      expect(tester.getSize(link).width, greaterThanOrEqualTo(48));
-      expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
-      // Profile is pushed over History, so the visible screen is checked
-      // rather than the router's base location.
-      await tester.tap(link);
-      await tester.pumpAndSettle();
-      expect(find.text('Profile & Settings'), findsWidgets);
-      expect(find.text('History & Case'), findsNothing);
-      expect(selectedTab(tester), 3);
-      await tester.scrollUntilVisible(
-        find.text('Sign out'),
-        200,
-        scrollable: find
-            .descendant(
-              of: find.byType(ListView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      expect(find.text('Sign out'), findsOneWidget);
-
-      // Back returns to History, the screen Profile was opened from.
-      await phoneBack(tester);
-      expect(find.text('History & Case'), findsWidgets);
-      expect(find.text('Profile & Settings'), findsNothing);
-      expect(location(tester), citizenHistoryPath);
-    },
-  );
-
-  testWidgets('the Profile link reads in narrow Urdu without overflow', (
+  testWidgets('the name on History opens My Profile and keeps the tab', (
     tester,
   ) async {
+    await start(tester);
+    expect(location(tester), lawyerDirectoryPath);
+    await tester.tap(tab('History'));
+    await tester.pumpAndSettle();
+    expect(location(tester), citizenHistoryPath);
+    expect(find.text('My Cases & History'), findsOneWidget);
+    expect(selectedTab(tester), 3);
+
+    final link = find.widgetWithText(TextButton, isolated('Test C.'));
+    expect(link, findsOneWidget);
+    expect(tester.getSize(link).width, greaterThanOrEqualTo(48));
+    expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
+    // Profile is pushed over History, so the visible screen is checked
+    // rather than the router's base location.
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.text('My Profile'), findsOneWidget);
+    expect(find.text('My Cases & History'), findsNothing);
+    expect(selectedTab(tester), 3);
+
+    // Back returns to History, the screen Profile was opened from.
+    await phoneBack(tester);
+    expect(find.text('My Cases & History'), findsOneWidget);
+    expect(find.text('My Profile'), findsNothing);
+    expect(location(tester), citizenHistoryPath);
+  });
+
+  testWidgets('without a name the link says where it leads, in narrow Urdu '
+      'too', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.localesTestValue = const [Locale('ur')];
@@ -114,6 +107,7 @@ void main() {
       tester.view.reset();
       tester.platformDispatcher.clearLocalesTestValue();
     });
+    profiles.first = const CitizenProfile();
     await start(tester);
     await tester.tap(tab('تاریخچہ'));
     await tester.pumpAndSettle();
@@ -123,7 +117,8 @@ void main() {
     expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
     await tester.tap(link);
     await tester.pumpAndSettle();
-    expect(find.text('پروفائل اور ترتیبات'), findsWidgets);
+    expect(find.text('میرا پروفائل'), findsOneWidget);
+    expect(find.byTooltip('مزید'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

@@ -10,6 +10,7 @@ import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repositor
 import 'package:haqsathi/features/admin/domain/verified_lawyer.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/router/app_router.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart' show HaqMenu;
 import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/core/platform/speech_input.dart';
@@ -85,6 +86,7 @@ import 'package:haqsathi/features/rights/data/article_review_repository.dart';
 import 'package:haqsathi/features/rights/data/phone_read_aloud.dart';
 import 'package:haqsathi/features/rights/data/question_repository.dart';
 import 'package:haqsathi/features/rights/domain/article_review.dart';
+import 'package:haqsathi/features/rights/domain/asked_question.dart';
 import 'package:haqsathi/features/rights/domain/read_aloud.dart';
 import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
@@ -92,6 +94,7 @@ import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_directory.dart' hide FakeDirectory;
+import 'fake_history.dart';
 import 'fake_notices.dart';
 import 'fake_oauth_attempt_store.dart';
 import 'fake_phone.dart';
@@ -102,6 +105,7 @@ import 'feature_test_harness.dart';
 import 'profile_fakes.dart';
 
 import 'package:haqsathi/features/admin/data/citizen_moderation_repository.dart';
+import 'package:haqsathi/features/settings/presentation/settings_screen.dart';
 
 /// One frame of the design file and the screen of the app that stands for it,
 /// filled with synthetic data. Nothing here reaches a backend.
@@ -175,7 +179,7 @@ List<Override> appData({List<Override> replacedBy = const []}) {
     helplineRepositoryProvider.overrideWithValue(_Helplines()),
     phoneLocationProvider.overrideWithValue(FakeLocation()),
     ..._adminData(_figures),
-    citizenHistoryRepositoryProvider.overrideWithValue(_History()),
+    citizenHistoryRepositoryProvider.overrideWithValue(_sharedCase()),
     consultationRepositoryProvider.overrideWithValue(_Consultation()),
     reportAttemptStoreProvider.overrideWithValue(_NoReportAttempt()),
     lawyerApplicationRepositoryProvider.overrideWithValue(_Applications(null)),
@@ -278,11 +282,7 @@ final designFrames = <DesignFrame>[
   DesignFrame(
     'S10 History and Case',
     const CitizenHistoryScreen(),
-    overrides: () => [
-      citizenHistoryRepositoryProvider.overrideWithValue(_History()),
-      _phoneSharing(),
-      _notices(NoticeKind.values),
-    ],
+    overrides: _history,
   ),
   DesignFrame(
     'S11 Admin Overview',
@@ -477,32 +477,60 @@ final otherViews = <DesignFrame>[
   DesignFrame(
     'S10 lawyer who is gone',
     const CitizenHistoryScreen(),
-    overrides: () => [
-      citizenHistoryRepositoryProvider.overrideWithValue(
-        _History(ContactState.goneCanEnd),
-      ),
-    ],
+    overrides: () => _history(lawyer: ContactState.goneCanEnd),
   ),
   DesignFrame(
-    'S10 no phone number saved',
+    'S10 no phone number shared, new notices',
     const CitizenHistoryScreen(),
-    overrides: () => [
-      citizenHistoryRepositoryProvider.overrideWithValue(_History()),
-      phoneSharingRepositoryProvider.overrideWithValue(
-        FakePhoneSharing(hasPhone: false),
-      ),
-    ],
+    overrides: () => _history(
+      phone: FakePhoneSharing(hasPhone: false),
+      notices: NoticeKind.values,
+    ),
   ),
   DesignFrame(
     'S10 phone sharing not loaded',
     const CitizenHistoryScreen(),
-    overrides: () => [
-      citizenHistoryRepositoryProvider.overrideWithValue(_History()),
-      phoneSharingRepositoryProvider.overrideWithValue(
-        FakePhoneSharing()..onLoad = () async => throw StateError('offline'),
-      ),
-    ],
+    overrides: () => _history(
+      phone: FakePhoneSharing()
+        ..onLoad = () async => throw StateError('offline'),
+    ),
   ),
+  DesignFrame(
+    'S10 requests without an answer',
+    const CitizenHistoryScreen(),
+    overrides: () => _history(onlyOpen: true),
+  ),
+  _over('S16', 'change the name', [_pressIcon(Icons.edit_outlined)]),
+  _over('S16', 'delete the history', [
+    _press('Delete my history', 'میرا تاریخچہ حذف کریں'),
+  ], dialog: true),
+  for (final (who, account) in [
+    ('citizen', eligibleCitizen),
+    ('lawyer', verifiedLawyer),
+    ('administrator', administrator),
+  ])
+    DesignFrame(
+      'Settings of a $who',
+      const SettingsScreen(),
+      account: account,
+      overrides: () => [
+        citizenHistoryRepositoryProvider.overrideWithValue(_sharedCase()),
+        _notices(NoticeKind.values),
+      ],
+    ),
+  _over('S10', 'rating', [
+    _menuOf(1),
+    _press('Rate this lawyer', 'اس وکیل کو ریٹنگ دیں'),
+    _pressIcon(Icons.star_outline_rounded),
+  ], dialog: true),
+  _over('S10', 'all updates', [
+    _menuOf(0),
+    _press('All updates', 'تمام اپڈیٹس'),
+  ]),
+  _over('S10', 'share the phone number', [
+    _menuOf(1),
+    _press('Share my phone number', 'میرا فون نمبر شیئر کریں'),
+  ], dialog: true),
   _over('S04', 'stage move, not confirmed', [
     _press('Move to next stage', 'اگلے مرحلے میں'),
     _pressLast(FilledButton),
@@ -524,6 +552,7 @@ final otherViews = <DesignFrame>[
     _press('Stop sharing', 'شیئرنگ روکیں'),
   ], dialog: true),
   _over('S10', 'end request', [
+    _menuOf(1),
     _press('End request', 'درخواست ختم کریں'),
   ], dialog: true),
   DesignFrame(
@@ -794,6 +823,9 @@ _Step _tap(Finder Function() target) => (tester) async {
 /// Presses the first text that has [en] in it, or [ur] in the Urdu app.
 _Step _press(String en, [String? ur]) =>
     _tap(() => find.textContaining(RegExp(ur == null ? en : '$en|$ur')).first);
+
+/// Opens the three dots of card [index].
+_Step _menuOf(int index) => _tap(() => find.byType(HaqMenu).at(index));
 
 _Step _pressIcon(IconData icon) => _tap(() => find.byIcon(icon).last);
 
@@ -1359,52 +1391,90 @@ Override _phoneSharing() => phoneSharingRepositoryProvider.overrideWithValue(
   FakePhoneSharing(otherPhone: '+00 000 000321', canEnd: true),
 );
 
-class _History implements CitizenHistoryRepository {
-  _History([this.lawyer = ContactState.active]);
-  final ContactState lawyer;
+/// What the design shows on History: a case, the lawyer who accepted, and a
+/// saved question. With [onlyOpen] two requests that wait or were declined.
+List<Override> _history({
+  ContactState lawyer = ContactState.active,
+  FakePhoneSharing? phone,
+  bool onlyOpen = false,
+  List<NoticeKind> notices = const [],
+}) => [
+  ..._citizenProfile(),
+  _notices(notices),
+  questionRepositoryProvider.overrideWithValue(
+    FakeQuestions()
+      ..questions.add(
+        AskedQuestion(
+          id: 'q1',
+          text: 'Police took my brother without papers',
+          articles: const ['10'],
+          askedAt: _now.subtract(const Duration(days: 11)),
+          waits: onlyOpen,
+        ),
+      ),
+  ),
+  phoneSharingRepositoryProvider.overrideWithValue(
+    phone ?? FakePhoneSharing(otherPhone: '0300 0000321', canEnd: true),
+  ),
+  citizenHistoryRepositoryProvider.overrideWithValue(
+    onlyOpen ? _openRequests() : _sharedCase(lawyer),
+  ),
+];
 
-  @override
-  Future<CitizenHistory> load(String owner) async => CitizenHistory(
-    [
-      SentRequest(
-        'Police detained my brother without a warrant.',
-        'accepted',
-        id: 'r1',
-        lawyerName: _lawyerName,
-        purpose: 'legal_issue',
-        sentAt: _now.subtract(const Duration(days: 20)),
-        contact: lawyer,
-      ),
-      SentRequest(
-        'Advice about a rent deposit.',
-        'sent',
-        id: 'r2',
-        purpose: 'consultation',
-        sentAt: _now.subtract(const Duration(days: 1)),
-      ),
-    ],
-    [
-      SharedCase(
-        title: 'State vs Synthetic Khan, bail hearing',
-        court: 'District Court Peshawar',
-        stage: 'hearing',
-        progressPercent: 20,
-        lawyerName: _lawyerName,
-        hearingAt: _now.add(const Duration(days: 5)),
-        updates: [
-          CaseUpdate(
-            'Adjourned. Bring a copy of the FIR.',
-            postedAt: _now.subtract(const Duration(days: 2)),
-          ),
-        ],
-        contact: lawyer,
-      ),
-    ],
-  );
+FakeHistory _sharedCase([ContactState lawyer = ContactState.active]) =>
+    FakeHistory(
+      [
+        SentRequest(
+          'Police detained my brother without a warrant.',
+          'accepted',
+          id: 'r1',
+          lawyerId: 'l1',
+          lawyerName: _lawyerName,
+          wasAccepted: true,
+          purpose: 'legal_issue',
+          sentAt: _now.subtract(const Duration(days: 20)),
+          contact: lawyer,
+        ),
+      ],
+      [
+        SharedCase(
+          id: 'k1',
+          title: 'State vs Khan · Bail',
+          court: 'District Court',
+          stage: 'hearing',
+          progressPercent: 20,
+          lawyerName: _lawyerName,
+          hearingAt: DateTime(_now.year, _now.month, _now.day + 5, 10),
+          updates: [
+            CaseUpdate(
+              'Bail petition filed for 2:00 PM.',
+              postedAt: _now.subtract(const Duration(days: 2)),
+            ),
+          ],
+          contact: lawyer,
+        ),
+      ],
+    );
 
-  @override
-  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
+FakeHistory _openRequests() => FakeHistory([
+  SentRequest(
+    'Advice about a rent deposit.',
+    'sent',
+    id: 'r2',
+    lawyerId: 'l2',
+    lawyerName: _lawyerName,
+    purpose: 'consultation',
+    sentAt: _now.subtract(const Duration(days: 4)),
+  ),
+  SentRequest(
+    _situation,
+    'declined',
+    id: 'r3',
+    lawyerId: 'l3',
+    purpose: 'emergency',
+    sentAt: _now.subtract(const Duration(days: 9)),
+  ),
+]);
 
 const _figures = AdminOverviewCounts(
   openReports: 1,

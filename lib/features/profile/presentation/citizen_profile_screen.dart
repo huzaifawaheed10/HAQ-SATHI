@@ -7,34 +7,36 @@ import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
-import '../../../app/widgets/settings_card.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
+import '../../../app/widgets/settings_card.dart';
+import '../../../core/text/bidi_isolate.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/domain/authentication_repository.dart';
-import '../../auth/presentation/authentication_controller.dart';
 import '../../discovery/presentation/discovery_style.dart';
+import '../../notices/presentation/notices_badge.dart';
+import '../../rights/data/question_repository.dart';
+import '../../rights/presentation/question_keeper.dart';
 import '../domain/citizen_profile.dart';
-import 'citizen_history_screen.dart';
 import 'citizen_profile_controller.dart';
 
-Color _green(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFF67C49E)
-    : AppTheme.forestGreen;
-
-Color _mint(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFF1A2E25)
-    : const Color(0xFFE3EFE9);
-
+/// "My Profile" (design 16). It opens from the name on History.
 class CitizenProfileScreen extends ConsumerWidget {
   const CitizenProfileScreen({super.key, this.focusPhone = false});
 
   /// Opened to add a phone number.
   final bool focusPhone;
+
+  Future<void> _retry(WidgetRef ref, ProfileFailure reason) async {
+    if (reason == ProfileFailure.denied) {
+      await ref
+          .read(accountResolutionProvider.notifier)
+          .refreshCurrentAccount();
+    }
+    if (ref.context.mounted) ref.invalidate(citizenProfileControllerProvider);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,132 +44,123 @@ class CitizenProfileScreen extends ConsumerWidget {
     final state = ref.watch(citizenProfileControllerProvider);
     final owner = ref.watch(citizenOwnerProvider);
     return EntryPage(
-      title: text.profileTitle,
-      // Profile opens from the History tab, which the design keeps selected.
+      // What takes the place of the form is read from the top.
+      key: ValueKey(state is ProfileReady),
+      title: text.myProfile,
+      chip: HaqChip(text.citizenChoice),
+      gap: 10,
+      // It belongs to the History tab, which the design keeps selected.
       bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (state is ProfileLoading) ...[
-              const LinearProgressIndicator(),
-              const SizedBox(height: 16),
-              Text(text.profileLoading),
-            ] else if (state is ProfileUnavailable) ...[
-              if (state.detailsSaved) ...[
-                Text(text.profilePartial),
-                const SizedBox(height: 8),
-              ],
-              Text(switch (state.reason) {
-                ProfileFailure.denied => text.profileAccessFailure,
-                ProfileFailure.offline => text.authNetworkFailure,
-                ProfileFailure.unavailable => text.profileLoadFailure,
-                ProfileFailure.nameLocked => text.profileNameLocked,
-              }),
-              const SizedBox(height: 16),
-              OutlinedButton(
-                onPressed: () async {
-                  if (state.reason == ProfileFailure.denied) {
-                    await ref
-                        .read(accountResolutionProvider.notifier)
-                        .refreshCurrentAccount();
-                  }
-                  if (context.mounted) {
-                    ref.invalidate(citizenProfileControllerProvider);
-                  }
-                },
-                child: Text(text.retry),
-              ),
-            ] else if (state is ProfileReady) ...[
-              _ProfileForm(
-                key: ValueKey(owner),
-                ready: state,
-                focusPhone: focusPhone,
-              ),
-            ],
-            if (owner != null) ...[
-              const SizedBox(height: 12),
-              _Activity(owner: owner),
-            ],
-            const SizedBox(height: 12),
-            const SettingsCard(),
-            const _LawyerApplicationLink(),
-            const SizedBox(height: 12),
-            Text(
-              '${text.profileStorageNote} ${text.profileArticleCountNote}',
-              style: Theme.of(context).textTheme.bodySmall,
+        ...switch (state) {
+          ProfileLoading() => [
+            const LinearProgressIndicator(),
+            Text(text.profileLoading),
+            const _Settings(),
+          ],
+          ProfileUnavailable(:final reason, :final detailsSaved) => [
+            if (detailsSaved) Text(text.profilePartial),
+            Text(switch (reason) {
+              ProfileFailure.denied => text.profileAccessFailure,
+              ProfileFailure.offline => text.authNetworkFailure,
+              ProfileFailure.unavailable => text.profileLoadFailure,
+              ProfileFailure.nameLocked => text.profileNameLocked,
+            }),
+            OutlinedButton(
+              onPressed: () => _retry(ref, reason),
+              child: Text(text.retry),
+            ),
+            const _Settings(),
+          ],
+          ProfileReady() => [
+            _ProfileForm(
+              key: ValueKey(owner),
+              ready: state,
+              focusPhone: focusPhone,
             ),
           ],
-        ),
+        },
+        if (owner != null) _DeleteHistory(owner),
       ],
     );
   }
 }
 
-/// How many requests the person sent and how many cases are shared with
-/// them, as History lists them.
-class _Activity extends ConsumerWidget {
-  const _Activity({required this.owner});
-  final String owner;
+/// The settings of the design, and the way to the others.
+class _Settings extends ConsumerWidget {
+  const _Settings();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final urdu = Localizations.localeOf(context).languageCode == 'ur';
-    String t(String en, String ur) => urdu ? ur : en;
-    final history = ref.watch(citizenHistoryProvider(owner));
-    return LinkCard(
-      icon: Icons.history,
-      title: t('Your activity', 'آپ کی سرگرمی'),
-      subtitle: history.when(
-        skipLoadingOnRefresh: !history.hasError,
-        loading: () => t('Loading…', 'لوڈ ہو رہا ہے…'),
-        error: (_, _) => t('Could not load', 'لوڈ نہیں ہو سکا'),
-        data: (history) {
-          final requests = history.requests.length;
-          final cases = history.cases.where((item) => !item.withdrawn).length;
-          return t(
-            'Requests: $requests · Shared cases: $cases',
-            'درخواستیں: $requests · شیئر کیے گئے کیس: $cases',
-          );
-        },
+    final text = AppLocalizations.of(context);
+    final owner = ref.watch(citizenOwnerProvider);
+    final news = owner == null ? 0 : newNotices(ref, owner);
+    return SettingsCard(
+      more: HaqLinkRow(
+        label: text.settingsMore,
+        end: news == 0
+            ? null
+            : HaqChip(text.noticesNew(news), tone: HaqTone.red),
+        onTap: () => context.push(settingsPath),
       ),
-      onTap: () => context.go(citizenHistoryPath),
     );
   }
 }
 
-/// Opens the lawyer application status. Shown to a citizen with no
-/// application, or a pending or rejected one; hidden from verified and
-/// suspended lawyers and from any account that fails the citizen gate.
-class _LawyerApplicationLink extends ConsumerWidget {
-  const _LawyerApplicationLink();
+/// Deletes the questions of [owner], from the account and from the phone.
+class _DeleteHistory extends ConsumerWidget {
+  const _DeleteHistory(this.owner);
+  final String owner;
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final text = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final questions = ref.read(questionRepositoryProvider);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(text.historyDeleteTitle),
+        content: Text(text.historyDeleteWhat),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: HaqPalette.of(dialog).redInk,
+            ),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(text.historyDeleteYes),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    var deleted = true;
+    try {
+      await questions.deleteAll(owner);
+    } catch (_) {
+      deleted = false;
+    }
+    if (context.mounted) ref.invalidate(savedQuestionsProvider(owner));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(deleted ? text.historyDeleted : text.historyNotDeleted),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final resolution = ref.watch(accountResolutionProvider);
-    final auth = ref.watch(authenticationControllerProvider);
-    if (resolution is! AccountReady ||
-        citizenProfileOwner(resolution, auth) == null) {
-      return const SizedBox.shrink();
-    }
-    final urdu = Localizations.localeOf(context).languageCode == 'ur';
-    String t(String en, String ur) => urdu ? ur : en;
-    final status = switch (resolution.account.lawyerStatus) {
-      null => t('Not applied yet', 'ابھی درخواست نہیں دی'),
-      LawyerApplicationStatus.pending => t('Pending review', 'جائزہ زیر التوا'),
-      LawyerApplicationStatus.rejected => t('Rejected', 'مسترد'),
-      LawyerApplicationStatus.verified ||
-      LawyerApplicationStatus.suspended => null,
-    };
-    if (status == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: LinkCard(
-        icon: Icons.badge_outlined,
-        title: AppLocalizations.of(context).lawyerApplicationTitle,
-        subtitle: status,
-        onTap: () => context.push(lawyerApplicationStatusPath),
+    final p = HaqPalette.of(context);
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: p.redInk,
+        side: BorderSide(color: p.redLine),
       ),
+      onPressed: () => _delete(context, ref),
+      child: Text(AppLocalizations.of(context).historyDelete),
     );
   }
 }
@@ -196,6 +189,14 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     text: widget.ready.profile.emergencyPhone,
   );
 
+  /// The design shows the name and no field for it. The field comes with the
+  /// pencil, or while there is no name.
+  late bool _naming = (widget.ready.profile.displayName ?? '').isEmpty;
+  bool _nameTapped = false;
+
+  /// Save was tapped while everything was saved.
+  bool _nothingToSave = false;
+
   @override
   void dispose() {
     _name.dispose();
@@ -212,10 +213,16 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     emergencyPhone: _emergency.text,
   );
 
+  void _changed() => setState(() => _nothingToSave = false);
+
   void _submit() {
     if (!_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     final draft = _draft;
+    if (!widget.ready.canSave(draft)) {
+      setState(() => _nothingToSave = true);
+      return;
+    }
     // Keep the visible fields consistent with trimmed values sent on save.
     _name.text = draft.displayName ?? '';
     _city.text = draft.city ?? '';
@@ -235,6 +242,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     final canSave = ready.canSave(_draft);
     final retry = ready.retryDetails || ready.retryContacts;
     final message = switch (ready.save) {
+      _ when _nothingToSave => text.profileSaved,
       ProfileSave.saved when !canSave => text.profileSaved,
       ProfileSave.detailsUnconfirmed => text.profileDetailsFailure,
       ProfileSave.contactsUnconfirmed => text.profileContactsFailure,
@@ -251,69 +259,51 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         key: _form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
           children: [
-            _Identity(profile: ready.profile),
-            const SizedBox(height: 12),
-            Text(text.profileOptional, style: theme.textTheme.bodySmall),
-            _field(text.profileName, _name),
+            _Identity(
+              profile: ready.profile,
+              onRename: _naming
+                  ? null
+                  : () => setState(() => _naming = _nameTapped = true),
+            ),
+            if (_naming) _field(text.profileName, _name, focus: _nameTapped),
             _field(
               text.profilePhone,
               _phone,
               phone: true,
               focus: widget.focusPhone,
-              helper: text.profilePhoneHelper,
             ),
-            _labelled(
-              text.profileCity,
-              CityField(
+            LabeledField(
+              label: text.profileCity,
+              child: CityField(
                 controller: _city,
                 enabled: !saving,
                 maxLength: 120,
                 validator: (value) => CitizenProfile.validText(value)
                     ? null
                     : text.profileTextError,
-                onChanged: () => setState(() {}),
+                onChanged: _changed,
               ),
             ),
             _field(text.profileEmergency, _emergency, phone: true, last: true),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: _mint(context),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                text.profilePrivacy,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: _green(context),
-                  height: 1.5,
-                ),
-              ),
-            ),
-            if (message != null) ...[
-              const SizedBox(height: 12),
+            const _Settings(),
+            HaqNote(text.profileStored),
+            if (message != null)
               Semantics(
                 liveRegion: true,
                 child: Text(
                   message,
                   style: TextStyle(
-                    color: retry ? theme.colorScheme.error : _green(context),
+                    color: retry
+                        ? theme.colorScheme.error
+                        : HaqPalette.of(context).green,
                   ),
                 ),
               ),
-            ],
-            const SizedBox(height: 16),
             if (saving) const LinearProgressIndicator(),
             FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: HaqPalette.of(context).green,
-                minimumSize: const Size(0, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: canSave ? _submit : null,
+              onPressed: saving ? null : _submit,
               child: Text(
                 saving
                     ? text.profileSaving
@@ -328,33 +318,17 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     );
   }
 
-  /// A field with its label above it, which a screen reader reads with it.
-  Widget _labelled(String label, Widget field) => Padding(
-    padding: const EdgeInsets.only(top: 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ExcludeSemantics(
-          child: Text(label, style: Theme.of(context).textTheme.labelLarge),
-        ),
-        const SizedBox(height: 6),
-        Semantics(label: label, child: field),
-      ],
-    ),
-  );
-
   Widget _field(
     String label,
     TextEditingController controller, {
     bool phone = false,
     bool last = false,
     bool focus = false,
-    String? helper,
   }) {
     final text = AppLocalizations.of(context);
-    return _labelled(
-      label,
-      TextFormField(
+    return LabeledField(
+      label: label,
+      child: TextFormField(
         controller: controller,
         autofocus: focus,
         enabled: widget.ready.save != ProfileSave.saving,
@@ -364,7 +338,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
         autocorrect: false,
         enableSuggestions: false,
         enableIMEPersonalizedLearning: false,
-        onChanged: (_) => setState(() {}),
+        onChanged: (_) => _changed(),
         autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: (value) {
           if (phone) {
@@ -374,92 +348,65 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           }
           return CitizenProfile.validText(value) ? null : text.profileTextError;
         },
-        decoration: InputDecoration(
-          helperText: helper,
-          helperMaxLines: 4,
-          errorMaxLines: 8,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 14,
-          ),
-        ),
+        decoration: const InputDecoration(errorMaxLines: 8),
       ),
     );
   }
 }
 
 class _Identity extends StatelessWidget {
-  const _Identity({required this.profile});
+  const _Identity({required this.profile, required this.onRename});
   final CitizenProfile profile;
+  final VoidCallback? onRename;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final texts = Theme.of(context).textTheme;
     final text = AppLocalizations.of(context);
     final name = profile.displayName?.trim() ?? '';
-    final parts = name.split(RegExp(r'\s+'));
+    // Nastaliq letters are much taller than Latin ones: at the theme's line
+    // heights the name runs into the line under it.
+    final lineHeight = Localizations.localeOf(context).languageCode == 'ur'
+        ? AppTheme.urduLineHeight
+        : null;
     final provider = switch (profile.linkedProvider) {
       AuthenticationProvider.google => text.profileSignedInGoogle,
       AuthenticationProvider.facebook => text.profileSignedInFacebook,
       null => null,
     };
-    // Nastaliq letters are much taller than Latin ones: at the theme's line
-    // heights the name ran into the sign-in line under it. In Urdu both lines
-    // get the font's full height; English keeps the theme's heights.
-    final lineHeight = Localizations.localeOf(context).languageCode == 'ur'
-        ? AppTheme.urduLineHeight
-        : null;
     return Row(
       children: [
-        ExcludeSemantics(
-          child: Container(
-            width: 48,
-            height: 48,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppTheme.forestGreen,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: name.isEmpty
-                ? const Icon(Icons.person_outline, color: Colors.white)
-                : FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      (parts.first.characters.first +
-                              (parts.length > 1
-                                  ? parts.last.characters.first
-                                  : ''))
-                          .toUpperCase(),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-          ),
-        ),
+        HaqInitials(name),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                name.isEmpty ? text.citizenChoice : name,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  height: lineHeight,
-                ),
+                name.isEmpty ? text.citizenChoice : isolated(name),
+                style: texts.titleMedium!.copyWith(height: lineHeight),
               ),
               if (provider != null)
                 Text(
                   provider,
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: texts.bodySmall!.copyWith(
+                    color: HaqPalette.of(context).mute,
                     height: lineHeight,
                   ),
                 ),
             ],
           ),
         ),
+        if (onRename case final rename?)
+          IconButton(
+            tooltip: text.profileChangeName,
+            icon: Icon(
+              Icons.edit_outlined,
+              size: 18,
+              color: HaqPalette.of(context).mute,
+            ),
+            onPressed: rename,
+          ),
       ],
     );
   }

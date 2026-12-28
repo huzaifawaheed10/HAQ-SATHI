@@ -40,6 +40,7 @@ import '../../features/legal/presentation/terms_screen.dart';
 import 'route_access.dart';
 import 'visited_screens.dart';
 import '../../features/safety/presentation/blocked_people_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
 
 bool _restricted(AccountStatus account) =>
     !account.isActive ||
@@ -160,6 +161,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const BlockedPeopleScreen(),
       ),
       GoRoute(path: termsPath, builder: (_, _) => const TermsScreen()),
+      GoRoute(path: settingsPath, builder: (_, _) => const SettingsScreen()),
       GoRoute(
         path: citizenRightsPath,
         builder: (_, _) => const AskRightsScreen(),

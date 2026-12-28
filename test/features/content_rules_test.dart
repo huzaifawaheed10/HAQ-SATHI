@@ -74,8 +74,8 @@ void main() {
     expect(app.path, isNot(privacyPolicyPath));
   });
 
-  testWidgets('the profile links it too', (tester) async {
-    final (app, _) = await start(tester, citizenProfilePath, signedIn: true);
+  testWidgets('the settings link it too', (tester) async {
+    final (app, _) = await start(tester, settingsPath, signedIn: true);
     await find_(tester, find.text('Privacy policy'));
     await app.tapText('Privacy policy');
     expect(app.path, privacyPolicyPath);
