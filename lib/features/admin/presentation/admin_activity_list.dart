@@ -32,6 +32,8 @@ String _actionLabel(String action, bool ur) => switch (action) {
   'report_dismissed' => ur ? 'ایک رپورٹ خارج کی' : 'Dismissed a report',
   'report_resolved_action_taken' =>
     ur ? 'ایک رپورٹ پر کارروائی کی' : 'Took action on a report',
+  'citizen_suspended' => ur ? 'ایک شہری کو معطل کیا' : 'Suspended a citizen',
+  'citizen_reinstated' => ur ? 'ایک شہری کو بحال کیا' : 'Reinstated a citizen',
   _ => action.replaceAll('_', ' '),
 };
 

@@ -136,6 +136,9 @@ enum CaseSaveProblem {
   /// The server refused the case, or it was never sent. Nothing was saved.
   notSaved,
 
+  /// Refused because one of the two blocked the other. Nothing was saved.
+  blocked,
+
   /// The case was sent but no answer came back, so it may have been saved.
   unconfirmed,
 }

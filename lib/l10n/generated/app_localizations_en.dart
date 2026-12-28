@@ -674,4 +674,144 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get consentAlsoTerms =>
       'Pressing Accept and continue also accepts the terms of use below.';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get blockTitle => 'Block this person?';
+
+  @override
+  String get blockWhatItDoes =>
+      'Open requests and phone sharing with them end, and neither of you can send the other anything new. Updates already shared stay readable. They are not told. You can unblock in Settings.';
+
+  @override
+  String get blockConfirm => 'Block this person';
+
+  @override
+  String get blockDone => 'Blocked. You can unblock in Settings.';
+
+  @override
+  String get blockFailed =>
+      'Could not confirm that they are blocked. Check Blocked people in Settings and try again.';
+
+  @override
+  String get blockedPeople => 'Blocked people';
+
+  @override
+  String get blockedNobody => 'You have not blocked anyone.';
+
+  @override
+  String get blockedNoName => 'A person without a name';
+
+  @override
+  String get blockedPeopleError => 'The list could not be loaded. Try again.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get unblockFailed =>
+      'Could not confirm that they are unblocked. Check the list and try again.';
+
+  @override
+  String get reportPerson => 'Report this person';
+
+  @override
+  String get reportPersonWho =>
+      'An administrator reads the report. The other person does not see it.';
+
+  @override
+  String get reportPersonReason => 'What is wrong?';
+
+  @override
+  String get reportPersonDetails => 'Details (optional)';
+
+  @override
+  String get reportPersonNeedsReason => 'Say what is wrong.';
+
+  @override
+  String get reportPersonSend => 'Send report';
+
+  @override
+  String get reportPersonSent => 'Report sent to the administrator.';
+
+  @override
+  String get reportPersonAlready =>
+      'You already reported this person. The administrator has not decided yet.';
+
+  @override
+  String get reportPersonRefused =>
+      'The report was not accepted. Nothing was sent.';
+
+  @override
+  String get reportPersonFailed =>
+      'Could not confirm that the report was sent. Try again.';
+
+  @override
+  String get citizenReportsTitle => 'Reports about citizens';
+
+  @override
+  String get citizenReportsNone => 'No open reports about citizens.';
+
+  @override
+  String get citizenReportsError =>
+      'These reports could not be loaded. Try again.';
+
+  @override
+  String citizenReportedBy(String name) {
+    return 'Reported by $name';
+  }
+
+  @override
+  String citizenSuspendedName(String name) {
+    return 'Suspended: $name';
+  }
+
+  @override
+  String get citizenSuspend => 'Suspend account';
+
+  @override
+  String get citizenSuspendConfirm => 'Confirm suspension';
+
+  @override
+  String get citizenSuspendWhat =>
+      'The account is switched off, open requests end and phone sharing stops. The suspended person reads your reason.';
+
+  @override
+  String get citizenSuspendWarning =>
+      'Do not name the person who reported in your reason.';
+
+  @override
+  String get citizenDismiss => 'Dismiss report';
+
+  @override
+  String get citizenConfirm => 'Confirm';
+
+  @override
+  String get citizenReinstate => 'Reinstate account';
+
+  @override
+  String get citizenReinstateConfirm => 'Confirm reinstatement';
+
+  @override
+  String get citizenReason => 'Reason';
+
+  @override
+  String get citizenReasonNeeded => 'Write a reason.';
+
+  @override
+  String get citizenActionFailed =>
+      'Could not confirm that it was done. Check the list before trying again.';
+
+  @override
+  String get refusedBlocked =>
+      'This cannot be sent or shared between you and this person.';
+
+  @override
+  String get refusedTerms =>
+      'Accept the terms of use first. Sign out and in again to see them.';
+
+  @override
+  String get refusedLimit => 'You have reached the limit. Try again tomorrow.';
 }

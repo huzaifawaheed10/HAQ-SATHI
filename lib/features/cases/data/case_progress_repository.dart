@@ -75,6 +75,9 @@ final class SupabaseCaseProgressRepository implements CaseProgressRepository {
       if (!serverRefused(error)) {
         throw const CaseActionFailure(CaseActionProblem.unconfirmed);
       }
+      if (error.code == 'PT403') {
+        throw const CaseActionFailure(CaseActionProblem.blocked);
+      }
       var outdated = false;
       try {
         outdated = await isOutdated();

@@ -663,4 +663,144 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get consentAlsoTerms =>
       '”قبول کریں اور جاری رکھیں“ دبانے سے آپ نیچے دی گئی استعمال کی شرائط بھی قبول کرتے ہیں۔';
+
+  @override
+  String get block => 'بلاک کریں';
+
+  @override
+  String get blockTitle => 'اس شخص کو بلاک کریں؟';
+
+  @override
+  String get blockWhatItDoes =>
+      'ان کے ساتھ کھلی درخواستیں اور فون نمبر کی شیئرنگ ختم ہو جائے گی، اور آپ دونوں ایک دوسرے کو کچھ نیا نہیں بھیج سکیں گے۔ پہلے شیئر ہوئی اپڈیٹس پڑھی جا سکتی ہیں۔ انہیں نہیں بتایا جاتا۔ آپ ترتیبات میں اَن بلاک کر سکتے ہیں۔';
+
+  @override
+  String get blockConfirm => 'اس شخص کو بلاک کریں';
+
+  @override
+  String get blockDone =>
+      'بلاک کر دیا گیا۔ آپ ترتیبات میں اَن بلاک کر سکتے ہیں۔';
+
+  @override
+  String get blockFailed =>
+      'تصدیق نہیں ہو سکی کہ بلاک ہوا۔ ترتیبات میں بلاک کیے گئے لوگ دیکھیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get blockedPeople => 'بلاک کیے گئے لوگ';
+
+  @override
+  String get blockedNobody => 'آپ نے کسی کو بلاک نہیں کیا۔';
+
+  @override
+  String get blockedNoName => 'بغیر نام کا شخص';
+
+  @override
+  String get blockedPeopleError => 'فہرست لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get unblock => 'اَن بلاک کریں';
+
+  @override
+  String get unblockFailed =>
+      'تصدیق نہیں ہو سکی کہ اَن بلاک ہوا۔ فہرست دیکھیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get reportPerson => 'اس شخص کی رپورٹ کریں';
+
+  @override
+  String get reportPersonWho =>
+      'رپورٹ ایڈمن پڑھتا ہے۔ دوسرا شخص اسے نہیں دیکھتا۔';
+
+  @override
+  String get reportPersonReason => 'مسئلہ کیا ہے؟';
+
+  @override
+  String get reportPersonDetails => 'تفصیل (اختیاری)';
+
+  @override
+  String get reportPersonNeedsReason => 'بتائیں کہ مسئلہ کیا ہے۔';
+
+  @override
+  String get reportPersonSend => 'رپورٹ بھیجیں';
+
+  @override
+  String get reportPersonSent => 'رپورٹ ایڈمن کو بھیج دی گئی۔';
+
+  @override
+  String get reportPersonAlready =>
+      'آپ اس شخص کی رپورٹ پہلے ہی کر چکے ہیں۔ ایڈمن نے ابھی فیصلہ نہیں کیا۔';
+
+  @override
+  String get reportPersonRefused => 'رپورٹ قبول نہیں ہوئی۔ کچھ نہیں بھیجا گیا۔';
+
+  @override
+  String get reportPersonFailed =>
+      'تصدیق نہیں ہو سکی کہ رپورٹ بھیجی گئی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get citizenReportsTitle => 'شہریوں کے بارے میں رپورٹیں';
+
+  @override
+  String get citizenReportsNone => 'شہریوں کے بارے میں کوئی کھلی رپورٹ نہیں۔';
+
+  @override
+  String get citizenReportsError =>
+      'یہ رپورٹیں لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String citizenReportedBy(String name) {
+    return 'رپورٹ کرنے والے: $name';
+  }
+
+  @override
+  String citizenSuspendedName(String name) {
+    return 'معطل: $name';
+  }
+
+  @override
+  String get citizenSuspend => 'اکاؤنٹ معطل کریں';
+
+  @override
+  String get citizenSuspendConfirm => 'معطلی کی تصدیق کریں';
+
+  @override
+  String get citizenSuspendWhat =>
+      'اکاؤنٹ بند ہو جائے گا، کھلی درخواستیں ختم ہوں گی اور فون نمبر کی شیئرنگ رک جائے گی۔ معطل شخص آپ کی لکھی وجہ پڑھتا ہے۔';
+
+  @override
+  String get citizenSuspendWarning =>
+      'اپنی وجہ میں رپورٹ کرنے والے کا نام نہ لکھیں۔';
+
+  @override
+  String get citizenDismiss => 'رپورٹ خارج کریں';
+
+  @override
+  String get citizenConfirm => 'تصدیق کریں';
+
+  @override
+  String get citizenReinstate => 'اکاؤنٹ بحال کریں';
+
+  @override
+  String get citizenReinstateConfirm => 'بحالی کی تصدیق کریں';
+
+  @override
+  String get citizenReason => 'وجہ';
+
+  @override
+  String get citizenReasonNeeded => 'وجہ لکھیں۔';
+
+  @override
+  String get citizenActionFailed =>
+      'تصدیق نہیں ہو سکی کہ کام ہوا۔ دوبارہ کوشش سے پہلے فہرست دیکھیں۔';
+
+  @override
+  String get refusedBlocked =>
+      'یہ آپ کے اور اس شخص کے درمیان نہ بھیجا جا سکتا ہے نہ شیئر ہو سکتا ہے۔';
+
+  @override
+  String get refusedTerms =>
+      'پہلے استعمال کی شرائط قبول کریں۔ انہیں دیکھنے کے لیے سائن آؤٹ کر کے دوبارہ سائن ان کریں۔';
+
+  @override
+  String get refusedLimit => 'آپ حد تک پہنچ چکے ہیں۔ کل دوبارہ کوشش کریں۔';
 }

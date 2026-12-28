@@ -7,7 +7,8 @@ import '../../../core/supabase/supabase_client_provider.dart';
 
 /// The server refused the report, so nothing was sent.
 final class ReportRefused implements Exception {
-  const ReportRefused({required this.notAllowed});
+  const ReportRefused({required this.notAllowed, this.code});
+  final String? code;
 
   /// Whether this citizen may not send it at all.
   final bool notAllowed;
@@ -116,7 +117,7 @@ final class SupabaseReportRepository implements ReportRepository {
           .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
     } on PostgrestException catch (error) {
       if (!serverRefused(error)) rethrow;
-      throw ReportRefused(notAllowed: error.code == '42501');
+      throw ReportRefused(notAllowed: error.code == '42501', code: error.code);
     }
     if (client.auth.currentSession?.user.id != owner || result.length != 1) {
       throw StateError('Report outcome unconfirmed');

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../../app/release_view.dart';
 import '../../../app/router/route_access.dart';
@@ -50,6 +51,9 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
   late final AppLifecycleListener _lifecycle;
   bool _sending = false;
   bool _callFailed = false;
+
+  /// The server refused the switch because one of the two blocked the other.
+  bool _blocked = false;
 
   /// What the last tap asked for. The server's state is compared with it.
   bool? _wanted;
@@ -108,11 +112,14 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
       _sending = true;
       _wanted = share;
       _ending = false;
+      _blocked = false;
     });
     try {
       await ref
           .read(phoneSharingRepositoryProvider)
           .setSharing(widget.userId, widget.requestId, share: share);
+    } on PostgrestException catch (error) {
+      _blocked = error.code == 'PT403';
     } catch (_) {
       // Refused or not answered. The state read below settles it.
     }
@@ -281,6 +288,7 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
         ? t("Lawyer's phone number", 'وکیل کا فون نمبر')
         : t("Citizen's phone number", 'شہری کا فون نمبر');
     return [
+      if (_blocked) Text(AppLocalizations.of(context).refusedBlocked),
       Text(
         t(
           'Next step: share your number, or call.',

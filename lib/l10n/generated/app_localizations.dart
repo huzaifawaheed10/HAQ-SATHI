@@ -1246,6 +1246,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pressing Accept and continue also accepts the terms of use below.'**
   String get consentAlsoTerms;
+
+  /// No description provided for @block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block;
+
+  /// No description provided for @blockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this person?'**
+  String get blockTitle;
+
+  /// No description provided for @blockWhatItDoes.
+  ///
+  /// In en, this message translates to:
+  /// **'Open requests and phone sharing with them end, and neither of you can send the other anything new. Updates already shared stay readable. They are not told. You can unblock in Settings.'**
+  String get blockWhatItDoes;
+
+  /// No description provided for @blockConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this person'**
+  String get blockConfirm;
+
+  /// No description provided for @blockDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked. You can unblock in Settings.'**
+  String get blockDone;
+
+  /// No description provided for @blockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm that they are blocked. Check Blocked people in Settings and try again.'**
+  String get blockFailed;
+
+  /// No description provided for @blockedPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked people'**
+  String get blockedPeople;
+
+  /// No description provided for @blockedNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not blocked anyone.'**
+  String get blockedNobody;
+
+  /// No description provided for @blockedNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'A person without a name'**
+  String get blockedNoName;
+
+  /// No description provided for @blockedPeopleError.
+  ///
+  /// In en, this message translates to:
+  /// **'The list could not be loaded. Try again.'**
+  String get blockedPeopleError;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @unblockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm that they are unblocked. Check the list and try again.'**
+  String get unblockFailed;
+
+  /// No description provided for @reportPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this person'**
+  String get reportPerson;
+
+  /// No description provided for @reportPersonWho.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator reads the report. The other person does not see it.'**
+  String get reportPersonWho;
+
+  /// No description provided for @reportPersonReason.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get reportPersonReason;
+
+  /// No description provided for @reportPersonDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get reportPersonDetails;
+
+  /// No description provided for @reportPersonNeedsReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what is wrong.'**
+  String get reportPersonNeedsReason;
+
+  /// No description provided for @reportPersonSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get reportPersonSend;
+
+  /// No description provided for @reportPersonSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent to the administrator.'**
+  String get reportPersonSent;
+
+  /// No description provided for @reportPersonAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'You already reported this person. The administrator has not decided yet.'**
+  String get reportPersonAlready;
+
+  /// No description provided for @reportPersonRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The report was not accepted. Nothing was sent.'**
+  String get reportPersonRefused;
+
+  /// No description provided for @reportPersonFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm that the report was sent. Try again.'**
+  String get reportPersonFailed;
+
+  /// No description provided for @citizenReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports about citizens'**
+  String get citizenReportsTitle;
+
+  /// No description provided for @citizenReportsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No open reports about citizens.'**
+  String get citizenReportsNone;
+
+  /// No description provided for @citizenReportsError.
+  ///
+  /// In en, this message translates to:
+  /// **'These reports could not be loaded. Try again.'**
+  String get citizenReportsError;
+
+  /// No description provided for @citizenReportedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by {name}'**
+  String citizenReportedBy(String name);
+
+  /// No description provided for @citizenSuspendedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended: {name}'**
+  String citizenSuspendedName(String name);
+
+  /// No description provided for @citizenSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend account'**
+  String get citizenSuspend;
+
+  /// No description provided for @citizenSuspendConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm suspension'**
+  String get citizenSuspendConfirm;
+
+  /// No description provided for @citizenSuspendWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'The account is switched off, open requests end and phone sharing stops. The suspended person reads your reason.'**
+  String get citizenSuspendWhat;
+
+  /// No description provided for @citizenSuspendWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not name the person who reported in your reason.'**
+  String get citizenSuspendWarning;
+
+  /// No description provided for @citizenDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss report'**
+  String get citizenDismiss;
+
+  /// No description provided for @citizenConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get citizenConfirm;
+
+  /// No description provided for @citizenReinstate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reinstate account'**
+  String get citizenReinstate;
+
+  /// No description provided for @citizenReinstateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm reinstatement'**
+  String get citizenReinstateConfirm;
+
+  /// No description provided for @citizenReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get citizenReason;
+
+  /// No description provided for @citizenReasonNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason.'**
+  String get citizenReasonNeeded;
+
+  /// No description provided for @citizenActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm that it was done. Check the list before trying again.'**
+  String get citizenActionFailed;
+
+  /// No description provided for @refusedBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be sent or shared between you and this person.'**
+  String get refusedBlocked;
+
+  /// No description provided for @refusedTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the terms of use first. Sign out and in again to see them.'**
+  String get refusedTerms;
+
+  /// No description provided for @refusedLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit. Try again tomorrow.'**
+  String get refusedLimit;
 }
 
 class _AppLocalizationsDelegate

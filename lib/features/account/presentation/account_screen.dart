@@ -56,6 +56,10 @@ class AccountScreen extends ConsumerWidget {
             children: [
               Text(message, style: Theme.of(context).textTheme.titleMedium),
               if (message == text.lawyerSuspended) const SuspensionReason(),
+              if (state is AccountReady &&
+                  !state.account.isActive &&
+                  state.account.role == AccountRole.citizen)
+                const CitizenSuspensionReason(),
             ],
           ),
         ),

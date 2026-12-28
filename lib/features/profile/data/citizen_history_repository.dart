@@ -41,6 +41,7 @@ class CaseUpdate {
 /// A case a lawyer shared with the citizen.
 class SharedCase {
   const SharedCase({
+    this.id,
     required this.title,
     required this.court,
     required this.stage,
@@ -50,6 +51,7 @@ class SharedCase {
     this.updates = const [],
     this.withdrawn = false,
   });
+  final String? id;
   final String title;
   final String court;
 
@@ -139,6 +141,7 @@ class CitizenHistoryRepository {
       );
       sharedCases.add(
         SharedCase(
+          id: r['case_id'] as String,
           title: r['title'] as String,
           court: r['court'] as String,
           stage: r['stage'] as String,

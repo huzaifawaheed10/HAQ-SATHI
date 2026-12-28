@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
+
 import '../../../app/release_view.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
@@ -11,6 +13,7 @@ import '../data/report_repository.dart';
 import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 import 'lawyer_identity_card.dart';
+import '../../safety/domain/refusal_text.dart';
 
 class ReportLawyerScreen extends ConsumerWidget {
   const ReportLawyerScreen({super.key, required this.lawyerId});
@@ -50,6 +53,9 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
   bool loading = true;
   bool storageFailure = false;
   bool denied = false;
+
+  /// The server's rule behind a refusal, when it named one.
+  String? _code;
   ActionStep step = ActionStep.ready;
 
   /// How many reports about this lawyer there were before this one.
@@ -154,6 +160,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     setState(() {
       step = ActionStep.sending;
       denied = false;
+      _code = null;
     });
     var next = ActionStep.notDone;
     var arrived = false, notAllowed = false;
@@ -176,6 +183,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     } on ReportRefused catch (refusal) {
       next = ActionStep.notDone;
       notAllowed = refusal.notAllowed;
+      _code = refusal.code;
       try {
         await attempts.remove(owner, widget.lawyerId);
       } catch (_) {
@@ -206,6 +214,9 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     final message = switch (step) {
       ActionStep.ready || ActionStep.sending || ActionStep.overtaken => null,
       ActionStep.notDone when denied => null,
+      ActionStep.notDone
+          when refusalText(_code, AppLocalizations.of(context)) != null =>
+        refusalText(_code, AppLocalizations.of(context)),
       ActionStep.notDone =>
         ur
             ? 'شکایت نہیں بھیجی گئی۔ آپ کی تحریر موجود ہے۔ دوبارہ کوشش کریں۔'

@@ -207,6 +207,18 @@ void main() {
       expect(sent, hasLength(4));
     });
 
+    test('a refusal across a block says so', () async {
+      answer = (request) => reply(
+        request,
+        400,
+        jsonEncode({'code': 'PT403', 'message': 'Synthetic'}),
+      );
+      await expectLater(
+        repository.create('owner', _draft()),
+        _fails(CaseSaveProblem.blocked),
+      );
+    });
+
     test('a gateway error leaves the save unconfirmed', () async {
       answer = (request) => reply(
         request,

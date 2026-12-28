@@ -303,6 +303,14 @@ void main() {
       });
     });
 
+    test('a refusal across a block says so', () async {
+      answers[_postPath] = refusal(400, 'PT403');
+      await expectLater(
+        repository.postUpdate('owner', _update),
+        _fails(CaseActionProblem.blocked),
+      );
+    });
+
     test('a refusal while the case is open is not done', () async {
       answers[_casesPath] = stage('hearing');
       for (final (status, code) in const [

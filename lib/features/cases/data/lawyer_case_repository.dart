@@ -51,6 +51,9 @@ final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
           .setHeader('Authorization', 'Bearer ${session.accessToken}')
           .retry(enabled: false, requestTimeout: _timeout);
     } on PostgrestException catch (error) {
+      if (error.code == 'PT403') {
+        throw const CaseSaveFailure(CaseSaveProblem.blocked);
+      }
       throw CaseSaveFailure(
         serverRefused(error)
             ? CaseSaveProblem.notSaved

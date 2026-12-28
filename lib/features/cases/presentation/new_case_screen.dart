@@ -22,6 +22,7 @@ import 'case_actions.dart' show caseTypeLabel;
 import '../../lawyer_profile/data/lawyer_work_repository.dart';
 import '../../lawyer_profile/presentation/lawyer_work_screen.dart'
     show lawyerWorkProvider;
+import '../../../l10n/generated/app_localizations.dart';
 
 String _errorText(CaseFieldError error, CaseField field, bool ur) {
   return switch (error) {
@@ -314,6 +315,9 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
         _busy = false;
         if (problem == CaseSaveProblem.unconfirmed) _saveUnconfirmed = true;
         _saveMessage = switch (problem) {
+          CaseSaveProblem.blocked => AppLocalizations.of(
+            context,
+          ).refusedBlocked,
           CaseSaveProblem.notSaved =>
             ur
                 ? 'مقدمہ محفوظ نہیں ہوا۔ آپ کی معلومات اسی اسکرین پر موجود ہیں۔ دوبارہ کوشش کریں۔'

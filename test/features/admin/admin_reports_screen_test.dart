@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/admin/data/citizen_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
 import 'package:haqsathi/features/admin/domain/admin_activity.dart';
@@ -12,6 +13,18 @@ import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
 typedef _Action = (String id, ReportDecision decision, String reason);
+
+/// No reports about citizens; citizen_moderation_test.dart covers them.
+class _NoCitizens implements CitizenModerationRepository {
+  @override
+  Future<List<CitizenReport>> reports(String admin) async => const [];
+
+  @override
+  Future<List<SuspendedCitizen>> suspended(String admin) async => const [];
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
 
 class FakeModeration implements ReportModerationRepository {
   Completer<List<ModerationReport>>? hold;
@@ -114,6 +127,7 @@ void main() {
       ...signedInOverrides(auth),
       reportModerationRepositoryProvider.overrideWithValue(repo),
       adminActivityRepositoryProvider.overrideWithValue(activity),
+      citizenModerationRepositoryProvider.overrideWithValue(_NoCitizens()),
     ],
   );
 
