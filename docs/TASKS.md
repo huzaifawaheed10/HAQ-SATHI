@@ -2148,3 +2148,11 @@ For the nine grouped requirement sections in the section-by-section chart, the c
 - Sign-out keeps no page; the family SMS is in the app's language and has spaces instead of plus signs; three searches put the right article first.
 - Checked: `flutter analyze` clean; `flutter test -j 8` +1757 ~1, all passed. Debug APK from `87a23f0` at `build/logs/job9/app-87a23f0.apk`, not installed. Not checked on a phone.
 - Emulator check: the release build opens; guest screens checked. Ask Rights now shows search results and a picked article on screen (`01e8625`, +1760 ~1, all passed).
+
+## Job 11: Google Play rules and database changes (28 December 2026)
+
+- Terms of use (draft, two languages), accepted on the privacy page; blocking and unblocking; a lawyer can report a citizen; the admin dismisses, suspends and reinstates; the suspended person reads the reason.
+- Privacy policy draft, web pages and data safety notes updated; accounts are for people aged 18 or older; developer name HaqSathi.
+- Applied to the development project, each after green tests and with a before and after comparison: account deletion, `20261229150000_terms_reports_blocks.sql` (with the daily clean-up) and `20261230090000_security_hardening.sql`.
+- Paper 5 for the lawyer: `docs/review/print/5-terms-of-use`.
+- Checked: `flutter analyze` clean; `flutter test -j 8` +1780 ~1, all passed; database tests green on GitHub (533). Release test build and guest screens checked on the emulator. Debug APK `build/logs/job11/app-58647cb.apk`. Not checked on a phone.

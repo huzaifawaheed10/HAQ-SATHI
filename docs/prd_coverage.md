@@ -1,6 +1,6 @@
 # PRD coverage
 
-What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`, and updated on 28 December 2026 after jobs 10 and 9. The phone and the live server were not used for this check.
+What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`, and updated on 28 December 2026 after jobs 10, 9 and 11. The phone and the live server were not used for this check.
 
 - **Done:** built as the requirement says.
 - **Changed by the owner:** built as a later decision of the owner says. See [decisions.md](decisions.md) or PRD section 12.
@@ -17,7 +17,7 @@ Paths are under `lib/` unless they start with another folder.
 | 2 | Done | Consent with a version; a new version must be accepted again | `features/account/presentation/consent_screen.dart`, `features/account/data/supabase_consent_repository.dart` |
 | 3 | Done | Name, phone, city, emergency contact, sign-in method, and the counts of requests and shared cases | `features/profile/presentation/citizen_profile_screen.dart` |
 | 4 | Done | All the listed details; the licence number cannot be changed by the lawyer | `features/lawyer_profile/presentation/lawyer_profile_screen.dart`, `features/lawyer_profile/domain/lawyer_profile.dart` |
-| 5 | Changed by the owner | Language, light or dark, text size, privacy note, log out. "Delete my history" is gone, because no questions are saved. One Settings card for citizens, lawyers and the admin (job 10). Delete my account, on every profile; it needs migration `20261229090000`, which is not applied (job 9) | `features/profile/presentation/citizen_profile_screen.dart` |
+| 5 | Changed by the owner | Language, light or dark, text size, privacy note, log out. "Delete my history" is gone, because no questions are saved. One Settings card for citizens, lawyers and the admin (job 10). Delete my account, on every profile; migration `20261229090000` is on the development project (job 11) | `features/profile/presentation/citizen_profile_screen.dart` |
 
 ## Rights explainer
 
@@ -46,7 +46,7 @@ Paths are under `lib/` unless they start with another folder.
 | 16 | Done | Purpose, description and, if the person chooses, the articles that match the description. An article read just before is chosen already. Sending needs a name, which the lawyer sees with the city. One open request per lawyer. An emergency purpose warns that the answer can take hours and offers 15 and the guide | `features/discovery/presentation/consultation_request_screen.dart`, `features/rights/presentation/article_sheet.dart` |
 | 17 | Done | Accept or decline, status in History, a notice after a suspension. Decline asks first. A citizen can cancel a request without an answer, and after 3 days is offered another lawyer. Both sides see the next step after acceptance | `features/lawyer_profile/presentation/lawyer_work_screen.dart`, `features/notices/presentation/notices_screen.dart` |
 | 18 | Done | Each side shares its number by choice and can switch it off | `features/phone_sharing/presentation/phone_sharing_section.dart` |
-| 19 | Done | Report with a reason and optional details | `features/discovery/presentation/report_lawyer_screen.dart` |
+| 19 | Done | Report with a reason and optional details. Since job 11 a lawyer can also report a citizen, and both sides can block | `features/discovery/presentation/report_lawyer_screen.dart` |
 
 ## Lawyer case management
 
@@ -91,7 +91,7 @@ Paths are under `lib/` unless they start with another folder.
 
 ## Added for Google Play (job 9, not in the PRD)
 
-A release build with the final app ID; delete my account; the "not a government app" line with official sources; a draft privacy policy in the app and as web pages; the icon and store page; print-ready review files; unfinished items hidden in release builds.
+Terms of use accepted before use, reports about citizens with suspension and reinstatement, blocking, the age rule, daily erasing of old records and server limits (job 11; `features/safety/`, `features/admin/presentation/citizen_reports_section.dart`). A release build with the final app ID; delete my account; the "not a government app" line with official sources; a draft privacy policy in the app and as web pages; the icon and store page; print-ready review files; unfinished items hidden in release builds.
 
 ## Non-functional requirements not met
 
