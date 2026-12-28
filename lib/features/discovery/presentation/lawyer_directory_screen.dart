@@ -1,713 +1,404 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
-import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
-import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
-import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../notices/presentation/notices_button.dart';
-import '../../profile/presentation/citizen_profile_controller.dart';
-import '../../lawyer_profile/presentation/free_consultation.dart';
 import '../domain/lawyer_directory.dart';
-import 'choose_city_field.dart';
-import 'discovery_style.dart';
-import 'lawyer_directory_provider.dart';
+import '../domain/lawyer_search.dart';
+import 'lawyer_parts.dart';
+import 'lawyer_search_controller.dart';
+import 'lawyers_page.dart';
 
-class LawyerDirectoryScreen extends ConsumerWidget {
+/// S14 Find a Lawyer, the first page of the Lawyers tab.
+class LawyerDirectoryScreen extends ConsumerStatefulWidget {
   const LawyerDirectoryScreen({super.key});
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final owner = ref.watch(directoryOwnerProvider);
-    if (owner == null) return const SizedBox.shrink();
-    return _DirectoryView(key: ValueKey(owner), owner: owner);
-  }
+  ConsumerState<LawyerDirectoryScreen> createState() =>
+      _LawyerDirectoryScreenState();
 }
 
-class _DirectoryView extends ConsumerStatefulWidget {
-  const _DirectoryView({super.key, required this.owner});
-  final String owner;
-  @override
-  ConsumerState<_DirectoryView> createState() => _DirectoryViewState();
-}
+/// The areas on the tiles, by their English names, with a picture for each.
+const _tiles = [
+  ('property', Icons.home_outlined),
+  ('criminal', Icons.balance),
+  ('family', Icons.people_outline_rounded),
+  ('labour', Icons.work_outline_rounded),
+  ('constitutional and human rights', Icons.shield_outlined),
+  ('tax', Icons.receipt_long_outlined),
+];
 
-class _DirectoryViewState extends ConsumerState<_DirectoryView> {
-  final name = TextEditingController();
-  final city = TextEditingController();
-  final fee = TextEditingController();
-  DirectoryQuery query = initialDirectoryQuery;
-  Timer? _typingDelay;
+class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
+  final _name = TextEditingController();
 
   @override
   void dispose() {
-    _typingDelay?.cancel();
-    name.dispose();
-    city.dispose();
-    fee.dispose();
+    _name.dispose();
     super.dispose();
   }
 
-  void _search(
-    int? categoryId, {
-    int? experienceMask,
-    int? languageMask,
-    bool? freeOnly,
-    bool unfocus = true,
-  }) {
-    if (unfocus) FocusScope.of(context).unfocus();
-    setState(
-      () => query = (
-        name: name.text.trim(),
-        city: city.text.trim(),
-        categoryId: categoryId,
-        maximumFeePaisa: directoryFeePaisa(fee.text),
-        experienceMask: experienceMask ?? query.experienceMask,
-        languageMask: languageMask ?? query.languageMask,
-        freeOnly: freeOnly ?? query.freeOnly,
-        offset: 0,
-      ),
-    );
-    ref.invalidate(
-      lawyerDirectoryProvider((owner: widget.owner, query: query)),
-    );
+  void _openList(LawyerFilters filters) {
+    ref.read(lawyerSearchProvider.notifier).apply(filters);
+    context.push(nearbyLawyersPath);
   }
 
-  void _searchAsYouType(String _) {
-    _typingDelay?.cancel();
-    _typingDelay = Timer(const Duration(milliseconds: 400), () {
-      if (mounted) _search(query.categoryId, unfocus: false);
-    });
+  Future<void> _filter() async {
+    final applied = await context.push<bool>(lawyerFiltersPath);
+    if ((applied ?? false) && mounted) context.push(nearbyLawyersPath);
   }
 
-  Future<void> _showFilters(List<PracticeCategory> categories) async {
-    final result =
-        await showModalBottomSheet<
-          ({
-            String city,
-            String fee,
-            int? categoryId,
-            int experienceMask,
-            int languageMask,
-            bool freeOnly,
-          })
-        >(
-          context: context,
-          isScrollControlled: true,
-          showDragHandle: true,
-          builder: (_) => _DirectoryFilters(
-            initialCity: city.text,
-            initialFee: fee.text,
-            initialCategory: query.categoryId,
-            initialExperience: query.experienceMask,
-            initialLanguages: query.languageMask,
-            initialFreeOnly: query.freeOnly,
-            categories: categories,
-          ),
-        );
-    if (!mounted || result == null) return;
-    city.text = result.city;
-    fee.text = result.fee;
-    _search(
-      result.categoryId,
-      experienceMask: result.experienceMask,
-      languageMask: result.languageMask,
-      freeOnly: result.freeOnly,
-    );
-  }
-
-  void _page(int offset) => setState(
-    () => query = (
-      name: query.name,
-      city: query.city,
-      categoryId: query.categoryId,
-      maximumFeePaisa: query.maximumFeePaisa,
-      experienceMask: query.experienceMask,
-      languageMask: query.languageMask,
-      freeOnly: query.freeOnly,
-      offset: offset,
-    ),
+  @override
+  Widget build(BuildContext context) => LawyersPage(
+    title: AppLocalizations.of(context).directoryTitle,
+    builder: _content,
   );
+
+  List<Widget> _content(
+    BuildContext context,
+    LawyerDirectory directory,
+    String city,
+  ) {
+    final text = AppLocalizations.of(context);
+    final p = HaqPalette.of(context);
+    final place = ref.watch(lawyerSearchProvider).place;
+    final name = _name.text.trim();
+    final nearby = searchLawyers(
+      directory.lawyers,
+      const LawyerFilters(),
+      from: place,
+      city: city,
+    );
+    return [
+      Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _name,
+              maxLength: 120,
+              textInputAction: TextInputAction.search,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: text.directorySearch,
+                counterText: '',
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: _filter,
+            tooltip: text.directoryFilterTitle,
+            style: IconButton.styleFrom(
+              backgroundColor: p.mint,
+              foregroundColor: p.green,
+              minimumSize: const Size(48, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            icon: const Icon(Icons.tune_rounded, size: 20),
+          ),
+        ],
+      ),
+      HaqNote(text.directoryIntro),
+      if (name.isNotEmpty)
+        ..._found(context, directory, city, name)
+      else ...[
+        if (directory.categories.isNotEmpty) ...[
+          _Heading(text.discoverCategories),
+          _Tiles(
+            directory.categories,
+            onChosen: (area) => _openList(LawyerFilters(categoryId: area.id)),
+          ),
+        ],
+        _Heading(
+          text.discoverNearby,
+          onTap: () => _openList(const LawyerFilters()),
+        ),
+        if (nearby.isEmpty)
+          EntryCard(
+            child: Text(
+              directory.lawyers.isEmpty
+                  ? text.directoryNobody
+                  : text.directoryEmpty,
+            ),
+          )
+        else ...[
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _NearbyCard(nearby.first)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: nearby.length > 1
+                      ? _NearbyCard(nearby[1])
+                      : const SizedBox(),
+                ),
+              ],
+            ),
+          ),
+          _Heading(text.discoverTop),
+          for (final lawyer in topLawyers(directory.lawyers))
+            _LawyerRow(lawyer),
+        ],
+      ],
+    ];
+  }
+
+  /// What the name in the field finds, also a lawyer who is busy.
+  List<Widget> _found(
+    BuildContext context,
+    LawyerDirectory directory,
+    String city,
+    String name,
+  ) {
+    final found = searchLawyers(
+      directory.lawyers,
+      const LawyerFilters(availableOnly: false),
+      name: name,
+      city: city,
+    );
+    if (found.isEmpty) {
+      return [
+        EntryCard(child: Text(AppLocalizations.of(context).discoverNoName)),
+      ];
+    }
+    return [for (final one in found.take(20)) _LawyerRow(one.lawyer)];
+  }
+}
+
+/// The title of a part of the page. With [onTap] it leads to all of it.
+class _Heading extends StatelessWidget {
+  const _Heading(this.label, {this.onTap});
+  final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final title = Text(label, style: Theme.of(context).textTheme.titleMedium);
+    if (onTap == null) {
+      return Padding(padding: const EdgeInsets.only(top: 4), child: title);
+    }
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                Flexible(child: title),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: HaqPalette.of(context).mute,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The areas with a picture, all of them in one row.
+class _Tiles extends StatelessWidget {
+  const _Tiles(this.areas, {required this.onChosen});
+  final List<PracticeCategory> areas;
+  final ValueChanged<PracticeCategory> onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = HaqPalette.of(context);
     final text = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    final provider = lawyerDirectoryProvider((
-      owner: widget.owner,
-      query: query,
-    ));
-    final state = ref.watch(provider);
-    final page = state.isLoading || state.hasError ? null : state.value;
-    final profileState = ref.watch(citizenProfileControllerProvider);
-    final homeCity = switch (profileState) {
-      ProfileReady(:final profile) => profile.city?.trim() ?? '',
-      _ => '',
-    };
-    final hasHomeCity = homeCity.isNotEmpty;
-    final ur = isUrduContext(context);
-    return EntryPage(
-      title: text.directoryTitle,
-      chip: switch (profileState) {
-        ProfileReady() => HaqChip(
-          hasHomeCity
-              ? cityLabel(homeCity, urdu: ur)
-              : (ur ? 'شہر منتخب نہیں' : 'No city set'),
-        ),
-        _ => null,
-      },
-      action: NoticesButton(owner: widget.owner),
-      bottomNavigationBar: const CitizenDiscoveryNavigation(),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: name,
-                maxLength: 120,
-                textInputAction: TextInputAction.search,
-                onChanged: _searchAsYouType,
-                onFieldSubmitted: (_) {
-                  _typingDelay?.cancel();
-                  _search(query.categoryId);
-                },
-                decoration: InputDecoration(
-                  // Not in the design, and it pushed the filter button down.
-                  counterText: '',
-                  label: FieldLabel(text.directorySearch),
-                  prefixIcon: const Icon(Icons.search),
+        for (final (name, icon) in _tiles)
+          for (final area in areas)
+            if (area.nameEn.toLowerCase() == name)
+              Expanded(
+                child: MergeSemantics(
+                  child: Semantics(
+                    button: true,
+                    child: InkWell(
+                      onTap: () => onChosen(area),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Column(
+                        children: [
+                          AspectRatio(
+                            aspectRatio: 1,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: p.mint,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Icon(icon, color: p.green),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          // A long name or large text gets smaller, so that
+                          // it stays under its picture.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              name.startsWith('constitutional')
+                                  ? text.discoverRights
+                                  : area.label(language),
+                              style: Theme.of(context).textTheme.labelSmall!
+                                  .copyWith(color: p.ink),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            IconButton(
-              onPressed: () => _showFilters(page?.categories ?? const []),
-              tooltip: text.directoryFilterTitle,
-              icon: const Icon(Icons.tune),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        EntryCard(child: Text(text.directoryIntro)),
-        const SizedBox(height: 12),
-        const ChooseCityField(),
-        if (state.isLoading) ...[
-          // Design frame S23: placeholder lawyer cards and a note while the
-          // directory loads.
-          Text(
-            text.directoryLoading,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: HaqPalette.of(context).mute,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _Pulse(
-            child: Column(
-              children: [
-                for (var i = 0; i < 5; i++)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 10),
-                    child: _LawyerCardPlaceholder(),
-                  ),
-              ],
-            ),
-          ),
-          const _LoadingNote(),
-        ] else if (state.hasError) ...[
-          EntryCard(child: Text(text.directoryError)),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => ref.invalidate(provider),
-            child: Text(text.retry),
-          ),
-        ] else if (page != null) ...[
-          if (page.categories.isNotEmpty) ...[
-            Text(
-              text.directoryCategories,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                ChoiceChip(
-                  label: Text(text.directoryAll),
-                  selected: query.categoryId == null,
-                  onSelected: (_) => _search(null),
-                ),
-                for (final category in page.categories)
-                  ChoiceChip(
-                    label: Text(category.label(language)),
-                    selected: query.categoryId == category.id,
-                    onSelected: (_) => _search(category.id),
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 12),
-          Text(
-            text.directoryAvailable,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          if (hasHomeCity &&
-              query.city.isEmpty &&
-              page.lawyers.any((lawyer) => sameCity(lawyer.city, homeCity)))
-            Text(
-              ur
-                  ? '${isolated(cityLabel(homeCity, urdu: true))} کے وکلا پہلے دکھائے جاتے ہیں۔'
-                  : 'Lawyers in ${isolated(cityLabel(homeCity, urdu: false))} appear first.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          if (page.lawyers.isEmpty) ...[
-            const SizedBox(height: 8),
-            EntryCard(child: Text(text.directoryEmpty)),
-          ],
-          for (final lawyer in page.lawyers) ...[
-            const SizedBox(height: 8),
-            _LawyerCard(lawyer: lawyer),
-          ],
-          if (query.offset > 0 || page.hasMore) const SizedBox(height: 8),
-          if (query.offset > 0)
-            OutlinedButton(
-              onPressed: () => _page(query.offset - directoryPageSize),
-              child: Text(text.directoryPrevious),
-            ),
-          if (page.hasMore)
-            OutlinedButton(
-              onPressed: () => _page(query.offset + directoryPageSize),
-              child: Text(text.directoryNext),
-            ),
-        ],
       ],
     );
   }
 }
 
-/// A lawyer card's shape with no content (design frame S23).
-class _LawyerCardPlaceholder extends StatelessWidget {
-  const _LawyerCardPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final line = HaqPalette.of(context).line;
-    Widget bar(double widthFactor, double height) => FractionallySizedBox(
-      widthFactor: widthFactor,
-      alignment: AlignmentDirectional.centerStart,
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: line,
-          borderRadius: BorderRadius.circular(4),
-        ),
-      ),
-    );
-    return ExcludeSemantics(
-      child: EntryCard(
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: line,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  bar(0.75, 10),
-                  const SizedBox(height: 8),
-                  bar(0.5, 8),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Fades [child] in and out, or holds it still when the system asks for
-/// reduced motion.
-class _Pulse extends StatefulWidget {
-  const _Pulse({required this.child});
+/// A card that opens the page of a lawyer.
+class _OpensLawyer extends StatelessWidget {
+  const _OpensLawyer(this.lawyer, {required this.child});
+  final DirectoryLawyer lawyer;
   final Widget child;
 
   @override
-  State<_Pulse> createState() => _PulseState();
-}
-
-class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  late final controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-    lowerBound: 0.5,
-    value: 1,
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: Material(
+        color: HaqPalette.of(context).card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: HaqPalette.of(context).line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(lawyerPath(lawyer.id)),
+          child: Padding(padding: const EdgeInsets.all(10), child: child),
+        ),
+      ),
+    ),
   );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      controller
-        ..stop()
-        ..value = 1;
-    } else if (!controller.isAnimating) {
-      controller.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      FadeTransition(opacity: controller, child: widget.child);
 }
 
-/// The frame's mint note under the placeholders.
-class _LoadingNote extends StatelessWidget {
-  const _LoadingNote();
-
-  @override
-  Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    final ur = Localizations.localeOf(context).languageCode == 'ur';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: p.mint,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        ur
-            ? 'عموماً چند سیکنڈ لگتے ہیں۔ انتظار کے دوران آپ اپنے حقوق پڑھ سکتے ہیں۔'
-            : 'This usually takes a few seconds. You can still read your rights while you wait.',
-        style: TextStyle(color: p.green, fontWeight: FontWeight.w500),
-      ),
-    );
-  }
-}
-
-class _DirectoryFilters extends StatefulWidget {
-  const _DirectoryFilters({
-    required this.initialCity,
-    required this.initialFee,
-    required this.initialCategory,
-    required this.initialExperience,
-    required this.initialLanguages,
-    required this.initialFreeOnly,
-    required this.categories,
-  });
-  final String initialCity;
-  final String initialFee;
-  final int? initialCategory;
-  final int initialExperience;
-  final int initialLanguages;
-  final bool initialFreeOnly;
-  final List<PracticeCategory> categories;
-  @override
-  State<_DirectoryFilters> createState() => _DirectoryFiltersState();
-}
-
-class _DirectoryFiltersState extends State<_DirectoryFilters> {
-  final form = GlobalKey<FormState>();
-  late final city = TextEditingController(text: widget.initialCity);
-
-  /// A new field after a reset, so that an open "Other city" closes too.
-  int resets = 0;
-  late final fee = TextEditingController(text: widget.initialFee);
-  late int? categoryId = widget.initialCategory;
-  late int experienceMask = widget.initialExperience;
-  late int languageMask = widget.initialLanguages;
-  late bool freeOnly = widget.initialFreeOnly;
-  @override
-  void dispose() {
-    city.dispose();
-    fee.dispose();
-    super.dispose();
-  }
+class _NearbyCard extends StatelessWidget {
+  const _NearbyCard(this.found);
+  final FoundLawyer found;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          0,
-          20,
-          20 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: SingleChildScrollView(
-          child: Form(
-            key: form,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        text.directoryFilterTitle,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      tooltip: MaterialLocalizations.of(context)
-                          .closeButtonTooltip,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-                Text(
-                  text.directoryExperienceFilter,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                for (final range in ExperienceRange.values)
-                  CheckboxListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    title: Text(switch (range) {
-                      ExperienceRange.underOne =>
-                        text.directoryExperienceUnderOne,
-                      ExperienceRange.oneToFour =>
-                        text.directoryExperienceOneToFour,
-                      ExperienceRange.fiveToNine =>
-                        text.directoryExperienceFiveToNine,
-                      ExperienceRange.tenToFourteen =>
-                        text.directoryExperienceTenToFourteen,
-                      ExperienceRange.fifteenToNineteen =>
-                        text.directoryExperienceFifteenToNineteen,
-                      ExperienceRange.twentyPlus =>
-                        text.directoryExperienceTwentyPlus,
-                    }),
-                    value: experienceMask & range.bit != 0,
-                    onChanged: (checked) => setState(() {
-                      if (checked == true) {
-                        experienceMask |= range.bit;
-                      } else {
-                        experienceMask &= ~range.bit;
-                      }
-                    }),
-                  ),
-                CityField(
-                  key: ValueKey(resets),
-                  controller: city,
-                  label: text.directoryCity,
-                  maxLength: 120,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: fee,
-                  maxLength: 9,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    label: FieldLabel(text.directoryMaximumFee),
-                    errorMaxLines: 3,
-                  ),
-                  validator: (value) =>
-                      value == null ||
-                          value.trim().isEmpty ||
-                          directoryFeePaisa(value) != null
-                      ? null
-                      : text.directoryInvalidFee,
-                ),
-                if (widget.categories.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(text.directoryCategories),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ChoiceChip(
-                        label: Text(text.directoryAll),
-                        selected: categoryId == null,
-                        onSelected: (_) => setState(() => categoryId = null),
-                      ),
-                      for (final category in widget.categories)
-                        ChoiceChip(
-                          label: Text(
-                            category.label(
-                              Localizations.localeOf(context).languageCode,
-                            ),
-                          ),
-                          selected: categoryId == category.id,
-                          onSelected: (_) =>
-                              setState(() => categoryId = category.id),
-                        ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 8),
-                Text(
-                  text.directoryLanguages,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final language in DirectoryLanguage.values)
-                      FilterChip(
-                        label: Text(switch (language) {
-                          DirectoryLanguage.english => text.directoryEnglish,
-                          DirectoryLanguage.urdu => text.directoryUrdu,
-                          DirectoryLanguage.pashto => text.directoryPashto,
-                        }),
-                        selected: languageMask & language.bit != 0,
-                        onSelected: (selected) => setState(() {
-                          if (selected) {
-                            languageMask |= language.bit;
-                          } else {
-                            languageMask &= ~language.bit;
-                          }
-                        }),
-                      ),
-                  ],
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(text.directoryFreeOnly),
-                  value: freeOnly,
-                  onChanged: (value) => setState(() => freeOnly = value),
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () {
-                          form.currentState?.reset();
-                          city.clear();
-                          fee.clear();
-                          setState(() {
-                            resets++;
-                            categoryId = null;
-                            experienceMask = 0;
-                            languageMask = 0;
-                            freeOnly = false;
-                          });
-                        },
-                        child: Text(text.directoryReset),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () {
-                          if (form.currentState?.validate() != true) return;
-                          Navigator.pop(context, (
-                            city: city.text,
-                            fee: fee.text,
-                            categoryId: categoryId,
-                            experienceMask: experienceMask,
-                            languageMask: languageMask,
-                            freeOnly: freeOnly,
-                          ));
-                        },
-                        child: Text(text.directoryFilterApply),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LawyerCard extends StatelessWidget {
-  const _LawyerCard({required this.lawyer});
-  final DirectoryLawyer lawyer;
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
-    final name = lawyer.name?.trim();
-    final categories = lawyer.categories
-        .map((item) => item.label(Localizations.localeOf(context).languageCode))
-        .join(' · ');
-    final money = NumberFormat.decimalPattern(locale)
-        .format(lawyer.feePaisa / 100);
-    return EntryCard(
+    final texts = Theme.of(context).textTheme;
+    final lawyer = found.lawyer;
+    final city = lawyer.city?.trim() ?? '';
+    return _OpensLawyer(
+      lawyer,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DiscoveryStyle.initials(context, name),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name == null || name.isEmpty
-                          ? text.directoryUnnamed
-                          : name,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    if (categories.isNotEmpty) Text(categories),
-                    if (lawyer.city?.trim().isNotEmpty == true)
-                      Text(
-                        cityLabel(lawyer.city!, urdu: isUrduContext(context)),
-                      ),
-                  ],
+          ExcludeSemantics(
+            child: Container(
+              width: double.infinity,
+              height: 80,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: HaqPalette.accent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                HaqInitials.of(lawyer.name),
+                textScaler: TextScaler.noScaling,
+                style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontFamilyFallback: ['NotoNastaliqUrdu'],
+                  fontSize: 22,
+                  height: 1.2,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
                 ),
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 10),
-          Text(text.directoryExperience(lawyer.experienceYears)),
+          const SizedBox(height: 6),
+          RatingLine(lawyer),
+          Text(lawyerName(context, lawyer), style: texts.titleSmall),
           Text(
-            lawyer.feePaisa == 0
-                ? freeConsultationLabel(isUrduContext(context))
-                : text.directoryFee(money),
+            [
+              areasLabel(context, lawyer, most: 1),
+              distanceLabel(text, found) ??
+                  (city.isEmpty
+                      ? ''
+                      : cityLabel(city, urdu: isUrduContext(context))),
+            ].where((part) => part.isNotEmpty).join(' · '),
+            style: texts.bodySmall!.copyWith(
+              color: HaqPalette.of(context).mute,
+            ),
           ),
-          if (lawyer.proBono)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: DiscoveryStyle.badge(context, text.directoryProBono),
+        ],
+      ),
+    );
+  }
+}
+
+class _LawyerRow extends StatelessWidget {
+  const _LawyerRow(this.lawyer);
+  final DirectoryLawyer lawyer;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    return _OpensLawyer(
+      lawyer,
+      child: Row(
+        children: [
+          HaqInitials(lawyer.name),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(lawyerName(context, lawyer), style: texts.titleSmall),
+                Text(
+                  [
+                    areasLabel(context, lawyer, most: 1),
+                    text.yearsShort(lawyer.experienceYears),
+                  ].where((part) => part.isNotEmpty).join(' · '),
+                  style: texts.bodySmall!.copyWith(color: p.mute),
+                ),
+                RatingLine(lawyer),
+              ],
             ),
-          if (lawyer.languages.isNotEmpty)
-            Text(
-              '${text.directoryLanguages}: ${lawyer.languages.map((code) => switch (code) {
-                'en' => text.directoryEnglish,
-                'ur' => text.directoryUrdu,
-                'ps' => text.directoryPashto,
-                _ => code,
-              }).join(', ')}',
+          ),
+          const SizedBox(width: 8),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * .3,
             ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => context.push(
-              '$lawyerDirectoryPath/${Uri.encodeComponent(lawyer.id)}',
+            child: Text(
+              feeLabel(context, lawyer),
+              textAlign: TextAlign.end,
+              style: texts.labelLarge!.copyWith(
+                color: p.green,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            child: Text(text.portfolioOpen),
           ),
         ],
       ),

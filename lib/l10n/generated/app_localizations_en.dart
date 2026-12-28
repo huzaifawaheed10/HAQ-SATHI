@@ -34,19 +34,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get directoryExperienceUnderOne => 'Under 1 year';
 
   @override
-  String get directoryExperienceOneToFour => '1–4 years';
+  String get directoryExperienceOneToFour => '1 to 5 years';
 
   @override
-  String get directoryExperienceFiveToNine => '5–9 years';
+  String get directoryExperienceFiveToNine => '5 to 10 years';
 
   @override
-  String get directoryExperienceTenToFourteen => '10–14 years';
+  String get directoryExperienceTenToFourteen => '10 to 15 years';
 
   @override
-  String get directoryExperienceFifteenToNineteen => '15–19 years';
+  String get directoryExperienceFifteenToNineteen => '15 to 20 years';
 
   @override
-  String get directoryExperienceTwentyPlus => '20+ years';
+  String get directoryExperienceTwentyPlus => '20 years or more';
 
   @override
   String get directoryPashto => 'Pashto';
@@ -77,10 +77,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get directoryFilterTitle => 'Filter by';
+  String get directoryFilterTitle => 'Filter By';
 
   @override
-  String get directoryFilterApply => 'Apply filters';
+  String get directoryFilterApply => 'Apply Filters';
 
   @override
   String get citizenNavRights => 'Rights';
@@ -124,19 +124,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioAbout => 'About';
 
   @override
-  String get portfolioCourtsLanguages => 'Courts and languages';
+  String get portfolioCourtsLanguages => 'Courts & languages';
 
   @override
   String get portfolioEducation => 'Education';
 
   @override
-  String get portfolioHighlights => 'Case highlights provided by the lawyer';
+  String get portfolioHighlights => 'Case highlights';
 
   @override
   String get portfolioOffice => 'Office';
 
   @override
-  String get portfolioDirections => 'Get directions';
+  String get portfolioDirections => 'Get Directions';
 
   @override
   String get portfolioDirectionsError =>
@@ -147,13 +147,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get portfolioPhonePrivacy =>
-      'A phone number is available only after acceptance and the number owner\'s explicit sharing permission.';
+      'The phone number appears after the lawyer accepts your request and shares it.';
 
   @override
-  String get directoryTitle => 'Find a lawyer';
+  String get directoryTitle => 'Find a Lawyer';
 
   @override
-  String get directorySearch => 'Search by lawyer name';
+  String get directorySearch => 'Search for a lawyer';
 
   @override
   String get directoryCity => 'City (optional)';
@@ -168,14 +168,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get directoryApply => 'Search';
 
   @override
-  String get directoryReset => 'Reset filters';
+  String get directoryReset => 'Reset';
 
   @override
   String get directoryIntro =>
-      'No emergency? You can still talk to a lawyer about any legal question.';
+      'No emergency? You can still talk to a lawyer about any legal question, and ask before a problem grows.';
 
   @override
-  String get directoryLoading => 'Looking for lawyers…';
+  String get directoryLoading => 'Finding verified lawyers near you…';
 
   @override
   String get directoryError =>
@@ -192,7 +192,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get directoryEmpty =>
-      'No available lawyers match your search. Try another city or clear the filters.';
+      'No lawyers match. Change the filters or the city.';
 
   @override
   String get directoryPrevious => 'Previous page';
@@ -220,7 +220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get directoryProBono => 'Accepts free cases';
+  String get directoryProBono => 'Takes free cases';
 
   @override
   String get directoryLanguages => 'Languages';
@@ -1064,4 +1064,348 @@ class AppLocalizationsEn extends AppLocalizations {
   String emergencyFamilyPlace(String link) {
     return 'I am here: $link';
   }
+
+  @override
+  String get directoryLoadingNote =>
+      'This usually takes a few seconds. You can still read your rights while you wait.';
+
+  @override
+  String get directoryNobody => 'No lawyers have joined yet.';
+
+  @override
+  String get discoverCategories => 'Top categories';
+
+  @override
+  String get discoverNearby => 'Nearby lawyers';
+
+  @override
+  String get discoverTop => 'Top lawyers';
+
+  @override
+  String get discoverRights => 'Rights';
+
+  @override
+  String get nearbyTitle => 'Nearby Lawyers';
+
+  @override
+  String get nearbyMe => 'Near Me (GPS)';
+
+  @override
+  String get nearbyLocating => 'Finding you…';
+
+  @override
+  String nearbyCity(String city) {
+    return 'City: $city';
+  }
+
+  @override
+  String get nearbyAllCities => 'All cities';
+
+  @override
+  String get nearbyChooseCity => 'Choose a city';
+
+  @override
+  String get nearbyOtherCities => 'Lawyers in other cities';
+
+  @override
+  String get nearbyNote =>
+      'Not sure which lawyer you need? Browse by category or [filter by fee, language and distance].';
+
+  @override
+  String get nearbyBrowse => 'Browse categories';
+
+  @override
+  String get nearbyPopular => 'Popular categories';
+
+  @override
+  String get nearbyMore => 'Show more';
+
+  @override
+  String get nearbyNoPlace =>
+      'The phone did not find its location. Try again, or choose a city.';
+
+  @override
+  String distanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String distanceAbout(String km) {
+    return 'about $km km';
+  }
+
+  @override
+  String distanceAway(String distance) {
+    return '$distance away';
+  }
+
+  @override
+  String yearsExperience(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years yrs exp',
+      one: '1 yr exp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearsShort(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years yrs',
+      one: '1 yr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get freeCases => 'Free cases';
+
+  @override
+  String get ratingNone => 'No ratings yet';
+
+  @override
+  String ratingSpoken(String average, int count) {
+    return '$average of 5 stars, $count ratings';
+  }
+
+  @override
+  String get lawyerSendRequest => 'Send Request';
+
+  @override
+  String get lawyerReport => 'Report';
+
+  @override
+  String get filterDistance => 'Distance';
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String get filterFee => 'Consultation fee';
+
+  @override
+  String filterFeeUpTo(String amount) {
+    return 'Up to Rs. $amount';
+  }
+
+  @override
+  String get filterFeeAny => 'Any fee';
+
+  @override
+  String get filterRating => 'Minimum rating';
+
+  @override
+  String filterRatingFrom(String rating) {
+    return '$rating+ stars';
+  }
+
+  @override
+  String get filterCategory => 'Category';
+
+  @override
+  String get filterLanguage => 'Language';
+
+  @override
+  String get filterAvailable => 'Available now';
+
+  @override
+  String filterMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lawyers match these filters.',
+      one: '1 lawyer matches these filters.',
+      zero: 'No lawyers match these filters.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterSaved => 'Saved filters';
+
+  @override
+  String get filterSavedNone =>
+      'The last filters you apply are kept here, on this phone.';
+
+  @override
+  String get placeOffChip => 'No GPS';
+
+  @override
+  String get placeOffTitle => 'Location is off';
+
+  @override
+  String get placeOffText =>
+      'Choose a city to see lawyers, or turn on location to sort by distance. Your location is never saved.';
+
+  @override
+  String get placeOffTurnOn => 'Turn on location';
+
+  @override
+  String get placeOffContinue => 'Continue with city';
+
+  @override
+  String get placeOffNote =>
+      'Your exact location is used only to sort lawyers by distance. It is never saved.';
+
+  @override
+  String get placeOffHow => 'How distance sorting works';
+
+  @override
+  String get placeOffNearest => 'Nearest lawyers appear first';
+
+  @override
+  String get placeOffChange => 'You can change the city any time';
+
+  @override
+  String get placeOffRights =>
+      'Turning location off never blocks you from reading your rights';
+
+  @override
+  String get filterAlsoBusy => 'Also unavailable';
+
+  @override
+  String get discoverNoName => 'No lawyer has this name.';
+
+  @override
+  String get portfolioAreas => 'Practice areas';
+
+  @override
+  String get portfolioCases => 'Cases handled';
+
+  @override
+  String get feeFree => 'Free';
+
+  @override
+  String get requestStep => 'Step 1 of 1';
+
+  @override
+  String get requestPurpose => 'Purpose';
+
+  @override
+  String get requestConsultation => 'Just a consultation';
+
+  @override
+  String get requestDescribe => 'Describe your question';
+
+  @override
+  String get requestRights => 'Matched rights (optional)';
+
+  @override
+  String get requestSharePhone => 'Share my phone number if the lawyer accepts';
+
+  @override
+  String get requestPhone => 'Your phone number';
+
+  @override
+  String get requestPhoneSaved => 'It is saved in My Profile.';
+
+  @override
+  String get requestPhoneWrong => 'Enter a phone number with digits only.';
+
+  @override
+  String get requestSeesShared =>
+      'The lawyer sees your name, city, description and the matched articles. Your number stays hidden until they accept.';
+
+  @override
+  String get requestSeesHidden =>
+      'The lawyer sees your name, city, description and the matched articles. Your number stays hidden unless you share it later.';
+
+  @override
+  String get requestNotAdvice => 'Information, not legal advice.';
+
+  @override
+  String get nextSteps => 'What happens next';
+
+  @override
+  String get stepReceives => 'The lawyer receives your request.';
+
+  @override
+  String get stepAccepts =>
+      'If they accept and share their number, you can call them and share documents.';
+
+  @override
+  String get stepDetails => 'Then you can send more details any time.';
+
+  @override
+  String get stepReviews => 'The lawyer reviews your request.';
+
+  @override
+  String get stepCalls =>
+      'If they accept and share their number, you can call them.';
+
+  @override
+  String get stepDocuments =>
+      'You can share documents through WhatsApp or email.';
+
+  @override
+  String get sentTitle => 'Request Sent';
+
+  @override
+  String get sentHeading => 'Request sent';
+
+  @override
+  String get sentChip => 'Sent';
+
+  @override
+  String sentText(String name) {
+    return '$name will review it. You will see the status in History.';
+  }
+
+  @override
+  String get sentSomebody => 'The lawyer';
+
+  @override
+  String get sentStatus => 'Status';
+
+  @override
+  String get sentPhoneAccepted => 'Hidden until accepted';
+
+  @override
+  String get sentPhoneLater => 'Hidden until you share it';
+
+  @override
+  String get sentHistory => 'View in History';
+
+  @override
+  String get sentBack => 'Back to lawyers';
+
+  @override
+  String get reportTitle => 'Report Lawyer';
+
+  @override
+  String get reportToAdmin => 'To Admin';
+
+  @override
+  String get reportWhat => 'What happened?';
+
+  @override
+  String get reportNote =>
+      'Your report goes to the admin for review. Reports are handled in the Reports tab of the admin console.';
+
+  @override
+  String get reportSend => 'Send to Admin';
+
+  @override
+  String get reportStepReviews => 'The admin reviews your report.';
+
+  @override
+  String get reportStepDecides =>
+      'The admin can dismiss it or suspend the lawyer.';
+
+  @override
+  String get reportStepFlags => 'Repeated reports about a lawyer are flagged.';
+
+  @override
+  String get requestView => 'View your request';
+
+  @override
+  String get requestOpen => 'You already have an open request to this lawyer.';
+
+  @override
+  String get requestPhoneNotSaved =>
+      'Your phone number could not be saved, so nothing was sent. Please try again.';
 }

@@ -2,10 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'discovery_style.dart';
-import 'lawyer_identity_card.dart' show StepNumber;
+import 'lawyer_identity_card.dart' show NextStepsCard;
 
 /// Values match the backend enum consultation_purpose. Unknown values fall back to a plain consultation.
 String _purposeLabel(String? purpose, bool ur) => switch (purpose) {
@@ -14,144 +17,87 @@ String _purposeLabel(String? purpose, bool ur) => switch (purpose) {
   _ => ur ? 'مشاورت' : 'Consultation',
 };
 
-/// S25 Request Sent. Shown after a request is accepted by the server.
-/// The citizen's phone number stays hidden until they share it themselves,
-/// which they can do in History once the lawyer accepts.
+/// S25 Request Sent. Shown after the server has the request.
 class RequestSentScreen extends StatelessWidget {
-  const RequestSentScreen({super.key, this.lawyerName, this.purpose});
+  const RequestSentScreen({
+    super.key,
+    this.lawyerName,
+    this.purpose,
+    this.sharesPhone = false,
+  });
 
   final String? lawyerName;
   final String? purpose;
 
+  /// The citizen chose to share the number once the lawyer accepts. Without
+  /// that it stays hidden until they share it in History.
+  final bool sharesPhone;
+
   @override
   Widget build(BuildContext context) {
-    final ur = isUrduContext(context);
-    final theme = Theme.of(context);
-    final name = (lawyerName?.trim().isNotEmpty == true)
-        ? lawyerName!.trim()
-        : (ur ? 'وکیل' : 'The lawyer');
-
-    final title = ur ? 'درخواست بھیج دی گئی' : 'Request Sent';
+    final text = AppLocalizations.of(context);
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    final name = lawyerName?.trim() ?? '';
     return EntryPage(
-      title: title,
+      title: text.sentTitle,
+      chip: HaqChip(text.sentChip),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
+      gap: 12,
       children: [
-        EntryCard(
-          child: Column(
-            children: [
-              Icon(
-                Icons.check_circle_outline,
-                size: 56,
-                color: DiscoveryStyle.green(context),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                ur ? 'درخواست بھیج دی گئی' : 'Request sent',
-                style: theme.textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                ur
-                    ? '$name اسے دیکھیں گے۔ آپ ہسٹری میں اس کی حیثیت دیکھ سکیں گے۔'
-                    : '$name will review it. You will see the status in History.',
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        EntryCard(
-          child: Column(
-            children: [
-              _SummaryRow(
-                label: ur ? 'حیثیت' : 'Status',
-                value: ur ? 'بھیجی گئی' : 'Sent',
-              ),
-              _SummaryRow(
-                label: ur ? 'مقصد' : 'Purpose',
-                value: _purposeLabel(purpose, ur),
-              ),
-              _SummaryRow(
-                label: ur ? 'آپ کا فون نمبر' : 'Your phone number',
-                value: ur
-                    ? 'آپ کے شیئر کرنے تک پوشیدہ'
-                    : 'Hidden until you share it',
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          ur ? 'آگے کیا ہوگا' : 'What happens next',
-          style: theme.textTheme.titleMedium,
-        ),
         const SizedBox(height: 8),
-        _Step(
-          number: 1,
-          text: ur
-              ? 'وکیل درخواست کا جائزہ لیں گے۔'
-              : 'The lawyer reviews your request.',
+        Center(
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(color: p.mint, shape: BoxShape.circle),
+            child: Icon(Icons.check_rounded, size: 32, color: p.green),
+          ),
         ),
-        _Step(
-          number: 2,
-          text: ur
-              ? 'اگر وہ قبول کریں تو آپ دونوں اپنا اپنا فون نمبر شیئر کر سکتے ہیں۔'
-              : 'If they accept, each of you can choose to share a phone number.',
+        Column(
+          children: [
+            Text(
+              text.sentHeading,
+              textAlign: TextAlign.center,
+              style: texts.titleMedium!.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              text.sentText(name.isEmpty ? text.sentSomebody : name),
+              textAlign: TextAlign.center,
+              style: texts.bodySmall!.copyWith(color: p.mute),
+            ),
+          ],
         ),
-        _Step(
-          number: 3,
-          text: ur
-              ? 'دستاویزات ایپ سے باہر براہِ راست اپنے وکیل کو دیں۔'
-              : 'Share documents directly with your lawyer, outside the app.',
+        EntryCard(
+          child: Column(
+            spacing: 6,
+            children: [
+              for (final (label, value) in [
+                (text.sentStatus, text.sentChip),
+                (
+                  text.requestPurpose,
+                  _purposeLabel(purpose, isUrduContext(context)),
+                ),
+                (
+                  text.requestPhone,
+                  sharesPhone ? text.sentPhoneAccepted : text.sentPhoneLater,
+                ),
+              ])
+                HaqFact(label, value),
+            ],
+          ),
         ),
-        const SizedBox(height: 16),
         FilledButton(
           onPressed: () => context.go(citizenHistoryPath),
-          child: Text(ur ? 'ہسٹری میں دیکھیں' : 'View in History'),
+          child: Text(text.sentHistory),
         ),
-        const SizedBox(height: 8),
         OutlinedButton(
           onPressed: () => context.go(lawyerDirectoryPath),
-          child: Text(ur ? 'وکلا پر واپس جائیں' : 'Back to lawyers'),
+          child: Text(text.sentBack),
         ),
+        NextStepsCard([text.stepReviews, text.stepCalls, text.stepDocuments]),
       ],
     );
   }
-}
-
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(
-      children: [
-        Expanded(child: Text(label)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
-      ],
-    ),
-  );
-}
-
-class _Step extends StatelessWidget {
-  const _Step({required this.number, required this.text});
-  final int number;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        StepNumber(number),
-        const SizedBox(width: 10),
-        Expanded(child: Text(text)),
-      ],
-    ),
-  );
 }

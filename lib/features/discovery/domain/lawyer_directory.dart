@@ -1,6 +1,5 @@
 import '../../../core/places/cities.dart';
-
-const directoryPageSize = 20;
+import '../../../core/places/distance.dart';
 
 /// Inclusive integer-year bounds. A null maximum means no upper limit.
 enum ExperienceRange {
@@ -40,28 +39,6 @@ int? directoryFeePaisa(String input) {
   return int.parse(normalized) * 100;
 }
 
-typedef DirectoryQuery = ({
-  String name,
-  String city,
-  int? categoryId,
-  int? maximumFeePaisa,
-  int experienceMask,
-  int languageMask,
-  bool freeOnly,
-  int offset,
-});
-
-const DirectoryQuery initialDirectoryQuery = (
-  name: '',
-  city: '',
-  categoryId: null,
-  maximumFeePaisa: null,
-  experienceMask: 0,
-  languageMask: 0,
-  freeOnly: false,
-  offset: 0,
-);
-
 final class PracticeCategory {
   const PracticeCategory({
     required this.id,
@@ -85,7 +62,12 @@ final class DirectoryLawyer {
     required this.proBono,
     required this.categories,
     required this.languages,
+    this.courts = const [],
     this.available = true,
+    this.ratingCount = 0,
+    this.ratingAverage,
+    this.casesHandled = 0,
+    this.officePin,
   });
   final String id;
   final String? name;
@@ -95,39 +77,41 @@ final class DirectoryLawyer {
   final bool proBono;
   final List<PracticeCategory> categories;
   final List<String> languages;
+  final List<String> courts;
   final bool available;
+
+  /// How many citizens rated the lawyer, and their average from 1 to 5. Null
+  /// while there is none.
+  final int ratingCount;
+  final double? ratingAverage;
+
+  /// All cases that the lawyer keeps in HaqSathi.
+  final int casesHandled;
+
+  /// The office on the map, only while the lawyer shares it.
+  final MapPoint? officePin;
 }
 
 final class LawyerPortfolio {
   const LawyerPortfolio({
     required this.summary,
-    required this.courts,
     this.bio,
     this.education,
     this.caseHighlights,
     this.officeAddress,
     this.officeHours,
-    this.officePin,
   });
   final DirectoryLawyer summary;
-  final List<String> courts;
   final String? bio;
   final String? education;
   final String? caseHighlights;
   final String? officeAddress;
   final String? officeHours;
-  final ({double latitude, double longitude})? officePin;
 
-  /// Only an explicitly shared, validated office pin is eligible for directions.
+  /// Only a shared office is eligible for directions.
   Uri? get directionsUri {
-    final pin = officePin;
-    if (pin == null ||
-        !pin.latitude.isFinite ||
-        !pin.longitude.isFinite ||
-        pin.latitude.abs() > 90 ||
-        pin.longitude.abs() > 180) {
-      return null;
-    }
+    final pin = summary.officePin;
+    if (pin == null) return null;
     return Uri.parse(
       'geo:${pin.latitude},${pin.longitude}?q=${pin.latitude},${pin.longitude}',
     );
@@ -138,15 +122,11 @@ abstract interface class LawyerPortfolioRepository {
   Future<LawyerPortfolio?> loadPortfolio(String userId, String lawyerId);
 }
 
-final class DirectoryPage {
-  const DirectoryPage({
-    required this.lawyers,
-    required this.categories,
-    required this.hasMore,
-  });
+/// Every lawyer that citizens can find, and the areas they work in.
+final class LawyerDirectory {
+  const LawyerDirectory({required this.lawyers, required this.categories});
   final List<DirectoryLawyer> lawyers;
   final List<PracticeCategory> categories;
-  final bool hasMore;
 }
 
 String _cityKey(String? city) =>
@@ -157,31 +137,8 @@ String _cityKey(String? city) =>
 bool sameCity(String? one, String? other) =>
     _cityKey(one).isNotEmpty && _cityKey(one) == _cityKey(other);
 
-/// The ids of [lawyers] with those in [homeCity] first and those without a
-/// city last. Within each group they keep their order. No distance is used.
-List<String> homeCityFirst(
-  Iterable<({String id, String? city})> lawyers,
-  String homeCity,
-) {
-  final near = <String>[], elsewhere = <String>[], unknown = <String>[];
-  for (final (:id, :city) in lawyers) {
-    final group = _cityKey(city).isEmpty
-        ? unknown
-        : sameCity(city, homeCity)
-        ? near
-        : elsewhere;
-    group.add(id);
-  }
-  return [...near, ...elsewhere, ...unknown];
-}
-
 abstract interface class LawyerDirectoryRepository {
-  /// With a [homeCity], its lawyers come first, then those of other cities,
-  /// then those without a city. The order within each group, and the whole
-  /// order without a [homeCity], is by name.
-  Future<DirectoryPage> search(
-    String userId,
-    DirectoryQuery query, {
-    String? homeCity,
-  });
+  /// The whole list. The phone searches it, because only the phone knows where
+  /// the citizen is.
+  Future<LawyerDirectory> load(String userId);
 }

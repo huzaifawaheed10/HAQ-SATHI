@@ -177,17 +177,32 @@ class FieldLabel extends StatelessWidget {
 }
 
 class EntryCard extends StatelessWidget {
-  const EntryCard({super.key, this.title, this.end, required this.child});
+  const EntryCard({
+    super.key,
+    this.title,
+    this.end,
+    this.chips = false,
+    required this.child,
+  });
   final String? title;
 
   /// At the end of the row of the [title].
   final Widget? end;
+
+  /// The [child] is a row of chips. Each has room to tap above and below it,
+  /// which takes the place of the space in the card.
+  final bool chips;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.all(14),
+    padding: EdgeInsets.fromLTRB(
+      14,
+      chips && title == null ? 4 : 14,
+      14,
+      chips ? 4 : 14,
+    ),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(16),
@@ -216,7 +231,7 @@ class EntryCard extends StatelessWidget {
                   ?end,
                 ],
               ),
-              const SizedBox(height: 8),
+              if (!chips) const SizedBox(height: 8),
               child,
             ],
           ),

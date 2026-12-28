@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The last answer of the server to a question that is the same for everybody,
-/// kept on the phone for the time without internet.
+/// A short list that is kept on the phone, such as the last answer of the
+/// server for the time without internet.
 final class PhoneCopy {
   const PhoneCopy(this.key, [this._preferences]);
   final String key;
@@ -33,4 +33,6 @@ final class PhoneCopy {
       // the app.
     }
   }
+
+  Future<void> clear() async => _phone.remove(key);
 }

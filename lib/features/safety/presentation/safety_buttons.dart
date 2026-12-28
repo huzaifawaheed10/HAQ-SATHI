@@ -7,6 +7,48 @@ import '../data/safety_repository.dart';
 import '../domain/safety.dart';
 
 /// Blocks the person behind [target], after saying what that does.
+Future<void> blockPerson(
+  BuildContext context,
+  WidgetRef ref,
+  SafetyTarget target, {
+  VoidCallback? onStart,
+  VoidCallback? onDone,
+}) async {
+  final text = AppLocalizations.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(text.blockTitle),
+      content: Text(text.blockWhatItDoes),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialog, true),
+          child: Text(text.blockConfirm),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  final owner = ref.read(signedInUserProvider);
+  if (owner == null) return;
+  final messenger = ScaffoldMessenger.of(context);
+  onStart?.call();
+  var message = text.blockDone;
+  try {
+    await ref.read(safetyRepositoryProvider).block(owner, target);
+  } on SafetyFailure catch (failure) {
+    message = failure.problem == SafetyProblem.nobodyThere
+        ? text.blockNobody
+        : text.blockFailed;
+  }
+  messenger.showSnackBar(SnackBar(content: Text(message)));
+  if (context.mounted) onDone?.call();
+}
+
 class BlockButton extends ConsumerStatefulWidget {
   const BlockButton({super.key, required this.target, this.onBlocked});
   final SafetyTarget target;
@@ -21,42 +63,16 @@ class BlockButton extends ConsumerStatefulWidget {
 class _BlockButtonState extends ConsumerState<BlockButton> {
   bool _busy = false;
 
-  Future<void> _block() async {
-    final text = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(text.blockTitle),
-        content: Text(text.blockWhatItDoes),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(text.blockConfirm),
-          ),
-        ],
-      ),
-    );
-    final owner = ref.read(signedInUserProvider);
-    if (confirmed != true || owner == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _busy = true);
-    var message = text.blockDone;
-    try {
-      await ref.read(safetyRepositoryProvider).block(owner, widget.target);
-    } on SafetyFailure catch (failure) {
-      message = failure.problem == SafetyProblem.nobodyThere
-          ? text.blockNobody
-          : text.blockFailed;
-    }
-    messenger.showSnackBar(SnackBar(content: Text(message)));
-    if (!mounted) return;
-    setState(() => _busy = false);
-    widget.onBlocked?.call();
-  }
+  Future<void> _block() => blockPerson(
+    context,
+    ref,
+    widget.target,
+    onStart: () => setState(() => _busy = true),
+    onDone: () {
+      setState(() => _busy = false);
+      widget.onBlocked?.call();
+    },
+  );
 
   @override
   Widget build(BuildContext context) => TextButton.icon(

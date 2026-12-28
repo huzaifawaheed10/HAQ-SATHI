@@ -12,6 +12,7 @@ import '../features/cases/presentation/reminder_row.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'locale/app_locale_controller.dart';
 import 'router/app_router.dart';
+import '../features/discovery/data/saved_filters.dart';
 import '../features/emergency/data/emergency_contact_store.dart';
 import '../features/rights/data/question_repository.dart';
 import '../features/rights/presentation/question_keeper.dart';
@@ -26,14 +27,15 @@ class HaqSathiApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // The next person on this phone must not get the reminders of this one.
     ref.listen(authenticationControllerProvider, (_, auth) {
-      // Nor their emergency contact and their questions. Only signing out
-      // removes them: a start without a session or without internet must keep
-      // them.
+      // Nor their emergency contact, their questions and their filters. Only
+      // signing out removes them: a start without a session or without
+      // internet must keep them.
       if (auth is AuthenticationInProgress &&
           auth.operation == AuthenticationOperation.signOut) {
         for (final forget in [
           ref.read(emergencyContactStoreProvider).clear,
           ref.read(questionRepositoryProvider).forgetOnPhone,
+          ref.read(savedFiltersStoreProvider).clear,
         ]) {
           unawaited(forget().catchError((Object _) {}));
         }

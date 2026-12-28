@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'preference_store.dart';
@@ -13,11 +11,18 @@ final useLocationProvider = NotifierProvider<UseLocationController, bool>(
 final class UseLocationController extends Notifier<bool> {
   static const _key = 'ui.use_location';
   bool _changed = false;
+  late Future<void> _restored;
 
   @override
   bool build() {
-    unawaited(_restore(ref));
+    _restored = _restore(ref);
     return true;
+  }
+
+  /// The choice, also right after the start while it is still being read.
+  Future<bool> allowed() async {
+    await _restored;
+    return ref.mounted && state;
   }
 
   Future<void> _restore(Ref scope) async {

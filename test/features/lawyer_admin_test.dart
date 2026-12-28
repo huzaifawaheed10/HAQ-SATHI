@@ -239,7 +239,7 @@ void main() {
     });
   });
 
-  testWidgets('a fee of 0 reads "Free consultation"', (tester) async {
+  testWidgets('a fee of 0 reads "Free"', (tester) async {
     auth.status = eligibleCitizen;
     await pumpFeature(
       tester,
@@ -249,7 +249,7 @@ void main() {
         lawyerPortfolioRepositoryProvider.overrideWithValue(FakePortfolio()),
       ],
     );
-    expect(find.text('Free consultation'), findsOneWidget);
+    expect(find.text('Free'), findsOneWidget);
     expect(find.text('Rs. 0'), findsNothing);
   });
 

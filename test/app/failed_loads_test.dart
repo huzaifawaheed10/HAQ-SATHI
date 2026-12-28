@@ -51,6 +51,16 @@ final _screens = <_Screen>[
     ),
   ),
   (
+    'Nearby lawyers',
+    eligibleCitizen,
+    nearbyLawyersPath,
+    'Lawyers could not be loaded. Check your connection and try again.',
+    () => _with(
+      SilentDirectory(),
+      lawyerDirectoryRepositoryProvider.overrideWithValue,
+    ),
+  ),
+  (
     "a lawyer's page",
     eligibleCitizen,
     '$lawyerDirectoryPath/l1',
@@ -228,9 +238,9 @@ void main() {
         await app.go(path);
 
         expect(app.path, path);
-        // Find a lawyer shows empty cards in place of an indicator.
-        final waiting = path == lawyerDirectoryPath
-            ? find.text('Looking for lawyers…')
+        // The lists of lawyers show empty cards in place of an indicator.
+        final waiting = path == lawyerDirectoryPath || path == nearbyLawyersPath
+            ? find.text('Finding verified lawyers near you…')
             : find.byWidgetPredicate((widget) => widget is ProgressIndicator);
         expect(waiting, findsWidgets);
         expect(find.text('Try again'), findsNothing);

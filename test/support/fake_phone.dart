@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:haqsathi/core/places/distance.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/core/platform/speech_input.dart';
 
@@ -39,4 +40,11 @@ final class FakeLocation implements PhoneLocation {
 
   @override
   Future<void> cancel() async => cancels++;
+
+  /// The settings of the phone that were opened.
+  final settings = <LocationProblem>[];
+
+  @override
+  Future<void> openSettings(LocationProblem problem) async =>
+      settings.add(problem);
 }

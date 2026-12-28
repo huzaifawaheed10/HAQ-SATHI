@@ -1,31 +1,31 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show Bidi, NumberFormat;
+import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart' show isUrduContext;
+import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/platform/external_app.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../lawyer_profile/presentation/free_consultation.dart';
-import '../domain/lawyer_directory.dart';
-import 'discovery_style.dart';
-import 'lawyer_directory_provider.dart';
-import 'open_request.dart';
 import '../../safety/domain/safety.dart';
 import '../../safety/presentation/safety_buttons.dart';
+import '../domain/lawyer_directory.dart';
+import '../domain/lawyer_search.dart';
+import 'discovery_style.dart';
+import 'lawyer_directory_provider.dart';
+import 'lawyer_parts.dart';
+import 'lawyer_search_controller.dart';
+import 'open_request.dart';
 
-/// Passes the lawyer's public display name to the request screen as plain text.
-String _lawyerQuery(String? name) {
-  final value = name?.trim() ?? '';
-  return value.isEmpty ? '' : '?lawyer=${Uri.encodeQueryComponent(value)}';
-}
-
+/// S17 Advocate Profile.
 class LawyerPortfolioScreen extends ConsumerWidget {
   const LawyerPortfolioScreen({super.key, required this.lawyerId});
   final String lawyerId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owner = ref.watch(directoryOwnerProvider);
@@ -39,294 +39,275 @@ class LawyerPortfolioScreen extends ConsumerWidget {
     final portfolio = state.isLoading || state.hasError ? null : state.value;
     return EntryPage(
       title: text.portfolioTitle,
+      // Only lawyers whose licence an administrator approved can be found.
+      chip: portfolio == null ? null : HaqChip(text.portfolioVerified),
+      action: portfolio == null
+          ? null
+          : HaqMenu([
+              HaqMenuItem(
+                Icons.block,
+                text.block,
+                () => blockPerson(
+                  context,
+                  ref,
+                  LawyerTarget(lawyerId),
+                  onDone: () => context.go(lawyerDirectoryPath),
+                ),
+                danger: true,
+              ),
+            ]),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
-      children: [
-        if (state.isLoading) ...[
-          const LinearProgressIndicator(),
-          Text(text.portfolioLoading),
-        ] else if (state.hasError) ...[
-          EntryCard(child: Text(text.portfolioError)),
-          OutlinedButton(
-            onPressed: () => ref.invalidate(provider),
-            child: Text(text.retry),
-          ),
-        ] else if (portfolio == null)
-          EntryCard(child: Text(text.portfolioUnavailable))
-        else
-          _PortfolioDetails(
-            key: ValueKey((owner, lawyerId)),
-            portfolio: portfolio,
-          ),
-        TextButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(lawyerDirectoryPath);
-            }
-          },
-          child: Text(MaterialLocalizations.of(context).backButtonTooltip),
-        ),
-      ],
+      gap: 10,
+      children: state.isLoading
+          ? [const LinearProgressIndicator(), Text(text.portfolioLoading)]
+          : state.hasError
+          ? [
+              EntryCard(child: Text(text.portfolioError)),
+              OutlinedButton(
+                onPressed: () => ref.invalidate(provider),
+                child: Text(text.retry),
+              ),
+            ]
+          : portfolio == null
+          ? [EntryCard(child: Text(text.portfolioUnavailable))]
+          : _details(context, ref, owner, portfolio),
     );
   }
-}
 
-FutureProvider<bool> _openFor(WidgetRef ref, String lawyerId) =>
-    openRequestProvider((
-      owner: ref.watch(directoryOwnerProvider)!,
-      lawyerId: lawyerId,
-    ));
-
-class _PortfolioDetails extends ConsumerWidget {
-  const _PortfolioDetails({super.key, required this.portfolio});
-  final LawyerPortfolio portfolio;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  List<Widget> _details(
+    BuildContext context,
+    WidgetRef ref,
+    String owner,
+    LawyerPortfolio portfolio,
+  ) {
     final text = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    final ur = isUrduContext(context);
     final lawyer = portfolio.summary;
-    final name = lawyer.name?.trim();
-    final displayName = name == null || name.isEmpty
-        ? text.directoryUnnamed
-        : name;
-    final categories = lawyer.categories
-        .map(
-          (category) =>
-              category.label(Localizations.localeOf(context).languageCode),
-        )
-        .toList();
+    final city = lawyer.city?.trim() ?? '';
+    final found = searchLawyers(
+      [lawyer],
+      const LawyerFilters(availableOnly: false),
+      from: ref.watch(lawyerSearchProvider).place,
+    ).single;
+    final areas = [
+      for (final area in lawyer.categories) area.label(ur ? 'ur' : 'en'),
+    ];
+    final courtsAndLanguages = [
+      ...lawyer.courts,
+      for (final code in lawyer.languages) languageLabel(text, code),
+    ];
+    final highlights = [
+      for (final line in (portfolio.caseHighlights ?? '').split('\n'))
+        if (line.trim().isNotEmpty) line.trim(),
+    ];
+    String written(String? value) => value?.trim() ?? '';
+    final education = written(portfolio.education);
+    final address = written(portfolio.officeAddress);
+    final hours = written(portfolio.officeHours);
     final directions = portfolio.directionsUri;
+    final hasRequest =
+        ref
+            .watch(openRequestProvider((owner: owner, lawyerId: lawyer.id)))
+            .value ??
+        false;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        EntryCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DiscoveryStyle.initials(context, name),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
-                      children: [
-                        Text(displayName, style: theme.textTheme.titleLarge),
-                        DiscoveryStyle.badge(context, text.portfolioVerified),
-                        if (lawyer.city?.trim().isNotEmpty == true)
-                          Text(
-                            cityLabel(
-                              lawyer.city!,
-                              urdu: isUrduContext(context),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  DiscoveryStyle.badge(
-                    context,
-                    lawyer.available
-                        ? text.portfolioAvailable
-                        : text.portfolioNotAvailable,
-                  ),
-                  if (lawyer.proBono)
-                    DiscoveryStyle.badge(context, text.directoryProBono),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _metric(
-                  context,
-                  text.portfolioYearsValue(lawyer.experienceYears),
-                  text.portfolioExperienceLabel,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _metric(
-                  context,
-                  lawyer.feePaisa == 0
-                      ? freeConsultationLabel(isUrduContext(context))
-                      : text.portfolioFeeValue(
-                          NumberFormat.decimalPattern(
-                            Localizations.localeOf(context).toString(),
-                          ).format((lawyer.feePaisa / 100).round()),
-                        ),
-                  text.portfolioConsultationLabel,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (portfolio.bio?.trim().isNotEmpty == true)
-          _section(context, text.portfolioAbout, [
-            _profileText(portfolio.bio!),
-          ]),
-        if (categories.isNotEmpty)
-          _section(context, text.directoryCategories, [
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
+    Widget chips(List<String> labels) => Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [for (final label in labels) HaqChip(label)],
+    );
+    Widget heading(String label) => Text(label, style: texts.titleSmall);
+
+    return [
+      Row(
+        children: [
+          HaqInitials(lawyer.name),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final category in categories) Chip(label: Text(category)),
+                Text(
+                  lawyerName(context, lawyer),
+                  style: texts.titleSmall!.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  [
+                    areasLabel(context, lawyer, most: 1),
+                    if (city.isNotEmpty) cityLabel(city, urdu: ur),
+                    ?distanceLabel(text, found),
+                  ].where((part) => part.isNotEmpty).join(' · '),
+                  style: texts.bodySmall!.copyWith(color: p.mute),
+                ),
               ],
             ),
-          ]),
-        if (portfolio.courts.isNotEmpty || lawyer.languages.isNotEmpty)
-          _section(context, text.portfolioCourtsLanguages, [
-            for (final court in portfolio.courts) Text(court),
-            if (lawyer.languages.isNotEmpty)
-              Text(
-                lawyer.languages
-                    .map(
-                      (code) => switch (code) {
-                        'en' => text.directoryEnglish,
-                        'ur' => text.directoryUrdu,
-                        'ps' => text.directoryPashto,
-                        _ => code,
-                      },
-                    )
-                    .join(' · '),
-              ),
-          ]),
-        if (portfolio.education?.trim().isNotEmpty == true)
-          _section(context, text.portfolioEducation, [
-            _profileText(portfolio.education!),
-          ]),
-        if (portfolio.caseHighlights?.trim().isNotEmpty == true)
-          _section(context, text.portfolioHighlights, [
-            _profileText(portfolio.caseHighlights!),
-          ]),
-        if (portfolio.officeAddress?.trim().isNotEmpty == true ||
-            portfolio.officeHours?.trim().isNotEmpty == true ||
-            directions != null)
-          _section(context, text.portfolioOffice, [
-            if (portfolio.officeAddress?.trim().isNotEmpty == true)
-              SelectableText(
-                portfolio.officeAddress!,
-                textDirection: _directionOf(portfolio.officeAddress!),
-              ),
-            if (portfolio.officeHours?.trim().isNotEmpty == true)
-              _profileText(portfolio.officeHours!),
-            if (directions != null)
-              OutlinedButton(
-                onPressed: () async {
-                  bool opened = false;
-                  try {
-                    opened = await ref.read(externalAppProvider)(directions);
-                  } catch (_) {
-                    /* External handler unavailable. */
-                  }
-                  if (!opened && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(text.portfolioDirectionsError)),
-                    );
-                  }
-                },
-                child: Text(text.portfolioDirections),
-              ),
-            if (directions == null) Text(text.portfolioNoPin),
-          ]),
-        const SizedBox(height: 12),
-        EntryCard(child: Text(text.portfolioPhonePrivacy)),
-        const SizedBox(height: 12),
-        if (ref.watch(_openFor(ref, lawyer.id)).value ?? false)
-          FilledButton(
-            onPressed: () => context.go(citizenHistoryPath),
-            child: Text(
-              isUrduContext(context)
-                  ? 'اپنی درخواست دیکھیں'
-                  : 'View your request',
-            ),
-          )
-        else if (lawyer.available)
-          FilledButton(
-            onPressed: () => context.push(
-              '$lawyerDirectoryPath/${Uri.encodeComponent(lawyer.id)}/request${_lawyerQuery(lawyer.name)}',
-            ),
-            child: Text(
-              Localizations.localeOf(context).languageCode == 'ur'
-                  ? 'درخواست بھیجیں'
-                  : 'Send Request',
-            ),
           ),
-        OutlinedButton(
-          onPressed: () => context.push(
-            '$lawyerDirectoryPath/${Uri.encodeComponent(lawyer.id)}/report',
+        ],
+      ),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          HaqChip(
+            lawyer.available
+                ? text.portfolioAvailable
+                : text.portfolioNotAvailable,
+            tone: lawyer.available ? HaqTone.mint : HaqTone.plain,
           ),
-          child: Text(
-            Localizations.localeOf(context).languageCode == 'ur'
-                ? 'وکیل کی شکایت'
-                : 'Report Lawyer',
-          ),
+          if (lawyer.proBono) HaqChip(text.directoryProBono),
+        ],
+      ),
+      HaqRow([
+        HaqMetric(
+          value: text.yearsShort(lawyer.experienceYears),
+          label: text.portfolioExperienceLabel,
         ),
-        BlockButton(
-          target: LawyerTarget(lawyer.id),
-          onBlocked: () => context.go(lawyerDirectoryPath),
+        HaqMetric(value: '${lawyer.casesHandled}', label: text.portfolioCases),
+        HaqMetric(
+          value: lawyer.feePaisa == 0
+              ? text.feeFree
+              : rupees(context, lawyer.feePaisa),
+          label: text.portfolioConsultationLabel,
         ),
-      ],
-    );
-  }
-
-  Widget _section(BuildContext context, String title, List<Widget> children) =>
-      Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: EntryCard(
+      ]),
+      if (written(portfolio.bio) case final bio when bio.isNotEmpty)
+        EntryCard(title: text.portfolioAbout, child: _Written(bio)),
+      if (areas.isNotEmpty ||
+          courtsAndLanguages.isNotEmpty ||
+          education.isNotEmpty)
+        EntryCard(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              ...children,
+              if (areas.isNotEmpty) ...[
+                heading(text.portfolioAreas),
+                chips(areas),
+              ],
+              if (courtsAndLanguages.isNotEmpty) ...[
+                heading(text.portfolioCourtsLanguages),
+                chips(courtsAndLanguages),
+              ],
+              if (education.isNotEmpty) ...[
+                heading(text.portfolioEducation),
+                _Written(education),
+              ],
             ],
           ),
         ),
-      );
-
-  Widget _metric(BuildContext context, String value, String label) => EntryCard(
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          value,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontFamily: 'PlusJakartaSans',
-            fontFamilyFallback: const ['NotoNastaliqUrdu'],
-            fontWeight: FontWeight.w800,
+      if (highlights.isNotEmpty)
+        EntryCard(
+          title: text.portfolioHighlights,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final line in highlights)
+                _Written(line, point: highlights.length > 1),
+            ],
           ),
         ),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
+      if (address.isNotEmpty || hours.isNotEmpty || directions != null)
+        EntryCard(
+          title: text.portfolioOffice,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (address.isNotEmpty) _Written(address, selectable: true),
+              if (hours.isNotEmpty) _Written(hours),
+              if (directions != null) ...[
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => _open(context, ref, directions),
+                  child: Text(text.portfolioDirections),
+                ),
+              ],
+            ],
+          ),
         ),
-      ],
-    ),
-  );
+      HaqNote(text.portfolioPhonePrivacy),
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: hasRequest
+                ? FilledButton(
+                    onPressed: () => context.go(citizenHistoryPath),
+                    child: Text(text.requestView, textAlign: TextAlign.center),
+                  )
+                : FilledButton(
+                    onPressed: lawyer.available
+                        ? () => context.push(lawyerRequestPath(lawyer))
+                        : null,
+                    child: Text(
+                      text.lawyerSendRequest,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+          ),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => context.push('${lawyerPath(lawyer.id)}/report'),
+              child: Text(text.lawyerReport),
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  Future<void> _open(
+    BuildContext context,
+    WidgetRef ref,
+    Uri directions,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final problem = AppLocalizations.of(context).portfolioDirectionsError;
+    var opened = false;
+    try {
+      opened = await ref.read(externalAppProvider)(directions);
+    } catch (_) {
+      // No map app; said below.
+    }
+    if (!opened) messenger.showSnackBar(SnackBar(content: Text(problem)));
+  }
 }
 
-Widget _profileText(String value) =>
-    Text(value, textDirection: _directionOf(value), textAlign: TextAlign.start);
+/// What a lawyer wrote, in English or in Urdu whatever the app language is.
+class _Written extends StatelessWidget {
+  const _Written(this.value, {this.point = false, this.selectable = false});
+  final String value;
 
-/// A lawyer writes in English or in Urdu, whatever the app language is.
-TextDirection _directionOf(String value) =>
-    Bidi.detectRtlDirectionality(value) ? TextDirection.rtl : TextDirection.ltr;
+  /// One of several lines.
+  final bool point;
+  final bool selectable;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall!
+        .copyWith(color: HaqPalette.of(context).mute);
+    final direction = Bidi.detectRtlDirectionality(value)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
+    if (selectable) {
+      return SelectableText(value, style: style, textDirection: direction);
+    }
+    final text = Text(
+      value,
+      style: style,
+      textDirection: direction,
+      textAlign: TextAlign.start,
+    );
+    if (!point) return text;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(child: Text('•  ', style: style)),
+        Expanded(child: text),
+      ],
+    );
+  }
+}

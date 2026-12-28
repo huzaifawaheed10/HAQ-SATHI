@@ -110,6 +110,21 @@ void main() {
     expect(calls, ['getForegroundLocation', 'cancelForegroundLocation']);
   });
 
+  test('opens the settings that can help', () async {
+    answer = () => null;
+    await location.openSettings(LocationProblem.off);
+    await location.openSettings(LocationProblem.denied);
+    expect(calls, ['openLocationSettings', 'openLocationSettings']);
+    expect(searches, [
+      {'app': false},
+      {'app': true},
+    ]);
+    // A phone without them does nothing.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, null);
+    await location.openSettings(LocationProblem.off);
+  });
+
   test('the question of Android does not count as leaving the app', () async {
     final asked = Completer<Object?>();
     answer = () => asked.future;

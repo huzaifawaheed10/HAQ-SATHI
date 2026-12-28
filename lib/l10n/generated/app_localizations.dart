@@ -146,31 +146,31 @@ abstract class AppLocalizations {
   /// No description provided for @directoryExperienceOneToFour.
   ///
   /// In en, this message translates to:
-  /// **'1–4 years'**
+  /// **'1 to 5 years'**
   String get directoryExperienceOneToFour;
 
   /// No description provided for @directoryExperienceFiveToNine.
   ///
   /// In en, this message translates to:
-  /// **'5–9 years'**
+  /// **'5 to 10 years'**
   String get directoryExperienceFiveToNine;
 
   /// No description provided for @directoryExperienceTenToFourteen.
   ///
   /// In en, this message translates to:
-  /// **'10–14 years'**
+  /// **'10 to 15 years'**
   String get directoryExperienceTenToFourteen;
 
   /// No description provided for @directoryExperienceFifteenToNineteen.
   ///
   /// In en, this message translates to:
-  /// **'15–19 years'**
+  /// **'15 to 20 years'**
   String get directoryExperienceFifteenToNineteen;
 
   /// No description provided for @directoryExperienceTwentyPlus.
   ///
   /// In en, this message translates to:
-  /// **'20+ years'**
+  /// **'20 years or more'**
   String get directoryExperienceTwentyPlus;
 
   /// No description provided for @directoryPashto.
@@ -212,13 +212,13 @@ abstract class AppLocalizations {
   /// No description provided for @directoryFilterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Filter by'**
+  /// **'Filter By'**
   String get directoryFilterTitle;
 
   /// No description provided for @directoryFilterApply.
   ///
   /// In en, this message translates to:
-  /// **'Apply filters'**
+  /// **'Apply Filters'**
   String get directoryFilterApply;
 
   /// No description provided for @citizenNavRights.
@@ -302,7 +302,7 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioCourtsLanguages.
   ///
   /// In en, this message translates to:
-  /// **'Courts and languages'**
+  /// **'Courts & languages'**
   String get portfolioCourtsLanguages;
 
   /// No description provided for @portfolioEducation.
@@ -314,7 +314,7 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioHighlights.
   ///
   /// In en, this message translates to:
-  /// **'Case highlights provided by the lawyer'**
+  /// **'Case highlights'**
   String get portfolioHighlights;
 
   /// No description provided for @portfolioOffice.
@@ -326,7 +326,7 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioDirections.
   ///
   /// In en, this message translates to:
-  /// **'Get directions'**
+  /// **'Get Directions'**
   String get portfolioDirections;
 
   /// No description provided for @portfolioDirectionsError.
@@ -344,19 +344,19 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioPhonePrivacy.
   ///
   /// In en, this message translates to:
-  /// **'A phone number is available only after acceptance and the number owner\'s explicit sharing permission.'**
+  /// **'The phone number appears after the lawyer accepts your request and shares it.'**
   String get portfolioPhonePrivacy;
 
   /// No description provided for @directoryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Find a lawyer'**
+  /// **'Find a Lawyer'**
   String get directoryTitle;
 
   /// No description provided for @directorySearch.
   ///
   /// In en, this message translates to:
-  /// **'Search by lawyer name'**
+  /// **'Search for a lawyer'**
   String get directorySearch;
 
   /// No description provided for @directoryCity.
@@ -386,19 +386,19 @@ abstract class AppLocalizations {
   /// No description provided for @directoryReset.
   ///
   /// In en, this message translates to:
-  /// **'Reset filters'**
+  /// **'Reset'**
   String get directoryReset;
 
   /// No description provided for @directoryIntro.
   ///
   /// In en, this message translates to:
-  /// **'No emergency? You can still talk to a lawyer about any legal question.'**
+  /// **'No emergency? You can still talk to a lawyer about any legal question, and ask before a problem grows.'**
   String get directoryIntro;
 
   /// No description provided for @directoryLoading.
   ///
   /// In en, this message translates to:
-  /// **'Looking for lawyers…'**
+  /// **'Finding verified lawyers near you…'**
   String get directoryLoading;
 
   /// No description provided for @directoryError.
@@ -428,7 +428,7 @@ abstract class AppLocalizations {
   /// No description provided for @directoryEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No available lawyers match your search. Try another city or clear the filters.'**
+  /// **'No lawyers match. Change the filters or the city.'**
   String get directoryEmpty;
 
   /// No description provided for @directoryPrevious.
@@ -464,7 +464,7 @@ abstract class AppLocalizations {
   /// No description provided for @directoryProBono.
   ///
   /// In en, this message translates to:
-  /// **'Accepts free cases'**
+  /// **'Takes free cases'**
   String get directoryProBono;
 
   /// No description provided for @directoryLanguages.
@@ -1936,6 +1936,582 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I am here: {link}'**
   String emergencyFamilyPlace(String link);
+
+  /// No description provided for @directoryLoadingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually takes a few seconds. You can still read your rights while you wait.'**
+  String get directoryLoadingNote;
+
+  /// No description provided for @directoryNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'No lawyers have joined yet.'**
+  String get directoryNobody;
+
+  /// No description provided for @discoverCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Top categories'**
+  String get discoverCategories;
+
+  /// No description provided for @discoverNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby lawyers'**
+  String get discoverNearby;
+
+  /// No description provided for @discoverTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top lawyers'**
+  String get discoverTop;
+
+  /// No description provided for @discoverRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Rights'**
+  String get discoverRights;
+
+  /// No description provided for @nearbyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby Lawyers'**
+  String get nearbyTitle;
+
+  /// No description provided for @nearbyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Near Me (GPS)'**
+  String get nearbyMe;
+
+  /// No description provided for @nearbyLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding you…'**
+  String get nearbyLocating;
+
+  /// No description provided for @nearbyCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City: {city}'**
+  String nearbyCity(String city);
+
+  /// No description provided for @nearbyAllCities.
+  ///
+  /// In en, this message translates to:
+  /// **'All cities'**
+  String get nearbyAllCities;
+
+  /// No description provided for @nearbyChooseCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a city'**
+  String get nearbyChooseCity;
+
+  /// No description provided for @nearbyOtherCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Lawyers in other cities'**
+  String get nearbyOtherCities;
+
+  /// No description provided for @nearbyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure which lawyer you need? Browse by category or [filter by fee, language and distance].'**
+  String get nearbyNote;
+
+  /// No description provided for @nearbyBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse categories'**
+  String get nearbyBrowse;
+
+  /// No description provided for @nearbyPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular categories'**
+  String get nearbyPopular;
+
+  /// No description provided for @nearbyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get nearbyMore;
+
+  /// No description provided for @nearbyNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone did not find its location. Try again, or choose a city.'**
+  String get nearbyNoPlace;
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(String km);
+
+  /// No description provided for @distanceAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'about {km} km'**
+  String distanceAbout(String km);
+
+  /// No description provided for @distanceAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} away'**
+  String distanceAway(String distance);
+
+  /// No description provided for @yearsExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1 yr exp} other{{years} yrs exp}}'**
+  String yearsExperience(int years);
+
+  /// No description provided for @yearsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1 yr} other{{years} yrs}}'**
+  String yearsShort(int years);
+
+  /// No description provided for @freeCases.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cases'**
+  String get freeCases;
+
+  /// No description provided for @ratingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get ratingNone;
+
+  /// No description provided for @ratingSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{average} of 5 stars, {count} ratings'**
+  String ratingSpoken(String average, int count);
+
+  /// No description provided for @lawyerSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Request'**
+  String get lawyerSendRequest;
+
+  /// No description provided for @lawyerReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get lawyerReport;
+
+  /// No description provided for @filterDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get filterDistance;
+
+  /// No description provided for @filterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get filterAny;
+
+  /// No description provided for @filterFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation fee'**
+  String get filterFee;
+
+  /// No description provided for @filterFeeUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to Rs. {amount}'**
+  String filterFeeUpTo(String amount);
+
+  /// No description provided for @filterFeeAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any fee'**
+  String get filterFeeAny;
+
+  /// No description provided for @filterRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum rating'**
+  String get filterRating;
+
+  /// No description provided for @filterRatingFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating}+ stars'**
+  String filterRatingFrom(String rating);
+
+  /// No description provided for @filterCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get filterCategory;
+
+  /// No description provided for @filterLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get filterLanguage;
+
+  /// No description provided for @filterAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available now'**
+  String get filterAvailable;
+
+  /// No description provided for @filterMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No lawyers match these filters.} =1{1 lawyer matches these filters.} other{{count} lawyers match these filters.}}'**
+  String filterMatches(int count);
+
+  /// No description provided for @filterSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved filters'**
+  String get filterSaved;
+
+  /// No description provided for @filterSavedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The last filters you apply are kept here, on this phone.'**
+  String get filterSavedNone;
+
+  /// No description provided for @placeOffChip.
+  ///
+  /// In en, this message translates to:
+  /// **'No GPS'**
+  String get placeOffChip;
+
+  /// No description provided for @placeOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off'**
+  String get placeOffTitle;
+
+  /// No description provided for @placeOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a city to see lawyers, or turn on location to sort by distance. Your location is never saved.'**
+  String get placeOffText;
+
+  /// No description provided for @placeOffTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location'**
+  String get placeOffTurnOn;
+
+  /// No description provided for @placeOffContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with city'**
+  String get placeOffContinue;
+
+  /// No description provided for @placeOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your exact location is used only to sort lawyers by distance. It is never saved.'**
+  String get placeOffNote;
+
+  /// No description provided for @placeOffHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How distance sorting works'**
+  String get placeOffHow;
+
+  /// No description provided for @placeOffNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest lawyers appear first'**
+  String get placeOffNearest;
+
+  /// No description provided for @placeOffChange.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change the city any time'**
+  String get placeOffChange;
+
+  /// No description provided for @placeOffRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning location off never blocks you from reading your rights'**
+  String get placeOffRights;
+
+  /// No description provided for @filterAlsoBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Also unavailable'**
+  String get filterAlsoBusy;
+
+  /// No description provided for @discoverNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'No lawyer has this name.'**
+  String get discoverNoName;
+
+  /// No description provided for @portfolioAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice areas'**
+  String get portfolioAreas;
+
+  /// No description provided for @portfolioCases.
+  ///
+  /// In en, this message translates to:
+  /// **'Cases handled'**
+  String get portfolioCases;
+
+  /// No description provided for @feeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get feeFree;
+
+  /// No description provided for @requestStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1 of 1'**
+  String get requestStep;
+
+  /// No description provided for @requestPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get requestPurpose;
+
+  /// No description provided for @requestConsultation.
+  ///
+  /// In en, this message translates to:
+  /// **'Just a consultation'**
+  String get requestConsultation;
+
+  /// No description provided for @requestDescribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your question'**
+  String get requestDescribe;
+
+  /// No description provided for @requestRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched rights (optional)'**
+  String get requestRights;
+
+  /// No description provided for @requestSharePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my phone number if the lawyer accepts'**
+  String get requestSharePhone;
+
+  /// No description provided for @requestPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number'**
+  String get requestPhone;
+
+  /// No description provided for @requestPhoneSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'It is saved in My Profile.'**
+  String get requestPhoneSaved;
+
+  /// No description provided for @requestPhoneWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number with digits only.'**
+  String get requestPhoneWrong;
+
+  /// No description provided for @requestSeesShared.
+  ///
+  /// In en, this message translates to:
+  /// **'The lawyer sees your name, city, description and the matched articles. Your number stays hidden until they accept.'**
+  String get requestSeesShared;
+
+  /// No description provided for @requestSeesHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The lawyer sees your name, city, description and the matched articles. Your number stays hidden unless you share it later.'**
+  String get requestSeesHidden;
+
+  /// No description provided for @requestNotAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Information, not legal advice.'**
+  String get requestNotAdvice;
+
+  /// No description provided for @nextSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens next'**
+  String get nextSteps;
+
+  /// No description provided for @stepReceives.
+  ///
+  /// In en, this message translates to:
+  /// **'The lawyer receives your request.'**
+  String get stepReceives;
+
+  /// No description provided for @stepAccepts.
+  ///
+  /// In en, this message translates to:
+  /// **'If they accept and share their number, you can call them and share documents.'**
+  String get stepAccepts;
+
+  /// No description provided for @stepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Then you can send more details any time.'**
+  String get stepDetails;
+
+  /// No description provided for @stepReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'The lawyer reviews your request.'**
+  String get stepReviews;
+
+  /// No description provided for @stepCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'If they accept and share their number, you can call them.'**
+  String get stepCalls;
+
+  /// No description provided for @stepDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'You can share documents through WhatsApp or email.'**
+  String get stepDocuments;
+
+  /// No description provided for @sentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Sent'**
+  String get sentTitle;
+
+  /// No description provided for @sentHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get sentHeading;
+
+  /// No description provided for @sentChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get sentChip;
+
+  /// No description provided for @sentText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will review it. You will see the status in History.'**
+  String sentText(String name);
+
+  /// No description provided for @sentSomebody.
+  ///
+  /// In en, this message translates to:
+  /// **'The lawyer'**
+  String get sentSomebody;
+
+  /// No description provided for @sentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get sentStatus;
+
+  /// No description provided for @sentPhoneAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden until accepted'**
+  String get sentPhoneAccepted;
+
+  /// No description provided for @sentPhoneLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden until you share it'**
+  String get sentPhoneLater;
+
+  /// No description provided for @sentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View in History'**
+  String get sentHistory;
+
+  /// No description provided for @sentBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to lawyers'**
+  String get sentBack;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Lawyer'**
+  String get reportTitle;
+
+  /// No description provided for @reportToAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'To Admin'**
+  String get reportToAdmin;
+
+  /// No description provided for @reportWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get reportWhat;
+
+  /// No description provided for @reportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report goes to the admin for review. Reports are handled in the Reports tab of the admin console.'**
+  String get reportNote;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to Admin'**
+  String get reportSend;
+
+  /// No description provided for @reportStepReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'The admin reviews your report.'**
+  String get reportStepReviews;
+
+  /// No description provided for @reportStepDecides.
+  ///
+  /// In en, this message translates to:
+  /// **'The admin can dismiss it or suspend the lawyer.'**
+  String get reportStepDecides;
+
+  /// No description provided for @reportStepFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated reports about a lawyer are flagged.'**
+  String get reportStepFlags;
+
+  /// No description provided for @requestView.
+  ///
+  /// In en, this message translates to:
+  /// **'View your request'**
+  String get requestView;
+
+  /// No description provided for @requestOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an open request to this lawyer.'**
+  String get requestOpen;
+
+  /// No description provided for @requestPhoneNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number could not be saved, so nothing was sent. Please try again.'**
+  String get requestPhoneNotSaved;
 }
 
 class _AppLocalizationsDelegate

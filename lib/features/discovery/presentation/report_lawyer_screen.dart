@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 
-import '../../../app/release_view.dart';
 import '../../../app/widgets/action_step.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../data/report_repository.dart';
 import 'discovery_style.dart';
@@ -248,10 +249,37 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     super.dispose();
   }
 
+  Future<void> _askAndSend(String chosen) async {
+    final ur = isUrduContext(context);
+    setState(() => confirming = true);
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(ur ? 'منتظم کو بھیجیں؟' : 'Send to Admin?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(ur ? 'بھیجیں' : 'Send'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    setState(() => confirming = false);
+    if (approved != true || ref.read(directoryOwnerProvider) != widget.owner) {
+      return;
+    }
+    await _send(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final owner = widget.owner;
-    final ur = Localizations.localeOf(context).languageCode == 'ur';
+    final text = AppLocalizations.of(context);
+    final ur = isUrduContext(context);
     String t(String en, String urdu) => ur ? urdu : en;
     final choices = [
       t(
@@ -265,7 +293,6 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     final locked = loading || storageFailure || finished || !step.isOpen;
     final waiting = step.isWaiting;
     final notice = loading ? null : _notice();
-    final title = t('Report Lawyer', 'وکیل کی شکایت');
     return UnsavedEntries(
       // A report that was sent, or may have been, is kept as such.
       hasEntries: () =>
@@ -274,15 +301,16 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
           (reason != null || details.text.trim().isNotEmpty),
       busy: step == ActionStep.sending,
       child: EntryPage(
-        title: title,
+        title: text.reportTitle,
+        chip: HaqChip(text.reportToAdmin),
         bottomNavigationBar: const CitizenDiscoveryNavigation(),
+        gap: 10,
         children: [
           LawyerIdentityCard(
-            owner: owner,
+            owner: widget.owner,
             lawyerId: widget.lawyerId,
             showCity: true,
           ),
-          const SizedBox(height: 16),
           if (loading) const LinearProgressIndicator(semanticsLabel: 'Loading'),
           if (storageFailure)
             Text(
@@ -291,48 +319,55 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
                 'مقامی ذخیرہ دستیاب نہیں۔ شکایت محفوظ طریقے سے نہیں بھیجی جا سکتی۔',
               ),
             ),
-          Text(
-            t('Reason', 'وجہ'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          RadioGroup<int>(
-            groupValue: reason,
-            onChanged: (v) {
-              if (!locked) setState(() => reason = v);
-            },
-            child: AbsorbPointer(
-              absorbing: locked,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < choices.length; i++)
-                    RadioListTile<int>(value: i, title: Text(choices[i])),
-                ],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                text.citizenReason,
+                style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                  color: HaqPalette.of(context).mute,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-          ),
-          TextField(
-            enableIMEPersonalizedLearning: false,
-            controller: details,
-            enabled: !locked,
-            maxLength: 4000,
-            minLines: 3,
-            maxLines: 6,
-            decoration: InputDecoration(
-              labelText: t('Details (optional)', 'تفصیلات (اختیاری)'),
-              hintText: t('What happened?', 'کیا ہوا؟'),
-            ),
-          ),
-          const SizedBox(height: 12),
-          EntryCard(
-            child: Text(
-              t(
-                'Your report goes to the admin for review.',
-                'آپ کی شکایت جائزے کے لیے منتظم کو بھیجی جائے گی۔',
+              RadioGroup<int>(
+                groupValue: reason,
+                onChanged: (v) {
+                  if (!locked) setState(() => reason = v);
+                },
+                child: AbsorbPointer(
+                  absorbing: locked,
+                  child: Column(
+                    children: [
+                      for (final (index, choice) in choices.indexed)
+                        RadioListTile<int>(
+                          value: index,
+                          title: Text(
+                            choice,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          contentPadding: EdgeInsets.zero,
+                          horizontalTitleGap: 4,
+                          minTileHeight: 48,
+                        ),
+                    ],
+                  ),
+                ),
               ),
+            ],
+          ),
+          LabeledField(
+            label: text.reportPersonDetails,
+            child: TextField(
+              enableIMEPersonalizedLearning: false,
+              controller: details,
+              enabled: !locked,
+              maxLength: 4000,
+              minLines: 3,
+              maxLines: 6,
+              decoration: InputDecoration(hintText: text.reportWhat),
             ),
           ),
-          const SizedBox(height: 8),
+          HaqNote(text.reportNote),
           if (waiting) const LinearProgressIndicator(),
           if (finished) Text(t('Report sent.', 'شکایت بھیج دی گئی۔')),
           if (finished && !loading && !notChecked)
@@ -349,70 +384,18 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
                 'آپ کو یہ شکایت بھیجنے کی اجازت نہیں۔',
               ),
             ),
-          if (notice != null) ...[
-            const SizedBox(height: 8),
-            notice,
-            const SizedBox(height: 12),
-          ],
+          ?notice,
           FilledButton(
             onPressed: reason == null || locked || confirming
                 ? null
-                : () async {
-                    setState(() => confirming = true);
-                    final approved = await showDialog<bool>(
-                      context: context,
-                      builder: (dialog) => AlertDialog(
-                        title: Text(t('Send to Admin?', 'منتظم کو بھیجیں؟')),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(dialog, false),
-                            child: Text(
-                              MaterialLocalizations.of(dialog)
-                                  .cancelButtonLabel,
-                            ),
-                          ),
-                          FilledButton(
-                            onPressed: () => Navigator.pop(dialog, true),
-                            child: Text(t('Send', 'بھیجیں')),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (!mounted) return;
-                    setState(() => confirming = false);
-                    if (approved != true ||
-                        ref.read(directoryOwnerProvider) != owner) {
-                      return;
-                    }
-                    await _send(choices[reason!]);
-                  },
-            child: Text(t('Send to Admin', 'منتظم کو بھیجیں')),
+                : () => _askAndSend(choices[reason!]),
+            child: Text(text.reportSend),
           ),
-          const SizedBox(height: 12),
-          NextStepsCard(
-            title: t('What happens next', 'آگے کیا ہوگا'),
-            steps: [
-              t(
-                'The admin reviews your report.',
-                'منتظم آپ کی شکایت کا جائزہ لیتا ہے۔',
-              ),
-              t(
-                'The admin can dismiss it or suspend the lawyer.',
-                'منتظم شکایت خارج کر سکتا ہے یا وکیل کو معطل کر سکتا ہے۔',
-              ),
-            ],
-            notConnected: [
-              if (ref.watch(showUnfinishedProvider))
-                t(
-                  'Flagging serious or repeated reports',
-                  'سنگین یا بار بار کی شکایات کو نمایاں کرنا',
-                ),
-            ],
-          ),
-          TextButton(
-            onPressed: () => LeaveScope.back(context),
-            child: Text(MaterialLocalizations.of(context).backButtonTooltip),
-          ),
+          NextStepsCard([
+            text.reportStepReviews,
+            text.reportStepDecides,
+            text.reportStepFlags,
+          ]),
         ],
       ),
     );

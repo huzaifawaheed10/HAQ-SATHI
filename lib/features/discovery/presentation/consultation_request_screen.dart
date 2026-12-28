@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/platform/external_app.dart';
 import '../../../core/text/bidi_isolate.dart';
@@ -90,6 +92,7 @@ enum _RequestProblem {
 
   /// The name could not be saved, so nothing was sent.
   nameNotSaved,
+  phoneNotSaved,
 }
 
 class _RequestFormState extends ConsumerState<_RequestForm> {
@@ -97,8 +100,13 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
 
   /// Asked here only when the profile has none.
   final name = TextEditingController();
+  final phone = TextEditingController();
   String? purpose;
+
+  /// The lawyer sees the number of the citizen after accepting.
+  bool sharesPhone = false;
   bool _nameSaved = false;
+  bool _phoneSaved = false;
   bool _callFailed = false;
 
   /// The articles that go with the request. A person can choose none.
@@ -183,18 +191,39 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       if (!mounted || ref.read(directoryOwnerProvider) != widget.owner) return;
       _nameSaved = true;
     }
+    if (_needsPhone(profile)) {
+      try {
+        await ref
+            .read(citizenProfileRepositoryProvider)
+            .updateContacts(
+              widget.owner,
+              phone: phone.text.trim(),
+              emergencyPhone: profile!.emergencyPhone,
+            );
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          busy = false;
+          problem = _RequestProblem.phoneNotSaved;
+        });
+        return;
+      }
+      if (!mounted || ref.read(directoryOwnerProvider) != widget.owner) return;
+      _phoneSaved = true;
+    }
     _RequestProblem? next;
     try {
-      final outcome = await ref.read(consultationRepositoryProvider).submit(
-        widget.owner,
-        widget.lawyerId,
-        purpose!,
-        text,
-        [
-          // In the order of the articles, whatever was tapped first.
-          ...chosen.toList()..sort(_byArticle),
-        ],
-      );
+      final outcome = await ref
+          .read(consultationRepositoryProvider)
+          .submit(
+            widget.owner,
+            widget.lawyerId,
+            purpose!,
+            text,
+            // In the order of the articles, whatever was tapped first.
+            articles: chosen.toList()..sort(_byArticle),
+            sharePhone: sharesPhone,
+          );
       if (outcome == RequestOutcome.earlierArrived) {
         next = _RequestProblem.earlierArrived;
       }
@@ -225,6 +254,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         queryParameters: {
           'purpose': purpose!,
           if (widget.lawyerName != null) 'lawyer': widget.lawyerName!,
+          if (sharesPhone) 'phone': '1',
         },
       ).toString(),
     );
@@ -234,6 +264,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       !_nameSaved &&
       profile != null &&
       (profile.displayName?.trim() ?? '').isEmpty;
+
+  bool _needsPhone(CitizenProfile? profile) =>
+      sharesPhone &&
+      !_phoneSaved &&
+      profile != null &&
+      (profile.phone?.trim() ?? '').isEmpty;
 
   Future<void> _call15() async {
     setState(() => _callFailed = false);
@@ -290,6 +326,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           ur
               ? 'آپ کا نام محفوظ نہیں ہو سکا، اس لیے درخواست نہیں بھیجی گئی۔ دوبارہ کوشش کریں۔'
               : 'Your name could not be saved, so nothing was sent. Please try again.',
+        _RequestProblem.phoneNotSaved => text.requestPhoneNotSaved,
       },
       actionLabel: problem == _RequestProblem.earlierUnknown
           ? AppLocalizations.of(context).retry
@@ -302,12 +339,16 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   void dispose() {
     description.dispose();
     name.dispose();
+    phone.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final ur = Localizations.localeOf(context).languageCode == 'ur';
+    final text = AppLocalizations.of(context);
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    final ur = isUrduContext(context);
     String t(String a, String b) => ur ? b : a;
     final locked =
         loading ||
@@ -315,10 +356,19 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         sent ||
         problem == _RequestProblem.earlierUnknown ||
         problem == _RequestProblem.earlierArrived;
-    final title = t('Send Request', 'درخواست بھیجیں');
     final offered = _offered();
     final profile = ref.watch(_profileProvider(widget.owner));
     final askName = _needsName(profile.value);
+    final askPhone = _needsPhone(profile.value);
+    final number = phone.text.trim();
+    final numberIsValid = CitizenProfile.validPhone(number);
+    final ready =
+        purpose != null &&
+        !profile.isLoading &&
+        (!askName ||
+            (name.text.trim().isNotEmpty &&
+                CitizenProfile.validText(name.text.trim()))) &&
+        (!askPhone || (number.isNotEmpty && numberIsValid));
     final open =
         !sent &&
         (ref
@@ -335,100 +385,56 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           !sent && (purpose != null || description.text.trim().isNotEmpty),
       busy: busy,
       child: EntryPage(
-        title: title,
+        title: text.lawyerSendRequest,
+        chip: HaqChip(text.requestStep),
         bottomNavigationBar: const CitizenDiscoveryNavigation(),
+        gap: 10,
         children: [
           LawyerIdentityCard(
             owner: widget.owner,
             lawyerId: widget.lawyerId,
             fallbackName: widget.lawyerName,
           ),
-          const SizedBox(height: 16),
-          Text(t('Purpose', 'مقصد')),
-          RadioGroup<String>(
-            groupValue: purpose,
-            onChanged: (v) {
-              if (!locked) setState(() => purpose = v);
-            },
-            child: AbsorbPointer(
-              absorbing: locked,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final choice in <(String, String)>[
-                    ('emergency', t('Emergency', 'ہنگامی صورتحال')),
-                    ('legal_issue', t('Legal issue', 'قانونی مسئلہ')),
-                    ('consultation', t('Just a consultation', 'صرف مشاورت')),
-                  ])
-                    RadioListTile<String>(
-                      value: choice.$1,
-                      title: Text(choice.$2),
-                    ),
-                ],
-              ),
+          _Choices(
+            label: text.requestPurpose,
+            children: [
+              for (final (value, label) in [
+                ('emergency', t('Emergency', 'ہنگامی صورتحال')),
+                ('legal_issue', t('Legal issue', 'قانونی مسئلہ')),
+                ('consultation', text.requestConsultation),
+              ])
+                HaqChoice(
+                  label: label,
+                  selected: purpose == value,
+                  soft: true,
+                  onSelected: locked
+                      ? null
+                      : (_) => setState(() => purpose = value),
+                ),
+            ],
+          ),
+          if (purpose == 'emergency') _emergency(t),
+          LabeledField(
+            label: text.requestDescribe,
+            child: TextField(
+              enableIMEPersonalizedLearning: false,
+              controller: description,
+              enabled: !locked,
+              maxLength: 2000,
+              minLines: 4,
+              maxLines: 8,
+              onChanged: (_) => setState(() {}),
             ),
           ),
-          if (purpose == 'emergency') ...[
-            EntryCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t(
-                      'A lawyer may not see this for hours. If you are in danger, do not wait.',
-                      'ممکن ہے وکیل اسے کئی گھنٹے تک نہ دیکھے۔ اگر آپ خطرے میں ہیں تو انتظار نہ کریں۔',
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: _call15,
-                        icon: const Icon(Icons.call_outlined, size: 18),
-                        label: Text(t('Call 15', '15 پر کال کریں')),
-                      ),
-                      OutlinedButton(
-                        onPressed: () => context.push(citizenEmergencyPath),
-                        child: Text(t('Emergency Guide', 'ہنگامی رہنمائی')),
-                      ),
-                    ],
-                  ),
-                  if (_callFailed)
-                    Text(
-                      t(
-                        'The phone app could not be opened. Dial 15 yourself.',
-                        'فون ایپ نہیں کھل سکی۔ خود 15 ڈائل کریں۔',
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-          TextField(
-            enableIMEPersonalizedLearning: false,
-            controller: description,
-            enabled: !locked,
-            maxLength: 2000,
-            minLines: 3,
-            maxLines: 6,
-            decoration: InputDecoration(labelText: t('Description', 'تفصیل')),
-            onChanged: (_) => setState(() {}),
-          ),
-          if (offered.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(t('Matched rights (optional)', 'متعلقہ حقوق (اختیاری)')),
-            Wrap(
-              spacing: 8,
+          if (offered.isNotEmpty)
+            _Choices(
+              label: text.requestRights,
               children: [
                 for (final number in offered)
-                  FilterChip(
-                    label: Text(
-                      ur ? 'آرٹیکل ${isolated(number)}' : 'Art. $number',
-                    ),
+                  HaqChoice(
+                    label: ur ? 'آرٹیکل ${isolated(number)}' : 'Art. $number',
                     selected: chosen.contains(number),
+                    soft: true,
                     onSelected: locked
                         ? null
                         : (on) => setState(
@@ -438,99 +444,128 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                   ),
               ],
             ),
-          ],
-          if (askName) ...[
-            const SizedBox(height: 8),
-            TextField(
-              enableIMEPersonalizedLearning: false,
-              controller: name,
-              enabled: !locked,
-              maxLength: 80,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: t('Your name', 'آپ کا نام'),
+          if (askName)
+            LabeledField(
+              label: t('Your name', 'آپ کا نام'),
+              child: TextField(
+                enableIMEPersonalizedLearning: false,
+                controller: name,
+                enabled: !locked,
+                maxLength: 80,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
               ),
-              onChanged: (_) => setState(() {}),
             ),
-          ],
-          const SizedBox(height: 12),
-          EntryCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  t(
-                    'The lawyer will see your name and city, not your phone number.',
-                    'وکیل کو آپ کا نام اور شہر نظر آئے گا، فون نمبر نہیں۔',
-                  ),
-                ),
-                const SizedBox(height: 8),
-                // The design has a switch here. A number can be shared only
-                // after the lawyer accepts, so the switch is in History.
-                Text(
-                  t(
-                    'It stays hidden unless you choose to share it after the lawyer accepts.',
-                    'یہ پوشیدہ رہے گا، جب تک وکیل کے قبول کرنے کے بعد آپ خود اسے شیئر نہ کریں۔',
-                  ),
-                ),
-              ],
-            ),
+          HaqSwitchRow(
+            label: text.requestSharePhone,
+            value: sharesPhone,
+            onChanged: locked ? null : (on) => setState(() => sharesPhone = on),
           ),
-          const SizedBox(height: 8),
+          if (askPhone)
+            LabeledField(
+              label: text.requestPhone,
+              child: TextField(
+                enableIMEPersonalizedLearning: false,
+                controller: phone,
+                enabled: !locked,
+                maxLength: 32,
+                keyboardType: TextInputType.phone,
+                decoration: InputDecoration(
+                  helperText: text.requestPhoneSaved,
+                  errorText: numberIsValid ? null : text.requestPhoneWrong,
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          HaqNote(
+            sharesPhone ? text.requestSeesShared : text.requestSeesHidden,
+          ),
           if (loading || busy) const LinearProgressIndicator(),
           if (sent) Text(t('Request sent.', 'درخواست بھیج دی گئی۔')),
-          if (problem case final problem?) ...[
-            _notice(problem),
-            const SizedBox(height: 12),
-          ],
+          if (problem case final problem?) _notice(problem),
           if (open) ...[
-            Text(
-              t(
-                'You already have an open request to this lawyer.',
-                'اس وکیل کے پاس آپ کی ایک درخواست پہلے سے کھلی ہے۔',
-              ),
-            ),
+            Text(text.requestOpen),
             FilledButton(
               onPressed: () => context.go(citizenHistoryPath),
-              child: Text(t('View your request', 'اپنی درخواست دیکھیں')),
+              child: Text(text.requestView),
             ),
           ] else
             FilledButton(
-              onPressed:
-                  locked ||
-                      purpose == null ||
-                      profile.isLoading ||
-                      (askName &&
-                          (name.text.trim().isEmpty ||
-                              !CitizenProfile.validText(name.text.trim())))
-                  ? null
-                  : _send,
-              child: Text(t('Send Request', 'درخواست بھیجیں')),
+              onPressed: locked || !ready ? null : _send,
+              child: Text(text.lawyerSendRequest),
             ),
-          const SizedBox(height: 12),
-          NextStepsCard(
-            title: t('What happens next', 'آگے کیا ہوگا'),
-            steps: [
-              t(
-                'The lawyer receives your request.',
-                'وکیل کو آپ کی درخواست مل جاتی ہے۔',
-              ),
-              t(
-                'If they accept, the request shows as accepted in History.',
-                'اگر وکیل قبول کر لے تو تاریخچہ میں درخواست قبول شدہ دکھائی دے گی۔',
-              ),
-              t(
-                'Share documents directly with your lawyer, outside the app.',
-                'دستاویزات ایپ سے باہر براہِ راست اپنے وکیل کو دیں۔',
-              ),
-            ],
+          Text(
+            text.requestNotAdvice,
+            textAlign: TextAlign.center,
+            style: texts.bodySmall!.copyWith(color: p.mute),
           ),
-          TextButton(
-            onPressed: () => LeaveScope.back(context),
-            child: Text(MaterialLocalizations.of(context).backButtonTooltip),
-          ),
+          NextStepsCard([
+            text.stepReceives,
+            text.stepAccepts,
+            text.stepDetails,
+          ]),
         ],
       ),
     );
   }
+
+  /// A lawyer may read an emergency too late, so it names what is faster.
+  Widget _emergency(String Function(String en, String ur) t) => EntryCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Text(
+          t(
+            'A lawyer may not see this for hours. If you are in danger, do not wait.',
+            'ممکن ہے وکیل اسے کئی گھنٹے تک نہ دیکھے۔ اگر آپ خطرے میں ہیں تو انتظار نہ کریں۔',
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.icon(
+              onPressed: _call15,
+              icon: const Icon(Icons.call_outlined, size: 18),
+              label: Text(t('Call 15', '15 پر کال کریں')),
+            ),
+            OutlinedButton(
+              onPressed: () => context.push(citizenEmergencyPath),
+              child: Text(t('Emergency Guide', 'ہنگامی رہنمائی')),
+            ),
+          ],
+        ),
+        if (_callFailed)
+          Text(
+            t(
+              'The phone app could not be opened. Dial 15 yourself.',
+              'فون ایپ نہیں کھل سکی۔ خود 15 ڈائل کریں۔',
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// Chips under their [label].
+class _Choices extends StatelessWidget {
+  const _Choices({required this.label, required this.children});
+  final String label;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: Theme.of(context).textTheme.bodySmall!.copyWith(
+          color: HaqPalette.of(context).mute,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      Wrap(spacing: 6, children: children),
+    ],
+  );
 }

@@ -235,3 +235,19 @@ How some things work:
 | Where is a lawyer without an office pin? | In the centre of the city, for the distance |
 | Where are voice notes and photos of bar cards? | In two private buckets of the file storage. A bar card is seen by the lawyer and the administrators. The app deletes the files first when an account is deleted; the server refuses the deletion until they are gone |
 | What is not in the design but works | It stays, in a menu or in Settings: notices, blocking, reporting a citizen, ending a request, stopping to share a case, the terms, the note that this is not a government app, and deleting the account |
+
+Where a screen still differs from the design, and why:
+
+| Screen | Difference |
+|---|---|
+| All | No drawn phone frame and no clock. Buttons, chips and switches have 48 dp to tap, so rows of them are a little higher. A long page scrolls |
+| 07 | "Speak" uses the phone's own speech recognition. On a phone without one it says so |
+| 08 | The number of the police is called "Police emergency", because the design's name says more than the source does. "Your rights" and "What to avoid" are behind the three dots. The line "This guide is a draft" stays until somebody has reviewed it |
+| 22 | The field for a question and the list of articles stay, because both work without internet. "Fresh AI explanations" is left out, because the app has none; the list names "Updates on your case" instead |
+| 09 | While a filter is on, it is shown as a third chip that opens the filters. A lawyer without an office pin counts from the centre of the city and is shown as "about 3 km". Without "Near Me" the lawyers of the city come first, then the others. A lawyer who takes no requests has no fee on the card, but says so |
+| 14 | The title "Nearby lawyers" opens the whole list. The bell for notices moved to Settings |
+| 15 | "20 years or more" is added, because such lawyers would be in no group. The fee goes up to Rs. 5,000 and then to "Any fee". A saved filter is one of the last three that were applied; they are only on the phone and go at sign-out |
+| 24 | For a citizen without a city this is the first page. The city that they choose is saved in their profile |
+| 17 | Blocking is behind the three dots. "The phone number appears after the lawyer accepts your request and shares it", because a lawyer decides that alone. Without a shared office pin there is no "Get Directions" |
+| 18, 25 | The note also says that the lawyer sees the name and the city. If the number should be shared and none is saved, the form asks for it and saves it in My Profile. For "Emergency" the form still names 15 and the Emergency Guide |
+| 20 | "Repeated reports about a lawyer are flagged." The design says "Serious or repeated", but nothing in the app knows which report is serious |

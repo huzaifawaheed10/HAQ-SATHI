@@ -53,26 +53,47 @@ class HaqChoice extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onSelected,
+    this.soft = false,
+    this.opensList = false,
   });
 
   final String label;
   final bool selected;
   final ValueChanged<bool>? onSelected;
 
+  /// Light green when it is chosen, not dark green.
+  final bool soft;
+
+  /// Whether a tap opens a list to choose from.
+  final bool opensList;
+
   @override
   Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
+    final (fill, ink) = !selected
+        ? (p.card, p.ink)
+        : soft
+        ? (p.mint, p.green)
+        : (HaqPalette.accent, Colors.white);
     return ChoiceChip(
-      label: Text(label),
+      label: opensList
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: Text(label)),
+                Icon(Icons.arrow_drop_down_rounded, size: 18, color: ink),
+              ],
+            )
+          : Text(label),
       selected: selected,
       onSelected: onSelected,
       showCheckmark: false,
       labelStyle: Theme.of(context).textTheme.labelMedium!.copyWith(
-        color: selected ? Colors.white : p.ink,
-        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        color: ink,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
       ),
-      color: WidgetStatePropertyAll(selected ? HaqPalette.accent : p.card),
-      side: BorderSide(color: selected ? HaqPalette.accent : p.line),
+      color: WidgetStatePropertyAll(fill),
+      side: BorderSide(color: selected ? fill : p.line),
       shape: const StadiumBorder(),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
     );
@@ -118,20 +139,73 @@ class HaqNote extends StatelessWidget {
   final String text;
 
   @override
+  Widget build(BuildContext context) =>
+      HaqNoteBox(child: Text(text, style: HaqNoteBox.style(context)));
+}
+
+/// The green box of a [HaqNote], for a remark with a link in it.
+class HaqNoteBox extends StatelessWidget {
+  const HaqNoteBox({super.key, required this.child});
+  final Widget child;
+
+  static TextStyle style(BuildContext context) => Theme.of(context)
+      .textTheme
+      .bodySmall!
+      .copyWith(
+        color: HaqPalette.of(context).green,
+        fontWeight: FontWeight.w500,
+      );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+    decoration: BoxDecoration(
+      color: HaqPalette.of(context).mint,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: child,
+  );
+}
+
+/// A list with points in front. *Words* between stars are bold.
+class HaqBullets extends StatelessWidget {
+  const HaqBullets(this.items, {super.key});
+  final List<String> items;
+
+  @override
   Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(
-        color: p.mint,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.bodySmall!
-            .copyWith(color: p.green, fontWeight: FontWeight.w500),
-      ),
+    final style = Theme.of(context).textTheme.bodyMedium!;
+    return Column(
+      children: [
+        for (final (index, item) in items.indexed) ...[
+          if (index > 0) const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(width: 6),
+              ExcludeSemantics(child: Text('•', style: style)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      for (final (part, words) in item.split('*').indexed)
+                        TextSpan(
+                          text: words,
+                          style: part.isOdd
+                              ? const TextStyle(fontWeight: FontWeight.w700)
+                              : null,
+                        ),
+                    ],
+                  ),
+                  style: style,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
@@ -342,6 +416,39 @@ class HaqMetric extends StatelessWidget {
   }
 }
 
+/// A name at the start of the row and what it is at the end.
+class HaqFact extends StatelessWidget {
+  const HaqFact(this.label, this.value, {super.key});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall!;
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: style.copyWith(color: HaqPalette.of(context).mute),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: style.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Small cards next to each other, all as high as the highest.
 class HaqRow extends StatelessWidget {
   const HaqRow(this.children, {super.key});
@@ -428,10 +535,14 @@ String articleChip(String number, {required bool ur}) =>
 /// A sentence with links: the words in [square brackets], each with its own
 /// entry in [onTap].
 class LinkedText extends StatefulWidget {
-  const LinkedText(this.text, {super.key, required this.onTap, this.textAlign})
-    : before = '',
-      style = null,
-      textDirection = null;
+  const LinkedText(
+    this.text, {
+    super.key,
+    required this.onTap,
+    this.textAlign,
+    this.style,
+  }) : before = '',
+       textDirection = null;
 
   /// [before] as it is, whatever brackets it has, and one link after it.
   LinkedText.after(

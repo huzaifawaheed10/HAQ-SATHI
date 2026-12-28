@@ -16,6 +16,9 @@ const lawyerCasesPath = '/lawyer/cases';
 const lawyerApplicationPath = '/citizen/lawyer-application';
 const lawyerApplicationStatusPath = '/citizen/lawyer-application/status';
 const lawyerDirectoryPath = '/citizen/lawyers';
+// Not below the path above: what follows it is the id of a lawyer.
+const nearbyLawyersPath = '/citizen/nearby-lawyers';
+const lawyerFiltersPath = '/citizen/lawyer-filters';
 const adminReviewPath = '/admin/lawyer-applications';
 const citizenRightsPath = '/citizen/rights';
 const citizenEmergencyPath = '/citizen/emergency';
@@ -38,7 +41,10 @@ bool featureRouteAllowed(
   AccountResolutionState resolution,
   AuthenticationState auth,
 ) {
-  if (path == citizenRequestSentPath || path == citizenNoticesPath) {
+  if (path == citizenRequestSentPath ||
+      path == citizenNoticesPath ||
+      path == nearbyLawyersPath ||
+      path == lawyerFiltersPath) {
     return citizenProfileOwner(resolution, auth) != null;
   }
   if (path == lawyerEarningsPath ||
@@ -166,6 +172,8 @@ String? entryRedirect(
     lawyerApplicationPath,
     lawyerApplicationStatusPath,
     lawyerDirectoryPath,
+    nearbyLawyersPath,
+    lawyerFiltersPath,
     adminReviewPath,
     citizenRightsPath,
     citizenEmergencyPath,

@@ -29,9 +29,10 @@ class _NoConsultation implements ConsultationRepository {
     String owner,
     String lawyer,
     String purpose,
-    String description, [
+    String description, {
     List<String> articles = const [],
-  ]) => throw UnimplementedError('these tests do not send a request');
+    bool sharePhone = false,
+  }) => throw UnimplementedError('these tests do not send a request');
 }
 
 /// Synthetic portfolio; [load] decides whether it loads, waits or fails.
@@ -57,7 +58,6 @@ Future<LawyerPortfolio?> _synthetic() async => LawyerPortfolio(
     ],
     languages: const ['ur'],
   ),
-  courts: const [],
 );
 
 void main() {
@@ -81,49 +81,16 @@ void main() {
     ],
   );
 
-  testWidgets(
-    'Send Request shows the lawyer, the next steps and no phone-share switch',
-    (tester) async {
-      await openRequest(tester);
+  testWidgets('the card shows the lawyer, in English and in Urdu', (
+    tester,
+  ) async {
+    await openRequest(tester);
+    expect(find.text('Synthetic Advocate'), findsOneWidget);
+    expect(find.text('Family · Free cases'), findsOneWidget);
 
-      expect(find.text('Synthetic Advocate'), findsOneWidget);
-      expect(find.text('Family · Accepts free cases'), findsOneWidget);
-      expect(find.text('What happens next'), findsOneWidget);
-      expect(find.text('The lawyer receives your request.'), findsOneWidget);
-      // A number can be shared only after acceptance, so not here.
-      expect(
-        find.text(
-          'The lawyer will see your name and city, not your phone number.',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          'It stays hidden unless you choose to share it after the lawyer accepts.',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          'Share documents directly with your lawyer, outside the app.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Not connected yet'), findsNothing);
-      expect(find.byType(Switch), findsNothing);
-    },
-  );
-
-  testWidgets('Send Request shows the next steps in Urdu', (tester) async {
     await openRequest(tester, locale: const Locale('ur'));
-
+    expect(find.text('خاندانی · مفت مقدمات'), findsOneWidget);
     expect(find.text('آگے کیا ہوگا'), findsOneWidget);
-    expect(
-      find.text('دستاویزات ایپ سے باہر براہِ راست اپنے وکیل کو دیں۔'),
-      findsOneWidget,
-    );
-    expect(find.text('ابھی منسلک نہیں ہے'), findsNothing);
-    expect(find.text('خاندانی · مفت مقدمات قبول کرتے ہیں'), findsOneWidget);
   });
 
   testWidgets('the card shows the passed name while the portfolio loads', (

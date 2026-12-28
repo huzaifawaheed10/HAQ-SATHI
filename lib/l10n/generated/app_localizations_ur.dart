@@ -34,19 +34,19 @@ class AppLocalizationsUr extends AppLocalizations {
   String get directoryExperienceUnderOne => 'ایک سال سے کم';
 
   @override
-  String get directoryExperienceOneToFour => '۱ تا ۴ سال';
+  String get directoryExperienceOneToFour => '1 سے 5 سال';
 
   @override
-  String get directoryExperienceFiveToNine => '۵ تا ۹ سال';
+  String get directoryExperienceFiveToNine => '5 سے 10 سال';
 
   @override
-  String get directoryExperienceTenToFourteen => '۱۰ تا ۱۴ سال';
+  String get directoryExperienceTenToFourteen => '10 سے 15 سال';
 
   @override
-  String get directoryExperienceFifteenToNineteen => '۱۵ تا ۱۹ سال';
+  String get directoryExperienceFifteenToNineteen => '15 سے 20 سال';
 
   @override
-  String get directoryExperienceTwentyPlus => '۲۰ یا زیادہ سال';
+  String get directoryExperienceTwentyPlus => '20 سال یا زیادہ';
 
   @override
   String get directoryPashto => 'پشتو';
@@ -123,7 +123,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get portfolioEducation => 'تعلیم';
 
   @override
-  String get portfolioHighlights => 'وکیل کی فراہم کردہ مقدمات کی جھلکیاں';
+  String get portfolioHighlights => 'مقدمات کی جھلکیاں';
 
   @override
   String get portfolioOffice => 'دفتر';
@@ -140,13 +140,13 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get portfolioPhonePrivacy =>
-      'فون نمبر صرف درخواست قبول ہونے اور نمبر کے مالک کی واضح اجازت کے بعد دستیاب ہوتا ہے۔';
+      'فون نمبر تب نظر آئے گا جب وکیل آپ کی درخواست قبول کر کے اسے شیئر کریں گے۔';
 
   @override
   String get directoryTitle => 'وکیل تلاش کریں';
 
   @override
-  String get directorySearch => 'وکیل کے نام سے تلاش کریں';
+  String get directorySearch => 'وکیل کا نام لکھیں';
 
   @override
   String get directoryCity => 'شہر (اختیاری)';
@@ -162,14 +162,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get directoryApply => 'تلاش کریں';
 
   @override
-  String get directoryReset => 'فلٹرز ختم کریں';
+  String get directoryReset => 'صاف کریں';
 
   @override
   String get directoryIntro =>
-      'ہنگامی صورت حال نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں۔';
+      'ایمرجنسی نہیں؟ آپ پھر بھی کسی بھی قانونی سوال پر وکیل سے بات کر سکتے ہیں، اور مسئلہ بڑھنے سے پہلے پوچھ سکتے ہیں۔';
 
   @override
-  String get directoryLoading => 'وکیل تلاش کیے جا رہے ہیں…';
+  String get directoryLoading => 'آپ کے قریب تصدیق شدہ وکلا تلاش ہو رہے ہیں…';
 
   @override
   String get directoryError =>
@@ -185,8 +185,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get directoryAvailable => 'دستیاب وکلاء';
 
   @override
-  String get directoryEmpty =>
-      'آپ کی تلاش کے مطابق کوئی دستیاب وکیل نہیں ملا۔ دوسرا شہر آزمائیں یا فلٹرز ختم کریں۔';
+  String get directoryEmpty => 'کوئی وکیل نہیں ملا۔ فلٹر یا شہر بدلیں۔';
 
   @override
   String get directoryPrevious => 'پچھلا صفحہ';
@@ -208,7 +207,7 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get directoryProBono => 'مفت مقدمات قبول کرتے ہیں';
+  String get directoryProBono => 'مفت مقدمات لیتے ہیں';
 
   @override
   String get directoryLanguages => 'زبانیں';
@@ -1057,4 +1056,337 @@ class AppLocalizationsUr extends AppLocalizations {
   String emergencyFamilyPlace(String link) {
     return 'میں یہاں ہوں: $link';
   }
+
+  @override
+  String get directoryLoadingNote =>
+      'عموماً چند سیکنڈ لگتے ہیں۔ انتظار کے دوران آپ اپنے حقوق پڑھ سکتے ہیں۔';
+
+  @override
+  String get directoryNobody => 'ابھی کوئی وکیل شامل نہیں ہوا۔';
+
+  @override
+  String get discoverCategories => 'اہم شعبے';
+
+  @override
+  String get discoverNearby => 'قریبی وکلا';
+
+  @override
+  String get discoverTop => 'نمایاں وکلا';
+
+  @override
+  String get discoverRights => 'حقوق';
+
+  @override
+  String get nearbyTitle => 'قریبی وکلا';
+
+  @override
+  String get nearbyMe => 'میرے قریب (جی پی ایس)';
+
+  @override
+  String get nearbyLocating => 'آپ کی جگہ تلاش ہو رہی ہے…';
+
+  @override
+  String nearbyCity(String city) {
+    return 'شہر: $city';
+  }
+
+  @override
+  String get nearbyAllCities => 'تمام شہر';
+
+  @override
+  String get nearbyChooseCity => 'شہر منتخب کریں';
+
+  @override
+  String get nearbyOtherCities => 'دوسرے شہروں کے وکلا';
+
+  @override
+  String get nearbyNote =>
+      'معلوم نہیں کون سا وکیل چاہیے؟ شعبے سے دیکھیں یا [فیس، زبان اور فاصلے سے فلٹر کریں]۔';
+
+  @override
+  String get nearbyBrowse => 'شعبے دیکھیں';
+
+  @override
+  String get nearbyPopular => 'مقبول شعبے';
+
+  @override
+  String get nearbyMore => 'مزید دکھائیں';
+
+  @override
+  String get nearbyNoPlace =>
+      'فون کو اپنی جگہ معلوم نہ ہو سکی۔ دوبارہ کوشش کریں یا شہر منتخب کریں۔';
+
+  @override
+  String distanceKm(String km) {
+    return '$km کلومیٹر';
+  }
+
+  @override
+  String distanceAbout(String km) {
+    return 'تقریباً $km کلومیٹر';
+  }
+
+  @override
+  String distanceAway(String distance) {
+    return '$distance دور';
+  }
+
+  @override
+  String yearsExperience(int years) {
+    return '$years سال تجربہ';
+  }
+
+  @override
+  String yearsShort(int years) {
+    return '$years سال';
+  }
+
+  @override
+  String get freeCases => 'مفت مقدمات';
+
+  @override
+  String get ratingNone => 'ابھی کوئی ریٹنگ نہیں';
+
+  @override
+  String ratingSpoken(String average, int count) {
+    return '5 میں سے $average ستارے، $count ریٹنگز';
+  }
+
+  @override
+  String get lawyerSendRequest => 'درخواست بھیجیں';
+
+  @override
+  String get lawyerReport => 'رپورٹ';
+
+  @override
+  String get filterDistance => 'فاصلہ';
+
+  @override
+  String get filterAny => 'کوئی بھی';
+
+  @override
+  String get filterFee => 'مشورے کی فیس';
+
+  @override
+  String filterFeeUpTo(String amount) {
+    return '$amount روپے تک';
+  }
+
+  @override
+  String get filterFeeAny => 'کوئی بھی فیس';
+
+  @override
+  String get filterRating => 'کم از کم ریٹنگ';
+
+  @override
+  String filterRatingFrom(String rating) {
+    return '$rating+ ستارے';
+  }
+
+  @override
+  String get filterCategory => 'شعبہ';
+
+  @override
+  String get filterLanguage => 'زبان';
+
+  @override
+  String get filterAvailable => 'ابھی دستیاب';
+
+  @override
+  String filterMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ان فلٹرز پر $count وکیل ہیں۔',
+      zero: 'ان فلٹرز پر کوئی وکیل نہیں۔',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterSaved => 'محفوظ فلٹر';
+
+  @override
+  String get filterSavedNone =>
+      'آپ کے آخری لگائے ہوئے فلٹر یہاں، اسی فون پر، محفوظ رہتے ہیں۔';
+
+  @override
+  String get placeOffChip => 'GPS نہیں';
+
+  @override
+  String get placeOffTitle => 'لوکیشن بند ہے';
+
+  @override
+  String get placeOffText =>
+      'وکلا دیکھنے کے لیے شہر منتخب کریں، یا فاصلے کی ترتیب کے لیے لوکیشن آن کریں۔ آپ کی لوکیشن کبھی محفوظ نہیں ہوتی۔';
+
+  @override
+  String get placeOffTurnOn => 'لوکیشن آن کریں';
+
+  @override
+  String get placeOffContinue => 'شہر کے ساتھ جاری رکھیں';
+
+  @override
+  String get placeOffNote =>
+      'آپ کی درست لوکیشن صرف وکلا کو فاصلے سے ترتیب دینے کے لیے استعمال ہوتی ہے۔ یہ کبھی محفوظ نہیں ہوتی۔';
+
+  @override
+  String get placeOffHow => 'فاصلے کی ترتیب کیسے کام کرتی ہے';
+
+  @override
+  String get placeOffNearest => 'سب سے قریبی وکیل پہلے آتے ہیں';
+
+  @override
+  String get placeOffChange => 'آپ شہر کسی بھی وقت بدل سکتے ہیں';
+
+  @override
+  String get placeOffRights =>
+      'لوکیشن بند کرنے سے حقوق پڑھنا کبھی بند نہیں ہوتا';
+
+  @override
+  String get filterAlsoBusy => 'غیر دستیاب بھی';
+
+  @override
+  String get discoverNoName => 'اس نام کا کوئی وکیل نہیں۔';
+
+  @override
+  String get portfolioAreas => 'کام کے شعبے';
+
+  @override
+  String get portfolioCases => 'مقدمات سنبھالے';
+
+  @override
+  String get feeFree => 'مفت';
+
+  @override
+  String get requestStep => 'مرحلہ 1 از 1';
+
+  @override
+  String get requestPurpose => 'مقصد';
+
+  @override
+  String get requestConsultation => 'صرف مشاورت';
+
+  @override
+  String get requestDescribe => 'اپنا سوال بیان کریں';
+
+  @override
+  String get requestRights => 'متعلقہ حقوق (اختیاری)';
+
+  @override
+  String get requestSharePhone =>
+      'اگر وکیل قبول کریں تو میرا فون نمبر شیئر کریں';
+
+  @override
+  String get requestPhone => 'آپ کا فون نمبر';
+
+  @override
+  String get requestPhoneSaved => 'یہ میری پروفائل میں محفوظ ہوگا۔';
+
+  @override
+  String get requestPhoneWrong => 'فون نمبر صرف ہندسوں میں لکھیں۔';
+
+  @override
+  String get requestSeesShared =>
+      'وکیل کو آپ کا نام، شہر، تحریر اور متعلقہ آرٹیکل نظر آئیں گے۔ آپ کا نمبر ان کے قبول کرنے تک پوشیدہ رہے گا۔';
+
+  @override
+  String get requestSeesHidden =>
+      'وکیل کو آپ کا نام، شہر، تحریر اور متعلقہ آرٹیکل نظر آئیں گے۔ آپ کا نمبر پوشیدہ رہے گا، جب تک آپ بعد میں خود شیئر نہ کریں۔';
+
+  @override
+  String get requestNotAdvice => 'یہ معلومات ہیں، قانونی مشورہ نہیں۔';
+
+  @override
+  String get nextSteps => 'آگے کیا ہوگا';
+
+  @override
+  String get stepReceives => 'وکیل کو آپ کی درخواست مل جاتی ہے۔';
+
+  @override
+  String get stepAccepts =>
+      'اگر وہ قبول کریں اور اپنا نمبر شیئر کریں تو آپ انہیں کال کر سکتے ہیں اور دستاویزات بھیج سکتے ہیں۔';
+
+  @override
+  String get stepDetails => 'پھر آپ کسی بھی وقت مزید تفصیل بھیج سکتے ہیں۔';
+
+  @override
+  String get stepReviews => 'وکیل آپ کی درخواست کا جائزہ لیتے ہیں۔';
+
+  @override
+  String get stepCalls =>
+      'اگر وہ قبول کریں اور اپنا نمبر شیئر کریں تو آپ انہیں کال کر سکتے ہیں۔';
+
+  @override
+  String get stepDocuments =>
+      'آپ دستاویزات واٹس ایپ یا ای میل سے بھیج سکتے ہیں۔';
+
+  @override
+  String get sentTitle => 'درخواست بھیج دی گئی';
+
+  @override
+  String get sentHeading => 'درخواست بھیج دی گئی';
+
+  @override
+  String get sentChip => 'بھیجی گئی';
+
+  @override
+  String sentText(String name) {
+    return '$name اسے دیکھیں گے۔ آپ ہسٹری میں اس کی حیثیت دیکھ سکیں گے۔';
+  }
+
+  @override
+  String get sentSomebody => 'وکیل';
+
+  @override
+  String get sentStatus => 'حیثیت';
+
+  @override
+  String get sentPhoneAccepted => 'قبول ہونے تک پوشیدہ';
+
+  @override
+  String get sentPhoneLater => 'آپ کے شیئر کرنے تک پوشیدہ';
+
+  @override
+  String get sentHistory => 'ہسٹری میں دیکھیں';
+
+  @override
+  String get sentBack => 'وکلا پر واپس جائیں';
+
+  @override
+  String get reportTitle => 'وکیل کی شکایت';
+
+  @override
+  String get reportToAdmin => 'منتظم کو';
+
+  @override
+  String get reportWhat => 'کیا ہوا؟';
+
+  @override
+  String get reportNote =>
+      'آپ کی شکایت جائزے کے لیے منتظم کو جاتی ہے۔ شکایات منتظم کے کنسول کے شکایات والے حصے میں دیکھی جاتی ہیں۔';
+
+  @override
+  String get reportSend => 'منتظم کو بھیجیں';
+
+  @override
+  String get reportStepReviews => 'منتظم آپ کی شکایت کا جائزہ لیتا ہے۔';
+
+  @override
+  String get reportStepDecides =>
+      'منتظم شکایت خارج کر سکتا ہے یا وکیل کو معطل کر سکتا ہے۔';
+
+  @override
+  String get reportStepFlags =>
+      'ایک وکیل کی بار بار کی شکایات کو نمایاں کیا جاتا ہے۔';
+
+  @override
+  String get requestView => 'اپنی درخواست دیکھیں';
+
+  @override
+  String get requestOpen => 'اس وکیل کے پاس آپ کی ایک درخواست پہلے سے کھلی ہے۔';
+
+  @override
+  String get requestPhoneNotSaved =>
+      'آپ کا فون نمبر محفوظ نہیں ہو سکا، اس لیے درخواست نہیں بھیجی گئی۔ دوبارہ کوشش کریں۔';
 }

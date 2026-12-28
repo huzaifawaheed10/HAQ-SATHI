@@ -53,9 +53,10 @@ class _Sending implements ConsultationRepository {
     String owner,
     String lawyer,
     String purpose,
-    String description, [
+    String description, {
     List<String> articles = const [],
-  ]) async {
+    bool sharePhone = false,
+  }) async {
     sent.add(description);
     return RequestOutcome.sent;
   }
@@ -180,8 +181,8 @@ void main() {
     testWidgets('says what the lawyer will see', (tester) async {
       await open(tester, form);
       expect(
-        find.text(
-          'The lawyer will see your name and city, not your phone number.',
+        find.textContaining(
+          'The lawyer sees your name, city, description and the matched articles.',
         ),
         findsOneWidget,
       );
@@ -193,20 +194,14 @@ void main() {
       profiles.first = const CitizenProfile(city: 'Peshawar');
       await open(tester, form);
       await tapText(tester, 'Legal issue');
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Description'),
-        'My deposit',
-      );
+      await tester.enterText(find.byType(TextField).first, 'My deposit');
       await settle(tester);
       FilledButton send() => tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, 'Send Request'),
       );
       expect(send().onPressed, isNull);
 
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Your name'),
-        'Synthetic Person',
-      );
+      await tester.enterText(find.byType(TextField).last, 'Synthetic Person');
       await settle(tester);
       await tester.tap(find.widgetWithText(FilledButton, 'Send Request'));
       await settle(tester);

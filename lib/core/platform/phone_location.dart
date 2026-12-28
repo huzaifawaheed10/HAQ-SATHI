@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../places/distance.dart';
 import 'phone_dialog_gate.dart';
-
-/// A place on the map.
-typedef MapPoint = ({double latitude, double longitude});
 
 /// Why the phone did not say where it is.
 enum LocationProblem {
@@ -34,6 +32,9 @@ abstract interface class PhoneLocation {
 
   /// Ends a [read] that still waits.
   Future<void> cancel();
+
+  /// Opens the settings of the phone where the person can end [problem].
+  Future<void> openSettings(LocationProblem problem);
 }
 
 final phoneLocationProvider = Provider<PhoneLocation>(
@@ -86,6 +87,18 @@ final class AndroidLocation implements PhoneLocation {
       await _channel.invokeMethod<void>('cancelForegroundLocation');
     } catch (_) {
       // Nothing was waiting.
+    }
+  }
+
+  @override
+  Future<void> openSettings(LocationProblem problem) async {
+    try {
+      await _channel.invokeMethod<void>('openLocationSettings', {
+        // A permission that was refused is changed in the settings of the app.
+        'app': problem == LocationProblem.denied,
+      });
+    } catch (_) {
+      // The screen still offers a city.
     }
   }
 }
