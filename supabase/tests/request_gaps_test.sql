@@ -15,6 +15,10 @@ select ('00000000-0000-0000-0000-000000000' || n)::uuid,
   'request-gaps-' || n || '@haqsathi.test', '', now(),
   '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
 from generate_series(371, 376) as n;
+
+-- The terms of use are accepted, so that sharing, requests and reports work.
+insert into public.terms_acceptances (user_id, terms_version)
+select id, app_private.current_terms_version() from auth.users;
 insert into public.consent_acceptances (user_id, consent_version)
 select ('00000000-0000-0000-0000-000000000' || n)::uuid,
   app_private.current_consent_version()

@@ -18,6 +18,10 @@ select ('00000000-0000-0000-0000-000000000' || n)::uuid,
   '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
 from generate_series(301, 310) as n;
 
+-- The terms of use are accepted, so that sharing, requests and reports work.
+insert into public.terms_acceptances (user_id, terms_version)
+select id, app_private.current_terms_version() from auth.users;
+
 update app_private.account_roles
 set role = 'admin'
 where user_id in (

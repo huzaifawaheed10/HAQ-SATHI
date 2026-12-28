@@ -15,6 +15,10 @@ select ('00000000-0000-0000-0000-000000000' || n)::uuid,
   'leaving-' || n || '@haqsathi.test', '', now(),
   '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
 from unnest(array[601, 602, 611, 612, 621, 622, 623, 631]) as n;
+
+-- The terms of use are accepted, so that sharing, requests and reports work.
+insert into public.terms_acceptances (user_id, terms_version)
+select id, app_private.current_terms_version() from auth.users;
 insert into public.consent_acceptances (user_id, consent_version)
 select id, app_private.current_consent_version() from auth.users;
 update public.profiles set display_name = 'Synthetic ' || right(user_id::text, 3);

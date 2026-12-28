@@ -12,6 +12,10 @@ insert into auth.users (
   ('00000000-0000-0000-0000-000000000103', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'lawyer@haqsathi.test', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now()),
   ('00000000-0000-0000-0000-000000000104', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'admin@haqsathi.test', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now());
 
+-- The terms of use are accepted, so that sharing, requests and reports work.
+insert into public.terms_acceptances (user_id, terms_version)
+select id, app_private.current_terms_version() from auth.users;
+
 -- A request needs a name.
 update public.profiles set display_name = 'Synthetic Citizen'
 where user_id in (
@@ -75,8 +79,8 @@ select is(
    join pg_namespace as schema on schema.oid = relation.relnamespace
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')),
-  25,
-  'the expected 25 public and private application tables exist'
+  29,
+  'the expected 29 public and private application tables exist'
 );
 select is(
   (select count(*)::integer from pg_class as relation
@@ -84,8 +88,8 @@ select is(
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')
      and relation.relrowsecurity),
-  25,
-  'RLS is enabled on all 25 public and private application tables'
+  29,
+  'RLS is enabled on all 29 public and private application tables'
 );
 select is(
   (select count(*)::integer
