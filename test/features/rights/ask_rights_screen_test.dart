@@ -165,6 +165,81 @@ void main() {
     expect(find.text(_arrest.title), findsNothing);
   });
 
+  group('on a small phone, with all the article buttons,', () {
+    Future<void> open(WidgetTester tester) async {
+      repo.items = [
+        // First, so that all the other buttons lie between its button and it.
+        _privacy,
+        for (var no = 1; no <= 23; no++)
+          RightsArticle(
+            no: 'X$no',
+            title: 'Article X$no',
+            category: 'police',
+            keywords: const [],
+            simpleEn: 'Summary.',
+            simpleUr: 'خلاصہ۔',
+          ),
+        _arrest,
+      ];
+      await start(tester);
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await settle(tester);
+    }
+
+    // Where the bottom tabs begin.
+    double tabs(WidgetTester tester) =>
+        tester.getTopLeft(find.byType(NavigationBar)).dy;
+
+    testWidgets('the search box is on the first screen', (tester) async {
+      await open(tester);
+
+      expect(
+        tester.getBottomLeft(find.byType(TextField)).dy,
+        lessThan(tabs(tester)),
+      );
+    });
+
+    testWidgets('what is searched for comes right after the box', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(find.byType(TextField), 'privacy');
+      await settle(tester);
+
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(
+        tester.getTopLeft(find.text(_privacy.title)).dy -
+            tester.getBottomLeft(find.byType(TextField)).dy,
+        lessThan(120),
+      );
+    });
+
+    testWidgets('a picked article is brought into view', (tester) async {
+      await open(tester);
+      final button = find.widgetWithText(ChoiceChip, 'Art. 14');
+      await tester.scrollUntilVisible(
+        button,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump();
+      await tester.tap(button);
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 1));
+
+      final title = tester.getTopLeft(find.text(_privacy.title)).dy;
+      expect(title, greaterThan(0));
+      expect(title, lessThan(tabs(tester)));
+    });
+  });
+
   testWidgets('opening an article counts its number, and nothing else', (
     tester,
   ) async {
