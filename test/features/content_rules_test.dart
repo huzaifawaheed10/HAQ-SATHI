@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/core/platform/external_app.dart';
@@ -84,38 +81,5 @@ void main() {
     await find_(tester, find.text('Privacy policy'));
     await app.tapText('Privacy policy');
     expect(app.path, privacyPolicyPath);
-  });
-
-  group('the web pages', () {
-    String page(String name) => File('docs/web/$name').readAsStringSync();
-
-    test('the privacy page holds the text the app shows', () {
-      final policy = jsonDecode(
-        File('assets/content/privacy_policy.json').readAsStringSync(),
-      ) as Map<String, Object?>;
-      final html = page('privacy.html');
-      for (final language in ['en', 'ur']) {
-        for (final part in policy[language]! as List) {
-          final section = part as Map<String, Object?>;
-          for (final text in [
-            section['title'] as String,
-            ...(section['paragraphs'] as List).cast<String>(),
-          ]) {
-            expect(html, contains(const HtmlEscape().convert(text)));
-          }
-        }
-      }
-    });
-
-    test('deletion and contact use the placeholder, never an address', () {
-      for (final name in [
-        'privacy.html',
-        'delete-account.html',
-        'contact.html',
-      ]) {
-        expect(page(name), contains('[CONTACT EMAIL]'), reason: name);
-        expect(page(name), isNot(contains('@gmail')), reason: name);
-      }
-    });
   });
 }

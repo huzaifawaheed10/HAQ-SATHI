@@ -22,6 +22,28 @@ void main() {
     );
   });
 
+  test('every city has the place of its centre, in Pakistan', () {
+    for (final city in cities) {
+      expect(city.lat, inInclusiveRange(23.6, 37.1), reason: city.en);
+      expect(city.lng, inInclusiveRange(60.8, 77.9), reason: city.en);
+    }
+    expect({for (final city in cities) (city.lat, city.lng)}, hasLength(28));
+    // Two that can be checked on any map, and the one with an unusual name in
+    // GeoNames ("New Mirpur City").
+    expect(
+      (cityNamed('Peshawar')!.lat, cityNamed('Peshawar')!.lng),
+      (34.008, 71.578),
+    );
+    expect(
+      (cityNamed('Karachi')!.lat, cityNamed('Karachi')!.lng),
+      (24.861, 67.01),
+    );
+    expect(
+      (cityNamed('Mirpur')!.lat, cityNamed('Mirpur')!.lng),
+      (33.148, 73.752),
+    );
+  });
+
   test('a city is known in both languages, however it was typed', () {
     for (final typed in ['Peshawar', ' peshawar ', 'پشاور', 'PESHAWAR']) {
       expect(cityNamed(typed)?.en, 'Peshawar', reason: typed);

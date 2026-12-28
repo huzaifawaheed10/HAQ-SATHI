@@ -63,8 +63,6 @@ app.*.map.json
 
 # Supabase temporary files
 /supabase/.temp/
-/supabase/diagnostics/*_output.txt
-/supabase/diagnostics/*_error.txt
 
 # Local device-review screenshots (never committed)
 /local-evidence/device-review-2026-12/

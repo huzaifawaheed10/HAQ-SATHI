@@ -1,6 +1,6 @@
 # Product decisions
 
-The project owner decided all of these on 24 December 2026. The four larger ones come first, with the options as they were on the table: "Today" in them is the state before the decision. The other answers are in the list at the end. What was built is in [TASKS.md](TASKS.md), under "Job 5". The answers of 25 December 2026 are at the end.
+The project owner decided all of these on 24 December 2026. The four larger ones come first, with the options as they were on the table: "Today" in them is the state before the decision. The other answers are in the lists after them, the newest at the end.
 
 | # | Decision | Answer |
 |---|---|---|
@@ -108,7 +108,7 @@ The project owner decided all of these on 24 December 2026. The four larger ones
 | The lawyer's name on a request in History | Shown |
 | "Family Alert" in the profile, and "Not connected yet" by the location link | Both removed. "Location link not included." stays |
 | The checklist on the licence review | Removed. The application does not ask for those details |
-| The helplines | "Ministry of Human Rights, free legal advice: 1099" with "Not open at night", and "Police emergency: 15", without the not-verified note. Sources: [review/helplines.md](review/helplines.md) |
+| The helplines | "Ministry of Human Rights, free legal advice: 1099" with "Not open at night", and "Police emergency: 15", without the not-verified note. Sources: [README.md](../README.md#sources) |
 | "Location is off" on Find a lawyer | Removed. Without a saved city there is a small "Choose your city" field |
 | Cities | A list in both profiles and the filter, stored by the English name, with "Other city" for typing |
 | The look | White cards, the design's heading font and boxed fields on every screen |
@@ -129,8 +129,6 @@ The project owner decided all of these on 24 December 2026. The four larger ones
 | Is the local folder `sql/` ignored by Git? | Yes |
 
 ## Answers of 25 December 2026
-
-What was built is in [TASKS.md](TASKS.md), under "Job 6".
 
 | Question | Answer |
 |---|---|

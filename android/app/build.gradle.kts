@@ -15,8 +15,7 @@ val dartDefines = (project.findProperty("dart-defines") as String?).orEmpty()
     .associate { it.substringBefore('=') to it.substringAfter('=') }
 val authLinkHost = dartDefines["AUTH_LINK_HOST"].orEmpty()
 
-// The upload key. android/key.properties is ignored by git; see
-// docs/release_build.md.
+// The upload key. android/key.properties is ignored by git.
 val keyProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
