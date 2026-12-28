@@ -1,7 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/entry_header.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/presentation/consultation_request_screen.dart';
+import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
+import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/presentation/request_article.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +25,7 @@ class _Consultation implements ConsultationRepository {
   final tries = <Object>[];
   final texts = <String>[];
   final articles = <List<String>>[];
+  final shared = <bool>[];
 
   @override
   Future<String?> attempt(String owner, String lawyer) async => earlier;
@@ -36,10 +41,12 @@ class _Consultation implements ConsultationRepository {
     String owner,
     String lawyer,
     String purpose,
-    String description, [
+    String description, {
     List<String> articles = const [],
-  ]) async {
+    bool sharePhone = false,
+  }) async {
     texts.add(description);
+    shared.add(sharePhone);
     this.articles.add(articles);
     final next = tries.removeAt(0);
     if (next is RequestOutcome) return next;
@@ -59,7 +66,11 @@ void main() {
   });
   tearDown(() => auth.events.close());
 
-  Future<void> open(WidgetTester tester, {Locale? locale}) => pumpFeature(
+  Future<void> open(
+    WidgetTester tester, {
+    Locale? locale,
+    FakeProfiles? profiles,
+  }) => pumpFeature(
     tester,
     locale: locale ?? const Locale('en'),
     screen: const ConsultationRequestScreen(lawyerId: 'L1'),
@@ -67,6 +78,8 @@ void main() {
       ...signedInOverrides(auth),
       lawyerPortfolioRepositoryProvider.overrideWithValue(FakePortfolio()),
       consultationRepositoryProvider.overrideWithValue(server),
+      if (profiles != null)
+        citizenProfileRepositoryProvider.overrideWithValue(profiles),
     ],
   );
 
@@ -82,6 +95,136 @@ void main() {
     await tester.tap(sendButton());
     await settle(tester);
   }
+
+  testWidgets('has the parts of the design in its order', (tester) async {
+    await open(tester);
+    var last = double.negativeInfinity;
+    for (final part in [
+      find.widgetWithText(HaqTopBar, 'Send Request'),
+      find.text('Synthetic Advocate'),
+      find.text('Family · Free cases'),
+      find.text('Purpose'),
+      find.widgetWithText(ChoiceChip, 'Emergency'),
+      find.text('Describe your question'),
+      find.byType(TextField),
+      find.text('Share my phone number if the lawyer accepts'),
+      find.textContaining('The lawyer sees your name, city, description'),
+      sendButton(),
+      find.text('Information, not legal advice.'),
+      find.text('What happens next'),
+      find.text('The lawyer receives your request.'),
+      find.textContaining('you can call them and share documents'),
+      find.textContaining('more details any time'),
+    ]) {
+      expect(part, findsOneWidget, reason: '$part');
+      final top = tester.getTopLeft(part).dy;
+      expect(top, greaterThan(last), reason: '$part');
+      last = top;
+    }
+    expect(find.text('Step 1 of 1'), findsOneWidget);
+    for (final purpose in ['Legal issue', 'Just a consultation']) {
+      expect(find.widgetWithText(ChoiceChip, purpose), findsOneWidget);
+    }
+    expect(find.text('Back'), findsNothing);
+  });
+
+  group('the phone number', () {
+    const withPhone = CitizenProfile(
+      displayName: 'Test Citizen',
+      phone: '0300-0000000',
+      emergencyPhone: '0300-0000001',
+    );
+    Finder sharing() => find.byType(Switch);
+    Finder number() => find.descendant(
+      of: find.widgetWithText(LabeledField, 'Your phone number'),
+      matching: find.byType(TextField),
+    );
+
+    testWidgets('is hidden, unless the person switches it on', (tester) async {
+      server.tries.addAll([RequestOutcome.sent, RequestOutcome.sent]);
+      await open(tester, profiles: FakeProfiles()..first = withPhone);
+      expect(tester.widget<Switch>(sharing()).value, isFalse);
+      expect(
+        find.textContaining('stays hidden unless you share it later'),
+        findsOneWidget,
+      );
+      await send(tester, text: 'My deposit');
+      expect(server.shared, [false]);
+      expect(find.textContaining('phone='), findsNothing);
+    });
+
+    testWidgets('goes along when it is on', (tester) async {
+      server.tries.add(RequestOutcome.sent);
+      final profiles = FakeProfiles()..first = withPhone;
+      await open(tester, profiles: profiles);
+      await tester.ensureVisible(sharing());
+      await tester.tap(sharing());
+      await settle(tester);
+      expect(
+        find.textContaining('stays hidden until they accept'),
+        findsOneWidget,
+      );
+      // It is saved already.
+      expect(number(), findsNothing);
+      await send(tester, text: 'My deposit');
+      expect(server.shared, [true]);
+      expect(profiles.contacts, isEmpty);
+      expect(find.textContaining('phone=1'), findsOneWidget);
+    });
+
+    testWidgets('is asked for when none is saved, and saved first', (
+      tester,
+    ) async {
+      server.tries.add(RequestOutcome.sent);
+      final profiles = FakeProfiles()
+        ..first = const CitizenProfile(
+          displayName: 'Test Citizen',
+          emergencyPhone: '0300-0000001',
+        );
+      await open(tester, profiles: profiles);
+      expect(number(), findsNothing);
+      await tapText(tester, 'Legal issue');
+      await tester.enterText(find.byType(TextField), 'My deposit');
+      await tester.ensureVisible(sharing());
+      await tester.tap(sharing());
+      await settle(tester);
+      expect(tester.widget<FilledButton>(sendButton()).onPressed, isNull);
+
+      await tester.enterText(number(), 'my number');
+      await settle(tester);
+      expect(tester.widget<FilledButton>(sendButton()).onPressed, isNull);
+      expect(
+        find.text('Enter a phone number with digits only.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(number(), ' 0300-0000002 ');
+      await settle(tester);
+      await send(tester);
+      final saved = profiles.contacts.single;
+      expect(saved.phone, '0300-0000002');
+      // The number for Family Alert stays.
+      expect(saved.emergency, '0300-0000001');
+      expect(server.shared, [true]);
+    });
+
+    testWidgets('that cannot be saved stops the request', (tester) async {
+      final profiles = FakeProfiles()
+        ..first = const CitizenProfile(displayName: 'Test Citizen')
+        ..contactsError = StateError('offline');
+      await open(tester, profiles: profiles);
+      await tapText(tester, 'Legal issue');
+      await tester.enterText(find.byType(TextField), 'My deposit');
+      await tester.ensureVisible(sharing());
+      await tester.tap(sharing());
+      await settle(tester);
+      await tester.enterText(number(), '0300-0000002');
+      await settle(tester);
+      await send(tester);
+      expect(server.texts, isEmpty);
+      expect(find.textContaining('could not be saved'), findsOneWidget);
+    });
+  });
 
   group('matched rights', () {
     Future<void> openWith(WidgetTester tester, {String? from}) async {
@@ -101,9 +244,9 @@ void main() {
       );
     }
 
-    Finder chip(String no) => find.widgetWithText(FilterChip, 'Art. $no');
+    Finder chip(String no) => find.widgetWithText(ChoiceChip, 'Art. $no');
     bool chosen(WidgetTester tester, String no) =>
-        tester.widget<FilterChip>(chip(no)).selected;
+        tester.widget<ChoiceChip>(chip(no)).selected;
 
     Future<void> describe(WidgetTester tester, String text) async {
       await tapText(tester, 'Legal issue');
@@ -122,7 +265,7 @@ void main() {
       server.tries.add(RequestOutcome.sent);
       await openWith(tester);
       expect(find.text('Matched rights (optional)'), findsNothing);
-      expect(find.byType(FilterChip), findsNothing);
+      expect(find.textContaining('Art. '), findsNothing);
 
       await describe(tester, 'bolne ki azadi');
       expect(find.text('Matched rights (optional)'), findsOneWidget);
@@ -177,7 +320,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'bolne ki azadi');
       await settle(tester);
       expect(find.text('Matched rights (optional)'), findsNothing);
-      expect(find.byType(FilterChip), findsNothing);
+      expect(find.textContaining('Art. '), findsNothing);
     });
   });
 

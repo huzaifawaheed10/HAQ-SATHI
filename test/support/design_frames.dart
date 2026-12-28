@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
@@ -43,11 +45,16 @@ import 'package:haqsathi/features/cases/domain/case_progress.dart'
 import 'package:haqsathi/features/cases/presentation/new_case_screen.dart';
 import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
 import 'package:haqsathi/features/discovery/data/report_repository.dart';
+import 'package:haqsathi/features/discovery/data/saved_filters.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
+import 'package:haqsathi/features/discovery/domain/lawyer_search.dart';
 import 'package:haqsathi/features/discovery/presentation/consultation_request_screen.dart';
 import 'package:haqsathi/features/discovery/presentation/lawyer_directory_screen.dart';
+import 'package:haqsathi/features/discovery/presentation/lawyer_filters_screen.dart';
 import 'package:haqsathi/features/discovery/presentation/lawyer_portfolio_screen.dart';
+import 'package:haqsathi/features/discovery/presentation/lawyer_search_controller.dart';
+import 'package:haqsathi/features/discovery/presentation/nearby_lawyers_screen.dart';
 import 'package:haqsathi/features/discovery/presentation/report_lawyer_screen.dart';
 import 'package:haqsathi/features/discovery/presentation/request_sent_screen.dart';
 import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
@@ -84,12 +91,13 @@ import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'choose_city.dart';
+import 'fake_directory.dart' hide FakeDirectory;
 import 'fake_notices.dart';
 import 'fake_oauth_attempt_store.dart';
 import 'fake_phone.dart';
 import 'fake_phone_sharing.dart';
 import 'fake_questions.dart';
+import 'memory_preferences.dart';
 import 'feature_test_harness.dart';
 import 'profile_fakes.dart';
 
@@ -261,12 +269,11 @@ final designFrames = <DesignFrame>[
     const EmergencyGuideScreen(),
     overrides: _guide,
   ),
-  // The design's list by distance. The app lists by city instead, on the
-  // screen of S14, so this is the same list with free cases only.
   DesignFrame(
     'S09 Nearby Lawyers',
-    const LawyerDirectoryScreen(),
-    overrides: () => _directory(_Directory(_lawyers.sublist(0, 1))),
+    const NearbyLawyersScreen(),
+    overrides: _search,
+    open: _nearMe,
   ),
   DesignFrame(
     'S10 History and Case',
@@ -304,15 +311,19 @@ final designFrames = <DesignFrame>[
   DesignFrame(
     'S14 Discover Lawyers',
     const LawyerDirectoryScreen(),
-    overrides: () => _directory(_Directory(_lawyers)),
+    overrides: _search,
+    open: _nearMe,
   ),
   DesignFrame(
     'S15 Filter Lawyers',
-    const LawyerDirectoryScreen(),
-    overrides: () => _directory(_Directory(_lawyers)),
+    const LawyerFiltersScreen(),
+    overrides: _search,
     open: (tester) async {
-      await tester.tap(find.byIcon(Icons.tune));
-      await tester.pumpAndSettle();
+      await _press('5 to 10 years', '5 سے 10')(tester);
+      await _press('10 km', '10 کلومیٹر')(tester);
+      await settle(tester);
+      await _press('Criminal', 'فوجداری')(tester);
+      await settle(tester);
     },
   ),
   DesignFrame(
@@ -323,7 +334,8 @@ final designFrames = <DesignFrame>[
   DesignFrame(
     'S17 Lawyer Portfolio',
     const LawyerPortfolioScreen(lawyerId: 'l1'),
-    overrides: () => _directory(_Directory(_lawyers)),
+    overrides: _search,
+    open: _nearMe,
   ),
   DesignFrame(
     'S18 Send Request',
@@ -365,16 +377,11 @@ final designFrames = <DesignFrame>[
     const LawyerDirectoryScreen(),
     overrides: () => _directory(_Directory(null)),
   ),
-  // The app does not use the location, so it asks for the city instead.
   DesignFrame(
     'S24 Location Off',
-    const LawyerDirectoryScreen(),
-    overrides: () => [
-      citizenProfileRepositoryProvider.overrideWithValue(
-        FakeProfiles()..first = const CitizenProfile(displayName: 'Synthetic'),
-      ),
-      lawyerDirectoryRepositoryProvider.overrideWithValue(_Directory(const [])),
-    ],
+    const NearbyLawyersScreen(),
+    overrides: () => _search(problem: LocationProblem.off),
+    open: _nearMe,
   ),
   const DesignFrame(
     'S25 Request Sent',
@@ -616,11 +623,60 @@ final otherViews = <DesignFrame>[
         reportRepositoryProvider.overrideWithValue(_SentReport(answers)),
       ],
     ),
-  _over('S24', 'typed city', [
-    _chooseCity('Other city', 'دوسرا شہر'),
-    _type('Mardan Khel'),
-  ]),
-  _over('S24', 'saved city', [_chooseCity('Swabi', 'صوابی')]),
+  DesignFrame(
+    'S09 by city',
+    const NearbyLawyersScreen(),
+    overrides: _search,
+    open: _press('Labour', 'مزدوری'),
+  ),
+  DesignFrame(
+    'S09 cities',
+    const NearbyLawyersScreen(),
+    overrides: _search,
+    open: (tester) async {
+      await _press('City: ', 'شہر: ')(tester);
+      await tester.pumpAndSettle();
+    },
+  ),
+  DesignFrame(
+    'S09 place not found',
+    const NearbyLawyersScreen(),
+    overrides: () => _search(problem: LocationProblem.notFound),
+    open: _nearMe,
+  ),
+  DesignFrame(
+    'S14 a name',
+    const LawyerDirectoryScreen(),
+    overrides: _search,
+    open: _type('synthetic'),
+  ),
+  DesignFrame(
+    'S14 a name that nobody has',
+    const LawyerDirectoryScreen(),
+    overrides: _search,
+    open: _type('zzzz'),
+  ),
+  DesignFrame(
+    'S14 no lawyers yet',
+    const LawyerDirectoryScreen(),
+    overrides: () => _directory(_Directory(const [])),
+  ),
+  DesignFrame(
+    'S15 without a location',
+    const LawyerFiltersScreen(),
+    overrides: () => _search(problem: LocationProblem.denied),
+    open: _press('10 km', '10 کلومیٹر'),
+  ),
+  DesignFrame(
+    'S24 without a city',
+    const LawyerDirectoryScreen(),
+    overrides: () => [
+      citizenProfileRepositoryProvider.overrideWithValue(
+        FakeProfiles()..first = const CitizenProfile(displayName: 'Synthetic'),
+      ),
+      lawyerDirectoryRepositoryProvider.overrideWithValue(_Directory(_lawyers)),
+    ],
+  ),
   for (final (who, lawyer, account) in const [
     ('citizen', false, eligibleCitizen),
     ('lawyer', true, verifiedLawyer),
@@ -749,15 +805,13 @@ _Step _pressLast(Type button) => _tap(
 _Step _type(String text) =>
     (tester) => tester.enterText(find.byType(TextField).last, text);
 
-/// Picks a city by its name in the language of the app.
-_Step _chooseCity(String en, String ur) =>
-    (tester) => chooseCity(
-      tester,
-      Localizations.localeOf(tester.element(find.byType(Scaffold))) ==
-              const Locale('ur')
-          ? ur
-          : en,
-    );
+/// Lets the search know where the phone is, as a tap on "Near Me" does.
+Future<void> _nearMe(WidgetTester tester) async {
+  await ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+      .read(lawyerSearchProvider.notifier)
+      .nearMe();
+  await settle(tester);
+}
 
 final _pickDate = _press('Pick date', 'تاریخ منتخب کریں');
 final _pickTime = _press('Pick time', 'وقت منتخب کریں');
@@ -1164,10 +1218,29 @@ List<Override> _directory(_Directory directory) => [
   lawyerPortfolioRepositoryProvider.overrideWithValue(directory),
 ];
 
+/// The three pages of the search, with a location and with saved filters.
+List<Override> _search({LocationProblem? problem}) => [
+  ..._directory(_Directory(_lawyers)),
+  phoneLocationProvider.overrideWithValue(FakeLocation()..problem = problem),
+  savedFiltersStoreProvider.overrideWithValue(
+    SavedFiltersStore(
+      MemoryPreferences()
+        ..values[SavedFiltersStore.key] = jsonEncode([
+          const LawyerFilters(categoryId: 1, maximumKm: 10).toJson(),
+          const LawyerFilters(categoryId: 3, freeOnly: true).toJson(),
+        ]),
+    ),
+  ),
+];
+
 const _categories = [
-  PracticeCategory(id: 1, nameEn: 'Criminal', nameUr: 'فوجداری'),
-  PracticeCategory(id: 2, nameEn: 'Family', nameUr: 'خاندانی'),
-  PracticeCategory(id: 3, nameEn: 'Property', nameUr: 'جائیداد'),
+  humanRights,
+  criminal,
+  cyber,
+  family,
+  labour,
+  property,
+  tax,
 ];
 
 const _lawyers = [
@@ -1178,8 +1251,13 @@ const _lawyers = [
     experienceYears: 8,
     feePaisa: 250000,
     proBono: true,
-    categories: _categories,
-    languages: ['en', 'ur'],
+    categories: [criminal, family, humanRights],
+    languages: ['ur', 'ps', 'en'],
+    courts: ['District Court Peshawar', 'Peshawar High Court'],
+    ratingAverage: 4.7,
+    ratingCount: 23,
+    casesHandled: 31,
+    officePin: (latitude: 34.014, longitude: 71.567),
   ),
   DirectoryLawyer(
     id: 'l2',
@@ -1188,8 +1266,33 @@ const _lawyers = [
     experienceYears: 1,
     feePaisa: 0,
     proBono: false,
-    categories: [PracticeCategory(id: 2, nameEn: 'Family', nameUr: 'خاندانی')],
+    categories: [family],
     languages: ['ur'],
+  ),
+  DirectoryLawyer(
+    id: 'l3',
+    name: 'Adv. Synthetic Shah',
+    city: 'Mardan',
+    experienceYears: 12,
+    feePaisa: 150000,
+    proBono: false,
+    categories: [property, tax],
+    languages: ['ur', 'en'],
+    courts: ['High Court'],
+    ratingAverage: 4.2,
+    ratingCount: 5,
+  ),
+  DirectoryLawyer(
+    id: 'l4',
+    name: 'Adv. Synthetic Gul',
+    city: 'Islamabad',
+    experienceYears: 20,
+    feePaisa: 400000,
+    proBono: false,
+    available: false,
+    categories: [labour],
+    languages: ['ur', 'en'],
+    courts: ['Supreme Court'],
   ),
 ];
 
@@ -1201,45 +1304,24 @@ class _Directory
   final List<DirectoryLawyer>? lawyers;
 
   @override
-  Future<DirectoryPage> search(
-    String userId,
-    DirectoryQuery query, {
-    String? homeCity,
-  }) {
-    if (lawyers case final lawyers?) {
-      return Future.value(
-        DirectoryPage(
-          lawyers: lawyers,
-          categories: lawyers.isEmpty ? const [] : _categories,
-          hasMore: lawyers.length > 1,
-        ),
-      );
-    }
-    return Completer<DirectoryPage>().future;
-  }
+  Future<LawyerDirectory> load(String userId) => switch (lawyers) {
+    final lawyers? => Future.value(
+      LawyerDirectory(lawyers: lawyers, categories: _categories),
+    ),
+    null => Completer<LawyerDirectory>().future,
+  };
 
   @override
   Future<LawyerPortfolio?> loadPortfolio(
     String userId,
     String lawyerId,
-  ) async => const LawyerPortfolio(
-    summary: DirectoryLawyer(
-      id: 'l1',
-      name: _lawyerName,
-      city: 'Peshawar',
-      experienceYears: 8,
-      feePaisa: 250000,
-      proBono: true,
-      categories: _categories,
-      languages: ['en', 'ur'],
-    ),
-    courts: ['District Court Peshawar', 'Peshawar High Court'],
+  ) async => LawyerPortfolio(
+    summary: _lawyers.first,
     bio: 'Criminal defence and family law. Synthetic text for a layout check.',
     education: 'LLB, Synthetic University',
     caseHighlights: 'Synthetic highlight for a layout check.',
     officeAddress: '4-B, Synthetic Plaza, University Road',
     officeHours: '10 AM to 5 PM, Mon-Fri',
-    officePin: (latitude: 34, longitude: 71.5),
   );
 }
 

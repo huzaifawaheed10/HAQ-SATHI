@@ -22,7 +22,6 @@ import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
 import 'package:haqsathi/features/discovery/data/report_repository.dart';
 import 'package:haqsathi/features/discovery/data/request_follow_up_repository.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
-import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
 import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
 import 'package:haqsathi/features/earnings/domain/earnings.dart';
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
@@ -148,9 +147,7 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
   'the account check': (c) =>
       SupabaseAccountStatusRepository(c).getMyAccountStatus(),
   'the consent': (c) => SupabaseConsentRepository(c).accept('v1'),
-  'the lawyers': (c) =>
-      SupabaseLawyerDirectoryRepository(c)
-          .search(_user, initialDirectoryQuery, homeCity: 'Peshawar'),
+  'the lawyers': (c) => SupabaseLawyerDirectoryRepository(c).load(_user),
   'a portfolio': (c) =>
       SupabaseLawyerDirectoryRepository(c).loadPortfolio(_user, 'l1'),
   'a request': (c) => ConsultationRepository(

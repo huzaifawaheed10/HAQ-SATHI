@@ -479,7 +479,7 @@ void main() {
     await signInEvent(tester);
     await tester.pumpAndSettle();
     expect(location(tester), lawyerDirectoryPath);
-    expect(find.text('Find a lawyer'), findsWidgets);
+    expect(find.text('Find a Lawyer'), findsWidgets);
     expect(find.text('You are signed in.'), findsNothing);
   });
 

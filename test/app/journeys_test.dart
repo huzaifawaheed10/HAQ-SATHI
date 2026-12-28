@@ -65,7 +65,7 @@ void main() {
     expect(app.path, lawyerDirectoryPath);
 
     // A request to a lawyer.
-    await app.tapText('Profile');
+    await app.tapText('Nearby lawyers');
     await app.tapText('Send Request');
     await app.tapText('Legal issue');
     await type(app, find.byType(TextField), 'My landlord kept the deposit.');
@@ -78,8 +78,9 @@ void main() {
 
     // A report about the same lawyer.
     await app.tapText('Lawyers');
+    await app.tapText('Nearby lawyers');
     await app.tapText('Profile');
-    await app.tap(find.textContaining('Report'));
+    await app.tapText('Report');
     await app.tapText('Rude or unprofessional');
     await app.tap(find.widgetWithText(FilledButton, 'Send to Admin'));
     await app.tapText('Send');
@@ -87,10 +88,12 @@ void main() {
     expect(server.reports.single.reason, 'Rude or unprofessional');
     await app.back();
     await app.back();
+    await app.back();
     expect(app.path, lawyerDirectoryPath);
 
     // Rights and the emergency guide.
-    await app.tapText('Rights');
+    // The tab, not the tile with the same name.
+    await app.tap(find.text('Rights').last);
     await type(app, find.byType(TextField), 'arrest');
     await app.tapText('Find my rights');
     await app.tapText('Synthetic title about arrest and detention');

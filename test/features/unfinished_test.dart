@@ -41,21 +41,5 @@ void main() {
       expect(find.text('Helplines'), none);
       expect(find.text('Article summary audit'), none);
     });
-
-    testWidgets('$kind: the report page', (tester) async {
-      final app = await pumpApp(
-        tester,
-        overrides: [showUnfinishedProvider.overrideWithValue(!release)],
-      );
-      await app.go('$lawyerDirectoryPath/L1/report');
-      expect(
-        find.text('Flagging serious or repeated reports'),
-        release ? findsNothing : findsOneWidget,
-      );
-      expect(
-        find.text('Not connected yet'),
-        release ? findsNothing : findsOneWidget,
-      );
-    });
   }
 }

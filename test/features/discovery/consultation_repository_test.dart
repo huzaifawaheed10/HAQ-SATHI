@@ -80,14 +80,22 @@ void main() {
     expect(attempts.keys, isEmpty);
   });
 
-  test('the chosen articles go with the request', () async {
-    sending = (200, 'r1');
-    await repository.submit('c1', 'l1', 'legal_issue', 'My deposit', [
-      '23',
-      '24',
-    ]);
-    expect(sent.single['p_article_numbers'], ['23', '24']);
-  });
+  test(
+    'the chosen articles and the choice about the phone go with it',
+    () async {
+      sending = (200, 'r1');
+      await repository.submit(
+        'c1',
+        'l1',
+        'legal_issue',
+        'My deposit',
+        articles: ['23', '24'],
+        sharePhone: true,
+      );
+      expect(sent.single['p_article_numbers'], ['23', '24']);
+      expect(sent.single['p_citizen_shares_phone'], isTrue);
+    },
+  );
 
   test('a refused request was not sent, and the next one is new', () async {
     sending = (403, refusal);

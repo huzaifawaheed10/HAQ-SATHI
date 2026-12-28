@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/safety/data/safety_repository.dart';
 import 'package:haqsathi/features/safety/domain/safety.dart';
 import 'package:material_ui/material_ui.dart';
@@ -164,6 +165,7 @@ void main() {
 
   testWidgets('a citizen blocks a lawyer from the profile', (tester) async {
     final app = await start(tester, '$lawyerDirectoryPath/l1');
+    await app.tap(find.byType(HaqMenu));
     await block(tester, app);
     expect(safety.blockedTargets, ['lawyer l1']);
   });

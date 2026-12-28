@@ -169,12 +169,6 @@ void main() {
         find.byTooltip(count == 0 ? 'Notices' : 'Notices, $count new');
 
     for (final (name, account, home, list) in const [
-      (
-        'Find a lawyer',
-        eligibleCitizen,
-        lawyerDirectoryPath,
-        citizenNoticesPath,
-      ),
       ('History', eligibleCitizen, citizenHistoryPath, citizenNoticesPath),
       ('Requests', verifiedLawyer, lawyerRequestsPath, lawyerNoticesPath),
     ]) {
@@ -209,7 +203,8 @@ void main() {
       tester,
     ) async {
       server.loadError = StateError('offline');
-      await pumpApp(tester, overrides: [notices()]);
+      final app = await pumpApp(tester, overrides: [notices()]);
+      await app.go(citizenHistoryPath);
       expect(bell(0), findsOneWidget);
     });
   });
@@ -260,6 +255,7 @@ void main() {
           account: account,
           overrides: [notices()],
         );
+        if (account == eligibleCitizen) await app.go(citizenHistoryPath);
         await app.tap(find.byTooltip('Notices, 1 new'));
         await app.tapText(text);
         expect(app.path, target);

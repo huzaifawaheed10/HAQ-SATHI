@@ -23,6 +23,8 @@ const _stubPaths = [
   citizenHistoryPath,
   citizenProfilePath,
   lawyerDirectoryPath,
+  nearbyLawyersPath,
+  lawyerFiltersPath,
   citizenRightsPath,
   citizenEmergencyPath,
   adminReviewPath,

@@ -6,14 +6,17 @@ import io.flutter.plugin.common.MethodChannel
 import android.os.Handler
 import android.os.Looper
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.location.Location
 import android.location.LocationListener
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.provider.Settings
 
 class MainActivity : FlutterActivity() {
     private val main = Handler(Looper.getMainLooper())
@@ -39,6 +42,9 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "cancelForegroundLocation") {
                     if (locationResult != null) finishLocationError("cancelled")
+                    result.success(null)
+                } else if (call.method == "openLocationSettings") {
+                    openLocationSettings(call.argument<Boolean>("app") == true)
                     result.success(null)
                 } else if (call.method != "getForegroundLocation") {
                     result.notImplemented()
@@ -70,6 +76,13 @@ class MainActivity : FlutterActivity() {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         otherApps.onActivityResult(requestCode, resultCode, data)
+    }
+
+    // Of this app, where a refused permission can be given, or of the phone.
+    private fun openLocationSettings(app: Boolean) {
+        val settings = if (app) Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+            else Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+        try { startActivity(settings) } catch (_: ActivityNotFoundException) {}
     }
 
     private fun requestOfficeLocation() {

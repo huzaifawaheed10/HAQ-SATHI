@@ -28,9 +28,10 @@ class FakeConsultation implements ConsultationRepository {
     String owner,
     String lawyer,
     String purpose,
-    String description, [
+    String description, {
     List<String> articles = const [],
-  ]) async {
+    bool sharePhone = false,
+  }) async {
     submitted.add((owner, lawyer, purpose, description));
     return RequestOutcome.sent;
   }
@@ -53,7 +54,6 @@ class FakePortfolio implements LawyerPortfolioRepository {
         categories: const [_category],
         languages: const ['ur'],
       ),
-      courts: const [],
     );
   }
 }

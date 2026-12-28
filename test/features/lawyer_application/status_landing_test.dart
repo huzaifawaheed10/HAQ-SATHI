@@ -106,7 +106,7 @@ void main() {
     await launch(tester);
 
     expect(location(tester), lawyerDirectoryPath);
-    expect(find.text('Find a lawyer'), findsWidgets);
+    expect(find.text('Find a Lawyer'), findsWidgets);
     expect(find.text('Lawyer application'), findsNothing);
   });
 

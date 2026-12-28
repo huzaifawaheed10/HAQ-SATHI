@@ -21,6 +21,8 @@ import '../../features/lawyer_application/presentation/lawyer_application_screen
 import '../../features/lawyer_application/presentation/lawyer_application_status_screen.dart';
 import '../../features/admin/presentation/admin_review_screen.dart';
 import '../../features/discovery/presentation/lawyer_directory_screen.dart';
+import '../../features/discovery/presentation/lawyer_filters_screen.dart';
+import '../../features/discovery/presentation/nearby_lawyers_screen.dart';
 import '../../features/discovery/presentation/lawyer_portfolio_screen.dart';
 import '../../features/discovery/presentation/report_lawyer_screen.dart';
 import '../../features/discovery/presentation/consultation_request_screen.dart';
@@ -171,6 +173,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => RequestSentScreen(
           lawyerName: state.uri.queryParameters['lawyer'],
           purpose: state.uri.queryParameters['purpose'],
+          sharesPhone: state.uri.queryParameters['phone'] == '1',
         ),
       ),
       GoRoute(
@@ -232,6 +235,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: nearbyLawyersPath,
+        builder: (_, _) => const NearbyLawyersScreen(),
+      ),
+      GoRoute(
+        path: lawyerFiltersPath,
+        builder: (_, _) => const LawyerFiltersScreen(),
       ),
       GoRoute(
         path: lawyerApplicationPath,

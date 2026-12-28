@@ -150,7 +150,7 @@ class EmergencyGuideScreen extends ConsumerWidget {
             context,
             _Sheet(
               title: text.guideAvoid,
-              child: _Bullets(ur ? _avoidItemsUr : _avoidItems),
+              child: HaqBullets(ur ? _avoidItemsUr : _avoidItems),
             ),
           ),
         ),
@@ -162,13 +162,13 @@ class EmergencyGuideScreen extends ConsumerWidget {
           title: ur
               ? 'فوری اقدامات (پرسکون رہیں)'
               : 'Immediate Steps (Stay Calm)',
-          child: _Bullets(ur ? _immediateStepsUr : _immediateSteps),
+          child: HaqBullets(ur ? _immediateStepsUr : _immediateSteps),
         ),
         EntryCard(title: text.guideSmsTitle, child: const _FamilyAlert()),
         EntryCard(title: text.guideHelplines, child: const _Helplines()),
         EntryCard(
           title: ur ? 'ریکارڈ رکھیں' : 'Keep a record',
-          child: _Bullets(ur ? _recordItemsUr : _recordItems),
+          child: HaqBullets(ur ? _recordItemsUr : _recordItems),
         ),
         Text(
           text.guideDraft,
@@ -528,49 +528,6 @@ class _RightsSheetState extends ConsumerState<_RightsSheet> {
           ],
         ],
       ),
-    );
-  }
-}
-
-/// A list in the app's language, read in that language's direction. *Words*
-/// between stars are bold.
-class _Bullets extends StatelessWidget {
-  const _Bullets(this.items);
-  final List<String> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium!;
-    return Column(
-      children: [
-        for (final (index, item) in items.indexed) ...[
-          if (index > 0) const SizedBox(height: 4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(width: 6),
-              ExcludeSemantics(child: Text('•', style: style)),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      for (final (part, words) in item.split('*').indexed)
-                        TextSpan(
-                          text: words,
-                          style: part.isOdd
-                              ? const TextStyle(fontWeight: FontWeight.w700)
-                              : null,
-                        ),
-                    ],
-                  ),
-                  style: style,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ],
     );
   }
 }

@@ -108,13 +108,15 @@ class ConsultationRepository {
 
   /// Throws [RequestRefused] when nothing was sent. After any other error the
   /// request may have arrived; sending it again cannot make a second one.
+  /// With [sharePhone] the lawyer sees the citizen's number after accepting.
   Future<RequestOutcome> submit(
     String owner,
     String lawyer,
     String purpose,
-    String description, [
+    String description, {
     List<String> articles = const [],
-  ]) async {
+    bool sharePhone = false,
+  }) async {
     final session = client.auth.currentSession;
     if (session == null || session.isExpired || session.user.id != owner) {
       throw StateError('Session unavailable');
@@ -135,7 +137,7 @@ class ConsultationRepository {
               'p_lawyer_id': lawyer,
               'p_purpose': purpose,
               'p_description': description,
-              'p_citizen_shares_phone': false,
+              'p_citizen_shares_phone': sharePhone,
               'p_idempotency_key': key,
               'p_article_numbers': articles,
             },

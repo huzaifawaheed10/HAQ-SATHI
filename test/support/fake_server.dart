@@ -137,9 +137,10 @@ class _Consultations extends _Part implements ConsultationRepository {
     String owner,
     String lawyer,
     String purpose,
-    String description, [
+    String description, {
     List<String> articles = const [],
-  ]) async {
+    bool sharePhone = false,
+  }) async {
     server.requests.add(FakeRequest(purpose, description));
     return RequestOutcome.sent;
   }

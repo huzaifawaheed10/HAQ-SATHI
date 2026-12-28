@@ -95,9 +95,12 @@ void main() {
         find.text('The admin can dismiss it or suspend the lawyer.'),
         findsOneWidget,
       );
-      // No backend rule flags repeated reports yet.
-      expect(find.text('Flagging serious or repeated reports'), findsOneWidget);
-      expect(find.text('Not connected yet'), findsOneWidget);
+      expect(
+        find.text('Repeated reports about a lawyer are flagged.'),
+        findsOneWidget,
+      );
+      expect(find.text('To Admin'), findsOneWidget);
+      expect(find.text('Back'), findsNothing);
       expect(
         find.widgetWithText(FilledButton, 'Send to Admin'),
         findsOneWidget,

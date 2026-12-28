@@ -148,29 +148,19 @@ void main() {
     );
   });
 
-  testWidgets('steps are numbered in the same colours on every screen', (
+  testWidgets('steps are numbered in the same way on every screen', (
     tester,
   ) async {
-    (Color?, Color?) circle() {
-      final number = find.text('1');
-      return (
-        tester
-            .widgetList<DecoratedBox>(
-              find.ancestor(of: number, matching: find.byType(DecoratedBox)),
-            )
-            .map((box) => box.decoration)
-            .whereType<BoxDecoration>()
-            .firstWhere((decoration) => decoration.shape == BoxShape.circle)
-            .color,
-        tester.renderObject<RenderParagraph>(number).text.style?.color,
-      );
-    }
+    TextStyle? number() =>
+        tester.renderObject<RenderParagraph>(find.text('1')).text.style;
 
     await show(tester, 'S18', language: 'en');
-    final before = circle();
-    await tester.pumpWidget(const SizedBox());
-    await show(tester, 'S25', language: 'en');
-    expect(circle(), before);
+    final before = number();
+    for (final other in ['S20', 'S25']) {
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, other, language: 'en');
+      expect(number(), before);
+    }
   });
 
   for (final (language, outer) in [('en', 'اردو'), ('ur', 'EN')]) {
