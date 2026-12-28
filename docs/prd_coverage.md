@@ -1,6 +1,6 @@
 # PRD coverage
 
-What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`, and updated on 28 December 2026 after jobs 10, 9 and 11. The phone and the live server were not used for this check.
+What the code does for each requirement of [PRD.md](PRD.md), section 6. Checked in the source code on 27 December 2026, starting at commit `33adc19`, and updated on 28 December 2026 after jobs 10, 9, 11 and 12. The phone and the live server were not used for this check.
 
 - **Done:** built as the requirement says.
 - **Changed by the owner:** built as a later decision of the owner says. See [decisions.md](decisions.md) or PRD section 12.
@@ -44,7 +44,7 @@ Paths are under `lib/` unless they start with another folder.
 |---|---|---|---|
 | 15 | Changed by the owner | Verified, available lawyers with the listed details. Lawyers of the citizen's city come first instead of distances | `features/discovery/data/supabase_lawyer_directory_repository.dart` |
 | 16 | Done | Purpose, description and, if the person chooses, the articles that match the description. An article read just before is chosen already. Sending needs a name, which the lawyer sees with the city. One open request per lawyer. An emergency purpose warns that the answer can take hours and offers 15 and the guide | `features/discovery/presentation/consultation_request_screen.dart`, `features/rights/presentation/article_sheet.dart` |
-| 17 | Done | Accept or decline, status in History, a notice after a suspension. Decline asks first. A citizen can cancel a request without an answer, and after 3 days is offered another lawyer. Both sides see the next step after acceptance | `features/lawyer_profile/presentation/lawyer_work_screen.dart`, `features/notices/presentation/notices_screen.dart` |
+| 17 | Done | Accept or decline, status in History. Decline asks first. A citizen can cancel a request without an answer, and after 3 days is offered another lawyer. Both sides see the next step after acceptance. When one of the two is suspended or deletes the account, the other gets a notice, and the cards say that this person is not available, without a reason; the accepted request stays and can be ended, but a citizen's requests are erased with the account (job 12) | `features/lawyer_profile/presentation/lawyer_work_screen.dart`, `features/notices/presentation/notices_screen.dart`, `features/contacts/` |
 | 18 | Done | Each side shares its number by choice and can switch it off | `features/phone_sharing/presentation/phone_sharing_section.dart` |
 | 19 | Done | Report with a reason and optional details. Since job 11 a lawyer can also report a citizen, and both sides can block | `features/discovery/presentation/report_lawyer_screen.dart` |
 
@@ -65,7 +65,7 @@ Paths are under `lib/` unless they start with another folder.
 | FR | Status | What is there, and what is not | Proof |
 |---|---|---|---|
 | 27 | Done | Waiting lawyers with licence number; approve or reject | `features/admin/presentation/admin_review_screen.dart` |
-| 28 | Done | A list of verified lawyers with search and Suspend, a suspended list with Reinstate, and Suspend from a report. The new list is not yet checked on a phone. A suspended lawyer sees the reason, and the dialog warns not to name the reporter | `lib/features/admin/presentation/verified_lawyers.dart`, `lib/features/admin/presentation/suspended_lawyers.dart`, `lib/features/admin/presentation/admin_reports_screen.dart` |
+| 28 | Done | A list of verified lawyers with search and Suspend, a suspended list with Reinstate, and Suspend from a report. The new list is not yet checked on a phone. A suspended lawyer sees the reason. The dialog warns not to name the reporter, and says that accepted requests and shared cases stay and that these people are told (job 12) | `lib/features/admin/presentation/verified_lawyers.dart`, `lib/features/admin/presentation/suspended_lawyers.dart`, `lib/features/admin/presentation/admin_reports_screen.dart` |
 | 29 | Done | Reports, dismiss or suspend | `features/admin/presentation/admin_reports_screen.dart` |
 
 ## Discovery and consultation
@@ -91,7 +91,7 @@ Paths are under `lib/` unless they start with another folder.
 
 ## Added for Google Play (job 9, not in the PRD)
 
-Terms of use accepted before use, reports about citizens with suspension and reinstatement, blocking, the age rule, daily erasing of old records and server limits (job 11; `features/safety/`, `features/admin/presentation/citizen_reports_section.dart`). A release build with the final app ID; delete my account; the "not a government app" line with official sources; a draft privacy policy in the app and as web pages; the icon and store page; print-ready review files; unfinished items hidden in release builds.
+Terms of use accepted before use, reports about citizens with suspension and reinstatement, blocking, a suspended or blocked account that is recognised for 2 years when it is deleted and signs up again (job 12, on the server), the age rule, daily erasing of old records and server limits (job 11; `features/safety/`, `features/admin/presentation/citizen_reports_section.dart`). A release build with the final app ID; delete my account; the "not a government app" line with official sources; a draft privacy policy in the app and as web pages; the icon and store page; print-ready review files; unfinished items hidden in release builds.
 
 ## Non-functional requirements not met
 

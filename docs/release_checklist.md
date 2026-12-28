@@ -2,7 +2,7 @@
 
 What must happen before anyone outside the team gets HaqSathi. Work from top to bottom: the first two parts decide how the rest is done.
 
-Written on 2026-12-23, updated on 2026-12-28 (job 11). Release builds can now be made; see [release_build.md](release_build.md).
+Written on 2026-12-23, updated on 2026-12-28 (job 12). Release builds can now be made; see [release_build.md](release_build.md).
 
 ## 1. Legal content and texts
 
@@ -35,13 +35,13 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 ## 3. Database
 
 - [ ] The last run of [Database tests](../.github/workflows/database-tests.yml) on GitHub passed, for the version to be released.
-- [x] The development project has every migration, up to `20261230090000_security_hardening.sql` (2026-12-28): account deletion, terms, reports about citizens, blocking, the daily clean-up and the security rules.
+- [x] The development project has every migration, up to `20261231090000_account_gone_and_back.sql` (2026-12-28): account deletion, terms, reports about citizens, blocking, the daily clean-up, the security rules, the notice when somebody is gone, and recognising a suspended or blocked account that comes back.
 - [ ] Every file in `supabase/migrations/` is applied to the project for real users.
-- [ ] The daily task `haqsathi-erase-old-records` is listed as active in the project for real users.
+- [ ] The daily tasks `haqsathi-erase-old-records` and `haqsathi-erase-old-fingerprints` are listed as active in the project for real users.
 - [ ] `practice_areas` is filled in the project for real users, in English and Urdu. The development project has 12 areas, but no migration adds them.
 - [ ] The first administrator is set by hand, and has accepted the consent text.
 - [ ] No test accounts or test cases are in the database for real users.
-- [ ] Backups are on, and restoring one has been tried.
+- [ ] Backups are on, and restoring one has been tried. Keep them private: each holds the secret key of the sign-in fingerprints. If the data ever moves to another project, `app_private.fingerprint_key` must move with it, or nobody is recognised.
 
 ## 4. Sign-in
 
@@ -66,9 +66,10 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 ## 6. Privacy and Google Play
 
 - [x] Delete my account is on every profile, and its server part is on the development project. A real deletion has not been tried yet.
+- [ ] A suspended test account has been deleted and has signed up again with the same Google account: it is still suspended, with the reason. So far only the database tests show this; it is the last phone check.
 - [ ] The web pages for the privacy policy, account deletion and contact are published. They are written, in [web/](web/).
 - [x] The app shows that it is not a government app, with links to the official sources.
-- [ ] The data safety form is filled in from [play_store/data_safety.md](play_store/data_safety.md). It lists what is stored: name, email address, city, phone and emergency number, licence number, requests, reports, case details, and a lawyer's office location. It also says that openings of an article are counted, without a person.
+- [ ] The data safety form is filled in from [play_store/data_safety.md](play_store/data_safety.md). It lists what is stored: name, email address, city, phone and emergency number, licence number, requests, reports, case details, a lawyer's office location, and the code that stays for 2 years when a suspended or blocked account is deleted. It also says that openings of an article are counted, without a person.
 - [ ] The location permission is explained: only for a lawyer who shares the office, never for a citizen.
 - [ ] The notification permission is explained: only for hearing reminders, and it is asked for when a lawyer sets the first one.
 - [ ] The store page is filled in. Text, icon and banner: [play_store/listing.md](play_store/listing.md). Screenshots are still to be taken.
