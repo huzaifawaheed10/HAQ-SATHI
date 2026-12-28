@@ -1,11 +1,14 @@
-"""Makes the Word files for the lawyer and the Urdu reader from docs/review/
-and the privacy policy. No packages needed.
-usage: python tool/make_review_documents.py
+"""Makes the Word files for the lawyer and the Urdu reader from docs/review/,
+the privacy policy and the terms of use. No packages needed.
+usage: python tool/make_review_documents.py [5]
+With 5 it makes part 5 only and leaves the parts already sent untouched.
 Word can save each file as PDF (tool/docx_to_pdf.ps1)."""
 import csv
 import json
 import os
 import re
+import subprocess
+import sys
 import zipfile
 from xml.sax.saxutils import escape
 
@@ -285,7 +288,49 @@ def intro(text):
         'wording you suggest. These are drafts: nobody has approved them yet.')
 
 
+# The policy as parts 1 to 3 of the papers hold it.
+SENT_POLICY = '57e717a:assets/content/privacy_policy.json'
+
+
+def policy_changes():
+    old = json.loads(subprocess.check_output(['git', 'show', SENT_POLICY]))
+    new = json.loads(read('assets/content/privacy_policy.json'))
+    xml = title('Changed lines of the privacy policy', new_page=True)
+    xml += paragraph('Every line that changed since part 3 was made. The rest '
+                     'of the policy is as in part 3.')
+    count = 0
+    for index, part in enumerate(new['en']):
+        for place, english in enumerate(part['paragraphs']):
+            if english in old['en'][index]['paragraphs']:
+                continue
+            urdu = new['ur'][index]['paragraphs'][place]
+            xml += heading(part['title']) + both(english, urdu) + answer_box()
+            count += 1
+    assert count, 'no changed lines'
+    return xml
+
+
+def terms_paper():
+    terms = json.loads(read('assets/content/terms.json'))
+    assert len(terms['en']) == len(terms['ur'])
+    body = title('HaqSathi legal review, part 5: terms of use')
+    body += intro('The terms of use that every account holder accepts, and '
+                  'the changed lines of the privacy policy.')
+    for en, ur in zip(terms['en'], terms['ur']):
+        body += heading(en['title']) + label('English')
+        for text in en['paragraphs']:
+            body += paragraph(text)
+        body += label('Urdu') + paragraph(ur['title'], urdu=True, bold=True)
+        for text in ur['paragraphs']:
+            body += paragraph(text, urdu=True)
+        body += answer_box()
+    save('5-terms-of-use', body + policy_changes())
+
+
 def main():
+    if sys.argv[1:] == ['5']:
+        terms_paper()
+        return
     found = articles()
     body = title('HaqSathi legal review, part 1: the most urgent texts')
     body += intro('Articles 9, 10, 10A, 13 and 14 and the Emergency Guide.')
