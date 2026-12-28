@@ -2147,3 +2147,4 @@ For the nine grouped requirement sections in the section-by-section chart, the c
 - Print-ready review files in `docs/review/print/`.
 - Sign-out keeps no page; the family SMS is in the app's language and has spaces instead of plus signs; three searches put the right article first.
 - Checked: `flutter analyze` clean; `flutter test -j 8` +1757 ~1, all passed. Debug APK from `87a23f0` at `build/logs/job9/app-87a23f0.apk`, not installed. Not checked on a phone.
+- Emulator check: the release build opens; guest screens checked. Ask Rights now shows search results and a picked article on screen (`01e8625`, +1760 ~1, all passed).
