@@ -64,6 +64,7 @@ class CitizenProfileScreen extends ConsumerWidget {
                 ProfileFailure.denied => text.profileAccessFailure,
                 ProfileFailure.offline => text.authNetworkFailure,
                 ProfileFailure.unavailable => text.profileLoadFailure,
+                ProfileFailure.nameLocked => text.profileNameLocked,
               }),
               const SizedBox(height: 16),
               OutlinedButton(
@@ -240,6 +241,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       ProfileSave.detailsUnconfirmed => text.profileDetailsFailure,
       ProfileSave.contactsUnconfirmed => text.profileContactsFailure,
       ProfileSave.partial => text.profilePartial,
+      ProfileSave.nameLocked => text.profileNameLocked,
       _ => null,
     };
     return UnsavedEntries(

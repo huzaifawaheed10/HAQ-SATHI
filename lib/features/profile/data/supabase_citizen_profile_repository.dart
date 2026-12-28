@@ -43,6 +43,10 @@ final class SupabaseCitizenProfileRepository
     } on AuthException {
       throw ProfileFailure.denied;
     } on PostgrestException catch (error) {
+      // By its words: with maybeSingle() the SDK replaces the code.
+      if (error.message.contains('name cannot be changed')) {
+        throw ProfileFailure.nameLocked;
+      }
       if (const {
         '42501',
         '28000',

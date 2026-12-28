@@ -214,4 +214,18 @@ void main() {
     );
     expect(requests, hasLength(1));
   });
+
+  test('a name fixed by a licence application says so', () async {
+    replies.add((
+      403,
+      {
+        'code': '42501',
+        'message': 'The name cannot be changed after a licence application',
+      },
+    ));
+    await expectLater(
+      repository.updateDetails('first', displayName: 'New', city: null),
+      throwsA(ProfileFailure.nameLocked),
+    );
+  });
 }

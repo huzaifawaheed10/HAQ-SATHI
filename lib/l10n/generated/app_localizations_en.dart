@@ -814,4 +814,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refusedLimit => 'You have reached the limit. Try again tomorrow.';
+
+  @override
+  String get profileNameLocked =>
+      'Not saved. Your name cannot be changed after a licence application. Put your name back and save again.';
 }
