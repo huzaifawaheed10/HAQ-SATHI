@@ -61,7 +61,7 @@ void main() {
     );
     server.session = app.session;
     expect(app.path, '/consent');
-    await app.tapText('Accept and continue');
+    await app.tapText('I Understand & Enter');
     expect(app.path, lawyerDirectoryPath);
 
     // A request to a lawyer.

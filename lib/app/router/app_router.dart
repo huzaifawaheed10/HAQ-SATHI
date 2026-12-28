@@ -31,10 +31,7 @@ import '../../features/admin/presentation/admin_reports_screen.dart';
 import '../../features/earnings/presentation/earnings_screen.dart';
 import '../../features/cases/presentation/new_case_screen.dart';
 import '../../features/notices/presentation/notices_screen.dart';
-import '../../l10n/generated/app_localizations.dart';
-import '../widgets/not_government_notice.dart';
-import '../widgets/privacy_policy_link.dart';
-import '../widgets/public_help_links.dart';
+import '../widgets/entry_header.dart';
 import '../../features/legal/presentation/privacy_policy_screen.dart';
 import '../../features/legal/presentation/terms_screen.dart';
 import 'route_access.dart';
@@ -311,64 +308,25 @@ final class _AccountResumeObserver extends WidgetsBindingObserver {
   }
 }
 
-class AppStartScreen extends ConsumerWidget {
+/// The first moment of the app, while it finds out who is signed in.
+class AppStartScreen extends StatelessWidget {
   const AppStartScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
-    final title = AppLocalizations.of(context).appTitle;
-
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: colors.primary,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(Icons.balance, color: colors.onPrimary, size: 32),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                if (ref.watch(accountResolutionProvider) is AccountLoading)
-                  const CircularProgressIndicator()
-                else
-                  FilledButton(
-                    onPressed: () => context.go('/auth'),
-                    child: Text(AppLocalizations.of(context).getStarted),
-                  ),
-                const SizedBox(height: 16),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
-                  child: PublicHelpLinks(),
-                ),
-                const SizedBox(height: 16),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
-                  child: NotGovernmentNotice(),
-                ),
-                const PrivacyPolicyLink(),
-              ],
-            ),
-          ),
+  Widget build(BuildContext context) => const Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            HaqLogo(size: 56),
+            SizedBox(height: 16),
+            EntryBrandWordmark(size: 24),
+            SizedBox(height: 24),
+            CircularProgressIndicator(),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

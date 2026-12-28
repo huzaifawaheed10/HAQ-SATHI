@@ -15,9 +15,52 @@ abstract final class AppTheme {
   /// heights, where letters run into the next line or out of their field.
   static const double _urduTextHeight = 2;
 
+  /// The sizes of the design. Urdu letters are smaller than English ones of the
+  /// same size, so they get a little more.
+  static final TextTheme _english = _sized(Typography.englishLike2021, 0);
   static final TextTheme _tallScripts = _withHeight(
-    Typography.tall2021,
+    _sized(Typography.tall2021, 1.5),
     _urduTextHeight,
+  );
+
+  static TextTheme _sized(TextTheme theme, double more) => theme.copyWith(
+    headlineSmall: theme.headlineSmall?.copyWith(
+      fontSize: 19 + more,
+      letterSpacing: 0,
+    ),
+    titleLarge: theme.titleLarge?.copyWith(
+      fontSize: 17 + more,
+      letterSpacing: 0,
+    ),
+    titleMedium: theme.titleMedium?.copyWith(
+      fontSize: 14 + more,
+      letterSpacing: 0,
+    ),
+    titleSmall: theme.titleSmall?.copyWith(
+      fontSize: 13 + more,
+      letterSpacing: 0,
+    ),
+    bodyLarge: theme.bodyLarge?.copyWith(fontSize: 13 + more, letterSpacing: 0),
+    bodyMedium: theme.bodyMedium?.copyWith(
+      fontSize: 12.5 + more,
+      letterSpacing: 0,
+    ),
+    bodySmall: theme.bodySmall?.copyWith(
+      fontSize: 11.5 + more,
+      letterSpacing: 0,
+    ),
+    labelLarge: theme.labelLarge?.copyWith(
+      fontSize: 13 + more,
+      letterSpacing: 0,
+    ),
+    labelMedium: theme.labelMedium?.copyWith(
+      fontSize: 11.5 + more,
+      letterSpacing: 0,
+    ),
+    labelSmall: theme.labelSmall?.copyWith(
+      fontSize: 11 + more,
+      letterSpacing: 0,
+    ),
   );
 
   static final ThemeData light = _buildTheme(Brightness.light);
@@ -36,6 +79,8 @@ abstract final class AppTheme {
         typography: Typography.material2021(
           platform: defaultTargetPlatform,
           colorScheme: theme.colorScheme,
+          englishLike: _english,
+          tall: _english,
         ),
         // Smaller than Material's, so that every date fits a narrow phone with
         // large text. The Urdu dates are longer.
@@ -68,6 +113,7 @@ abstract final class AppTheme {
     // around them (haq-line, haq-lineDark), the same values as in HaqPalette.
     final card = light ? const Color(0xFFFFFFFF) : const Color(0xFF15221C);
     final line = light ? const Color(0xFFD9E3DD) : const Color(0xFF273930);
+    final mute = light ? const Color(0xFF56665E) : const Color(0xFF9BB0A5);
     final colorScheme =
         ColorScheme.fromSeed(
           seedColor: forestGreen,
@@ -84,6 +130,13 @@ abstract final class AppTheme {
           surfaceContainer: card,
           surfaceContainerHigh: card,
           outlineVariant: line,
+          // The soft buttons and the selected tab of the bottom bar.
+          secondaryContainer: light
+              ? const Color(0xFFE3EFE9)
+              : const Color(0xFF1A2E25),
+          onSecondaryContainer: light ? forestGreen : const Color(0xFF67C49E),
+          onSurface: light ? const Color(0xFF13221B) : const Color(0xFFE9F2ED),
+          onSurfaceVariant: mute,
         );
 
     return ThemeData(
@@ -95,6 +148,7 @@ abstract final class AppTheme {
       typography: Typography.material2021(
         platform: defaultTargetPlatform,
         colorScheme: colorScheme,
+        englishLike: _english,
         tall: _tallScripts,
       ),
       // The design's page backgrounds (haq-bg, haq-bgDark).
@@ -108,22 +162,87 @@ abstract final class AppTheme {
         titleLarge: _heading,
         titleMedium: _heading,
         titleSmall: _heading,
+        labelLarge: TextStyle(fontWeight: FontWeight.w700),
+        labelMedium: TextStyle(fontWeight: FontWeight.w600),
+        labelSmall: TextStyle(fontWeight: FontWeight.w700),
       ),
       inputDecorationTheme: InputDecorationThemeData(
         // In a field for several lines the label stands on the first one.
         alignLabelWithHint: true,
+        filled: true,
+        fillColor: light ? const Color(0xFFF5F7F5) : const Color(0xFF0C1411),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
         border: _field,
         enabledBorder: _field.copyWith(borderSide: BorderSide(color: line)),
       ),
-      filledButtonTheme: const FilledButtonThemeData(style: _roomForLabel),
-      outlinedButtonTheme: const OutlinedButtonThemeData(style: _roomForLabel),
+      filledButtonTheme: FilledButtonThemeData(style: _button()),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: _button(
+          backgroundColor: WidgetStatePropertyAll(card),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? colorScheme.onSurface.withValues(alpha: .38)
+                : colorScheme.onSurface,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: line)),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 64,
+        elevation: 0,
+        backgroundColor: card,
+        indicatorColor: colorScheme.secondaryContainer,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: 22,
+            color: states.contains(WidgetState.selected)
+                ? colorScheme.primary
+                : mute,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 11,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? colorScheme.primary : mute,
+          );
+        }),
+      ),
+      dividerTheme: DividerThemeData(color: line, space: 1, thickness: 1),
     );
   }
 
   /// Material leaves no room above and below the label of a button, so a label
   /// on two lines, or a large Urdu one, touched both edges. A label on one line
   /// at the normal size leaves the button as high as it was.
-  static const _roomForLabel = ButtonStyle(foregroundBuilder: _padLabel);
+  static ButtonStyle _button({
+    WidgetStateProperty<Color?>? backgroundColor,
+    WidgetStateProperty<Color?>? foregroundColor,
+    WidgetStateProperty<BorderSide?>? side,
+  }) => ButtonStyle(
+    foregroundBuilder: _padLabel,
+    minimumSize: const WidgetStatePropertyAll(Size(48, 44)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
+    shape: const WidgetStatePropertyAll(
+      RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    ),
+    backgroundColor: backgroundColor,
+    foregroundColor: foregroundColor,
+    side: side,
+  );
 
   static Widget _padLabel(
     BuildContext context,

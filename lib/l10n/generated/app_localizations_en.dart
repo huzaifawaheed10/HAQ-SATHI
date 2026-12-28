@@ -849,4 +849,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goneEndKeeps => 'Updates that were shared with you stay readable.';
+
+  @override
+  String get adminChoice => 'Admin';
+
+  @override
+  String get whyTitle => 'Why HaqSathi';
+
+  @override
+  String get whyRights =>
+      'Know your constitutional rights in simple Urdu and English';
+
+  @override
+  String get whyEmergency => 'Emergency guide and family alert in one tap';
+
+  @override
+  String get whyLawyers => 'Verified lawyers near you, with free-case options';
+
+  @override
+  String get phoneAfterAccept =>
+      'Your phone number is shared with a lawyer only after they accept your request.';
+
+  @override
+  String get alreadySignIn => 'Already registered? [Sign in]';
+
+  @override
+  String get agreeByContinuing =>
+      'By continuing you agree to the [terms] and [privacy policy].';
+
+  @override
+  String get consentStep => '2 / 2';
+
+  @override
+  String get consentInfoTitle => 'Legal Information Only';
+
+  @override
+  String get consentInfoBody =>
+      'Articles of the Constitution and short summaries, not court rulings.';
+
+  @override
+  String get consentLawyersTitle => 'Bar-Verified Advocates';
+
+  @override
+  String get consentLawyersBody =>
+      'Every license checked before appearing in search.';
+
+  @override
+  String get consentLocationTitle => 'Zero-Storage GPS';
+
+  @override
+  String get consentLocationBody => 'Sort nearby lawyers locally';
+
+  @override
+  String get consentEnter => 'I Understand & Enter';
+
+  @override
+  String get consentReadBoth =>
+      'By entering you accept the full [privacy text] and the [terms of use].';
+
+  @override
+  String get consentReadPrivacy =>
+      'By entering you accept the full [privacy text].';
+
+  @override
+  String get consentReadTerms => 'By entering you accept the [terms of use].';
 }

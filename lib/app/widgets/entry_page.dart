@@ -5,17 +5,25 @@ import '../locale/app_locale_controller.dart';
 import 'entry_header.dart';
 import 'leave_scope.dart';
 
-/// A scrollable, width-constrained form using the approved entry design colors.
-class EntryPage extends ConsumerWidget {
+/// A screen: the top bar of the design, the scrolling content under it, and the
+/// bottom bar.
+class EntryPage extends StatelessWidget {
   const EntryPage({
     super.key,
     required this.title,
     required this.children,
-    this.compactHeader = false,
+    this.gap = 0,
+    this.wordmark = false,
+    this.logo = false,
+    this.languagePill = false,
+    this.urgent = false,
+    this.chip,
+    this.action,
+    this.under,
+    this.showBackButton = false,
+    this.leading,
+    this.footer,
     this.bottomNavigationBar,
-    this.brandedAppBar = false,
-    this.header,
-    this.showBackButton = true,
     this.backInside,
     this.onRefresh,
   });
@@ -25,145 +33,104 @@ class EntryPage extends ConsumerWidget {
   final Future<void> Function()? onRefresh;
   final String title;
   final List<Widget> children;
-  final bool compactHeader;
-  final Widget? bottomNavigationBar;
 
-  /// When true, the top bar shows the HaqSathi wordmark on the left and the
-  /// EN / اردو pill on the right, as in the design's top bars. Used by Ask
-  /// Rights and Emergency Guide only; [title] is then not shown in the bar.
-  final bool brandedAppBar;
+  /// The room between two [children].
+  final double gap;
 
-  /// Optional heading strip placed between the top bar and the scrolling
-  /// content. It stays fixed while the content scrolls.
-  final Widget? header;
+  /// See [HaqTopBar].
+  final bool wordmark;
+  final bool logo;
+  final bool urgent;
+  final Widget? chip;
+  final Widget? action;
+  final Widget? under;
 
-  /// Set to false on a screen reached by push that the design shows as a tab
-  /// root (no back arrow). Only the branded top bar uses it.
+  /// EN / اردو at the end of the bar. The other screens leave the language to
+  /// the settings.
+  final bool languagePill;
+
+  /// An arrow back, for a page that the design does not show. On the others
+  /// the Back button of the phone does it.
   final bool showBackButton;
+
+  /// In place of the arrow.
+  final Widget? leading;
+
+  /// Stays under the content while it scrolls, as the buttons of the filters.
+  final Widget? footer;
+  final Widget? bottomNavigationBar;
 
   /// See [LeaveScope.backInside].
   final VoidCallback? backInside;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     Widget list = ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       // A short page can be pulled down too.
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
-      children: children,
+      children: [
+        for (final (index, child) in children.indexed) ...[
+          if (index > 0 && gap > 0) SizedBox(height: gap),
+          child,
+        ],
+      ],
     );
     if (onRefresh case final refresh?) {
       list = _Refreshable(onRefresh: refresh, child: list);
     }
+    final canGoBack =
+        showBackButton &&
+        (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
     final page = Scaffold(
       bottomNavigationBar: bottomNavigationBar,
-      appBar: brandedAppBar
-          ? _brandedAppBar(context, ref)
-          : _standardAppBar(context, ref),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: header == null
-                ? list
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      header!,
-                      Expanded(child: list),
-                    ],
-                  ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          HaqTopBar(
+            title: title,
+            wordmark: wordmark,
+            logo: logo,
+            urgent: urgent,
+            leading: leading ?? (canGoBack ? const BackButton() : null),
+            chip: chip,
+            action: languagePill ? const _LanguagePill() : action,
+            under: under,
           ),
-        ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: footer == null
+                      ? list
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(child: list),
+                            footer!,
+                          ],
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
     return LeaveScope(backInside: backInside, child: page);
   }
+}
 
-  PreferredSizeWidget _brandedAppBar(BuildContext context, WidgetRef ref) {
-    final p = HaqPalette.of(context);
-    final urdu = Localizations.localeOf(context).languageCode == 'ur';
-    return AppBar(
-      titleSpacing: 16,
-      automaticallyImplyLeading: showBackButton,
-      backgroundColor: p.card,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      shape: Border(bottom: BorderSide(color: p.line)),
-      title: const EntryBrandWordmark(),
-      actions: [
-        EntryLanguagePill(
-          urdu: urdu,
-          onSelect: (code) => ref.read(appLocaleProvider.notifier).select(code),
-        ),
-      ],
-    );
-  }
+class _LanguagePill extends ConsumerWidget {
+  const _LanguagePill();
 
-  PreferredSizeWidget _standardAppBar(BuildContext context, WidgetRef ref) =>
-      AppBar(
-        // Close to the back arrow, but not to the edge when there is none.
-        titleSpacing:
-            compactHeader &&
-                (ModalRoute.of(context)?.impliesAppBarDismissal ?? false)
-            ? 0
-            : null,
-        actions: [
-          TextButton(
-            style: compactHeader
-                ? TextButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    padding: EdgeInsets.zero,
-                  )
-                : null,
-            onPressed: Localizations.localeOf(context).languageCode == 'en'
-                ? null
-                : () => ref.read(appLocaleProvider.notifier).select('en'),
-            child: const Text('EN'),
-          ),
-          TextButton(
-            style: compactHeader
-                ? TextButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    padding: EdgeInsets.zero,
-                  )
-                : null,
-            onPressed: Localizations.localeOf(context).languageCode == 'ur'
-                ? null
-                : () => ref.read(appLocaleProvider.notifier).select('ur'),
-            child: const Text('اردو'),
-          ),
-        ],
-        title: compactHeader
-            ? Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontFamily: 'PlusJakartaSans',
-                  fontFamilyFallback: const ['NotoNastaliqUrdu'],
-                ),
-                maxLines: 2,
-              )
-            : Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      Icons.balance,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
-                ],
-              ),
-      );
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => EntryLanguagePill(
+    urdu: Localizations.localeOf(context).languageCode == 'ur',
+    onSelect: (code) => ref.read(appLocaleProvider.notifier).select(code),
+  );
 }
 
 class _Refreshable extends StatefulWidget {
@@ -210,19 +177,49 @@ class FieldLabel extends StatelessWidget {
 }
 
 class EntryCard extends StatelessWidget {
-  const EntryCard({super.key, required this.child});
+  const EntryCard({super.key, this.title, this.end, required this.child});
+  final String? title;
+
+  /// At the end of the row of the [title].
+  final Widget? end;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x0D0F281E),
+          offset: Offset(0, 1),
+          blurRadius: 2,
+        ),
+      ],
     ),
-    child: child,
+    child: title == null
+        ? child
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title!,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                  ?end,
+                ],
+              ),
+              const SizedBox(height: 8),
+              child,
+            ],
+          ),
   );
 }
 

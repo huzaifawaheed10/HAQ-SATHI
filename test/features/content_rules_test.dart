@@ -39,7 +39,8 @@ void main() {
       );
 
   for (final (name, path) in [
-    ('the start page', '/'),
+    ('the privacy policy', privacyPolicyPath),
+    ('the page of the terms', termsPath),
     ('Ask Rights', citizenRightsPath),
     ('the Emergency Guide', citizenEmergencyPath),
   ]) {
@@ -66,8 +67,7 @@ void main() {
     tester,
   ) async {
     final (app, _) = await start(tester, '/auth');
-    await find_(tester, find.text('Privacy policy'));
-    await app.tapText('Privacy policy');
+    await app.tapLink('privacy policy');
     expect(app.path, privacyPolicyPath);
     expect(find.textContaining('Draft for legal review'), findsOneWidget);
     expect(find.text('What HaqSathi is'), findsOneWidget);

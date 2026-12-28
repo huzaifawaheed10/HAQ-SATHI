@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
@@ -89,9 +88,7 @@ class _NoticeListState extends ConsumerState<_NoticeList> {
     final title = t('Notices', 'اطلاعات');
     return EntryPage(
       title: title,
-      compactHeader: true,
-      brandedAppBar: true,
-      header: EntryScreenHeader.neutral(title: title, pill: null),
+      showBackButton: true,
       onRefresh: () async {
         ref.invalidate(notices);
         try {

@@ -216,13 +216,6 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
 
     return EntryPage(
       title: ur ? 'آمدنی' : 'Earnings',
-      compactHeader: true,
-      brandedAppBar: true,
-      showBackButton: false,
-      header: EntryScreenHeader.neutral(
-        title: ur ? 'آمدنی' : 'Earnings',
-        pill: null,
-      ),
       bottomNavigationBar: LawyerNavigation(selectedIndex: 2, ur: ur),
       children: [
         SegmentedButton<EarningsPeriod>(

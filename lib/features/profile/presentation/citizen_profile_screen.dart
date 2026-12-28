@@ -43,8 +43,6 @@ class CitizenProfileScreen extends ConsumerWidget {
     final owner = ref.watch(citizenOwnerProvider);
     return EntryPage(
       title: text.profileTitle,
-      brandedAppBar: true,
-      header: EntryScreenHeader.neutral(title: text.profileTitle, pill: null),
       // Profile opens from the History tab, which the design keeps selected.
       bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
       children: [

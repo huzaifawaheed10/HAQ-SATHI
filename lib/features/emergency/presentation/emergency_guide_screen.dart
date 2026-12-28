@@ -5,6 +5,7 @@ import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/not_government_notice.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/platform/external_app.dart';
 import '../../../core/text/bidi_isolate.dart';
@@ -212,13 +213,9 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
     ) is AuthenticationUnauthenticated;
 
     return EntryPage(
-      title: ur ? 'ایمرجنسی گائیڈ' : 'Emergency Guide',
-      compactHeader: true,
-      brandedAppBar: true,
-      header: EntryScreenHeader.urgent(
-        title: ur ? 'گرفتاری گائیڈ' : 'Arrest Guide',
-        pill: ur ? 'SOS موڈ' : 'SOS Mode',
-      ),
+      title: ur ? 'گرفتاری گائیڈ' : 'Arrest Guide',
+      urgent: true,
+      chip: HaqChip(ur ? 'SOS موڈ' : 'SOS Mode', tone: HaqTone.onRed),
       bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 1),
       children: [
         HaqDraftBanner(

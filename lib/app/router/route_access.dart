@@ -246,8 +246,7 @@ String? entryRedirect(
     if (path == '/account' && destination != '/consent') return null;
     return destination;
   }
-  if (path == '/' || path == '/auth') return null;
-  return '/auth';
+  return path == '/auth' ? null : '/auth';
 }
 
 /// A citizen who just signed in passes "About you" before anything else. It

@@ -90,12 +90,17 @@ void main() {
     ) async {
       final app = await start(tester, signedIn: false);
 
-      expect(find.text('Sign in or create account'), findsOneWidget);
-      await app.tapText('Ask Rights');
+      expect(find.text('Continue with Google'), findsOneWidget);
+      await app.tapText(
+        'Know your constitutional rights in simple Urdu and English',
+      );
       expect(app.path, citizenRightsPath);
-      await app.tapText('Emergency');
+      await app.back();
+      expect(app.path, '/auth');
+      await app.tapText('Emergency guide and family alert in one tap');
       expect(app.path, citizenEmergencyPath);
       await app.back();
+      expect(app.path, '/auth');
       expect(app.closed, 0);
     });
 
@@ -241,7 +246,9 @@ void main() {
       expect(find.text('Find a lawyer'), findsNothing);
     });
 
-    testWidgets('declining the privacy text still leaves both', (tester) async {
+    testWidgets('both stay open without accepting the privacy text', (
+      tester,
+    ) async {
       final app = await start(
         tester,
         account: const AccountStatus(
@@ -252,10 +259,12 @@ void main() {
           hasCurrentConsent: false,
         ),
       );
-      await app.tapText('Decline');
-      await app.tapText('Emergency Guide');
-
+      expect(app.path, '/consent');
+      await app.tapMenu('Emergency Guide');
       expect(app.path, citizenEmergencyPath);
+      await app.back();
+      await app.tapMenu('Ask Rights');
+      expect(app.path, citizenRightsPath);
     });
   });
 

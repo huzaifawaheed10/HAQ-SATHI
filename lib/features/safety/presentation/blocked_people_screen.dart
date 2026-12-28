@@ -44,6 +44,7 @@ class BlockedPeopleScreen extends ConsumerWidget {
     final people = ref.watch(_blockedProvider);
     return EntryPage(
       title: text.blockedPeople,
+      showBackButton: true,
       children: [
         ...people.when(
           skipLoadingOnRefresh: !people.hasError,

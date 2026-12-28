@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/account/data/account_deletion_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_screen.dart';
@@ -181,6 +182,11 @@ void main() {
         screen: screen as Widget,
         overrides: signedInOverrides(session),
       );
+      final menu = find.byType(HaqMenu);
+      if (menu.evaluate().isNotEmpty) {
+        await tester.tap(menu);
+        await tester.pumpAndSettle();
+      }
       expect(find.text('Delete my account'), findsOneWidget);
     });
   }

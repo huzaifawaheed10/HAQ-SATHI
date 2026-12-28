@@ -134,9 +134,6 @@ class _AdminOverviewScreenState extends ConsumerState<AdminOverviewScreen> {
       onRefresh: _refresh,
       child: EntryPage(
         title: title,
-        compactHeader: true,
-        brandedAppBar: true,
-        header: EntryScreenHeader.neutral(title: title, pill: null),
         backInside: _tab == _AdminTab.overview ? null : _showTabBefore,
         children: [
           Align(

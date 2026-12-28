@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Colours taken from design/haqsathi_design_reference_final.html (tailwind `haq` palette).
@@ -11,6 +12,11 @@ class HaqPalette {
     required this.line,
     required this.mint,
     required this.green,
+    required this.goldLight,
+    required this.goldInk,
+    required this.redLight,
+    required this.redLine,
+    required this.redInk,
     required this.open,
     required this.closed,
   });
@@ -23,6 +29,11 @@ class HaqPalette {
     line: Color(0xFFD9E3DD),
     mint: Color(0xFFE3EFE9),
     green: Color(0xFF134E3A),
+    goldLight: Color(0xFFF6EBD2),
+    goldInk: Color(0xFF7B5819),
+    redLight: Color(0xFFFCEDEA),
+    redLine: Color(0xFFE8B6B0),
+    redInk: urgentRed,
     open: Color(0xFFB26A00),
     closed: Color(0xFF5F6B66),
   );
@@ -35,6 +46,11 @@ class HaqPalette {
     line: Color(0xFF273930),
     mint: Color(0xFF1A2E25),
     green: Color(0xFF67C49E),
+    goldLight: Color(0xFF3A2F17),
+    goldInk: Color(0xFFE7C272),
+    redLight: Color(0xFF3B1E1B),
+    redLine: Color(0xFF6B3530),
+    redInk: Color(0xFFF2B8B5),
     open: Color(0xFFE8A33D),
     closed: Color(0xFF9BB0A5),
   );
@@ -45,6 +61,9 @@ class HaqPalette {
   /// The design's base green (`bg-haq-green`), used for selected fills in both themes.
   static const Color accent = Color(0xFF134E3A);
 
+  /// The design's gold, for the line of a reminder and money that is due.
+  static const Color gold = Color(0xFFB68938);
+
   final Color bg;
   final Color card;
   final Color ink;
@@ -52,6 +71,13 @@ class HaqPalette {
   final Color line;
   final Color mint;
   final Color green;
+
+  /// Gold and red chips and boxes. The design has no dark values for them.
+  final Color goldLight;
+  final Color goldInk;
+  final Color redLight;
+  final Color redLine;
+  final Color redInk;
 
   /// Admin report status colours. The dark values are chosen here, not from the design.
   final Color open;
@@ -63,7 +89,8 @@ class HaqPalette {
 
 /// Left side of the top bar: "Haq" in ink and "Sathi" in green (design lines 894-895).
 class EntryBrandWordmark extends StatelessWidget {
-  const EntryBrandWordmark({super.key});
+  const EntryBrandWordmark({super.key, this.size = 17});
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +99,7 @@ class EntryBrandWordmark extends StatelessWidget {
       TextSpan(
         style: TextStyle(
           fontFamily: 'PlusJakartaSans',
-          fontSize: 17,
+          fontSize: size,
           fontWeight: FontWeight.w800,
           color: p.ink,
         ),
@@ -211,112 +238,158 @@ class _LanguageSegment extends StatelessWidget {
   }
 }
 
-/// Screen heading strip shown under the top bar.
-///
-/// [EntryScreenHeader.neutral] is the bordered "Ask Rights" row with a mint
-/// pill (design line 1791). [EntryScreenHeader.urgent] is the red bar with a
-/// white pill (design lines 1004-1006).
-class EntryScreenHeader extends StatelessWidget {
-  const EntryScreenHeader.neutral({
-    super.key,
-    required this.title,
-    required this.pill,
-    this.action,
-  }) : _urgent = false;
+/// The golden scales on green.
+class HaqLogo extends StatelessWidget {
+  const HaqLogo({super.key, required this.size});
+  final double size;
 
-  const EntryScreenHeader.urgent({
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: HaqPalette.accent,
+      borderRadius: BorderRadius.circular(size / 3),
+    ),
+    child: Icon(
+      Icons.balance,
+      size: size * .62,
+      color: const Color(0xFFE7C272),
+    ),
+  );
+}
+
+/// The design's top bar: one row with the title, or the name of the app, at its
+/// start, and a chip or buttons at its end. It grows with a title that needs
+/// two lines, as with large text on a narrow phone.
+class HaqTopBar extends StatelessWidget {
+  const HaqTopBar({
     super.key,
     required this.title,
-    required this.pill,
+    this.wordmark = false,
+    this.logo = false,
+    this.urgent = false,
+    this.leading,
+    this.chip,
     this.action,
-  }) : _urgent = true;
+    this.under,
+  });
 
   final String title;
 
-  /// Pill label. Null hides the pill.
-  final String? pill;
+  /// Shows "HaqSathi" in place of the title.
+  final bool wordmark;
 
-  /// Optional control at the end of the row, such as a link to another
-  /// screen. It brings its own 48 dp touch target.
+  /// Shows the scales before it.
+  final bool logo;
+
+  /// The red bar of the Emergency Guide.
+  final bool urgent;
+  final Widget? leading;
+  final Widget? chip;
+
+  /// A control at the end. It brings its own area of 48 dp, which holds the
+  /// margin of the page too.
   final Widget? action;
-  final bool _urgent;
+
+  /// A second row, such as the tabs of the administrator.
+  final Widget? under;
 
   @override
   Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
-    final titleStyle = TextStyle(
-      fontFamily: 'PlusJakartaSans',
-      fontFamilyFallback: const ['NotoNastaliqUrdu'],
-      fontSize: _urgent ? 16 : 17,
-      fontWeight: FontWeight.w800,
-      color: _urgent ? Colors.white : p.ink,
-    );
-    final label = pill;
-    final pillLabel = label == null
-        ? null
-        : Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: _urgent ? const Color(0x33FFFFFF) : p.mint,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              label,
+    final ink = urgent ? Colors.white : p.ink;
+    final light = urgent || Theme.of(context).brightness == Brightness.dark;
+    final heading = Semantics(
+      header: true,
+      namesRoute: true,
+      child: wordmark
+          ? const EntryBrandWordmark()
+          : Text(
+              title,
               style: TextStyle(
-                fontFamily: 'Inter',
+                fontFamily: 'PlusJakartaSans',
                 fontFamilyFallback: const ['NotoNastaliqUrdu'],
-                fontSize: 9.5,
-                fontWeight: FontWeight.w700,
-                color: _urgent ? Colors.white : p.green,
+                fontSize: urgent ? 16 : 17,
+                fontWeight: FontWeight.w800,
+                color: ink,
               ),
             ),
-          );
-
-    final trailing = action;
-    // With an action, the row is at least as tall as its 48 dp target, so the
-    // vertical padding moves onto the title to keep the strip compact.
-    final titleText = Text(
-      title,
-      style: titleStyle,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
     );
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: trailing == null ? 10 : 0,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        // Android names the icons, iOS what is behind them.
+        statusBarIconBrightness: light ? Brightness.light : Brightness.dark,
+        statusBarBrightness: light ? Brightness.dark : Brightness.light,
       ),
-      decoration: _urgent
-          ? const BoxDecoration(color: HaqPalette.urgentRed)
-          : BoxDecoration(
-              color: p.card,
-              border: Border(
-                bottom: BorderSide(color: p.line.withValues(alpha: 0.7)),
-              ),
-            ),
-      child: Row(
-        children: [
-          Expanded(
-            child: trailing == null
-                ? titleText
-                : Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: titleText,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: urgent ? HaqPalette.urgentRed : p.card,
+          border: urgent
+              ? null
+              : Border(bottom: BorderSide(color: p.line.withValues(alpha: .7))),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 52),
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: leading == null ? 16 : 0,
+                        end: action == null ? 16 : 0,
+                      ),
+                      child: Row(
+                        children: [
+                          if (leading case final leading?)
+                            IconTheme.merge(
+                              data: IconThemeData(color: ink),
+                              child: leading,
+                            ),
+                          if (logo) ...[
+                            const HaqLogo(size: 28),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: heading,
+                            ),
+                          ),
+                          if (chip case final chip?) ...[
+                            const SizedBox(width: 8),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: MediaQuery.sizeOf(context).width * .5,
+                              ),
+                              child: chip,
+                            ),
+                          ],
+                          if (action case final action?)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: MediaQuery.sizeOf(context).width * .7,
+                              ),
+                              child: action,
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-          ),
-          if (pillLabel != null) ...[const SizedBox(width: 8), pillLabel],
-          if (trailing != null) ...[
-            const SizedBox(width: 8),
-            // Large text must leave room for the title.
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width * 0.65,
+                  ?under,
+                ],
               ),
-              child: trailing,
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }

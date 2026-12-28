@@ -9,6 +9,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
@@ -153,21 +154,16 @@ class _DirectoryViewState extends ConsumerState<_DirectoryView> {
     final hasHomeCity = homeCity.isNotEmpty;
     final ur = isUrduContext(context);
     return EntryPage(
-      compactHeader: true,
       title: text.directoryTitle,
-      brandedAppBar: true,
-      showBackButton: false,
-      header: EntryScreenHeader.neutral(
-        title: text.directoryTitle,
-        pill: switch (profileState) {
-          ProfileReady() =>
-            hasHomeCity
-                ? cityLabel(homeCity, urdu: ur)
-                : (ur ? 'شہر منتخب نہیں' : 'No city set'),
-          _ => null,
-        },
-        action: NoticesButton(owner: widget.owner),
-      ),
+      chip: switch (profileState) {
+        ProfileReady() => HaqChip(
+          hasHomeCity
+              ? cityLabel(homeCity, urdu: ur)
+              : (ur ? 'شہر منتخب نہیں' : 'No city set'),
+        ),
+        _ => null,
+      },
+      action: NoticesButton(owner: widget.owner),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
         Row(

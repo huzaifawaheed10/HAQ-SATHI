@@ -32,7 +32,7 @@ class _LawyerApplicationScreenState
     final text = AppLocalizations.of(context);
     final state = ref.watch(lawyerApplicationControllerProvider);
     return EntryPage(
-      compactHeader: true,
+      showBackButton: true,
       title: text.lawyerApplicationTitle,
       children: [
         if (state is ApplicationLoading) ...[

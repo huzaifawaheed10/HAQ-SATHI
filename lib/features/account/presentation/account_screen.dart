@@ -45,6 +45,8 @@ class AccountScreen extends ConsumerWidget {
     }
     return EntryPage(
       title: text.appTitle,
+      wordmark: true,
+      languagePill: true,
       children: [
         if (state is AccountLoading) ...[
           const Center(child: CircularProgressIndicator()),

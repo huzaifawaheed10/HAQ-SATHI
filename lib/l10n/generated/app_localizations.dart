@@ -1552,6 +1552,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updates that were shared with you stay readable.'**
   String get goneEndKeeps;
+
+  /// No description provided for @adminChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get adminChoice;
+
+  /// No description provided for @whyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why HaqSathi'**
+  String get whyTitle;
+
+  /// No description provided for @whyRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Know your constitutional rights in simple Urdu and English'**
+  String get whyRights;
+
+  /// No description provided for @whyEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency guide and family alert in one tap'**
+  String get whyEmergency;
+
+  /// No description provided for @whyLawyers.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified lawyers near you, with free-case options'**
+  String get whyLawyers;
+
+  /// No description provided for @phoneAfterAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number is shared with a lawyer only after they accept your request.'**
+  String get phoneAfterAccept;
+
+  /// No description provided for @alreadySignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Already registered? [Sign in]'**
+  String get alreadySignIn;
+
+  /// No description provided for @agreeByContinuing.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing you agree to the [terms] and [privacy policy].'**
+  String get agreeByContinuing;
+
+  /// No description provided for @consentStep.
+  ///
+  /// In en, this message translates to:
+  /// **'2 / 2'**
+  String get consentStep;
+
+  /// No description provided for @consentInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal Information Only'**
+  String get consentInfoTitle;
+
+  /// No description provided for @consentInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Articles of the Constitution and short summaries, not court rulings.'**
+  String get consentInfoBody;
+
+  /// No description provided for @consentLawyersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar-Verified Advocates'**
+  String get consentLawyersTitle;
+
+  /// No description provided for @consentLawyersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every license checked before appearing in search.'**
+  String get consentLawyersBody;
+
+  /// No description provided for @consentLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero-Storage GPS'**
+  String get consentLocationTitle;
+
+  /// No description provided for @consentLocationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort nearby lawyers locally'**
+  String get consentLocationBody;
+
+  /// No description provided for @consentEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'I Understand & Enter'**
+  String get consentEnter;
+
+  /// No description provided for @consentReadBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'By entering you accept the full [privacy text] and the [terms of use].'**
+  String get consentReadBoth;
+
+  /// No description provided for @consentReadPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'By entering you accept the full [privacy text].'**
+  String get consentReadPrivacy;
+
+  /// No description provided for @consentReadTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'By entering you accept the [terms of use].'**
+  String get consentReadTerms;
 }
 
 class _AppLocalizationsDelegate

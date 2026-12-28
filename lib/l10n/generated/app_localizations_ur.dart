@@ -839,4 +839,69 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get goneEndKeeps =>
       'جو اپڈیٹس آپ کے ساتھ شیئر ہوئیں وہ پڑھی جا سکیں گی۔';
+
+  @override
+  String get adminChoice => 'منتظم';
+
+  @override
+  String get whyTitle => 'حق ساتھی کیوں';
+
+  @override
+  String get whyRights => 'آسان اردو اور انگریزی میں اپنے آئینی حقوق جانیں';
+
+  @override
+  String get whyEmergency => 'ایک ٹیپ میں ہنگامی رہنمائی اور خاندان کو اطلاع';
+
+  @override
+  String get whyLawyers =>
+      'آپ کے قریب تصدیق شدہ وکلا، مفت مقدمات کے اختیار کے ساتھ';
+
+  @override
+  String get phoneAfterAccept =>
+      'آپ کا فون نمبر وکیل کو صرف اس وقت دیا جاتا ہے جب وہ آپ کی درخواست قبول کر لے۔';
+
+  @override
+  String get alreadySignIn => 'پہلے سے رجسٹرڈ ہیں؟ [سائن ان کریں]';
+
+  @override
+  String get agreeByContinuing =>
+      'جاری رکھنے سے آپ [شرائط] اور [رازداری کی پالیسی] سے اتفاق کرتے ہیں۔';
+
+  @override
+  String get consentStep => '2 / 2';
+
+  @override
+  String get consentInfoTitle => 'صرف قانونی معلومات';
+
+  @override
+  String get consentInfoBody =>
+      'آئین کے آرٹیکل اور مختصر خلاصے، عدالتی فیصلے نہیں۔';
+
+  @override
+  String get consentLawyersTitle => 'بار سے تصدیق شدہ وکلا';
+
+  @override
+  String get consentLawyersBody =>
+      'تلاش میں آنے سے پہلے ہر لائسنس دیکھا جاتا ہے۔';
+
+  @override
+  String get consentLocationTitle => 'مقام محفوظ نہیں ہوتا';
+
+  @override
+  String get consentLocationBody => 'قریبی وکلا کی ترتیب آپ کے فون پر';
+
+  @override
+  String get consentEnter => 'سمجھ لیا، داخل ہوں';
+
+  @override
+  String get consentReadBoth =>
+      'داخل ہونے سے آپ مکمل [رازداری کا متن] اور [استعمال کی شرائط] قبول کرتے ہیں۔';
+
+  @override
+  String get consentReadPrivacy =>
+      'داخل ہونے سے آپ مکمل [رازداری کا متن] قبول کرتے ہیں۔';
+
+  @override
+  String get consentReadTerms =>
+      'داخل ہونے سے آپ [استعمال کی شرائط] قبول کرتے ہیں۔';
 }

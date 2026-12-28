@@ -16,6 +16,7 @@ import 'package:haqsathi/features/profile/presentation/citizen_profile_screen.da
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/account_home.dart';
+import '../../support/app_actions.dart';
 import '../../support/profile_fakes.dart';
 
 void main() {
@@ -88,8 +89,7 @@ void main() {
             .onPressed,
         isNull,
       );
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
+      await phoneBack(tester);
       expect(find.text('You are signed in.'), findsOneWidget);
       expect(find.text('000-111'), findsNothing);
       await tap(tester, 'My Profile');

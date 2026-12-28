@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/router/route_access.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/not_government_notice.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
@@ -137,13 +137,10 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
 
     return EntryPage(
       title: ur ? 'حقوق پوچھیں' : 'Ask Rights',
-      compactHeader: true,
-      brandedAppBar: true,
-      header: EntryScreenHeader.neutral(
-        title: ur ? 'حقوق پوچھیں' : 'Ask Rights',
-        // Shown only when the device has no connection. Unknown counts as online.
-        pill: online ? null : (ur ? 'آف لائن' : 'Offline'),
-      ),
+      // The name of the app while online. Unknown counts as online.
+      wordmark: online,
+      languagePill: online,
+      chip: online ? null : HaqChip(ur ? 'آف لائن' : 'Offline'),
       bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 0),
       children: [
         Text(

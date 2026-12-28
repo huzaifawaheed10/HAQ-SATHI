@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/router/route_access.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../app/widgets/leave_scope.dart';
@@ -355,13 +355,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       question: ur ? 'یہ مقدمہ ترک کریں؟' : 'Discard this case?',
       child: EntryPage(
         title: title,
-        compactHeader: true,
-        brandedAppBar: true,
-        showBackButton: false,
-        header: EntryScreenHeader.neutral(
-          title: title,
-          pill: ur ? 'وکیل' : 'Lawyer',
-        ),
+        chip: HaqChip(ur ? 'وکیل' : 'Lawyer'),
         bottomNavigationBar: LawyerNavigation(selectedIndex: 1, ur: ur),
         children: [
           TextField(

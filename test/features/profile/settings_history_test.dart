@@ -5,28 +5,8 @@ import 'package:haqsathi/app/settings/preference_store.dart';
 import 'package:haqsathi/app/theme/app_text_size_controller.dart';
 import 'package:haqsathi/app/theme/app_theme_mode_controller.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-class MemoryPreferences implements SharedPreferencesAsync {
-  final values = <String, String>{};
-  final failures = <bool>[false];
-  bool get fail => failures.single;
-  set fail(bool value) => failures[0] = value;
-  @override
-  Future<String?> getString(String key) async {
-    if (fail) throw StateError('unavailable');
-    return values[key];
-  }
-
-  @override
-  Future<void> setString(String key, String value) async {
-    if (fail) throw StateError('unavailable');
-    values[key] = value;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+import '../../support/memory_preferences.dart';
 
 void main() {
   test(

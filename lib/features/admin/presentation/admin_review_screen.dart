@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/places/cities.dart';
@@ -40,10 +39,7 @@ class AdminReviewScreen extends ConsumerWidget {
     // keeps its own label, adminReviewTitle.
     final title = ur ? 'وکیل کی تصدیق' : 'Verify Advocate';
     return EntryPage(
-      compactHeader: true,
       title: title,
-      brandedAppBar: true,
-      header: EntryScreenHeader.neutral(title: title, pill: null),
       children: [
         if (state is AdminReviewLoading) ...[
           const LinearProgressIndicator(),
