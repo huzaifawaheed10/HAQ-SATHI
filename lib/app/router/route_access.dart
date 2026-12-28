@@ -6,6 +6,8 @@ enum RouteRequirement { public, citizen, lawyer, admin }
 
 // The text for this version is approved for development testing only.
 const reviewedDevelopmentConsentVersion = 'privacy-safety-v1';
+// The terms of use in assets/content/terms.json, not yet reviewed.
+const reviewedTermsVersion = 'terms-v1';
 const citizenProfilePath = '/citizen/profile';
 const citizenHistoryPath = '/citizen/history';
 const lawyerProfilePath = '/lawyer/profile';
@@ -26,6 +28,7 @@ const adminOverviewPath = '/admin/overview';
 const adminReportsPath = '/admin/reports';
 const aboutYouPath = '/welcome';
 const privacyPolicyPath = '/privacy';
+const termsPath = '/terms';
 
 /// Gate for the feature screens added after the first routing slice. Each one
 /// reuses the same owner check as its existing peers.
@@ -67,8 +70,10 @@ String? adminReviewOwner(
   return resolution.userId;
 }
 
+/// The privacy text and the terms of use are both accepted.
 bool hasReviewedCurrentConsent(AccountStatus account) =>
     account.hasCurrentConsent &&
+    account.hasAcceptedTerms &&
     account.requiredConsentVersion == reviewedDevelopmentConsentVersion;
 
 /// Client-side routing gate; database authorization remains authoritative.
@@ -125,7 +130,8 @@ String? entryRedirect(
   // These need no account, no consent and no internet.
   if (path == citizenRightsPath ||
       path == citizenEmergencyPath ||
-      path == privacyPolicyPath) {
+      path == privacyPolicyPath ||
+      path == termsPath) {
     return null;
   }
   final isPortfolio =
@@ -167,6 +173,7 @@ String? entryRedirect(
     adminReportsPath,
     aboutYouPath,
     privacyPolicyPath,
+    termsPath,
   };
   if (_welcomePending(resolution, auth)) {
     return path == aboutYouPath ? null : aboutYouPath;

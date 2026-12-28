@@ -11,7 +11,10 @@ final accountStatusRepositoryProvider = Provider<AccountStatusRepository>(
 );
 
 /// Empty, malformed and unknown responses are errors, never implied access.
-AccountStatus parseAccountStatus(Map<String, dynamic>? row) {
+AccountStatus parseAccountStatus(
+  Map<String, dynamic>? row, {
+  bool hasAcceptedTerms = true,
+}) {
   if (row == null) throw const FormatException('Missing account status');
   if (!row.containsKey('lawyer_status')) {
     throw const FormatException('Missing lawyer status');
@@ -45,6 +48,7 @@ AccountStatus parseAccountStatus(Map<String, dynamic>? row) {
     lawyerStatus: lawyerStatus,
     requiredConsentVersion: version,
     hasCurrentConsent: consent,
+    hasAcceptedTerms: hasAcceptedTerms,
   );
 }
 
@@ -54,12 +58,24 @@ final class SupabaseAccountStatusRepository implements AccountStatusRepository {
 
   @override
   Future<AccountStatus> getMyAccountStatus() async {
-    final dynamic rows;
+    final row = switch (await _call('get_my_account_status')) {
+      [final Map<String, dynamic> row] => row,
+      _ => null,
+    };
+    final account = parseAccountStatus(row);
+    // A switched-off account is not asked about the terms.
+    if (!account.isActive) return account;
+    final accepted = await _call('has_accepted_terms');
+    if (accepted is! bool) throw const FormatException('Invalid terms answer');
+    return parseAccountStatus(row, hasAcceptedTerms: accepted);
+  }
+
+  Future<dynamic> _call(String function) async {
     try {
       // Not maybeSingle(): with it the SDK replaces the error code of the
       // server by the HTTP status, and a refusal looks like a fault.
-      rows = await _client
-          .rpc<dynamic>('get_my_account_status')
+      return await _client
+          .rpc<dynamic>(function)
           .retry(enabled: false, requestTimeout: requestLimit);
     } on PostgrestException catch (error) {
       if (serverRefused(error)) rethrow;
@@ -69,9 +85,5 @@ final class SupabaseAccountStatusRepository implements AccountStatusRepository {
       // renewed. A session the server ended arrives as its own event.
       throw const AccountUnanswered();
     }
-    return parseAccountStatus(switch (rows) {
-      [final Map<String, dynamic> row] => row,
-      _ => null,
-    });
   }
 }

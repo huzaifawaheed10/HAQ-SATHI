@@ -13,3 +13,13 @@ class PrivacyPolicyLink extends StatelessWidget {
     child: Text(AppLocalizations.of(context).privacyPolicy),
   );
 }
+
+class TermsLink extends StatelessWidget {
+  const TermsLink({super.key});
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: () => context.push(termsPath),
+    child: Text(AppLocalizations.of(context).termsTitle),
+  );
+}

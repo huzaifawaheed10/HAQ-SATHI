@@ -10,6 +10,7 @@ final class AccountStatus {
     required this.lawyerStatus,
     required this.requiredConsentVersion,
     required this.hasCurrentConsent,
+    this.hasAcceptedTerms = true,
   });
 
   final AccountRole role;
@@ -17,6 +18,7 @@ final class AccountStatus {
   final LawyerApplicationStatus? lawyerStatus;
   final String requiredConsentVersion;
   final bool hasCurrentConsent;
+  final bool hasAcceptedTerms;
 
   /// Two answers that say the same are equal, so a recheck that finds nothing
   /// new changes nothing in the app.
@@ -27,7 +29,8 @@ final class AccountStatus {
       other.isActive == isActive &&
       other.lawyerStatus == lawyerStatus &&
       other.requiredConsentVersion == requiredConsentVersion &&
-      other.hasCurrentConsent == hasCurrentConsent;
+      other.hasCurrentConsent == hasCurrentConsent &&
+      other.hasAcceptedTerms == hasAcceptedTerms;
 
   @override
   int get hashCode => Object.hash(
@@ -36,6 +39,7 @@ final class AccountStatus {
     lawyerStatus,
     requiredConsentVersion,
     hasCurrentConsent,
+    hasAcceptedTerms,
   );
 }
 

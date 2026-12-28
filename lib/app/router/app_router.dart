@@ -36,6 +36,7 @@ import '../widgets/not_government_notice.dart';
 import '../widgets/privacy_policy_link.dart';
 import '../widgets/public_help_links.dart';
 import '../../features/legal/presentation/privacy_policy_screen.dart';
+import '../../features/legal/presentation/terms_screen.dart';
 import 'route_access.dart';
 import 'office_location_lifecycle_gate.dart';
 import 'visited_screens.dart';
@@ -154,6 +155,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: privacyPolicyPath,
         builder: (_, _) => const PrivacyPolicyScreen(),
       ),
+      GoRoute(path: termsPath, builder: (_, _) => const TermsScreen()),
       GoRoute(
         path: citizenRightsPath,
         builder: (_, _) => const AskRightsScreen(),

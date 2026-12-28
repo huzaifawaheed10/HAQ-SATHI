@@ -85,6 +85,7 @@ flutter:
   assets:
     - assets/content/articles_reviewed.json
     - assets/content/privacy_policy.json
+    - assets/content/terms.json
 
   # To add other assets to your application, add an assets section, like this:
   # assets:

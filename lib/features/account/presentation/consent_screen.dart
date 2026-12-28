@@ -14,6 +14,7 @@ import 'account_resolution_controller.dart';
 import 'consent_controller.dart';
 import 'delete_account.dart';
 import 'development_consent.dart';
+import '../../legal/presentation/legal_text.dart';
 
 class ConsentScreen extends ConsumerStatefulWidget {
   const ConsentScreen({super.key});
@@ -35,10 +36,16 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
         account.account.requiredConsentVersion ==
             reviewedDevelopmentConsentVersion;
     final submitting = action == ConsentAction.submitting;
+    // Who accepted the privacy text before is asked for the terms alone.
+    final needsPrivacy =
+        account is! AccountReady || !account.account.hasCurrentConsent;
+    final needsTerms =
+        account is AccountReady && !account.account.hasAcceptedTerms;
+    final title = needsPrivacy ? text.consentTitle : text.termsTitle;
     return EntryPage(
-      title: text.consentTitle,
+      title: title,
       brandedAppBar: true,
-      header: EntryScreenHeader.neutral(title: text.consentTitle, pill: null),
+      header: EntryScreenHeader.neutral(title: title, pill: null),
       children: [
         if (account is AccountReady &&
             account.account.role == AccountRole.lawyer &&
@@ -64,26 +71,37 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
           const SizedBox(height: 16),
           const PublicHelpLinks(),
         ] else ...[
-          Text(text.consentEnglishNotice),
-          const SizedBox(height: 16),
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Privacy & Safety — HaqSathi',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                for (final paragraph in developmentConsentParagraphs)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: EntryCard(child: Text(paragraph)),
+          if (needsPrivacy) ...[
+            Text(text.consentEnglishNotice),
+            const SizedBox(height: 16),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Privacy & Safety — HaqSathi',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
-              ],
+                  const SizedBox(height: 12),
+                  for (final paragraph in developmentConsentParagraphs)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: EntryCard(child: Text(paragraph)),
+                    ),
+                ],
+              ),
             ),
-          ),
+          ],
+          if (needsTerms) ...[
+            if (needsPrivacy) ...[
+              Text(text.consentAlsoTerms),
+              const SizedBox(height: 12),
+            ],
+            Text(text.termsDraft),
+            const SizedBox(height: 12),
+            const LegalText(termsAsset),
+          ],
           if (action == ConsentAction.failure)
             Text(
               text.consentFailure,
@@ -94,7 +112,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
             onPressed: submitting
                 ? null
                 : () => ref.read(consentControllerProvider.notifier).accept(),
-            child: Text(text.consentAccept),
+            child: Text(needsPrivacy ? text.consentAccept : text.termsAccept),
           ),
           OutlinedButton(
             onPressed: submitting

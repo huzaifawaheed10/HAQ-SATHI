@@ -29,6 +29,8 @@ nav a {{ margin-right: 1rem; }}
 <body>
 <nav><a href="privacy.html">Privacy policy</a><a href="delete-account.html">Delete account</a><a href="contact.html">Contact</a></nav>
 <p><strong>Draft for legal review.</strong> HaqSathi is not a government app.</p>
+<p>An account is for people aged 18 or older. Anyone may read Ask Rights and the Emergency Guide.</p>
+<p lang="ur" dir="rtl">اکاؤنٹ 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے ہے۔ حقوق کے سوال اور ہنگامی رہنمائی ہر کوئی پڑھ سکتا ہے۔</p>
 {body}
 </body>
 </html>
@@ -55,7 +57,7 @@ page('delete-account.html', 'Delete your account', f'''<h1>Delete your HaqSathi 
 <h2>Without the app</h2>
 <p>Write to {EMAIL} from the email address you sign in with, with the subject "Delete my HaqSathi account". We delete it within 30 days and reply when it is done.</p>
 <h2>What is deleted</h2>
-<p>Your profile, phone numbers, requests, notices and consent records. For a lawyer also the public profile, licence details, private cases, notes and fees.</p>
+<p>Your profile, phone numbers, requests, notices, consent records, accepted terms of use and blocks. For a lawyer also the public profile, licence details, private cases, notes and fees.</p>
 <h2>What is kept</h2>
 <p>Updates a lawyer shared with a client stay with the client. A lawyer keeps their own record of a case, without a link to the deleted account. Reports and administrators' decisions are kept for 2 years without the name. For a suspended lawyer, the licence number and the reason are kept for 2 years.</p>
 <section lang="ur" dir="rtl">
@@ -66,6 +68,6 @@ page('delete-account.html', 'Delete your account', f'''<h1>Delete your HaqSathi 
 
 page('contact.html', 'Contact', f'''<h1>Contact</h1>
 <p>Email: {EMAIL}</p>
-<p>Developer: [DEVELOPER NAME]</p>
+<p>Developer: HaqSathi</p>
 <p>In an emergency do not write to us. Call the police on 15.</p>
 <p lang="ur" dir="rtl">ہنگامی صورت میں ہمیں نہ لکھیں۔ پولیس کو 15 پر کال کریں۔</p>''')

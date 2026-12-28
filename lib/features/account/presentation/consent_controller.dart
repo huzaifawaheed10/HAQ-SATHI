@@ -4,6 +4,7 @@ import '../../../app/router/route_access.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../data/supabase_consent_repository.dart';
+import '../data/supabase_terms_repository.dart';
 import 'account_resolution_controller.dart';
 
 enum ConsentAction { idle, submitting, failure }
@@ -33,7 +34,7 @@ final class ConsentController extends Notifier<ConsentAction> {
       state.userId == _pendingUser &&
       state.account.isActive &&
       state.account.requiredConsentVersion == _pendingVersion &&
-      !state.account.hasCurrentConsent;
+      !hasReviewedCurrentConsent(state.account);
 
   Future<void> accept() async {
     if (state == ConsentAction.submitting) return;
@@ -43,7 +44,7 @@ final class ConsentController extends Notifier<ConsentAction> {
         auth is! AuthenticationAuthenticated ||
         auth.identity.userId != account.userId ||
         !account.account.isActive ||
-        account.account.hasCurrentConsent ||
+        hasReviewedCurrentConsent(account.account) ||
         account.account.requiredConsentVersion !=
             reviewedDevelopmentConsentVersion) {
       return;
@@ -53,7 +54,15 @@ final class ConsentController extends Notifier<ConsentAction> {
     final generation = ++_generation;
     state = ConsentAction.submitting;
     try {
-      await ref.read(consentRepositoryProvider).accept(_pendingVersion!);
+      // Only what is still missing is recorded.
+      if (!account.account.hasCurrentConsent) {
+        await ref.read(consentRepositoryProvider).accept(_pendingVersion!);
+      }
+      if (!account.account.hasAcceptedTerms &&
+          ref.mounted &&
+          generation == _generation) {
+        await ref.read(termsRepositoryProvider).accept(reviewedTermsVersion);
+      }
       if (!ref.mounted ||
           generation != _generation ||
           !_sameAccount(ref.read(accountResolutionProvider))) {

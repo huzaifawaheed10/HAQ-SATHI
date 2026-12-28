@@ -79,6 +79,7 @@ class SettingsCard extends ConsumerWidget {
               onChanged: ref.read(appThemeModeProvider.notifier).selectDark,
             ),
             const PrivacyPolicyLink(),
+            const TermsLink(),
             TextButton(
               onPressed: () async {
                 if (!await LeaveScope.confirm(context, signingOut: true)) {

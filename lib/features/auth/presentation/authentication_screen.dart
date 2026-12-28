@@ -71,6 +71,8 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
         ),
         const SizedBox(height: 12),
         EntryCard(child: Text(text.signInDescription)),
+        const SizedBox(height: 8),
+        Text(text.accountAge),
         const SizedBox(height: 24),
         if (busy) ...[
           const Center(child: CircularProgressIndicator()),
@@ -203,6 +205,7 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
         const SizedBox(height: 24),
         const NotGovernmentNotice(),
         const PrivacyPolicyLink(),
+        const TermsLink(),
         const SizedBox(height: 24),
         const _WhyHaqSathi(),
       ],
