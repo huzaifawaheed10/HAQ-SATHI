@@ -2,7 +2,7 @@
 -- on a hosted project. All rows are synthetic and rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(146);
+select plan(153);
 
 -- 901, 902 and 906 citizens, 903 and 904 verified lawyers, 905 an
 -- administrator, 907 someone who applies as a lawyer.
@@ -107,18 +107,44 @@ do $$
 begin
   perform set_config('haqsathi_test.request', public.submit_consultation_request(
     '00000000-0000-0000-0000-000000000903', 'consultation', 'Synthetic request.',
-    true, gen_random_uuid(), array['10'])::text, true);
+    true, '00000000-0000-0000-0000-000000000991', array['10'])::text, true);
 end;
 $$;
+select public.set_my_contacts('+000000901', null);
 select throws_ok(
   $$select public.rate_lawyer(current_setting('haqsathi_test.request')::uuid, 5)$$,
   '42501', null, 'nobody rates before the lawyer accepted');
+
+-- "Share my phone number if the lawyer accepts" was on for this request.
+select results_eq(
+  $$select can_share, shares_phone from public.get_my_phone_sharing(
+    current_setting('haqsathi_test.request')::uuid)$$,
+  $$values (false, false)$$, 'the number is not shared while the request waits');
+select is(
+  public.submit_consultation_request(
+    '00000000-0000-0000-0000-000000000903', 'consultation', 'Synthetic request.',
+    true, '00000000-0000-0000-0000-000000000991', array['10']),
+  current_setting('haqsathi_test.request')::uuid, 'sent twice, it is one request');
+select throws_ok(
+  $$select public.submit_consultation_request(
+    '00000000-0000-0000-0000-000000000903', 'consultation', 'Synthetic request.',
+    false, '00000000-0000-0000-0000-000000000991', array['10'])$$,
+  '22023', null, 'but not with the other choice');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000903';
+select is(
+  (select other_phone from public.get_my_phone_sharing(
+    current_setting('haqsathi_test.request')::uuid)),
+  null, 'the lawyer does not get it before accepting');
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000903';
 select lives_ok(
   $$select public.decide_consultation_request(
     current_setting('haqsathi_test.request')::uuid, 'accepted', true)$$,
   'the lawyer accepts');
+select is(
+  (select other_phone from public.get_my_phone_sharing(
+    current_setting('haqsathi_test.request')::uuid)),
+  '+000000901', 'then the lawyer gets the number');
 select throws_ok(
   $$select public.rate_lawyer(current_setting('haqsathi_test.request')::uuid, 5)$$,
   '42501', null, 'a lawyer cannot rate');
@@ -163,6 +189,10 @@ select lives_ok(
   $$select public.decide_consultation_request(
     current_setting('haqsathi_test.second')::uuid, 'accepted', false)$$,
   'the lawyer accepts a second request');
+select results_eq(
+  $$select citizen_shares_phone, lawyer_shares_phone from public.consultation_requests
+    where id = current_setting('haqsathi_test.second')::uuid$$,
+  $$values (false, false)$$, 'without that choice, accepting shares nothing');
 select is_empty($$select 1 from public.lawyer_ratings$$,
   'the lawyer does not see who rated');
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000902';
@@ -184,7 +214,7 @@ do $$
 begin
   perform set_config('haqsathi_test.declined', public.submit_consultation_request(
     '00000000-0000-0000-0000-000000000904', 'consultation', 'Synthetic request.',
-    false, gen_random_uuid(), array[]::text[])::text, true);
+    true, gen_random_uuid(), array[]::text[])::text, true);
 end;
 $$;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000904';
@@ -198,6 +228,10 @@ set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000902';
 select throws_ok(
   $$select public.rate_lawyer(current_setting('haqsathi_test.declined')::uuid, 1)$$,
   '42501', null, 'a lawyer who declined cannot be rated');
+select results_eq(
+  $$select status::text, citizen_shares_phone from public.consultation_requests
+    where id = current_setting('haqsathi_test.declined')::uuid$$,
+  $$values ('declined', false)$$, 'a declined request shares nothing');
 
 -- Cases and voice notes ------------------------------------------------------
 

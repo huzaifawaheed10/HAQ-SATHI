@@ -213,6 +213,7 @@ The app is only a semester project now, so nothing goes to Google Play, and all 
 | Questions are not saved in History | They are, for signed-in citizens. "Delete my history" deletes them. The two numbers for the administrator are back, without names or words |
 | No review checklist | It is back. The application asks for the education, and a photo of the bar card can be added |
 | "Location is off" removed, no "nearby", "top lawyers" or "available now", and no ratings | All built. The location is read only after a tap, stays on the phone and is never saved |
+| A phone number can be shared only after the lawyer accepted | The citizen can also choose it while sending, with a switch that is off at first. The number is shared from the moment the lawyer accepts, never before |
 | "Location link not included." | The family SMS has a link to the place, if the person adds it |
 | "Open a request to see the situation…" removed | It is back |
 | The third list on Requests is called "Closed" | It is called "Declined", as in the design. Cancelled requests are in it too, marked as cancelled |
