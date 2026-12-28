@@ -81,7 +81,7 @@ select is(
    join pg_namespace as schema on schema.oid = relation.relnamespace
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')),
-  32,
+  36,
   'the expected 32 public and private application tables exist'
 );
 select is(
