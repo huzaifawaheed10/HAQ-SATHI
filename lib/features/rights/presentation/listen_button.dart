@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../discovery/presentation/discovery_style.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../data/phone_read_aloud.dart';
 import '../domain/read_aloud.dart';
 import '../domain/rights_article.dart';
@@ -87,17 +87,10 @@ class _ListenButtonState extends ConsumerState<ListenButton> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FilledButton.tonalIcon(
-          style: FilledButton.styleFrom(
-            backgroundColor: DiscoveryStyle.mint(context),
-            foregroundColor: Theme.of(context).colorScheme.onSurface,
-            minimumSize: const Size(48, 48),
-          ),
+        HaqSmallButton(
+          _reading ? (ur ? 'روکیں' : 'Stop') : (ur ? 'سنیں' : 'Listen'),
+          icon: _reading ? Icons.stop : Icons.volume_up_outlined,
           onPressed: _toggle,
-          icon: Icon(_reading ? Icons.stop : Icons.volume_up_outlined),
-          label: Text(
-            _reading ? (ur ? 'روکیں' : 'Stop') : (ur ? 'سنیں' : 'Listen'),
-          ),
         ),
         if (problem != null) ...[
           const SizedBox(height: 6),

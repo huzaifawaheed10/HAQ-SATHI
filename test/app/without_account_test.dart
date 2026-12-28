@@ -1,58 +1,36 @@
 import 'package:haqsathi/app/locale/app_locale_controller.dart';
 
-import 'dart:async';
-
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/core/platform/external_app.dart';
+import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/emergency/data/emergency_contact_store.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
-import 'package:haqsathi/features/rights/data/article_opening_repository.dart';
 import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
+import 'package:haqsathi/features/rights/data/question_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
 import '../support/content_files.dart';
 import '../support/fake_emergency_contact_store.dart';
+import '../support/fake_network.dart';
+import '../support/fake_phone.dart';
+import '../support/fake_questions.dart';
 import '../support/profile_fakes.dart';
 
-class _Network implements ConnectivityRepository {
-  bool online = true;
-  final changes = StreamController<bool>.broadcast();
-
-  void turn(bool value) {
-    online = value;
-    changes.add(value);
-  }
-
-  @override
-  Future<bool> isOnline() async => online;
-
-  @override
-  Stream<bool> onlineChanges() => changes.stream;
-}
-
-class _Openings implements ArticleOpeningRepository {
-  final counted = <String>[];
-
-  @override
-  Future<void> count(String articleNo) async => counted.add(articleNo);
-}
-
 void main() {
-  late _Network network;
-  late _Openings openings;
+  late FakeNetwork network;
+  late FakeQuestions questions;
   late FakeProfiles profiles;
   late FakeEmergencyContactStore contacts;
   late List<Uri> opened;
 
   setUp(() {
-    network = _Network();
-    openings = _Openings();
+    network = FakeNetwork();
+    questions = FakeQuestions();
     profiles = FakeProfiles();
     contacts = FakeEmergencyContactStore();
     opened = [];
@@ -60,12 +38,9 @@ void main() {
   tearDown(() => network.changes.close());
 
   List<Override> data() => [
-    connectivityRepositoryProvider.overrideWithValue(network),
-    onlineStatusProvider.overrideWith((ref) async* {
-      yield network.online;
-      yield* network.changes.stream;
-    }),
-    articleOpeningRepositoryProvider.overrideWithValue(openings),
+    ...network.overrides,
+    questionRepositoryProvider.overrideWithValue(questions),
+    phoneLocationProvider.overrideWithValue(FakeLocation()),
     rightsContentRepositoryProvider.overrideWithValue(
       BundledRightsContentRepository(bundle: ContentFiles()),
     ),
@@ -134,13 +109,14 @@ void main() {
       expect(app.path, isNot(citizenHistoryPath));
     });
 
-    testWidgets('an article a guest opens is not counted', (tester) async {
+    testWidgets('what a guest asks is answered, and not saved', (tester) async {
       final app = await start(tester, signedIn: false);
-      await app.go(citizenEmergencyPath);
-      await app.tap(find.text('Article 10: Arrest and detention'));
+      await app.go(citizenRightsPath);
+      await tester.enterText(find.byType(TextField), 'arrest');
+      await app.tapText('Find my rights');
 
-      expect(find.text('Keywords'), findsOneWidget);
-      expect(openings.counted, isEmpty);
+      expect(find.text('Constitution of Pakistan'), findsWidgets);
+      expect(questions.questions, isEmpty);
     });
 
     testWidgets('a guest types a number for one message, and it is not kept', (
@@ -150,7 +126,7 @@ void main() {
       await app.go(citizenEmergencyPath);
       await tester.enterText(find.byType(TextField), '0300 1234567');
       await app.wait(Duration.zero);
-      await app.tapText('Open Pre-Filled SMS');
+      await app.tapText('Open Pre-Filled SMS + GPS Pin');
 
       expect(opened.single.scheme, 'sms');
       expect(opened.single.path, contains('1234567'));
@@ -177,12 +153,15 @@ void main() {
         await tester.enterText(find.byType(TextField), '0300 1234567');
         await app.wait(Duration.zero);
         await app.tapText(
-          language == 'ur' ? 'SMS کھولیں' : 'Open Pre-Filled SMS',
+          language == 'ur'
+              ? 'تیار SMS اور لوکیشن کھولیں'
+              : 'Open Pre-Filled SMS + GPS Pin',
         );
 
         // Decoded as Android does it: a plus sign stays a plus sign.
         final body = opened.single.query.substring('body='.length);
-        expect(Uri.decodeComponent(body), message);
+        expect(Uri.decodeComponent(body), startsWith('$message\n'));
+        expect(body, contains(Uri.encodeComponent('?q=34.00800,71.57800')));
       });
     }
   });
@@ -243,7 +222,7 @@ void main() {
       await app.go(citizenRightsPath);
 
       expect(find.byType(NavigationBar), findsNothing);
-      expect(find.text('Find a lawyer'), findsNothing);
+      expect(find.textContaining('Find a lawyer'), findsNothing);
     });
 
     testWidgets('both stay open without accepting the privacy text', (
@@ -292,14 +271,14 @@ void main() {
     testWidgets('the saved emergency contact still works', (tester) async {
       final app = await start(tester);
       await app.go(citizenEmergencyPath);
-      expect(find.text('Emergency contact: 000-222'), findsOneWidget);
+      expect(find.text('Emergency Contact: 000-222'), findsOneWidget);
       expect(contacts.value?.phone, '000-222');
 
       profiles.loadError = ProfileFailure.offline;
       network.turn(false);
       await app.go(citizenRightsPath);
       await app.go(citizenEmergencyPath);
-      expect(find.text('Emergency contact: 000-222'), findsOneWidget);
+      expect(find.text('Emergency Contact: 000-222'), findsOneWidget);
     });
 
     testWidgets('a contact of another account is not shown', (tester) async {

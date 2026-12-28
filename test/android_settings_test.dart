@@ -8,11 +8,26 @@ void main() {
           .readAsStringSync()
           .replaceAll(RegExp('<!--.*?-->', dotAll: true), '');
 
+  final kotlin = [
+    for (final file in Directory(
+      'android/app/src/main/kotlin/com/huzaifawaheed/haqsathi',
+    ).listSync().whereType<File>())
+      file.readAsStringSync(),
+  ].join();
+
   test('the list of recent apps does not show the last screen', () {
     // Android 13 and later. Screenshots are not blocked.
-    final activity = read('kotlin/com/huzaifawaheed/haqsathi/MainActivity.kt');
-    expect(activity, contains('setRecentsScreenshotEnabled(false)'));
-    expect(activity, isNot(contains('FLAG_SECURE')));
+    expect(kotlin, contains('setRecentsScreenshotEnabled(false)'));
+    expect(kotlin, isNot(contains('FLAG_SECURE')));
+  });
+
+  // Without these Android says that no app can do it.
+  test('the phone may be asked for its speech recognition', () {
+    final manifest = read('AndroidManifest.xml');
+    final queries = manifest.split('<queries>').last.split('</queries>').first;
+    expect(queries, contains('android.speech.action.RECOGNIZE_SPEECH'));
+    expect(kotlin, contains('"haqsathi/speech"'));
+    expect(kotlin, contains('RecognizerIntent.ACTION_RECOGNIZE_SPEECH'));
   });
 
   test('reminders survive a restart and use no exact alarm', () {

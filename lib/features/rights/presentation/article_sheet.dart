@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,26 +5,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/feedback_states.dart';
-import '../data/article_opening_repository.dart';
-import '../data/bundled_rights_content_repository.dart';
+import '../domain/article_review.dart';
 import '../domain/rights_article.dart';
+import 'article_reviews_provider.dart';
 import 'exact_text.dart';
 import 'listen_button.dart';
 import 'request_article.dart';
 
-/// Opens an article over the screen and counts that it was opened.
+/// Opens an article over the screen.
 void showArticleSheet(
   BuildContext context,
   WidgetRef ref,
   RightsArticle article,
 ) {
-  final draft = ref.read(rightsAreDraftsProvider);
   final router = GoRouter.maybeOf(context);
   final chosen = ref.read(requestArticleProvider.notifier);
-  // A guest is not counted.
-  if (ref.read(signedInUserProvider) != null) {
-    unawaited(_count(ref, article.no));
-  }
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -34,7 +27,7 @@ void showArticleSheet(
       builder: (_, ref, _) => ArticleSheet(
         article: article,
         ur: isUrduContext(context),
-        draft: draft,
+        draft: !isReviewed(article, ref.watch(articleReviewsProvider)),
         // Only a citizen can send a request.
         onAskLawyer: ref.watch(citizenOwnerProvider) == null || router == null
             ? null
@@ -46,14 +39,6 @@ void showArticleSheet(
       ),
     ),
   );
-}
-
-/// Reading works without a connection, so a count that fails is left out
-/// without a word.
-Future<void> _count(WidgetRef ref, String articleNo) async {
-  try {
-    await ref.read(articleOpeningRepositoryProvider).count(articleNo);
-  } catch (_) {}
 }
 
 /// One article: its summary in both languages, its exact text and its words.

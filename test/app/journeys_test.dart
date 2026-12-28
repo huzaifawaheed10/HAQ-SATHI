@@ -92,6 +92,7 @@ void main() {
     // Rights and the emergency guide.
     await app.tapText('Rights');
     await type(app, find.byType(TextField), 'arrest');
+    await app.tapText('Find my rights');
     await app.tapText('Synthetic title about arrest and detention');
     expect(
       find.text('Synthetic summary for a layout check. It is not legal text.'),

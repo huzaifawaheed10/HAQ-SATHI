@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/lawyer_navigation.dart' show BottomBar;
 import '../../../app/widgets/leave_scope.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -60,6 +61,31 @@ class CitizenDiscoveryNavigation extends ConsumerWidget {
         ),
       ],
     );
+    // The guide's tab is red while it is open, as its bar.
+    if (selectedIndex == 1) {
+      final p = HaqPalette.of(context);
+      final theme = NavigationBarTheme.of(context);
+      return BottomBar(
+        child: NavigationBarTheme(
+          data: theme.copyWith(
+            indicatorColor: p.redLight,
+            iconTheme: WidgetStateProperty.resolveWith((states) {
+              final icon = theme.iconTheme!.resolve(states)!;
+              return states.contains(WidgetState.selected)
+                  ? icon.copyWith(color: p.redInk)
+                  : icon;
+            }),
+            labelTextStyle: WidgetStateProperty.resolveWith((states) {
+              final label = theme.labelTextStyle!.resolve(states)!;
+              return states.contains(WidgetState.selected)
+                  ? label.copyWith(color: p.redInk)
+                  : label;
+            }),
+          ),
+          child: bar,
+        ),
+      );
+    }
     if (selectedIndex != null) {
       return BottomBar(child: bar);
     }

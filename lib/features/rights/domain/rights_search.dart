@@ -7,10 +7,7 @@ List<RightsArticle> searchArticles(List<RightsArticle> articles, String query) {
   if (query.trim().isEmpty) return articles;
   final text = normaliseSearchText(query);
   final words = _words(text);
-  final number = text.trim().replaceFirst(
-    RegExp(r'^(article|art\.?|ارٹیکل)\s*'),
-    '',
-  );
+  final number = _number(text);
   final found =
       [
         for (final (order, article) in articles.indexed)
@@ -22,6 +19,20 @@ List<RightsArticle> searchArticles(List<RightsArticle> articles, String query) {
         return most != 0 ? most : a.order.compareTo(b.order);
       });
   return [for (final match in found) match.article];
+}
+
+/// What stands after the word "Article", if it is there.
+String _number(String text) =>
+    text.trim().replaceFirst(RegExp(r'^(article|art\.?|ارٹیکل)\s*'), '');
+
+/// The article that [query] names, as "10A" and "Article 10A" do. Null for
+/// anything else, such as a question.
+RightsArticle? articleNamed(List<RightsArticle> articles, String query) {
+  final number = _number(normaliseSearchText(query));
+  for (final article in articles) {
+    if (article.no.toLowerCase() == number) return article;
+  }
+  return null;
 }
 
 /// Small letters, Western digits, one form of ی and ک, and no diacritics.

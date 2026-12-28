@@ -904,4 +904,157 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get consentReadTerms =>
       'داخل ہونے سے آپ [استعمال کی شرائط] قبول کرتے ہیں۔';
+
+  @override
+  String get rightsHint => 'بتائیں کیا ہوا';
+
+  @override
+  String get rightsSpeak => 'بولیں';
+
+  @override
+  String get rightsFind => 'میرے حقوق دکھائیں';
+
+  @override
+  String get rightsEmergency => 'ایمرجنسی: پولیس نے کسی کو روکا یا گرفتار کیا';
+
+  @override
+  String get rightsEmergencyOpens =>
+      'حقوق، خاندان کو الرٹ اور ہیلپ لائنز کھولیں ←';
+
+  @override
+  String get rightsConstitution => 'آئینِ پاکستان';
+
+  @override
+  String get rightsReviewed => 'جائزہ شدہ خلاصہ';
+
+  @override
+  String get rightsNotReviewed => 'ابھی جائزہ نہیں ہوا';
+
+  @override
+  String get rightsReadMore => 'مزید پڑھیں';
+
+  @override
+  String get rightsBrowse => 'آرٹیکل کے مطابق دیکھیں';
+
+  @override
+  String get rightsAskFirst => 'پہلے لکھیں یا بولیں کہ کیا ہوا۔';
+
+  @override
+  String get rightsNoSpeech =>
+      'یہ فون آواز کو تحریر میں نہیں بدل سکتا۔ لکھ کر بتائیں کہ کیا ہوا، یا اپنے کی بورڈ کا مائیک استعمال کریں۔';
+
+  @override
+  String get rightsNoMatch => 'کوئی آرٹیکل نہیں ملا';
+
+  @override
+  String get rightsNoMatchHelp =>
+      'مختصر لفظ لکھیں، جیسے \"گرفتاری\" یا \"پولیس\"، یا نیچے سے کوئی آرٹیکل چنیں۔';
+
+  @override
+  String rightsArticleTitle(String number, String title) {
+    return 'آرٹیکل $number · $title';
+  }
+
+  @override
+  String get offlineBanner =>
+      'آپ آف لائن ہیں۔ حقوق اور ایمرجنسی گائیڈ پھر بھی کام کرتے ہیں۔ وکیل کی تلاش کے لیے انٹرنیٹ چاہیے۔';
+
+  @override
+  String get offlineChip => 'آف لائن';
+
+  @override
+  String get offlineStored => 'محفوظ';
+
+  @override
+  String get offlineReviewed => 'آف لائن دستیاب · جائزہ شدہ خلاصہ';
+
+  @override
+  String get offlineNotReviewed => 'آف لائن دستیاب · ابھی جائزہ نہیں ہوا';
+
+  @override
+  String get offlineFindLawyer => 'وکیل تلاش کریں (انٹرنیٹ چاہیے)';
+
+  @override
+  String get offlineSync =>
+      'انٹرنیٹ آنے پر آپ کا تاریخچہ اور درخواستیں خود تازہ ہو جائیں گی۔';
+
+  @override
+  String get offlineWorks => 'انٹرنیٹ کے بغیر چلتا ہے';
+
+  @override
+  String get offlineWorksArticles => 'آرٹیکل 8 سے 28، آسان خلاصوں کے ساتھ';
+
+  @override
+  String get offlineWorksGuide => 'ایمرجنسی گائیڈ اور خاندان کو الرٹ';
+
+  @override
+  String get offlineWorksHistory => 'آپ کا محفوظ تاریخچہ';
+
+  @override
+  String get offlineNeeds => 'انٹرنیٹ چاہیے';
+
+  @override
+  String get offlineNeedsLawyers => 'وکیل کی تلاش اور درخواستیں';
+
+  @override
+  String get offlineNeedsUpdates => 'آپ کے مقدمے کی تازہ صورتحال';
+
+  @override
+  String get guideSmsTitle => 'خاندان کو لوکیشن کے ساتھ SMS';
+
+  @override
+  String guideContact(String phone) {
+    return 'ایمرجنسی رابطہ: $phone';
+  }
+
+  @override
+  String get guideSendWithPlace => 'تیار SMS اور لوکیشن کھولیں';
+
+  @override
+  String get guideSend => 'تیار SMS کھولیں';
+
+  @override
+  String get guideLocating => 'آپ کی لوکیشن معلوم کی جا رہی ہے…';
+
+  @override
+  String get guideNoPlaceOff =>
+      'SMS میں لوکیشن نہیں ہے، کیونکہ اس فون پر لوکیشن بند ہے۔';
+
+  @override
+  String get guideNoPlaceDenied =>
+      'SMS میں لوکیشن نہیں ہے، کیونکہ ایپ کو اس کی اجازت نہیں۔';
+
+  @override
+  String get guideNoPlaceFound =>
+      'SMS میں لوکیشن نہیں ہے، کیونکہ فون اسے وقت پر معلوم نہ کر سکا۔';
+
+  @override
+  String get guideFamilyNumber => 'گھر والے کا فون نمبر';
+
+  @override
+  String get guideSaveContact =>
+      'کوئی ایمرجنسی رابطہ محفوظ نہیں۔ [میرا پروفائل میں محفوظ کریں]';
+
+  @override
+  String get guideHelplines => 'تصدیق شدہ قانونی امداد کی ہیلپ لائنز';
+
+  @override
+  String guideCall(String number) {
+    return '$number پر کال';
+  }
+
+  @override
+  String get guideDraft =>
+      'یہ اقدامات مسودہ ہیں، ان کا ابھی قانونی جائزہ نہیں ہوا۔';
+
+  @override
+  String get guideRights => 'آپ کے حقوق';
+
+  @override
+  String get guideAvoid => 'ان کاموں سے بچیں';
+
+  @override
+  String emergencyFamilyPlace(String link) {
+    return 'میں یہاں ہوں: $link';
+  }
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 /// Picks the approved Urdu or English copy for widgets built in this file.
 bool isUrduContext(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ur';
@@ -56,41 +58,29 @@ class HaqEmptyState extends StatelessWidget {
 /// S22: offline notice. The caller shows it only while the device is offline;
 /// the default copy is used when no message is passed.
 class HaqOfflineBanner extends StatelessWidget {
-  const HaqOfflineBanner({super.key, this.message});
-
-  final String? message;
-
-  /// The notice is cream in both themes, so its letters are dark in both.
-  static const _ink = Color(0xFF8A5A00);
+  const HaqOfflineBanner({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final ur = isUrduContext(context);
-    return Container(
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
+      // The notice is cream in both themes, so its letters are dark in both.
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E1),
+        color: const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE0B040)),
+        border: Border.all(color: const Color(0xFFFDE68A)),
       ),
-      child: Row(
-        children: [
-          const Icon(Icons.cloud_off_outlined, color: _ink),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message ??
-                  (ur
-                      ? 'آپ آف لائن ہیں۔ وکیل تلاش کرنے کے لیے انٹرنیٹ چاہیے۔'
-                      : 'You are offline. Lawyer search needs internet.'),
-              style: const TextStyle(color: _ink),
-            ),
-          ),
-        ],
+      child: Text(
+        AppLocalizations.of(context).offlineBanner,
+        style: Theme.of(context).textTheme.bodySmall!.copyWith(
+          color: const Color(0xFF92400E),
+          fontWeight: FontWeight.w600,
+        ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Marks legal or safety copy that has not been reviewed by a qualified reviewer.

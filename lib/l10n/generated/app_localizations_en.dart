@@ -913,4 +913,155 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentReadTerms => 'By entering you accept the [terms of use].';
+
+  @override
+  String get rightsHint => 'Describe what happened';
+
+  @override
+  String get rightsSpeak => 'Speak';
+
+  @override
+  String get rightsFind => 'Find my rights';
+
+  @override
+  String get rightsEmergency => 'Emergency: police stopped or arrested someone';
+
+  @override
+  String get rightsEmergencyOpens => 'Open rights, family alert & helplines →';
+
+  @override
+  String get rightsConstitution => 'Constitution of Pakistan';
+
+  @override
+  String get rightsReviewed => 'Reviewed summary';
+
+  @override
+  String get rightsNotReviewed => 'Not reviewed yet';
+
+  @override
+  String get rightsReadMore => 'Read more';
+
+  @override
+  String get rightsBrowse => 'Browse by article';
+
+  @override
+  String get rightsAskFirst => 'Write or say what happened first.';
+
+  @override
+  String get rightsNoSpeech =>
+      'This phone cannot turn speech into text. Write what happened, or use the microphone on your keyboard.';
+
+  @override
+  String get rightsNoMatch => 'No article matches';
+
+  @override
+  String get rightsNoMatchHelp =>
+      'Try a shorter word, such as \"arrest\" or \"police\", or pick an article below.';
+
+  @override
+  String rightsArticleTitle(String number, String title) {
+    return 'Article $number · $title';
+  }
+
+  @override
+  String get offlineBanner =>
+      'You are offline. Rights and the Emergency guide still work. Lawyer search needs internet.';
+
+  @override
+  String get offlineChip => 'Offline';
+
+  @override
+  String get offlineStored => 'Stored';
+
+  @override
+  String get offlineReviewed => 'Works offline · reviewed summary';
+
+  @override
+  String get offlineNotReviewed => 'Works offline · not reviewed yet';
+
+  @override
+  String get offlineFindLawyer => 'Find a lawyer (needs internet)';
+
+  @override
+  String get offlineSync =>
+      'Your history and requests sync when you are back online.';
+
+  @override
+  String get offlineWorks => 'Works offline';
+
+  @override
+  String get offlineWorksArticles => 'Articles 8 to 28 with simple summaries';
+
+  @override
+  String get offlineWorksGuide => 'Emergency guide and family alert';
+
+  @override
+  String get offlineWorksHistory => 'Your saved history';
+
+  @override
+  String get offlineNeeds => 'Needs internet';
+
+  @override
+  String get offlineNeedsLawyers => 'Lawyer search and requests';
+
+  @override
+  String get offlineNeedsUpdates => 'Updates on your case';
+
+  @override
+  String get guideSmsTitle => 'Family Location SMS Alert';
+
+  @override
+  String guideContact(String phone) {
+    return 'Emergency Contact: $phone';
+  }
+
+  @override
+  String get guideSendWithPlace => 'Open Pre-Filled SMS + GPS Pin';
+
+  @override
+  String get guideSend => 'Open Pre-Filled SMS';
+
+  @override
+  String get guideLocating => 'Finding your location…';
+
+  @override
+  String get guideNoPlaceOff =>
+      'The SMS has no location, because location is off on this phone.';
+
+  @override
+  String get guideNoPlaceDenied =>
+      'The SMS has no location, because the app may not use it.';
+
+  @override
+  String get guideNoPlaceFound =>
+      'The SMS has no location, because the phone did not find it in time.';
+
+  @override
+  String get guideFamilyNumber => 'A family member\'s number';
+
+  @override
+  String get guideSaveContact =>
+      'No emergency contact is saved. [Save one in My Profile]';
+
+  @override
+  String get guideHelplines => 'Verified Legal Aid Helplines';
+
+  @override
+  String guideCall(String number) {
+    return 'Call $number';
+  }
+
+  @override
+  String get guideDraft => 'These steps are a draft, not yet legally reviewed.';
+
+  @override
+  String get guideRights => 'Your rights';
+
+  @override
+  String get guideAvoid => 'What to avoid';
+
+  @override
+  String emergencyFamilyPlace(String link) {
+    return 'I am here: $link';
+  }
 }
