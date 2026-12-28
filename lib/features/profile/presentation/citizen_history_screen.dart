@@ -8,6 +8,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../contacts/presentation/contact_gone.dart';
 import '../../discovery/data/request_follow_up_repository.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../../discovery/presentation/lawyer_directory_provider.dart';
@@ -289,7 +290,10 @@ class _CaseCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(isolated(item.court), style: _muted(context)),
-          _LawyerName(item.lawyerName),
+          if (item.contact.isGone)
+            ContactGoneText(item.contact, withLawyer: true)
+          else
+            _LawyerName(item.lawyerName),
           const SizedBox(height: 8),
           LinearProgressIndicator(
             value: progress / 100,
@@ -336,7 +340,7 @@ class _CaseCard extends StatelessWidget {
                 ),
               ),
           ],
-          if (item.withdrawn) ...[
+          if (item.withdrawn && !item.contact.isGone) ...[
             const SizedBox(height: 8),
             Text(
               _t(
@@ -447,6 +451,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
         item.sentAt != null &&
         DateTime.now().difference(item.sentAt!) >= const Duration(days: 3);
     final accepted = item.status == 'accepted';
+    final gone = item.contact.isGone;
     final details = [
       _t(context, 'Request', 'درخواست'),
       if (item.purpose != null) _purposeLabel(context, item.purpose!),
@@ -475,15 +480,25 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             overflow: TextOverflow.ellipsis,
             style: _cardTitle(context),
           ),
-          const SizedBox(height: 4),
-          _LawyerName(item.lawyerName),
-          if (accepted)
-            PhoneSharingSection(
+          if (gone)
+            GoneRequest(
               userId: owner,
               requestId: item.id,
+              contact: item.contact,
               withLawyer: true,
               onEnded: widget.onChanged,
-            ),
+            )
+          else ...[
+            const SizedBox(height: 4),
+            _LawyerName(item.lawyerName),
+            if (accepted)
+              PhoneSharingSection(
+                userId: owner,
+                requestId: item.id,
+                withLawyer: true,
+                onEnded: widget.onChanged,
+              ),
+          ],
           if (waiting) ...[
             const SizedBox(height: 8),
             Text(
@@ -493,13 +508,14 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                 '3 دن سے کوئی جواب نہیں: آپ کسی اور وکیل سے پوچھ سکتے ہیں۔',
               ),
             ),
+          ],
+          if (waiting || gone)
             TextButton(
               onPressed: () => context.go(lawyerDirectoryPath),
               child: Text(
                 _t(context, 'Find another lawyer', 'دوسرا وکیل تلاش کریں'),
               ),
             ),
-          ],
           if (_busy) const LinearProgressIndicator(),
           if (_problem case final problem?) Text(problem(context)),
           if (item.status == 'sent')

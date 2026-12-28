@@ -273,6 +273,12 @@ void main() {
     );
   });
 
+  test('the suspend dialog says what stays and what the others read', () {
+    final lines = suspensionLines('A', false, closesReport: false).join('\n');
+    expect(lines, contains('Accepted requests and shared cases stay.'));
+    expect(lines, contains('not available, not why'));
+  });
+
   testWidgets('the application form says what approval changes', (
     tester,
   ) async {

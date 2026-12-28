@@ -11,6 +11,7 @@ import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_phone_sharing_repository.dart';
 import '../domain/phone_sharing.dart';
+import 'end_request.dart';
 
 final phoneSharingProvider = FutureProvider.autoDispose
     .family<PhoneSharing?, ({String userId, String requestId})>(
@@ -131,34 +132,19 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
   Future<void> _end() async {
     final ur = isUrduContext(context);
     String t(String en, String urdu) => ur ? urdu : en;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(t('End this request?', 'یہ درخواست ختم کریں؟')),
-        content: Text(
-          widget.withLawyer
-              ? t(
-                  'Phone numbers are no longer shared on it, and the lawyer can no longer make a case from it. This cannot be undone.',
-                  'اس پر فون نمبر مزید شیئر نہیں ہوں گے، اور وکیل اس سے مقدمہ نہیں بنا سکے گا۔ یہ عمل واپس نہیں ہو سکتا۔',
-                )
-              : t(
-                  'Phone numbers are no longer shared on it, and you can no longer make a case from it. This cannot be undone.',
-                  'اس پر فون نمبر مزید شیئر نہیں ہوں گے، اور آپ اس سے مقدمہ نہیں بنا سکیں گے۔ یہ عمل واپس نہیں ہو سکتا۔',
-                ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(t('End request', 'درخواست ختم کریں')),
-          ),
-        ],
-      ),
+    final confirmed = await confirmEndRequest(
+      context,
+      what: widget.withLawyer
+          ? t(
+              'Phone numbers are no longer shared on it, and the lawyer can no longer make a case from it. This cannot be undone.',
+              'اس پر فون نمبر مزید شیئر نہیں ہوں گے، اور وکیل اس سے مقدمہ نہیں بنا سکے گا۔ یہ عمل واپس نہیں ہو سکتا۔',
+            )
+          : t(
+              'Phone numbers are no longer shared on it, and you can no longer make a case from it. This cannot be undone.',
+              'اس پر فون نمبر مزید شیئر نہیں ہوں گے، اور آپ اس سے مقدمہ نہیں بنا سکیں گے۔ یہ عمل واپس نہیں ہو سکتا۔',
+            ),
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     setState(() {
       _callFailed = false;
       _sending = true;
@@ -259,7 +245,7 @@ class _PhoneSharingSectionState extends ConsumerState<PhoneSharingSection>
         ),
       OutlinedButton(
         onPressed: waiting ? null : _end,
-        child: Text(ur ? 'درخواست ختم کریں' : 'End request'),
+        child: Text(endRequestLabel(ur)),
       ),
     ];
   }

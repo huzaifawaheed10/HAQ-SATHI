@@ -60,6 +60,10 @@ const _texts = {
     'A shared case has a new update.',
     'شیئر کیے گئے ایک مقدمے میں نئی اپڈیٹ ہے۔',
   ),
+  NoticeKind.contactUnavailable: (
+    'A lawyer who accepted your request is not available in HaqSathi now.',
+    'جس وکیل نے آپ کی درخواست قبول کی تھی وہ اس وقت حق ساتھی میں دستیاب نہیں۔',
+  ),
   null: ('Something changed on your account.', 'آپ کے اکاؤنٹ میں کچھ بدلا ہے۔'),
 };
 
@@ -235,6 +239,18 @@ void main() {
         NoticeKind.applicationDecided,
         'Your lawyer application was reviewed.',
         lawyerProfilePath,
+      ),
+      (
+        eligibleCitizen,
+        NoticeKind.contactUnavailable,
+        'A lawyer who accepted your request is not available in HaqSathi now.',
+        citizenHistoryPath,
+      ),
+      (
+        verifiedLawyer,
+        NoticeKind.contactUnavailable,
+        'The account of a person whose request you accepted is not active now.',
+        lawyerRequestsPath,
       ),
     ]) {
       testWidgets('$target for ${kind.name}', (tester) async {

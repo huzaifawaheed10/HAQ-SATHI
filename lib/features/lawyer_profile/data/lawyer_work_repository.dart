@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 import '../../cases/domain/case_fee.dart';
 import '../../cases/domain/case_progress.dart' show CaseSharing;
+import '../../contacts/data/gone_contacts.dart';
+import '../../contacts/domain/contact_state.dart';
 
 final lawyerWorkRepositoryProvider = Provider<LawyerWorkRepository>(
   (ref) => LawyerWorkRepository(ref.watch(supabaseClientProvider)),
@@ -26,6 +28,7 @@ class LawyerWorkItem {
     this.feeStatus,
     this.citizenName,
     this.citizenCity,
+    this.contact = ContactState.active,
   });
   final String id;
   final String title;
@@ -47,6 +50,9 @@ class LawyerWorkItem {
 
   /// Null when the server sent a status this app does not know.
   final FeeStatus? feeStatus;
+
+  /// Whether the citizen of an accepted request or a case is still there.
+  final ContactState contact;
 }
 
 String? _text(Object? value) =>
@@ -160,6 +166,14 @@ class LawyerWorkRepository {
             : CaseSharing.stopped;
       }
     }
+    final gone =
+        rows.isEmpty ||
+            !cases && !rows.any((row) => row['status'] == 'accepted')
+        ? const <String, ContactState>{}
+        : await loadGoneContacts(client, session);
+    if (client.auth.currentSession?.user.id != owner) {
+      throw StateError('Session changed');
+    }
     final result = <LawyerWorkItem>[];
     for (final row in rows) {
       final id = (cases ? row['case_id'] : row['id']) as String;
@@ -182,6 +196,7 @@ class LawyerWorkRepository {
           feeStatus: cases ? FeeStatus.parse(row['payment_status']) : null,
           citizenName: _text(citizens[id]?['display_name']),
           citizenCity: _text(citizens[id]?['city']),
+          contact: gone[id] ?? ContactState.active,
         ),
       );
     }

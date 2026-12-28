@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_client_provider.dart';
+import '../../contacts/data/gone_contacts.dart';
+import '../../contacts/domain/contact_state.dart';
 
 final citizenHistoryRepositoryProvider = Provider<CitizenHistoryRepository>(
   (ref) => CitizenHistoryRepository(ref.watch(supabaseClientProvider)),
@@ -16,6 +18,7 @@ class SentRequest {
     this.lawyerName,
     this.purpose,
     this.sentAt,
+    this.contact = ContactState.active,
   });
   final String id;
 
@@ -29,6 +32,9 @@ class SentRequest {
   /// emergency, legal_issue or consultation.
   final String? purpose;
   final DateTime? sentAt;
+
+  /// Whether the lawyer of an accepted request is still there.
+  final ContactState contact;
 }
 
 /// An update the lawyer chose to show the client.
@@ -50,6 +56,7 @@ class SharedCase {
     this.hearingAt,
     this.updates = const [],
     this.withdrawn = false,
+    this.contact = ContactState.active,
   });
   final String? id;
   final String title;
@@ -66,6 +73,9 @@ class SharedCase {
   /// Newest first.
   final List<CaseUpdate> updates;
   final bool withdrawn;
+
+  /// Whether the lawyer is still there.
+  final ContactState contact;
 }
 
 class CitizenHistory {
@@ -129,6 +139,10 @@ class CitizenHistoryRepository {
         ))
           r['user_id']: (r['display_name'] as String?)?.trim() ?? '',
     };
+    final gone =
+        cases.isEmpty && !requests.any((r) => r['status'] == 'accepted')
+        ? const <String, ContactState>{}
+        : await loadGoneContacts(client, session);
     final sharedCases = <SharedCase>[];
     for (final r in cases) {
       final updates = await read(
@@ -157,6 +171,7 @@ class CitizenHistoryRepository {
               )
               .toList(growable: false),
           withdrawn: r['withdrawn_at'] != null,
+          contact: gone[r['case_id']] ?? ContactState.active,
         ),
       );
     }
@@ -170,6 +185,7 @@ class CitizenHistoryRepository {
               lawyerName: names[r['lawyer_id']],
               purpose: r['purpose'] as String?,
               sentAt: _time(r['created_at']),
+              contact: gone[r['id']] ?? ContactState.active,
             ),
           )
           .toList(growable: false),

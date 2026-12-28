@@ -21,6 +21,7 @@ import '../../cases/domain/case_progress.dart';
 import '../../cases/domain/hearing_reminder.dart';
 import '../../cases/presentation/case_actions.dart';
 import '../../cases/presentation/reminder_row.dart';
+import '../../contacts/presentation/contact_gone.dart';
 import '../../notices/presentation/notices_button.dart';
 import '../../phone_sharing/presentation/phone_sharing_section.dart';
 import '../data/lawyer_work_repository.dart';
@@ -673,6 +674,16 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                 ),
               ],
             )
+          else if (item.contact.isGone)
+            GoneRequest(
+              userId: widget.owner,
+              requestId: item.id,
+              contact: item.contact,
+              withLawyer: false,
+              onEnded: () => ref.invalidate(
+                lawyerWorkProvider((owner: widget.owner, cases: false)),
+              ),
+            )
           else if (item.status == 'accepted') ...[
             FilledButton.tonal(
               onPressed: () => _makeCase(context),
@@ -740,6 +751,8 @@ class _CaseCard extends StatelessWidget {
         children: [
           Text(isolated(item.title), style: theme.textTheme.titleMedium),
           if (details.isNotEmpty) Text(details.join(' · ')),
+          if (item.contact.isGone)
+            ContactGoneText(item.contact, withLawyer: false),
           if (hearing != null)
             Text(
               _pick(
