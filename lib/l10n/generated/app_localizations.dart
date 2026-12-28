@@ -1216,6 +1216,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer.'**
   String get emergencyFamilyMessage;
+
+  /// No description provided for @accountAge.
+  ///
+  /// In en, this message translates to:
+  /// **'An account is for people aged 18 or older. Anyone may read Ask Rights and the Emergency Guide.'**
+  String get accountAge;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsTitle;
+
+  /// No description provided for @termsDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft. Not yet reviewed by a lawyer.'**
+  String get termsDraft;
+
+  /// No description provided for @termsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the terms of use'**
+  String get termsAccept;
+
+  /// No description provided for @consentAlsoTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressing Accept and continue also accepts the terms of use below.'**
+  String get consentAlsoTerms;
 }
 
 class _AppLocalizationsDelegate

@@ -192,5 +192,10 @@
   "helplineSources": "Helpline sources",
   "privacyPolicy": "Privacy policy",
   "policyDraft": "Draft for legal review. It is not final.",
-  "emergencyFamilyMessage": "HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer."
+  "emergencyFamilyMessage": "HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer.",
+  "accountAge": "An account is for people aged 18 or older. Anyone may read Ask Rights and the Emergency Guide.",
+  "termsTitle": "Terms of use",
+  "termsDraft": "Draft. Not yet reviewed by a lawyer.",
+  "termsAccept": "Accept the terms of use",
+  "consentAlsoTerms": "Pressing Accept and continue also accepts the terms of use below."
 }

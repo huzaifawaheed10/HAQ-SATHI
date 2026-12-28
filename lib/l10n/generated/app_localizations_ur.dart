@@ -646,4 +646,21 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get emergencyFamilyMessage =>
       'حق ساتھی الرٹ: پولیس نے مجھے روکا یا گرفتار کیا ہے۔ براہ کرم میری خبر لیں اور وکیل تک پہنچنے میں میری مدد کریں۔';
+
+  @override
+  String get accountAge =>
+      'اکاؤنٹ 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے ہے۔ حقوق کے سوال اور ہنگامی رہنمائی ہر کوئی پڑھ سکتا ہے۔';
+
+  @override
+  String get termsTitle => 'استعمال کی شرائط';
+
+  @override
+  String get termsDraft => 'مسودہ۔ ابھی کسی وکیل نے اس کا جائزہ نہیں لیا۔';
+
+  @override
+  String get termsAccept => 'استعمال کی شرائط قبول کریں';
+
+  @override
+  String get consentAlsoTerms =>
+      '”قبول کریں اور جاری رکھیں“ دبانے سے آپ نیچے دی گئی استعمال کی شرائط بھی قبول کرتے ہیں۔';
 }

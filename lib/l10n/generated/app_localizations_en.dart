@@ -657,4 +657,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emergencyFamilyMessage =>
       'HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer.';
+
+  @override
+  String get accountAge =>
+      'An account is for people aged 18 or older. Anyone may read Ask Rights and the Emergency Guide.';
+
+  @override
+  String get termsTitle => 'Terms of use';
+
+  @override
+  String get termsDraft => 'Draft. Not yet reviewed by a lawyer.';
+
+  @override
+  String get termsAccept => 'Accept the terms of use';
+
+  @override
+  String get consentAlsoTerms =>
+      'Pressing Accept and continue also accepts the terms of use below.';
 }

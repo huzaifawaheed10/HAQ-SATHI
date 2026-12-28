@@ -10,13 +10,20 @@ void main() {
   late HttpServer server;
   late SupabaseAccountStatusRepository repository;
   late void Function(HttpResponse response) answer;
+  // What is answered to the question about the terms of use.
+  void Function(HttpResponse response)? terms;
 
   setUp(() async {
+    terms = null;
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     server.listen((request) async {
       await request.drain<void>();
-      answer(request.response);
+      if (request.uri.path.endsWith('has_accepted_terms') && terms != null) {
+        terms!(request.response);
+      } else {
+        answer(request.response);
+      }
       await request.response.close();
     });
     final client = SupabaseClient(
@@ -51,9 +58,18 @@ void main() {
         'has_current_consent': true,
       },
     ]);
+    terms = reply(200, false);
     final account = await repository.getMyAccountStatus();
     expect(account.role, AccountRole.citizen);
     expect(account.isActive, isTrue);
+    expect(account.hasAcceptedTerms, isFalse);
+    terms = reply(200, true);
+    expect((await repository.getMyAccountStatus()).hasAcceptedTerms, isTrue);
+    terms = reply(503, {'message': 'Synthetic'});
+    await expectLater(
+      repository.getMyAccountStatus(),
+      throwsA(isA<AccountUnanswered>()),
+    );
   });
 
   test('a fault on the way says nothing about the account', () async {

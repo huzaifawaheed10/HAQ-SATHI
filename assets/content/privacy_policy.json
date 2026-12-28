@@ -1,5 +1,5 @@
 {
-  "version": "draft-1",
+  "version": "draft-2",
   "updated": "2026-12-28",
   "en": [
     {
@@ -13,7 +13,7 @@
       "title": "What we store when you sign in",
       "paragraphs": [
         "You sign in with Google. The sign-in service keeps your name, your email address, the link to your Google picture and the times you signed in. We never see your Google password.",
-        "We store your profile: your name, city, language, phone number and the number of your emergency contact, and the version of the privacy text you accepted and when."
+        "We store your profile: your name, city, language, phone number and the number of your emergency contact, and the versions of the privacy text and of the terms of use you accepted and when."
       ]
     },
     {
@@ -34,7 +34,9 @@
       "title": "Reports and safety",
       "paragraphs": [
         "A report about a lawyer holds the reason and what you wrote. Administrators see it. We keep a record of administrators' decisions.",
-        "We count how often each article is opened, without saying who opened it."
+        "We count how often each article is opened, without saying who opened it.",
+        "A lawyer can report a citizen. That report holds the reason and what the lawyer wrote, and names both of you. Administrators see it. If an account is suspended we store the reason, and you are shown it.",
+        "If you block somebody, we store who you blocked and when. They are not told."
       ]
     },
     {
@@ -60,20 +62,20 @@
       "title": "How long we keep it, and deleting your account",
       "paragraphs": [
         "We keep your data while your account exists. You can delete your account in Profile, under Settings.",
-        "Deleting removes your profile, phone numbers, requests, notices and consent records. For a lawyer it also removes the public profile, licence details, private cases, notes and fees. A lawyer keeps their own record of a case you were in, without a link to your account. Clients keep the updates a lawyer shared with them.",
+        "Deleting removes your profile, phone numbers, requests, notices, consent records, accepted terms of use and blocks. For a lawyer it also removes the public profile, licence details, private cases, notes and fees. A lawyer keeps their own record of a case you were in, without a link to your account. Clients keep the updates a lawyer shared with them.",
         "Reports and administrators' decisions are kept for 2 years without your name. If a lawyer was suspended, the licence number and the reason are kept for 2 years too."
       ]
     },
     {
       "title": "Age",
       "paragraphs": [
-        "HaqSathi is meant for people aged 18 or older."
+        "An account is for people aged 18 or older. Anyone may read Ask Rights and the Emergency Guide."
       ]
     },
     {
       "title": "Contact",
       "paragraphs": [
-        "Developer: [DEVELOPER NAME]. Email: [CONTACT EMAIL]."
+        "Developer: HaqSathi. Email: [CONTACT EMAIL]."
       ]
     }
   ],
@@ -89,7 +91,7 @@
       "title": "سائن ان کرنے پر ہم کیا محفوظ کرتے ہیں",
       "paragraphs": [
         "آپ گوگل سے سائن ان کرتے ہیں۔ سائن ان سروس آپ کا نام، ای میل پتا، گوگل تصویر کا لنک اور سائن ان کے اوقات رکھتی ہے۔ ہم آپ کا گوگل پاس ورڈ کبھی نہیں دیکھتے۔",
-        "ہم آپ کی پروفائل محفوظ کرتے ہیں: نام، شہر، زبان، فون نمبر اور ہنگامی رابطے کا نمبر، اور یہ کہ آپ نے رازداری کی کون سی عبارت کب منظور کی۔"
+        "ہم آپ کی پروفائل محفوظ کرتے ہیں: نام، شہر، زبان، فون نمبر اور ہنگامی رابطے کا نمبر، اور یہ کہ آپ نے رازداری کی عبارت اور استعمال کی شرائط کا کون سا نسخہ کب منظور کیا۔"
       ]
     },
     {
@@ -110,7 +112,9 @@
       "title": "رپورٹیں اور حفاظت",
       "paragraphs": [
         "وکیل کے بارے میں رپورٹ میں وجہ اور آپ کی لکھی ہوئی بات ہوتی ہے۔ اسے ایڈمن دیکھتے ہیں۔ ہم ایڈمن کے فیصلوں کا ریکارڈ رکھتے ہیں۔",
-        "ہم گنتے ہیں کہ ہر آرٹیکل کتنی بار کھولا گیا، یہ بتائے بغیر کہ کس نے کھولا۔"
+        "ہم گنتے ہیں کہ ہر آرٹیکل کتنی بار کھولا گیا، یہ بتائے بغیر کہ کس نے کھولا۔",
+        "وکیل کسی شہری کی رپورٹ کر سکتا ہے۔ اس رپورٹ میں وجہ اور وکیل کی لکھی ہوئی بات ہوتی ہے اور دونوں کا تعلق درج ہوتا ہے۔ اسے ایڈمن دیکھتے ہیں۔ اگر اکاؤنٹ معطل ہو تو ہم وجہ محفوظ کرتے ہیں اور آپ کو دکھاتے ہیں۔",
+        "اگر آپ کسی کو بلاک کریں تو ہم محفوظ کرتے ہیں کہ آپ نے کسے اور کب بلاک کیا۔ اسے نہیں بتایا جاتا۔"
       ]
     },
     {
@@ -136,20 +140,20 @@
       "title": "ہم اسے کتنا عرصہ رکھتے ہیں، اور اکاؤنٹ حذف کرنا",
       "paragraphs": [
         "جب تک آپ کا اکاؤنٹ موجود ہے ہم آپ کا ڈیٹا رکھتے ہیں۔ آپ پروفائل میں ترتیبات کے تحت اپنا اکاؤنٹ حذف کر سکتے ہیں۔",
-        "حذف کرنے سے آپ کی پروفائل، فون نمبر، درخواستیں، نوٹسز اور منظوری کا ریکارڈ ختم ہو جاتا ہے۔ وکیل کے لیے عوامی پروفائل، لائسنس کی تفصیلات، نجی مقدمات، نوٹس اور فیس بھی۔ جس مقدمے میں آپ مؤکل تھے، وکیل اس کا اپنا ریکارڈ رکھتا ہے، لیکن آپ کے اکاؤنٹ سے تعلق کے بغیر۔ وکیل کی شیئر کی ہوئی اپڈیٹس مؤکلوں کے پاس رہتی ہیں۔",
+        "حذف کرنے سے آپ کی پروفائل، فون نمبر، درخواستیں، نوٹسز، منظوری کا ریکارڈ، قبول کی ہوئی استعمال کی شرائط اور بلاک ختم ہو جاتے ہیں۔ وکیل کے لیے عوامی پروفائل، لائسنس کی تفصیلات، نجی مقدمات، نوٹس اور فیس بھی۔ جس مقدمے میں آپ مؤکل تھے، وکیل اس کا اپنا ریکارڈ رکھتا ہے، لیکن آپ کے اکاؤنٹ سے تعلق کے بغیر۔ وکیل کی شیئر کی ہوئی اپڈیٹس مؤکلوں کے پاس رہتی ہیں۔",
         "رپورٹیں اور ایڈمن کے فیصلے آپ کے نام کے بغیر 2 سال تک رکھے جاتے ہیں۔ اگر وکیل معطل تھا تو لائسنس نمبر اور وجہ بھی 2 سال تک رکھے جاتے ہیں۔"
       ]
     },
     {
       "title": "عمر",
       "paragraphs": [
-        "حق ساتھی 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے ہے۔"
+        "اکاؤنٹ 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے ہے۔ حقوق کے سوال اور ہنگامی رہنمائی ہر کوئی پڑھ سکتا ہے۔"
       ]
     },
     {
       "title": "رابطہ",
       "paragraphs": [
-        "ڈیولپر: [DEVELOPER NAME]۔ ای میل: [CONTACT EMAIL]۔"
+        "ڈیولپر: حق ساتھی۔ ای میل: [CONTACT EMAIL]۔"
       ]
     }
   ]

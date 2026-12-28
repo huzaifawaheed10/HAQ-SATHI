@@ -854,3 +854,8 @@ privacyPolicy,Start; Settings; Privacy,Privacy policy,رازداری کی پال
 policyDraft,Privacy policy,Draft for legal review. It is not final.,قانونی جائزے کے لیے مسودہ۔ یہ حتمی نہیں ہے۔,,
 review.two_year_rule,Lawyer review file,"When a person deletes their account, the reports they made or that were made about them, and the administrators’ decisions, are kept without their name for 2 years. If a lawyer had been suspended, the licence number and the reason are kept for 2 years too, and an administrator sees them if the same licence number is sent again.",جب کوئی شخص اپنا اکاؤنٹ حذف کرتا ہے تو اس کی کی ہوئی یا اس کے بارے میں کی گئی رپورٹیں، اور ایڈمن کے فیصلے، اس کے نام کے بغیر 2 سال تک رکھے جاتے ہیں۔ اگر وکیل معطل تھا تو لائسنس نمبر اور وجہ بھی 2 سال تک رکھے جاتے ہیں، اور وہی لائسنس نمبر دوبارہ بھیجا جائے تو ایڈمن انہیں دیکھتا ہے۔,,
 emergencyFamilyMessage,S08 Emergency Guide,HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer.,حق ساتھی الرٹ: پولیس نے مجھے روکا یا گرفتار کیا ہے۔ براہ کرم میری خبر لیں اور وکیل تک پہنچنے میں میری مدد کریں۔,,
+accountAge,Sign up,An account is for people aged 18 or older. Anyone may read Ask Rights and the Emergency Guide.,اکاؤنٹ 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے ہے۔ حقوق کے سوال اور ہنگامی رہنمائی ہر کوئی پڑھ سکتا ہے۔,,
+termsTitle,Terms of use,Terms of use,استعمال کی شرائط,,
+termsDraft,Terms of use,Draft. Not yet reviewed by a lawyer.,مسودہ۔ ابھی کسی وکیل نے اس کا جائزہ نہیں لیا۔,,
+termsAccept,Consent,Accept the terms of use,استعمال کی شرائط قبول کریں,,
+consentAlsoTerms,Consent,Pressing Accept and continue also accepts the terms of use below.,”قبول کریں اور جاری رکھیں“ دبانے سے آپ نیچے دی گئی استعمال کی شرائط بھی قبول کرتے ہیں۔,,
