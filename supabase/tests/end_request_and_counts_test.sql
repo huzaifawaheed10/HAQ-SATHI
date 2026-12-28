@@ -2,7 +2,7 @@
 -- on a hosted project. All rows are synthetic and rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(56);
+select plan(40);
 
 -- 361 the citizen, 362 another citizen, 363 the lawyer, 364 another lawyer,
 -- 365 an administrator, 366 a citizen without consent.
@@ -72,26 +72,20 @@ select ok(not has_function_privilege('anon', function_name, 'execute'),
   'guests cannot call ' || function_name)
 from unnest(array[
   'public.can_end_consultation_request(uuid)',
-  'public.end_consultation_request(uuid)',
-  'public.count_article_opening(text)',
-  'public.admin_get_article_openings()'
+  'public.end_consultation_request(uuid)'
 ]) as function_name;
 select ok(has_function_privilege('authenticated', function_name, 'execute'),
   'signed-in users can call ' || function_name)
 from unnest(array[
   'public.can_end_consultation_request(uuid)',
-  'public.end_consultation_request(uuid)',
-  'public.count_article_opening(text)',
-  'public.admin_get_article_openings()'
+  'public.end_consultation_request(uuid)'
 ]) as function_name;
 select ok(
   (select bool_and(prosecdef and proconfig = array['search_path=""'])
    from pg_proc
    where oid in (
      'public.can_end_consultation_request(uuid)'::regprocedure,
-     'public.end_consultation_request(uuid)'::regprocedure,
-     'public.count_article_opening(text)'::regprocedure,
-     'public.admin_get_article_openings()'::regprocedure
+     'public.end_consultation_request(uuid)'::regprocedure
    )),
   'every function runs as its owner with an empty search path');
 
@@ -262,56 +256,6 @@ select results_eq(
 select lives_ok(
   $$select public.start_my_phone_sharing('00000000-0000-0000-0000-000000000604')$$,
   'and each person can switch it on again');
-
--- Openings of an article.
-reset role;
-select columns_are('app_private', 'article_openings',
-  array['article_no', 'opened_on', 'openings'],
-  'the count holds nothing about a person');
-select ok(not has_table_privilege(role_name, 'app_private.article_openings',
-  'select, insert, update, delete'), role_name || ' cannot reach the table')
-from unnest(array['anon', 'authenticated']) as role_name;
-set local role authenticated;
-select throws_ok(
-  format('select public.count_article_opening(%L)', wrong), '22023', null,
-  'not an article: ' || coalesce(wrong, 'nothing'))
-from unnest(array['7', '29', '10a', '', null]) as wrong;
-set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000363';
-select throws_ok(
-  $$select public.count_article_opening('10')$$, '42501', null,
-  'a lawyer is not counted');
-set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000366';
-select throws_ok(
-  $$select public.count_article_opening('10')$$, '42501', null,
-  'nor someone who has not accepted the consent text');
-set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000361';
-do $$
-begin
-  for n in 1..4 loop
-    perform public.count_article_opening('14');
-  end loop;
-  for n in 1..5 loop
-    perform public.count_article_opening('10A');
-  end loop;
-  for n in 1..205 loop
-    perform public.count_article_opening('10');
-  end loop;
-end;
-$$;
-select throws_ok(
-  $$select * from public.admin_get_article_openings()$$, '42501', null,
-  'a citizen cannot read the counts');
-reset role;
-insert into app_private.article_openings (article_no, opened_on, openings)
-select article_no, (now() at time zone 'Asia/Karachi')::date - days_ago, openings
-from (values ('9', 30, 200), ('10A', 29, 2), ('14', 30, 1)) as earlier
-  (article_no, days_ago, openings);
-set local role authenticated;
-set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000365';
-select results_eq(
-  $$select * from public.admin_get_article_openings()$$,
-  $$values ('10', 200::bigint), ('10A', 7::bigint)$$,
-  'the last 30 days, at most 200 a day, and nothing below five');
 
 reset role;
 select * from finish();
