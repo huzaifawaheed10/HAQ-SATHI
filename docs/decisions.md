@@ -173,3 +173,17 @@ What was built is in [TASKS.md](TASKS.md), under "Job 6".
 | App ID and name? | `com.huzaifawaheed.haqsathi`, HaqSathi |
 | The security SQL? | Not applied yet. Its tests run again in the private repository on top of the newest migration |
 | "About you" while no name is saved, and the rule for "Available" (job 10 choices)? | Both stay |
+
+## Job 11 answers (28 December 2026)
+
+| Question | Decision |
+|---|---|
+| Temporary files | Delete the session's folder on C: after checking that nothing is the only copy. Keep the emulator on D: until the phone checks are done. |
+| Account deletion SQL | Apply it to the dev project. |
+| Web address | https://huzaifawaheed10.github.io. The owner makes the repository. Publish nothing yet. |
+| Developer name | HaqSathi. The email stays a placeholder until the owner sends it. |
+| Google's reviewers | The owner makes two Google accounts when the project for real users exists. |
+| Age | An account is for people aged 18 or older. Anyone may read Ask Rights and the Emergency Guide. |
+| Terms, reporting, blocking | All three are built. |
+| Limit of 3 waiting requests | Removed from the security SQL. |
+| Old records | A daily task erases what is older than 2 years. |
