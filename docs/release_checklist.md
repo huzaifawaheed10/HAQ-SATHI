@@ -65,7 +65,7 @@ A mistake here can harm someone in trouble with the police, so nothing can be re
 
 ## 6. Privacy and Google Play
 
-- [x] Delete my account is on every profile, and works on the development project. A real deletion is still to be tried on a phone.
+- [x] Delete my account is on every profile, and its server part is on the development project. A real deletion has not been tried yet.
 - [ ] The web pages for the privacy policy, account deletion and contact are published. They are written, in [web/](web/).
 - [x] The app shows that it is not a government app, with links to the official sources.
 - [ ] The data safety form is filled in from [play_store/data_safety.md](play_store/data_safety.md). It lists what is stored: name, email address, city, phone and emergency number, licence number, requests, reports, case details, and a lawyer's office location. It also says that openings of an article are counted, without a person.
