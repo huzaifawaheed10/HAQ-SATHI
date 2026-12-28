@@ -1032,7 +1032,8 @@ begin
      or char_length(btrim(coalesce(p_name_ur, ''))) not between 1 and 120
      or btrim(coalesce(p_phone, '')) !~ '^\+?[0-9][0-9 -]{1,20}$'
      or char_length(btrim(coalesce(p_jurisdiction, ''))) not between 1 and 120
-     or btrim(coalesce(p_source_url, '')) !~ '^https://[^[:space:]]{4,400}$'
+     or btrim(coalesce(p_source_url, '')) !~ '^https://[^[:space:]]{4,}$'
+     or char_length(btrim(p_source_url)) > 400
      or num_nulls(nullif(btrim(p_note_en), ''), nullif(btrim(p_note_ur), '')) = 1 then
     raise exception using errcode = '22023', message = 'Invalid helpline';
   end if;
