@@ -52,8 +52,13 @@ void main() {
         (urdu.labelMedium, english.labelMedium),
       ]) {
         expect(style!.height, 2);
-        // Only the height differs.
-        expect(style.copyWith(height: usual!.height), usual);
+        // Its letters are smaller than English ones of the same size.
+        expect(style.fontSize, usual!.fontSize! + 1.5);
+        // Nothing else differs.
+        expect(
+          style.copyWith(height: usual.height, fontSize: usual.fontSize),
+          usual,
+        );
         expect(usual.height, lessThanOrEqualTo(1.5));
       }
     });

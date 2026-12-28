@@ -11,6 +11,7 @@ import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_applic
 import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/app_actions.dart';
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
 import 'lawyer_application_test.dart' show FakeApplications;
@@ -149,8 +150,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
       await tester.pumpAndSettle();
       expect(find.text(english), findsOneWidget);
-      await tester.tap(find.text('اردو'));
-      await tester.pumpAndSettle();
+      await chooseLanguage(tester, 'ur');
       expect(find.text(english), findsNothing);
       expect(find.text(urdu), findsOneWidget);
       expect(
@@ -162,8 +162,7 @@ void main() {
             .didExceedMaxLines,
         isFalse,
       );
-      await tester.tap(find.text('EN'));
-      await tester.pumpAndSettle();
+      await chooseLanguage(tester, 'en');
       expect(find.text(urdu), findsNothing);
       expect(find.text(english), findsOneWidget);
       expect(apps.submissions, 0);
@@ -250,8 +249,7 @@ void main() {
         tester.widget<Text>(find.text('Correct your license.')).textDirection,
         TextDirection.ltr,
       );
-      await tester.tap(find.text('اردو'));
-      await tester.pumpAndSettle();
+      await chooseLanguage(tester, 'ur');
       expect(
         tester.widget<Text>(find.text('Correct your license.')).textDirection,
         TextDirection.ltr,

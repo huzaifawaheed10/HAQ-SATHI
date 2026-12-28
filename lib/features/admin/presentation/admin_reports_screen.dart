@@ -68,11 +68,6 @@ class AdminReportsScreen extends ConsumerWidget {
 
     return EntryPage(
       title: title,
-      compactHeader: true,
-      brandedAppBar: true,
-      // The design shows no arrow here; the link below also leads back.
-      showBackButton: false,
-      header: EntryScreenHeader.neutral(title: title, pill: null),
       children: [
         body,
         const SizedBox(height: 16),

@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/city_field.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../core/places/cities.dart';
 import '../../auth/data/supabase_authentication_repository.dart';
@@ -120,9 +119,6 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
     final title = t('About you', 'آپ کے بارے میں');
     return EntryPage(
       title: title,
-      compactHeader: true,
-      brandedAppBar: true,
-      header: EntryScreenHeader.neutral(title: title, pill: null),
       children: [
         if (!_ready)
           const Center(child: CircularProgressIndicator())

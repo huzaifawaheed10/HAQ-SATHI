@@ -185,15 +185,8 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
 
     return EntryPage(
       title: title,
-      compactHeader: true,
-      brandedAppBar: true,
-      showBackButton: false,
       onRefresh: () => _refresh(owner),
-      header: EntryScreenHeader.neutral(
-        title: title,
-        pill: null,
-        action: widget.cases ? null : NoticesButton(owner: owner, lawyer: true),
-      ),
+      action: widget.cases ? null : NoticesButton(owner: owner, lawyer: true),
       bottomNavigationBar: LawyerNavigation(
         selectedIndex: widget.cases ? 1 : 0,
         ur: ur,

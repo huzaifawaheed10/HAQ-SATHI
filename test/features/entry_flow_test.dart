@@ -8,9 +8,11 @@ import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/settings/preference_store.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/data/supabase_consent_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
+import 'package:haqsathi/features/account/presentation/development_consent.dart';
 import 'package:haqsathi/features/account/domain/consent_repository.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:haqsathi/features/auth/domain/authentication_failure.dart';
@@ -18,11 +20,15 @@ import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
 import 'package:haqsathi/features/auth/domain/oauth_attempt.dart';
+import 'package:haqsathi/features/emergency/presentation/emergency_guide_screen.dart';
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
+import 'package:haqsathi/features/legal/presentation/legal_text.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
+import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 
 import '../support/fake_oauth_attempt_store.dart';
 import '../support/account_home.dart';
+import '../support/memory_preferences.dart';
 import '../support/profile_fakes.dart';
 import 'lawyer_application/lawyer_application_test.dart' show FakeApplications;
 
@@ -105,6 +111,7 @@ void main() {
   late FakeProfiles profiles;
   late FakeOAuthAttemptStore attempts;
   late _Network network;
+  late MemoryPreferences preferences;
 
   Future<void> start(WidgetTester tester, {DateTime Function()? clock}) async {
     await tester.pumpWidget(
@@ -113,6 +120,9 @@ void main() {
           authenticationRepositoryProvider.overrideWithValue(auth),
           oauthAttemptStoreProvider.overrideWithValue(attempts),
           connectivityRepositoryProvider.overrideWithValue(network),
+          preferenceStoreProvider.overrideWithValue(
+            PreferenceStore(preferences),
+          ),
           suggestedNameProvider.overrideWithValue('Synthetic Google Name'),
           if (clock != null) oauthClockProvider.overrideWithValue(clock),
           accountStatusRepositoryProvider.overrideWithValue(accounts),
@@ -152,27 +162,11 @@ void main() {
     profiles = FakeProfiles();
     attempts = FakeOAuthAttemptStore();
     network = _Network();
+    preferences = MemoryPreferences();
   });
   tearDown(() async {
     await auth.events.close();
   });
-
-  testWidgets(
-    'account creation notice is visible in both entry modes and languages',
-    (tester) async {
-      await start(tester);
-      await tester.tap(find.text('Sign in or create account'));
-      await tester.pumpAndSettle();
-      const englishNotice = 'A new account is a citizen account';
-      const urduNotice = 'نیا اکاؤنٹ شہری اکاؤنٹ ہوتا ہے';
-      expect(find.textContaining(englishNotice), findsOneWidget);
-      expect(auth.launches, isEmpty);
-      await tester.tap(find.text('اردو'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining(urduNotice), findsOneWidget);
-      expect(auth.launches, isEmpty);
-    },
-  );
 
   Future<void> openSignUp(WidgetTester tester) async {
     // Tall, so that the whole page is built.
@@ -180,8 +174,6 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await start(tester);
-    await tester.tap(find.text('Sign in or create account'));
-    await tester.pumpAndSettle();
   }
 
   Future<void> press(WidgetTester tester, String label) async {
@@ -207,28 +199,39 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  VoidCallback? google(WidgetTester tester) => tester
-      .widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Continue with Google'),
+  bool chosen(WidgetTester tester, String card) => tester
+      .widget<Semantics>(
+        find
+            .ancestor(
+              of: find.text(card),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Semantics && widget.properties.selected != null,
+              ),
+            )
+            .first,
       )
-      .onPressed;
+      .properties
+      .selected!;
 
   group('sign-up', () {
-    testWidgets('shows the two cards first, with no Admin card and no '
-        'Facebook', (tester) async {
+    testWidgets('is the first screen, with the three cards of the design and '
+        'Citizen chosen', (tester) async {
       await openSignUp(tester);
 
-      expect(find.text('Citizen'), findsOneWidget);
-      expect(find.text('Lawyer'), findsOneWidget);
-      expect(find.text('Admin'), findsNothing);
-      expect(find.text('Continue with Facebook'), findsNothing);
-      expect(google(tester), isNull);
+      expect(location(tester), '/auth');
+      expect(chosen(tester, 'Citizen'), isTrue);
+      expect(chosen(tester, 'Lawyer'), isFalse);
+      expect(chosen(tester, 'Admin'), isFalse);
+      // No phone code and no Facebook.
+      expect(find.byType(TextField), findsNothing);
+      expect(find.textContaining('Facebook'), findsNothing);
+      expect(find.byType(FilledButton), findsOneWidget);
 
-      await press(tester, 'Already registered? Sign in');
-      expect(find.text('Citizen'), findsNothing);
-      expect(google(tester), isNotNull);
-      await press(tester, 'New here? Create account');
-      expect(find.text('Citizen'), findsOneWidget);
+      await press(tester, 'Admin');
+      expect(chosen(tester, 'Admin'), isTrue);
+      expect(chosen(tester, 'Citizen'), isFalse);
+      expect(auth.launches, isEmpty);
     });
 
     testWidgets('coming back from Google without signing in costs nothing', (
@@ -238,9 +241,8 @@ void main() {
       await press(tester, 'Lawyer');
       await press(tester, 'Continue with Google');
 
-      expect(find.text('Apply to be listed as a lawyer.'), findsOneWidget);
+      expect(chosen(tester, 'Lawyer'), isTrue);
       expect(find.textContaining('browser'), findsNothing);
-      expect(google(tester), isNotNull);
 
       await press(tester, 'Continue with Google');
       expect(auth.launches, hasLength(2));
@@ -257,8 +259,52 @@ void main() {
       );
       await openSignUp(tester);
 
-      expect(find.text('Apply to be listed as a lawyer.'), findsOneWidget);
-      expect(google(tester), isNotNull);
+      expect(chosen(tester, 'Lawyer'), isTrue);
+    });
+
+    testWidgets('the Admin card and "Sign in" only open the sign-in', (
+      tester,
+    ) async {
+      await openSignUp(tester);
+      await press(tester, 'Admin');
+      await press(tester, 'Continue with Google');
+      expect(auth.launches, [AuthenticationProvider.google]);
+      expect(attempts.value?.intent, isNull);
+
+      await tester.tapOnText(find.textRange.ofSubstring('Sign in'));
+      await tester.pumpAndSettle();
+      expect(auth.launches, hasLength(2));
+      expect(attempts.value?.intent, isNull);
+    });
+
+    testWidgets('the Admin card makes nobody an administrator', (tester) async {
+      accounts.current = account();
+      await signUp(tester, 'Admin');
+      expect(location(tester), lawyerDirectoryPath);
+    });
+
+    testWidgets('the terms, the policy, the rights and the guide open without '
+        'an account', (tester) async {
+      await openSignUp(tester);
+      for (final (words, title) in [
+        ('terms', 'Terms of use'),
+        ('privacy policy', 'Privacy policy'),
+      ]) {
+        await tester.tapOnText(find.textRange.ofSubstring(words));
+        await tester.pumpAndSettle();
+        expect(find.text(title), findsOneWidget);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+      }
+      await press(
+        tester,
+        'Know your constitutional rights in simple Urdu and English',
+      );
+      expect(find.byType(AskRightsScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await press(tester, 'Emergency guide and family alert in one tap');
+      expect(find.byType(EmergencyGuideScreen), findsOneWidget);
     });
 
     testWidgets('without internet it says so and opens no browser', (
@@ -340,7 +386,7 @@ void main() {
       expect(find.text('Privacy & Safety'), findsOneWidget);
 
       accounts.current = account();
-      await press(tester, 'Accept and continue');
+      await press(tester, 'I Understand & Enter');
       expect(location(tester), aboutYouPath);
     });
 
@@ -352,7 +398,7 @@ void main() {
       ),
       (AccountRole.admin, null, adminOverviewPath),
     ]) {
-      for (final card in ['Citizen', 'Lawyer']) {
+      for (final card in ['Citizen', 'Lawyer', 'Admin']) {
         testWidgets('an account that is ${role.name} goes to its own home '
             'after the $card card', (tester) async {
           accounts.current = account(role: role, lawyerStatus: status);
@@ -364,35 +410,8 @@ void main() {
     }
   });
 
-  testWidgets('sign-in lists only what the app does (design frame S01)', (
-    tester,
-  ) async {
-    await start(tester);
-    await tester.tap(find.text('Sign in or create account'));
-    await tester.pumpAndSettle();
-    final scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(
-      find.text(
-        'Verified lawyers by city, including lawyers who accept free cases',
-      ),
-      200,
-      scrollable: scrollable,
-    );
-    expect(find.text('Why HaqSathi'), findsOneWidget);
-    expect(
-      find.text('Read constitutional rights articles in Urdu and English'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('SMS alert'), findsOneWidget);
-    // The design's sample claims that the app does not support.
-    expect(find.textContaining('near you'), findsNothing);
-    expect(find.textContaining('one tap'), findsNothing);
-    expect(auth.launches, isEmpty);
-  });
-
   testWidgets('while the browser opens it says so', (tester) async {
     await openSignUp(tester);
-    await press(tester, 'Already registered? Sign in');
     auth.launch = Completer<void>();
     await tester.ensureVisible(find.text('Continue with Google'));
     await tester.tap(find.text('Continue with Google'));
@@ -422,8 +441,6 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    await tester.tap(find.text('Sign in or create account'));
-    await tester.pumpAndSettle();
     accounts.request = Completer<AccountStatus>();
     await signInEvent(tester);
     await tester.pump(const Duration(seconds: 1));
@@ -459,8 +476,6 @@ void main() {
   ) async {
     accounts.current = account();
     await start(tester);
-    await tester.tap(find.text('Sign in or create account'));
-    await tester.pumpAndSettle();
     await signInEvent(tester);
     await tester.pumpAndSettle();
     expect(location(tester), lawyerDirectoryPath);
@@ -468,45 +483,115 @@ void main() {
     expect(find.text('You are signed in.'), findsNothing);
   });
 
-  testWidgets(
-    'consent is explicit, decline reversible and acceptance refreshes status',
-    (tester) async {
-      await start(tester);
-      await signInEvent(tester);
-      await tester.pumpAndSettle();
-      expect(find.text('Privacy & Safety'), findsOneWidget);
-      expect(consent.versions, isEmpty);
-      await tester.scrollUntilVisible(find.text('Decline'), 300);
-      await tester.tap(find.text('Decline'));
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('please accept the privacy text'),
-        findsOneWidget,
+  testWidgets('the consent page has the three cards of the design and one '
+      'button', (tester) async {
+    await start(tester);
+    await signInEvent(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Privacy & Safety'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.text('Legal Information Only'), findsOneWidget);
+    expect(find.text('Bar-Verified Advocates'), findsOneWidget);
+    expect(find.text('Zero-Storage GPS'), findsOneWidget);
+    // Not true while the summaries are drafts.
+    expect(find.textContaining('Verified Constitution'), findsNothing);
+    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsNothing);
+    expect(find.byType(TextButton), findsNothing);
+    expect(consent.versions, isEmpty);
+  });
+
+  testWidgets('entering accepts the privacy text and the terms', (
+    tester,
+  ) async {
+    await start(tester);
+    await signInEvent(tester);
+    await tester.pumpAndSettle();
+    consent.request = Completer<void>();
+    await tester.tap(find.text('I Understand & Enter'));
+    await tester.pump();
+    expect(find.text('Saving your answer…'), findsOneWidget);
+    expect(consent.versions, ['privacy-safety-v1']);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
+    accounts.current = account();
+    consent.request!.complete();
+    await tester.pumpAndSettle();
+    await openAccountHome(tester);
+    expect(find.text('You are signed in.'), findsOneWidget);
+  });
+
+  testWidgets('the full privacy text and the terms open from links', (
+    tester,
+  ) async {
+    accounts.current = const AccountStatus(
+      role: AccountRole.citizen,
+      isActive: true,
+      lawyerStatus: null,
+      requiredConsentVersion: 'privacy-safety-v1',
+      hasCurrentConsent: false,
+      hasAcceptedTerms: false,
+    );
+    await start(tester);
+    await signInEvent(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tapOnText(find.textRange.ofSubstring('privacy text'));
+    await tester.pumpAndSettle();
+    for (final paragraph in developmentConsentParagraphs) {
+      await tester.scrollUntilVisible(
+        find.text(paragraph),
+        200,
+        scrollable: find.byType(Scrollable).last,
       );
-      expect(consent.versions, isEmpty);
-      await tester.tap(find.text('Read the privacy text'));
-      await tester.pumpAndSettle();
-      consent.request = Completer<void>();
-      await tester.scrollUntilVisible(find.text('Accept and continue'), 300);
-      await tester.tap(find.text('Accept and continue'));
-      await tester.pump();
-      expect(find.text('Saving your answer…'), findsOneWidget);
-      expect(consent.versions, ['privacy-safety-v1']);
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Accept and continue'),
-            )
-            .onPressed,
-        isNull,
-      );
-      accounts.current = account();
-      consent.request!.complete();
-      await tester.pumpAndSettle();
-      await openAccountHome(tester);
-      expect(find.text('You are signed in.'), findsOneWidget);
-    },
-  );
+    }
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tapOnText(find.textRange.ofSubstring('terms of use'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LegalText), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('I Understand & Enter'), findsOneWidget);
+    expect(consent.versions, isEmpty);
+  });
+
+  testWidgets('the location switch is on at first and stays on the phone', (
+    tester,
+  ) async {
+    await start(tester);
+    await signInEvent(tester);
+    await tester.pumpAndSettle();
+    bool on() => tester.widget<Switch>(find.byType(Switch)).value;
+    expect(on(), isTrue);
+
+    await tester.tap(find.text('Zero-Storage GPS'));
+    await tester.pumpAndSettle();
+    expect(on(), isFalse);
+    expect(preferences.values['ui.use_location'], 'false');
+  });
+
+  testWidgets('whoever does not agree finds the way out in the menu', (
+    tester,
+  ) async {
+    await start(tester);
+    await signInEvent(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ask Rights'), findsOneWidget);
+    expect(find.text('Emergency Guide'), findsOneWidget);
+    expect(find.text('Delete my account'), findsOneWidget);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(auth.signOuts, 1);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(consent.versions, isEmpty);
+  });
 
   testWidgets('unknown consent version cannot be accepted', (tester) async {
     accounts.current = account(consent: false, version: 'unreviewed-v2');
@@ -517,7 +602,7 @@ void main() {
       find.textContaining('cannot show the current privacy text'),
       findsOneWidget,
     );
-    expect(find.text('Accept and continue'), findsNothing);
+    expect(find.text('I Understand & Enter'), findsNothing);
     expect(consent.versions, isEmpty);
   });
 
@@ -528,8 +613,8 @@ void main() {
     await signInEvent(tester);
     await tester.pumpAndSettle();
     consent.fails = true;
-    await tester.scrollUntilVisible(find.text('Accept and continue'), 300);
-    await tester.tap(find.text('Accept and continue'));
+    await tester.scrollUntilVisible(find.text('I Understand & Enter'), 300);
+    await tester.tap(find.text('I Understand & Enter'));
     await tester.pumpAndSettle();
     expect(
       find.text('We could not save your answer. Please try again.'),
@@ -538,7 +623,7 @@ void main() {
     expect(find.textContaining('private backend'), findsNothing);
     consent.fails = false;
     accounts.current = account();
-    await tester.tap(find.text('Accept and continue'));
+    await tester.tap(find.text('I Understand & Enter'));
     await tester.pumpAndSettle();
     await openAccountHome(tester);
     expect(consent.versions, ['privacy-safety-v1', 'privacy-safety-v1']);
@@ -552,10 +637,11 @@ void main() {
     await signInEvent(tester);
     await tester.pumpAndSettle();
     consent.request = Completer<void>();
-    await tester.scrollUntilVisible(find.text('Accept and continue'), 300);
-    await tester.tap(find.text('Accept and continue'));
+    await tester.scrollUntilVisible(find.text('I Understand & Enter'), 300);
+    await tester.tap(find.text('I Understand & Enter'));
     await tester.pump();
-    await tester.scrollUntilVisible(find.text('Sign out'), 100);
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     final callsBeforeCompletion = accounts.calls;
@@ -566,7 +652,7 @@ void main() {
   });
 
   testWidgets(
-    'narrow Urdu consent screen presents the English copy and review notice',
+    'the full text on a narrow Urdu screen is the English one, and says so',
     (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
@@ -578,6 +664,13 @@ void main() {
       });
       await start(tester);
       await signInEvent(tester);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+        find.textContaining('رازداری کا متن'),
+        200,
+      );
+      await tester.tapOnText(find.textRange.ofSubstring('رازداری کا متن'));
       await tester.pumpAndSettle();
       expect(find.textContaining('اردو متن کا جائزہ باقی ہے'), findsOneWidget);
       expect(
@@ -618,9 +711,9 @@ void main() {
     expect(find.text('Privacy & Safety'), findsOneWidget);
     expect(find.textContaining('lawyer account is suspended'), findsOneWidget);
     expect(consent.versions, isEmpty);
-    await tester.scrollUntilVisible(find.text('Accept and continue'), 300);
+    await tester.scrollUntilVisible(find.text('I Understand & Enter'), 300);
     consent.request = Completer<void>();
-    await tester.tap(find.text('Accept and continue'));
+    await tester.tap(find.text('I Understand & Enter'));
     await tester.pump();
     expect(consent.versions, ['privacy-safety-v1']);
     accounts.current = account(
@@ -643,24 +736,13 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
     await start(tester);
-    await tester.tap(find.text('Sign in or create account'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('اردو'));
     await tester.pumpAndSettle();
-    expect(find.text('حق ساتھی میں خوش آمدید'), findsOneWidget);
+    expect(find.text('شہری'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('EN'));
     await tester.pumpAndSettle();
-    expect(find.text('Welcome to HaqSathi'), findsOneWidget);
-    await signInEvent(tester);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('اردو'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('اردو متن کا جائزہ باقی ہے'), findsOneWidget);
-    expect(
-      find.textContaining('HaqSathi provides general legal information'),
-      findsOneWidget,
-    );
-    expect(consent.versions, isEmpty);
+    expect(find.text('Citizen'), findsOneWidget);
+    expect(auth.launches, isEmpty);
   });
 }

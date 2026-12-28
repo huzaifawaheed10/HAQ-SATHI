@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
+import 'package:haqsathi/app/locale/app_locale_controller.dart';
 import 'package:haqsathi/app/router/app_router.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
 import 'package:material_ui/material_ui.dart' show AppLifecycleState, SizedBox;
 
+import 'app_actions.dart' as app_actions;
 import 'design_frames.dart';
 import 'feature_test_harness.dart';
 import 'profile_fakes.dart';
@@ -76,6 +79,24 @@ final class RunningApp {
   }
 
   Future<void> tapText(String text) => tap(find.text(text));
+
+  /// Taps the [words] of a link inside a sentence.
+  Future<void> tapLink(String words) async {
+    await app_actions.tapLink(tester, words);
+    await _finish();
+  }
+
+  /// Opens the menu behind the three dots, then [entry].
+  Future<void> tapMenu(String entry) async {
+    await tap(find.byType(HaqMenu));
+    await tapText(entry);
+  }
+
+  /// Changes the language as the settings do.
+  Future<void> chooseLanguage(String code) async {
+    container.read(appLocaleProvider.notifier).select(code);
+    await _finish();
+  }
 
   /// A page or dialog that closes leaves the tree after its animation.
   Future<void> _finish() async {

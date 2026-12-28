@@ -10,6 +10,7 @@ import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
+import 'package:haqsathi/features/discovery/presentation/lawyer_directory_screen.dart';
 
 import 'support/fake_oauth_attempt_store.dart';
 import 'support/account_home.dart';
@@ -89,7 +90,8 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(accounts.calls, 2);
-    expect(find.text('HaqSathi'), findsOneWidget);
+    // The screen that was open is still there.
+    expect(find.byType(LawyerDirectoryScreen), findsOneWidget);
   });
 
   testWidgets('resuming keeps the screen in use while it rechecks', (

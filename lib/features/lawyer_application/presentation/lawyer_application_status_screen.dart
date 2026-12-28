@@ -34,9 +34,7 @@ class LawyerApplicationStatusScreen extends ConsumerWidget {
     );
     return EntryPage(
       title: title,
-      compactHeader: true,
-      brandedAppBar: true,
-      header: EntryScreenHeader.neutral(title: title, pill: null),
+      showBackButton: true,
       onRefresh: () async =>
           ref.read(lawyerApplicationControllerProvider.notifier).reload(),
       // Opened from Profile, which keeps the History tab selected.

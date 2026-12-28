@@ -175,7 +175,7 @@ void main() {
   ) async {
     await start(tester);
 
-    expect(find.byType(EntryScreenHeader), findsOneWidget);
+    expect(find.byType(HaqTopBar), findsOneWidget);
     expect(find.byType(BackButton), findsNothing);
   });
 

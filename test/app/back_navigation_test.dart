@@ -221,15 +221,13 @@ void main() {
     expect(app.path, citizenHistoryPath);
   });
 
-  testWidgets('Back on the sign-in screen returns to the start screen', (
+  testWidgets('Back on the sign-up screen, the first one, closes the app', (
     tester,
   ) async {
     final app = await pumpApp(tester);
     await app.session.signOut();
     await settle(tester);
     expect(app.path, '/auth');
-    await app.back();
-    expect(app.path, '/');
     expect(app.closed, 0);
     await app.back();
     expect(app.closed, 1);

@@ -16,6 +16,7 @@ import 'package:haqsathi/features/profile/data/supabase_citizen_profile_reposito
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/app_actions.dart';
 import '../../support/choose_city.dart';
 import '../../support/account_home.dart';
 import '../../support/fake_oauth_attempt_store.dart';
@@ -161,8 +162,7 @@ void main() {
     await reveal(tester, find.text('Bail'));
     expect(chips(), ['All categories', 'Bail', 'Family', 'Tax']);
 
-    await tester.tap(find.text('اردو').first);
-    await tester.pumpAndSettle();
+    await chooseLanguage(tester, 'ur');
     await reveal(tester, find.text('ضمانت'));
     expect(chips(), ['تمام شعبے', 'ضمانت', 'خاندانی', 'ٹیکس']);
   });
@@ -215,8 +215,7 @@ void main() {
     await open(tester);
     await reveal(tester, find.text('Languages: Pashto, xx'));
     expect(find.text('Languages: Pashto, xx'), findsOneWidget);
-    await tester.tap(find.text('اردو').first);
-    await tester.pumpAndSettle();
+    await chooseLanguage(tester, 'ur');
     await reveal(tester, find.text('زبانیں: پشتو, xx'));
     expect(find.text('زبانیں: پشتو, xx'), findsOneWidget);
     expect(find.textContaining('زبانیں: ps'), findsNothing);
@@ -242,8 +241,7 @@ void main() {
     await tester.pumpAndSettle();
     await reveal(tester, find.text('Pashto · xx'));
     expect(find.text('Pashto · xx'), findsOneWidget);
-    await tester.tap(find.text('اردو').first);
-    await tester.pumpAndSettle();
+    await chooseLanguage(tester, 'ur');
     await reveal(tester, find.text('پشتو · xx'));
     expect(find.text('پشتو · xx'), findsOneWidget);
     expect(find.text('ps · xx'), findsNothing);

@@ -81,36 +81,20 @@ class _CitizenHistoryScreenState extends ConsumerState<CitizenHistoryScreen> {
     final title = t('History & Case', 'تاریخ اور مقدمہ');
     return EntryPage(
       title: title,
-      compactHeader: true,
-      brandedAppBar: true,
-      showBackButton: false,
       onRefresh: () => _refresh(owner),
       // Profile & Settings opens from this tab's header, where the design
       // shows the user's name.
-      header: EntryScreenHeader.neutral(
-        title: title,
-        pill: null,
-        action: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            NoticesButton(owner: owner),
-            Flexible(
-              child: TextButton(
-                onPressed: () => context.push(citizenProfilePath),
-                style: TextButton.styleFrom(
-                  foregroundColor: HaqPalette.of(context).green,
-                  minimumSize: const Size(48, 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  // Keep the theme's font and Urdu fallback; set only size and
-                  // weight.
-                  textStyle: Theme.of(context).textTheme.labelLarge
-                      ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
-                ),
-                child: Text(AppLocalizations.of(context).myProfile),
-              ),
+      action: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          NoticesButton(owner: owner),
+          Flexible(
+            child: TextButton(
+              onPressed: () => context.push(citizenProfilePath),
+              child: Text(AppLocalizations.of(context).myProfile),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
       children: [

@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import 'discovery_style.dart';
@@ -35,8 +34,6 @@ class RequestSentScreen extends StatelessWidget {
     final title = ur ? 'درخواست بھیج دی گئی' : 'Request Sent';
     return EntryPage(
       title: title,
-      brandedAppBar: true,
-      header: EntryScreenHeader.neutral(title: title, pill: null),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
         EntryCard(

@@ -4,7 +4,6 @@ import 'package:intl/intl.dart' show Bidi, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart' show isUrduContext;
 import '../../../core/places/cities.dart';
@@ -40,9 +39,6 @@ class LawyerPortfolioScreen extends ConsumerWidget {
     final portfolio = state.isLoading || state.hasError ? null : state.value;
     return EntryPage(
       title: text.portfolioTitle,
-      compactHeader: true,
-      brandedAppBar: true,
-      header: EntryScreenHeader.neutral(title: text.portfolioTitle, pill: null),
       bottomNavigationBar: const CitizenDiscoveryNavigation(),
       children: [
         if (state.isLoading) ...[

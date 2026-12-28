@@ -34,7 +34,13 @@ final _screens = <String, (AccountStatus, bool signedIn, List<String>)>{
   'a guest': (
     eligibleCitizen,
     false,
-    ['/', '/auth', citizenRightsPath, citizenEmergencyPath],
+    [
+      '/auth',
+      privacyPolicyPath,
+      termsPath,
+      citizenRightsPath,
+      citizenEmergencyPath,
+    ],
   ),
   'a citizen': (
     eligibleCitizen,

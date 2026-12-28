@@ -8,7 +8,6 @@ import 'package:haqsathi/features/account/data/supabase_terms_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/domain/consent_repository.dart';
 import 'package:haqsathi/features/account/domain/terms_repository.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
 
@@ -51,9 +50,6 @@ final class _Recorded implements ConsentRepository, TermsRepository {
     onAccepted?.call();
   }
 }
-
-Future<void> _show(WidgetTester tester, Finder finder) => tester
-    .scrollUntilVisible(finder, 300, scrollable: find.byType(Scrollable).first);
 
 void main() {
   test('the terms name what is not allowed, in both languages', () {
@@ -120,15 +116,14 @@ void main() {
     expect((policy['ur']! as List).length, (policy['en']! as List).length);
   });
 
-  testWidgets('the sign-up page says the age and opens the terms', (
+  testWidgets('the sign-up page opens the terms, which say the age', (
     tester,
   ) async {
     final app = await pumpApp(tester, signedIn: false);
     await app.go('/auth');
-    expect(find.text(_age), findsOneWidget);
-    await _show(tester, find.text('Terms of use'));
-    await app.tapText('Terms of use');
+    await app.tapLink('terms');
     expect(app.path, termsPath);
+    expect(find.text(_age), findsOneWidget);
     expect(find.textContaining('Not yet reviewed by a lawyer'), findsOneWidget);
     expect(find.text('What is not allowed'), findsOneWidget);
   });
@@ -148,13 +143,15 @@ void main() {
       expect(app.path, '/consent');
       await app.go(lawyerDirectoryPath);
       expect(app.path, '/consent');
+      // Only the terms are asked for, and the page opens them.
+      expect(find.textContaining('privacy text'), findsNothing);
+      await app.tapLink('terms of use');
       expect(find.text('What is not allowed'), findsOneWidget);
-      expect(find.text('Privacy & Safety — HaqSathi'), findsNothing);
+      await app.back();
 
       recorded.onAccepted = () =>
           app.session.status = _account(consent: true, terms: true);
-      await _show(tester, find.text('Accept the terms of use'));
-      await app.tapText('Accept the terms of use');
+      await app.tapText('I Understand & Enter');
       await app.wait(const Duration(seconds: 1));
       expect(recorded.versions, [reviewedTermsVersion]);
       expect(app.path, lawyerDirectoryPath);
@@ -174,20 +171,19 @@ void main() {
       ],
     );
     expect(app.path, '/consent');
-    expect(find.text('Privacy & Safety — HaqSathi'), findsOneWidget);
     expect(
-      find.textContaining('also accepts the terms of use'),
+      find.text(
+        'By entering you accept the full privacy text and the terms of use.',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
-
-    await _show(tester, find.text('What is not allowed'));
     recorded.onAccepted = () {
       if (recorded.versions.length == 2) {
         app.session.status = _account(consent: true, terms: true);
       }
     };
-    await _show(tester, find.text('Accept and continue'));
-    await app.tapText('Accept and continue');
+    await app.tapText('I Understand & Enter');
     await app.wait(const Duration(seconds: 1));
     expect(recorded.versions, [
       reviewedDevelopmentConsentVersion,

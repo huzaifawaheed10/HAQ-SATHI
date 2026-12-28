@@ -941,7 +941,7 @@ class _SavedUpdatesSheet extends ConsumerWidget {
           ] else if (updates.isEmpty)
             Text(_pick(ur, 'No updates yet.', 'ابھی کوئی اپڈیٹ نہیں۔')),
           for (final update in updates) ...[
-            const Divider(),
+            const Divider(height: 16),
             Text(caseDateLabel(update.postedAt, ur), style: muted),
             Text(isolatedLines(update.body)),
             if (update.visible)
@@ -951,7 +951,7 @@ class _SavedUpdatesSheet extends ConsumerWidget {
               ),
           ],
           if (updates.length == listedCaseUpdates) ...[
-            const Divider(),
+            const Divider(height: 16),
             Text(
               _pick(
                 ur,

@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
@@ -337,9 +336,6 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       busy: busy,
       child: EntryPage(
         title: title,
-        compactHeader: true,
-        brandedAppBar: true,
-        header: EntryScreenHeader.neutral(title: title, pill: null),
         bottomNavigationBar: const CitizenDiscoveryNavigation(),
         children: [
           LawyerIdentityCard(

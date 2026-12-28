@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/office_location_lifecycle_gate.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/city_field.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/settings_card.dart';
 import '../../../app/widgets/public_help_links.dart';
 import '../../../app/widgets/feedback_states.dart';
@@ -45,16 +45,10 @@ class LawyerProfileScreen extends ConsumerWidget {
         accountState is AccountReady &&
         accountState.account.lawyerStatus == LawyerApplicationStatus.verified;
     return EntryPage(
-      title: AppLocalizations.of(context).myProfile,
-      compactHeader: true,
-      brandedAppBar: true,
-      showBackButton: false,
-      header: EntryScreenHeader.neutral(
-        title: ur ? 'پروفائل' : 'Profile',
-        pill: verified
-            ? (ur ? 'لائسنس کی تصدیق ہو چکی ہے' : 'License Verified')
-            : null,
-      ),
+      title: ur ? 'پروفائل' : 'Profile',
+      chip: verified
+          ? HaqChip(ur ? 'لائسنس کی تصدیق ہو چکی ہے' : 'License Verified')
+          : null,
       bottomNavigationBar: LawyerNavigation(selectedIndex: 3, ur: ur),
       children: [
         if (state is LawyerProfileLoading)

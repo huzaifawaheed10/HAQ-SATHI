@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import '../../support/account_home.dart';
+import '../../support/app_actions.dart';
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
 
@@ -96,8 +97,7 @@ void main() {
       expect(find.text('Sign out'), findsOneWidget);
 
       // Back returns to History, the screen Profile was opened from.
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
+      await phoneBack(tester);
       expect(find.text('History & Case'), findsWidgets);
       expect(find.text('Profile & Settings'), findsNothing);
       expect(location(tester), citizenHistoryPath);

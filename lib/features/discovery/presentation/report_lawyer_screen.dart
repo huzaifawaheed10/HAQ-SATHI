@@ -5,7 +5,6 @@ import '../../../l10n/generated/app_localizations.dart';
 
 import '../../../app/release_view.dart';
 import '../../../app/widgets/action_step.dart';
-import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
@@ -276,9 +275,6 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
       busy: step == ActionStep.sending,
       child: EntryPage(
         title: title,
-        compactHeader: true,
-        brandedAppBar: true,
-        header: EntryScreenHeader.neutral(title: title, pill: null),
         bottomNavigationBar: const CitizenDiscoveryNavigation(),
         children: [
           LawyerIdentityCard(

@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/entry_header.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/feedback_states.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -184,7 +185,13 @@ void main() {
       await tester.pump();
       Rect half(String label) => tester.getRect(
         find
-            .ancestor(of: find.text(label), matching: find.byType(DecoratedBox))
+            .ancestor(
+              of: find.text(label),
+              matching: find.descendant(
+                of: find.byType(EntryLanguagePill),
+                matching: find.byType(DecoratedBox),
+              ),
+            )
             .last,
       );
       expect(language == 'en' ? 360 - half(outer).right : half(outer).left, 16);

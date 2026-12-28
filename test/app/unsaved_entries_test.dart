@@ -152,7 +152,7 @@ void main() {
   testWidgets('the question is in Urdu in the Urdu app', (tester) async {
     final app = await pumpApp(tester);
     await app.go('$lawyerDirectoryPath/l1/request');
-    await app.tapText('اردو');
+    await app.chooseLanguage('ur');
     await typeInto(app, find.byType(TextField), 'میری رقم');
     await app.back();
     expect(find.text('درج کی ہوئی معلومات ترک کریں؟'), findsOneWidget);

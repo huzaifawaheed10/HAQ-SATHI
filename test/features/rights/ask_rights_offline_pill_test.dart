@@ -40,7 +40,9 @@ void main() {
     await start(tester, online: true);
 
     expect(find.text('Offline'), findsNothing);
-    expect(find.text('Ask Rights'), findsOneWidget);
+    // The name of the app stands in the bar, as in the design.
+    expect(find.text('HaqSathi', findRichText: true), findsOneWidget);
+    expect(find.text('Ask Rights'), findsNothing);
   });
 
   testWidgets('Offline pill is shown when the device has no connection', (
