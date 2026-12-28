@@ -64,9 +64,11 @@ alter table public.lawyer_public_profiles
   drop column rating_sum,
   drop column rating_count,
   drop column cases_handled;
-drop trigger consultation_requests_accepted_at on public.consultation_requests;
-drop function app_private.keep_accepted_at();
-alter table public.consultation_requests drop column accepted_at;
+drop trigger consultation_requests_accepted on public.consultation_requests;
+drop function app_private.request_accepted();
+alter table public.consultation_requests
+  drop column accepted_at,
+  drop column citizen_shares_phone_if_accepted;
 
 drop function public.submit_lawyer_application(text, text, text, text, text);
 drop function public.get_my_lawyer_application();
@@ -254,6 +256,95 @@ begin
   having sum(counted.openings) >= 5
   order by sum(counted.openings) desc, counted.article_no
   limit 10;
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.submit_consultation_request(p_lawyer_id uuid, p_purpose consultation_purpose, p_description text, p_citizen_shares_phone boolean, p_idempotency_key uuid, p_article_numbers text[] DEFAULT ARRAY[]::text[])
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_citizen_id uuid := (select auth.uid());
+  v_request_id uuid;
+  v_existing public.consultation_requests%rowtype;
+  v_articles text[];
+  v_existing_articles text[];
+begin
+  if v_citizen_id is null then
+    raise exception using errcode = '28000', message = 'Authentication required';
+  end if;
+  if not app_private.has_active_role('citizen')
+     or not app_private.has_current_consent() then
+    raise exception using errcode = '42501', message = 'Active citizen account with current consent required';
+  end if;
+  if p_lawyer_id is null or p_purpose is null or p_idempotency_key is null
+     or p_citizen_shares_phone is null
+     or char_length(btrim(coalesce(p_description, ''))) not between 1 and 2000 then
+    raise exception using errcode = '22023', message = 'Invalid consultation request';
+  end if;
+  if not app_private.article_numbers_valid(coalesce(p_article_numbers, array[]::text[])) then
+    raise exception using errcode = '22023', message = 'Invalid article identifiers';
+  end if;
+
+  select coalesce(
+    array_agg(normalized.article_no order by normalized.article_no),
+    array[]::text[]
+  ) into v_articles
+  from (
+    select distinct upper(btrim(article.article_no)) as article_no
+    from unnest(coalesce(p_article_numbers, array[]::text[])) as article(article_no)
+  ) as normalized;
+  insert into public.consultation_requests (
+    citizen_id, lawyer_id, purpose, description, citizen_shares_phone, idempotency_key
+  ) values (
+    v_citizen_id, p_lawyer_id, p_purpose, btrim(p_description),
+    p_citizen_shares_phone, p_idempotency_key
+  )
+  on conflict (citizen_id, idempotency_key) do nothing
+  returning id into v_request_id;
+
+  if v_request_id is null then
+    select request_record.* into v_existing
+    from public.consultation_requests as request_record
+    where request_record.citizen_id = v_citizen_id
+      and request_record.idempotency_key = p_idempotency_key;
+    select coalesce(array_agg(article.article_no order by article.article_no), array[]::text[])
+      into v_existing_articles
+    from public.request_articles as article
+    where article.request_id = v_existing.id;
+
+    if v_existing.lawyer_id is distinct from p_lawyer_id
+       or v_existing.purpose is distinct from p_purpose
+       or v_existing.description is distinct from btrim(p_description)
+       or v_existing.citizen_shares_phone is distinct from p_citizen_shares_phone
+       or v_existing_articles is distinct from v_articles then
+      raise exception using errcode = '22023', message = 'Idempotency key reused with different request data';
+    end if;
+    return v_existing.id;
+  end if;
+
+  if not app_private.lock_verified_active_lawyer(p_lawyer_id) then
+    raise exception using errcode = '42501', message = 'Selected lawyer is not accepting requests';
+  end if;
+  if not exists (
+    select 1
+    from public.lawyer_public_profiles as lawyer
+    where lawyer.user_id = p_lawyer_id
+      and lawyer.available
+      and app_private.is_publicly_visible_lawyer(lawyer.user_id)
+  ) then
+    raise exception using errcode = '42501', message = 'Selected lawyer is not accepting requests';
+  end if;
+
+  insert into public.request_articles (request_id, article_no)
+  select v_request_id, article.article_no
+  from unnest(v_articles) as article(article_no);
+
+  insert into public.notifications (recipient_id, kind, related_id)
+  values (p_lawyer_id, 'consultation_received', v_request_id);
+  return v_request_id;
 end;
 $function$;
 

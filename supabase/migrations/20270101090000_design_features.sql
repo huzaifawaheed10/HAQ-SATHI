@@ -1,19 +1,23 @@
--- What the screens of the design need and the database did not have: ratings,
--- voice notes, photos of bar cards, counted questions, helplines and article
+-- What the screens of the design need and the database did not have: the choice
+-- to share the own number if the lawyer accepts, ratings, voice notes, photos of bar cards, counted questions, helplines and article
 -- reviews that an administrator keeps, red flags, and a summary of the log.
 --
 -- supabase/undo/design_features.sql takes it out again.
 
--- 1. Ratings ------------------------------------------------------------------
+-- 1. When a lawyer accepts -----------------------------------------------------
 
--- A citizen rates a lawyer who accepted a request. The time of acceptance stays
--- when the request ends.
-alter table public.consultation_requests add column accepted_at timestamptz;
+-- The time of acceptance stays when the request ends: whoever was accepted once
+-- can rate the lawyer. The citizen can say while sending that the own number is
+-- shared if the lawyer accepts. Until then it is not shared: a request that is
+-- not accepted still cannot hold a shared number.
+alter table public.consultation_requests
+  add column accepted_at timestamptz,
+  add column citizen_shares_phone_if_accepted boolean not null default false;
 update public.consultation_requests
 set accepted_at = decided_at
 where status = 'accepted';
 
-create function app_private.keep_accepted_at()
+create function app_private.request_accepted()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -21,13 +25,117 @@ as $$
 begin
   if new.status = 'accepted' and new.accepted_at is null then
     new.accepted_at := coalesce(new.decided_at, now());
+    if new.citizen_shares_phone_if_accepted then
+      new.citizen_shares_phone := true;
+    end if;
   end if;
   return new;
 end;
 $$;
-create trigger consultation_requests_accepted_at
+create trigger consultation_requests_accepted
   before insert or update of status on public.consultation_requests
-  for each row execute function app_private.keep_accepted_at();
+  for each row execute function app_private.request_accepted();
+
+-- p_citizen_shares_phone is now this choice. The rest is as before.
+create or replace function public.submit_consultation_request(
+  p_lawyer_id uuid,
+  p_purpose public.consultation_purpose,
+  p_description text,
+  p_citizen_shares_phone boolean,
+  p_idempotency_key uuid,
+  p_article_numbers text[] default array[]::text[]
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_citizen_id uuid := (select auth.uid());
+  v_request_id uuid;
+  v_existing public.consultation_requests%rowtype;
+  v_articles text[];
+  v_existing_articles text[];
+begin
+  if v_citizen_id is null then
+    raise exception using errcode = '28000', message = 'Authentication required';
+  end if;
+  if not app_private.has_active_role('citizen')
+     or not app_private.has_current_consent() then
+    raise exception using errcode = '42501', message = 'Active citizen account with current consent required';
+  end if;
+  if p_lawyer_id is null or p_purpose is null or p_idempotency_key is null
+     or p_citizen_shares_phone is null
+     or char_length(btrim(coalesce(p_description, ''))) not between 1 and 2000 then
+    raise exception using errcode = '22023', message = 'Invalid consultation request';
+  end if;
+  if not app_private.article_numbers_valid(coalesce(p_article_numbers, array[]::text[])) then
+    raise exception using errcode = '22023', message = 'Invalid article identifiers';
+  end if;
+
+  select coalesce(
+    array_agg(normalized.article_no order by normalized.article_no),
+    array[]::text[]
+  ) into v_articles
+  from (
+    select distinct upper(btrim(article.article_no)) as article_no
+    from unnest(coalesce(p_article_numbers, array[]::text[])) as article(article_no)
+  ) as normalized;
+  insert into public.consultation_requests (
+    citizen_id, lawyer_id, purpose, description, citizen_shares_phone_if_accepted,
+    idempotency_key
+  ) values (
+    v_citizen_id, p_lawyer_id, p_purpose, btrim(p_description),
+    p_citizen_shares_phone, p_idempotency_key
+  )
+  on conflict (citizen_id, idempotency_key) do nothing
+  returning id into v_request_id;
+
+  if v_request_id is null then
+    select request_record.* into v_existing
+    from public.consultation_requests as request_record
+    where request_record.citizen_id = v_citizen_id
+      and request_record.idempotency_key = p_idempotency_key;
+    select coalesce(array_agg(article.article_no order by article.article_no), array[]::text[])
+      into v_existing_articles
+    from public.request_articles as article
+    where article.request_id = v_existing.id;
+
+    if v_existing.lawyer_id is distinct from p_lawyer_id
+       or v_existing.purpose is distinct from p_purpose
+       or v_existing.description is distinct from btrim(p_description)
+       or v_existing.citizen_shares_phone_if_accepted
+         is distinct from p_citizen_shares_phone
+       or v_existing_articles is distinct from v_articles then
+      raise exception using errcode = '22023', message = 'Idempotency key reused with different request data';
+    end if;
+    return v_existing.id;
+  end if;
+
+  if not app_private.lock_verified_active_lawyer(p_lawyer_id) then
+    raise exception using errcode = '42501', message = 'Selected lawyer is not accepting requests';
+  end if;
+  if not exists (
+    select 1
+    from public.lawyer_public_profiles as lawyer
+    where lawyer.user_id = p_lawyer_id
+      and lawyer.available
+      and app_private.is_publicly_visible_lawyer(lawyer.user_id)
+  ) then
+    raise exception using errcode = '42501', message = 'Selected lawyer is not accepting requests';
+  end if;
+
+  insert into public.request_articles (request_id, article_no)
+  select v_request_id, article.article_no
+  from unnest(v_articles) as article(article_no);
+
+  insert into public.notifications (recipient_id, kind, related_id)
+  values (p_lawyer_id, 'consultation_received', v_request_id);
+  return v_request_id;
+end;
+$$;
+
+-- 2. Ratings ------------------------------------------------------------------
 
 -- The profile keeps the sum and the number, so that the list of lawyers can be
 -- filtered and sorted by the average. Nobody can write them: the grants for
@@ -173,7 +281,7 @@ from (
 ) as counted
 where counted.lawyer_id = profile.user_id;
 
--- 2. Voice notes and photos of bar cards --------------------------------------
+-- 3. Voice notes and photos of bar cards --------------------------------------
 
 -- Both are private. The first folder in the name of a file is the account that
 -- it belongs to. A file is never written over: a new one gets a new name.
@@ -408,7 +516,7 @@ as $$
   returning note.object_path;
 $$;
 
--- 3. The application of a lawyer ----------------------------------------------
+-- 4. The application of a lawyer ----------------------------------------------
 
 -- With the education, and a photo of the bar card if the applicant added one.
 drop function public.submit_lawyer_application(text, text, text);
@@ -615,7 +723,7 @@ begin
 end;
 $$;
 
--- 4. Questions ----------------------------------------------------------------
+-- 5. Questions ----------------------------------------------------------------
 
 -- The app saves the questions of a citizen again. Two counters say how many
 -- questions there were and which articles they matched, for each day, without
@@ -809,7 +917,7 @@ begin
 end;
 $$;
 
--- 5. Reports and the log ------------------------------------------------------
+-- 6. Reports and the log ------------------------------------------------------
 
 -- Lawyers who were reported by three or more people. Dismissed reports do not
 -- count, and one person counts once.
@@ -867,7 +975,7 @@ begin
 end;
 $$;
 
--- 6. Helplines and article reviews --------------------------------------------
+-- 7. Helplines and article reviews --------------------------------------------
 
 -- 15 has two characters. A note says when a number is not answered.
 alter table public.helplines
@@ -1067,7 +1175,7 @@ begin
 end;
 $$;
 
--- 7. Deleting an account ------------------------------------------------------
+-- 8. Deleting an account ------------------------------------------------------
 
 -- As before, but the files go first: only the app can delete those, through the
 -- file storage. Ratings and voice notes go with the rows they belong to.
@@ -1220,7 +1328,7 @@ $$;
 -- Grants ----------------------------------------------------------------------
 
 revoke all on function
-  app_private.keep_accepted_at(),
+  app_private.request_accepted(),
   app_private.count_ratings(),
   app_private.count_cases(),
   app_private.keep_question_time(),

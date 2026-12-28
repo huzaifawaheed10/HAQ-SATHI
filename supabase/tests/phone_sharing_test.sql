@@ -87,16 +87,19 @@ select ok(
   'every function runs as its owner with an empty search path'
 );
 
--- Before acceptance.
+-- Before acceptance. The citizen can choose while sending to share the number
+-- if the lawyer accepts (design_features_test.sql): that is not sharing it yet.
+select throws_ok(
+  $$insert into public.consultation_requests (
+      citizen_id, lawyer_id, purpose, description, citizen_shares_phone, idempotency_key
+    ) values (
+      '00000000-0000-0000-0000-000000000321', '00000000-0000-0000-0000-000000000323',
+      'consultation', 'Synthetic request.', true, '00000000-0000-0000-0000-000000000401')$$,
+  '23514', null,
+  'a request that is only sent cannot hold a shared number'
+);
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000321';
-select throws_ok(
-  $$select public.submit_consultation_request(
-    '00000000-0000-0000-0000-000000000323', 'consultation', 'Synthetic request.',
-    true, '00000000-0000-0000-0000-000000000401', array[]::text[])$$,
-  '23514', null,
-  'a request cannot be sent with a phone number'
-);
 do $$
 begin
   perform set_config('haqsathi_test.request', public.submit_consultation_request(

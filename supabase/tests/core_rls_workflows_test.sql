@@ -82,7 +82,7 @@ select is(
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')),
   36,
-  'the expected 32 public and private application tables exist'
+  'the expected 36 public and private application tables exist'
 );
 select is(
   (select count(*)::integer from pg_class as relation
@@ -90,8 +90,8 @@ select is(
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')
      and relation.relrowsecurity),
-  32,
-  'RLS is enabled on all 32 public and private application tables'
+  36,
+  'RLS is enabled on all 36 public and private application tables'
 );
 select is(
   (select count(*)::integer
