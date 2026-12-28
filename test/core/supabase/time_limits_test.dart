@@ -34,8 +34,12 @@ import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repo
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart'
     show CitizenHistoryRepository;
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
-import 'package:haqsathi/features/rights/data/article_opening_repository.dart';
+import 'package:haqsathi/features/emergency/data/helpline_repository.dart';
+import 'package:haqsathi/features/rights/data/article_review_repository.dart';
+import 'package:haqsathi/features/rights/data/question_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../support/memory_preferences.dart';
 
 const _user = 'u1';
 
@@ -245,7 +249,14 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
       SupabasePhoneSharingRepository(c).end(_user, 'r1'),
   'the opened articles': (c) =>
       SupabaseAdminOverviewRepository(c).articleOpenings(_user),
-  'an opened article': (c) => SupabaseArticleOpeningRepository(c).count('10'),
+  'the questions': (c) =>
+      SupabaseQuestionRepository(() => c, MemoryPreferences()).load(_user),
+  'deleting the questions': (c) =>
+      SupabaseQuestionRepository(() => c, MemoryPreferences()).deleteAll(_user),
+  'the helplines': (c) =>
+      SupabaseHelplineRepository(() => c, MemoryPreferences()).load(),
+  'the reviews of the articles': (c) =>
+      SupabaseArticleReviewRepository(() => c, MemoryPreferences()).load(),
   'the earnings': (c) =>
       SupabaseEarningsRepository(c).summary(_user, EarningsPeriod.allTime),
   'the admin figures': (c) => SupabaseAdminOverviewRepository(c).counts(_user),

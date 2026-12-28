@@ -179,7 +179,18 @@ abstract final class AppTheme {
         border: _field,
         enabledBorder: _field.copyWith(borderSide: BorderSide(color: line)),
       ),
-      filledButtonTheme: FilledButtonThemeData(style: _button()),
+      filledButtonTheme: FilledButtonThemeData(
+        style: _button(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? colorScheme.secondaryContainer
+                : null,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled) ? mute : null,
+          ),
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: _button(
           backgroundColor: WidgetStatePropertyAll(card),

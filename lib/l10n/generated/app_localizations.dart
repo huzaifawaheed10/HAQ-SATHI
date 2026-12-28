@@ -1666,6 +1666,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By entering you accept the [terms of use].'**
   String get consentReadTerms;
+
+  /// No description provided for @rightsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what happened'**
+  String get rightsHint;
+
+  /// No description provided for @rightsSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get rightsSpeak;
+
+  /// No description provided for @rightsFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find my rights'**
+  String get rightsFind;
+
+  /// No description provided for @rightsEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency: police stopped or arrested someone'**
+  String get rightsEmergency;
+
+  /// No description provided for @rightsEmergencyOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Open rights, family alert & helplines →'**
+  String get rightsEmergencyOpens;
+
+  /// No description provided for @rightsConstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Constitution of Pakistan'**
+  String get rightsConstitution;
+
+  /// No description provided for @rightsReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed summary'**
+  String get rightsReviewed;
+
+  /// No description provided for @rightsNotReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reviewed yet'**
+  String get rightsNotReviewed;
+
+  /// No description provided for @rightsReadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get rightsReadMore;
+
+  /// No description provided for @rightsBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by article'**
+  String get rightsBrowse;
+
+  /// No description provided for @rightsAskFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Write or say what happened first.'**
+  String get rightsAskFirst;
+
+  /// No description provided for @rightsNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot turn speech into text. Write what happened, or use the microphone on your keyboard.'**
+  String get rightsNoSpeech;
+
+  /// No description provided for @rightsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No article matches'**
+  String get rightsNoMatch;
+
+  /// No description provided for @rightsNoMatchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a shorter word, such as \"arrest\" or \"police\", or pick an article below.'**
+  String get rightsNoMatchHelp;
+
+  /// No description provided for @rightsArticleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Article {number} · {title}'**
+  String rightsArticleTitle(String number, String title);
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Rights and the Emergency guide still work. Lawyer search needs internet.'**
+  String get offlineBanner;
+
+  /// No description provided for @offlineChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offlineChip;
+
+  /// No description provided for @offlineStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored'**
+  String get offlineStored;
+
+  /// No description provided for @offlineReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline · reviewed summary'**
+  String get offlineReviewed;
+
+  /// No description provided for @offlineNotReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline · not reviewed yet'**
+  String get offlineNotReviewed;
+
+  /// No description provided for @offlineFindLawyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a lawyer (needs internet)'**
+  String get offlineFindLawyer;
+
+  /// No description provided for @offlineSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Your history and requests sync when you are back online.'**
+  String get offlineSync;
+
+  /// No description provided for @offlineWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get offlineWorks;
+
+  /// No description provided for @offlineWorksArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'Articles 8 to 28 with simple summaries'**
+  String get offlineWorksArticles;
+
+  /// No description provided for @offlineWorksGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency guide and family alert'**
+  String get offlineWorksGuide;
+
+  /// No description provided for @offlineWorksHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved history'**
+  String get offlineWorksHistory;
+
+  /// No description provided for @offlineNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs internet'**
+  String get offlineNeeds;
+
+  /// No description provided for @offlineNeedsLawyers.
+  ///
+  /// In en, this message translates to:
+  /// **'Lawyer search and requests'**
+  String get offlineNeedsLawyers;
+
+  /// No description provided for @offlineNeedsUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates on your case'**
+  String get offlineNeedsUpdates;
+
+  /// No description provided for @guideSmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Location SMS Alert'**
+  String get guideSmsTitle;
+
+  /// No description provided for @guideContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Contact: {phone}'**
+  String guideContact(String phone);
+
+  /// No description provided for @guideSendWithPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Pre-Filled SMS + GPS Pin'**
+  String get guideSendWithPlace;
+
+  /// No description provided for @guideSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Pre-Filled SMS'**
+  String get guideSend;
+
+  /// No description provided for @guideLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get guideLocating;
+
+  /// No description provided for @guideNoPlaceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The SMS has no location, because location is off on this phone.'**
+  String get guideNoPlaceOff;
+
+  /// No description provided for @guideNoPlaceDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The SMS has no location, because the app may not use it.'**
+  String get guideNoPlaceDenied;
+
+  /// No description provided for @guideNoPlaceFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The SMS has no location, because the phone did not find it in time.'**
+  String get guideNoPlaceFound;
+
+  /// No description provided for @guideFamilyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'A family member\'s number'**
+  String get guideFamilyNumber;
+
+  /// No description provided for @guideSaveContact.
+  ///
+  /// In en, this message translates to:
+  /// **'No emergency contact is saved. [Save one in My Profile]'**
+  String get guideSaveContact;
+
+  /// No description provided for @guideHelplines.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Legal Aid Helplines'**
+  String get guideHelplines;
+
+  /// No description provided for @guideCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {number}'**
+  String guideCall(String number);
+
+  /// No description provided for @guideDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'These steps are a draft, not yet legally reviewed.'**
+  String get guideDraft;
+
+  /// No description provided for @guideRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights'**
+  String get guideRights;
+
+  /// No description provided for @guideAvoid.
+  ///
+  /// In en, this message translates to:
+  /// **'What to avoid'**
+  String get guideAvoid;
+
+  /// No description provided for @emergencyFamilyPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'I am here: {link}'**
+  String emergencyFamilyPlace(String link);
 }
 
 class _AppLocalizationsDelegate

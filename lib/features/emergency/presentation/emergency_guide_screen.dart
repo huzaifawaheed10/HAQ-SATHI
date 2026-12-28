@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
+import '../../../app/settings/location_choice.dart';
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/not_government_notice.dart';
 import '../../../app/widgets/entry_page.dart';
-import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/external_app.dart';
+import '../../../core/platform/phone_location.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -19,6 +24,8 @@ import '../../rights/data/bundled_rights_content_repository.dart';
 import '../../rights/domain/rights_article.dart';
 import '../../rights/presentation/article_sheet.dart';
 import '../data/emergency_contact_store.dart';
+import '../domain/helpline.dart';
+import 'helplines_provider.dart';
 
 /// The saved emergency contact from the citizen profile, or null when unset.
 final emergencyContactProvider = FutureProvider.autoDispose<String?>((
@@ -67,7 +74,7 @@ final emergencyContactProvider = FutureProvider.autoDispose<String?>((
 const _immediateSteps = <String>[
   "Ask for the officer's name, rank and police station.",
   'Ask what the specific charge or warrant is.',
-  'Do not sign blank or unread papers (Art. 13).',
+  'Do *not* sign blank or unread papers (Art. 13).',
   'Insist on calling a family member or lawyer.',
 ];
 
@@ -88,7 +95,7 @@ const _avoidItems = <String>[
 const _immediateStepsUr = <String>[
   'افسر کا نام، عہدہ اور تھانہ پوچھیں۔',
   'پوچھیں کہ مخصوص الزام یا وارنٹ کیا ہے۔',
-  'خالی یا بغیر پڑھے کاغذ پر دستخط نہ کریں (آرٹیکل 13)۔',
+  'خالی یا بغیر پڑھے کاغذ پر دستخط *نہ* کریں (آرٹیکل 13)۔',
   'گھر کے کسی فرد یا وکیل کو فون کرنے پر اصرار کریں۔',
 ];
 
@@ -118,28 +125,361 @@ const _keyArticles = <(String no, String en, String ur)>[
 ];
 
 /// S08 Emergency Guide. Steps are design text pending legal review. The sources
-/// of the helpline numbers are in README.md.
-class EmergencyGuideScreen extends ConsumerStatefulWidget {
+/// of the first helplines are in README.md.
+class EmergencyGuideScreen extends ConsumerWidget {
   const EmergencyGuideScreen({super.key});
 
   @override
-  ConsumerState<EmergencyGuideScreen> createState() =>
-      _EmergencyGuideScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = AppLocalizations.of(context);
+    final ur = isUrduContext(context);
+    return EntryPage(
+      title: ur ? 'گرفتاری گائیڈ' : 'Arrest Guide',
+      urgent: true,
+      chip: HaqChip(ur ? 'SOS موڈ' : 'SOS Mode', tone: HaqTone.onRed),
+      action: HaqMenu(color: Colors.white, [
+        HaqMenuItem(
+          Icons.menu_book_outlined,
+          text.guideRights,
+          () => _openSheet(context, const _RightsSheet()),
+        ),
+        HaqMenuItem(
+          Icons.do_not_disturb_alt_outlined,
+          text.guideAvoid,
+          () => _openSheet(
+            context,
+            _Sheet(
+              title: text.guideAvoid,
+              child: _Bullets(ur ? _avoidItemsUr : _avoidItems),
+            ),
+          ),
+        ),
+      ]),
+      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 1),
+      gap: 10,
+      children: [
+        EntryCard(
+          title: ur
+              ? 'فوری اقدامات (پرسکون رہیں)'
+              : 'Immediate Steps (Stay Calm)',
+          child: _Bullets(ur ? _immediateStepsUr : _immediateSteps),
+        ),
+        EntryCard(title: text.guideSmsTitle, child: const _FamilyAlert()),
+        EntryCard(title: text.guideHelplines, child: const _Helplines()),
+        EntryCard(
+          title: ur ? 'ریکارڈ رکھیں' : 'Keep a record',
+          child: _Bullets(ur ? _recordItemsUr : _recordItems),
+        ),
+        Text(
+          text.guideDraft,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall!
+              .copyWith(color: HaqPalette.of(context).mute),
+        ),
+      ],
+    );
+  }
 }
 
-class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
-  String? _smsError;
-  String? _callError;
+/// Whether another app opened the link. An app that is missing or fails is
+/// said on the screen, never passed over.
+Future<bool> _open(WidgetRef ref, Uri uri) async {
+  try {
+    return await ref.read(externalAppProvider)(uri);
+  } catch (_) {
+    return false;
+  }
+}
 
-  /// A guest's number for one message. It is not saved anywhere.
+/// One SMS to a family member, with a link to where the phone is. The place is
+/// read after the tap, goes into the message and is kept nowhere.
+class _FamilyAlert extends ConsumerStatefulWidget {
+  const _FamilyAlert();
+
+  @override
+  ConsumerState<_FamilyAlert> createState() => _FamilyAlertState();
+}
+
+class _FamilyAlertState extends ConsumerState<_FamilyAlert> {
+  /// A number for one message. It is not saved anywhere.
   final _number = TextEditingController();
+  late final PhoneLocation _location = ref.read(phoneLocationProvider);
+  bool _locating = false;
+  LocationProblem? _noPlace;
+  bool _noSmsApp = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _location;
+  }
 
   @override
   void dispose() {
+    if (_locating) unawaited(_location.cancel());
     _number.dispose();
     super.dispose();
   }
 
+  Future<void> _send(String phone, {required bool withPlace}) async {
+    final text = AppLocalizations.of(context);
+    // In the language of the app, so that the family reads what the sender does.
+    var message = text.emergencyFamilyMessage;
+    setState(() {
+      _noPlace = null;
+      _noSmsApp = false;
+      _locating = withPlace;
+    });
+    if (withPlace) {
+      LocationProblem? problem;
+      try {
+        final place = await _location.read(search: const Duration(seconds: 10));
+        final point =
+            '${place.latitude.toStringAsFixed(5)},'
+            '${place.longitude.toStringAsFixed(5)}';
+        message +=
+            '\n${text.emergencyFamilyPlace('https://maps.google.com/?q=$point')}';
+      } on LocationUnavailable catch (error) {
+        problem = error.problem;
+      }
+      if (!mounted) return;
+      setState(() {
+        _locating = false;
+        _noPlace = problem;
+      });
+    }
+    final opened = await _open(
+      ref,
+      Uri(
+        scheme: 'sms',
+        path: phone,
+        query: 'body=${Uri.encodeComponent(message)}',
+      ),
+    );
+    if (!opened && mounted) setState(() => _noSmsApp = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    final ur = isUrduContext(context);
+    final contact = ref.watch(emergencyContactProvider);
+    if (contact.isLoading) return const LinearProgressIndicator();
+
+    final saved = contact.value;
+    final typed = _number.text.trim();
+    final phone =
+        saved ??
+        (typed.isNotEmpty && CitizenProfile.validPhone(typed) ? typed : null);
+    final withPlace = ref.watch(useLocationProvider);
+    final problem = _noSmsApp
+        ? (ur
+              ? 'ایس ایم ایس ایپ نہیں کھل سکی۔'
+              : 'The SMS app could not be opened.')
+        : switch (_noPlace) {
+            LocationProblem.off => text.guideNoPlaceOff,
+            LocationProblem.denied => text.guideNoPlaceDenied,
+            LocationProblem.notFound => text.guideNoPlaceFound,
+            null => null,
+          };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (saved != null)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: p.bg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: p.line),
+            ),
+            child: Text(
+              text.guideContact(ur ? isolated(saved) : saved),
+              style: texts.bodyMedium,
+            ),
+          )
+        else ...[
+          if (contact.hasError) ...[
+            Text(
+              ur
+                  ? 'ایمرجنسی رابطہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔'
+                  : 'Your emergency contact could not be loaded. Try again.',
+              style: texts.bodyMedium,
+            ),
+            const SizedBox(height: 8),
+            // Loads the saved contact again, as the message asks.
+            OutlinedButton(
+              onPressed: () => ref.invalidate(emergencyContactProvider),
+              child: Text(text.retry),
+            ),
+            const SizedBox(height: 10),
+          ],
+          TextField(
+            enableIMEPersonalizedLearning: false,
+            controller: _number,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(labelText: text.guideFamilyNumber),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+        const SizedBox(height: 8),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: HaqPalette.urgentRed,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: phone == null || _locating
+              ? null
+              : () => _send(phone, withPlace: withPlace),
+          child: Text(
+            _locating
+                ? text.guideLocating
+                : withPlace
+                ? text.guideSendWithPlace
+                : text.guideSend,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        if (problem != null) ...[
+          const SizedBox(height: 8),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              problem,
+              style: texts.bodySmall!.copyWith(color: p.redInk),
+            ),
+          ),
+        ],
+        // Only a citizen has a profile with a contact in it.
+        if (saved == null &&
+            !contact.hasError &&
+            ref.watch(citizenOwnerProvider) != null) ...[
+          const SizedBox(height: 8),
+          LinkedText(
+            text.guideSaveContact,
+            onTap: [() => context.go(citizenProfilePath)],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Who helps, each with a button that opens the phone app.
+class _Helplines extends ConsumerStatefulWidget {
+  const _Helplines();
+
+  @override
+  ConsumerState<_Helplines> createState() => _HelplinesState();
+}
+
+class _HelplinesState extends ConsumerState<_Helplines> {
+  /// The number that could not be dialled.
+  String? _failed;
+
+  Future<void> _call(String number) async {
+    setState(() => _failed = null);
+    final opened = await _open(ref, Uri(scheme: 'tel', path: number));
+    if (!opened && mounted) setState(() => _failed = number);
+  }
+
+  Widget _line(Helpline line) {
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    final ur = isUrduContext(context);
+    final note = line.note(ur: ur);
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                line.name(ur: ur),
+                style: texts.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
+              ),
+              if (note != null)
+                Text(note, style: texts.bodySmall!.copyWith(color: p.mute)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        HaqSmallButton(
+          AppLocalizations.of(context)
+              .guideCall(ur ? isolated(line.phone) : line.phone),
+          onPressed: () => _call(line.phone),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ur = isUrduContext(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final line in ref.watch(helplinesProvider)) _line(line),
+        if (_failed case final number?) ...[
+          const SizedBox(height: 8),
+          HaqActionNotice(
+            message: ur
+                ? 'فون ایپ نہیں کھل سکی۔ $number خود ڈائل کریں۔'
+                : 'The phone app could not be opened. Dial $number yourself.',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+void _openSheet(BuildContext context, Widget sheet) => unawaited(
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => sheet,
+  ),
+);
+
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.title, required this.child});
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          child,
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(isUrduContext(context) ? 'بند کریں' : 'Close'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The articles behind the steps.
+class _RightsSheet extends ConsumerStatefulWidget {
+  const _RightsSheet();
+
+  @override
+  ConsumerState<_RightsSheet> createState() => _RightsSheetState();
+}
+
+class _RightsSheetState extends ConsumerState<_RightsSheet> {
   /// Whether the last article asked for is not in this build.
   bool _noArticle = false;
 
@@ -160,312 +500,77 @@ class _EmergencyGuideScreenState extends ConsumerState<EmergencyGuideScreen> {
     }
   }
 
-  /// Whether another app opened the link. An app that is missing or fails is
-  /// said on the screen, never passed over.
-  Future<bool> _open(Uri uri) async {
-    try {
-      return await ref.read(externalAppProvider)(uri);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> _sendFamilyAlert(String phone) async {
-    final ur = isUrduContext(context);
-    setState(() => _smsError = null);
-    // In the language of the app, so that the family reads what the sender does.
-    final message = AppLocalizations.of(context).emergencyFamilyMessage;
-    final uri = Uri(
-      scheme: 'sms',
-      path: phone,
-      query: 'body=${Uri.encodeComponent(message)}',
-    );
-    final opened = await _open(uri);
-    if (!opened && mounted) {
-      setState(() {
-        _smsError = ur
-            ? 'ایس ایم ایس ایپ نہیں کھل سکی۔'
-            : 'The SMS app could not be opened.';
-      });
-    }
-  }
-
-  Future<void> _call(String number) async {
-    final ur = isUrduContext(context);
-    setState(() => _callError = null);
-    final opened = await _open(Uri(scheme: 'tel', path: number));
-    if (!opened && mounted) {
-      setState(() {
-        _callError = ur
-            ? 'فون ایپ نہیں کھل سکی۔ $number خود ڈائل کریں۔'
-            : 'The phone app could not be opened. Dial $number yourself.';
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
-    final theme = Theme.of(context);
-    final contact = ref.watch(emergencyContactProvider);
-    final guest = ref.watch(
-      authenticationControllerProvider,
-    ) is AuthenticationUnauthenticated;
-
-    return EntryPage(
-      title: ur ? 'گرفتاری گائیڈ' : 'Arrest Guide',
-      urgent: true,
-      chip: HaqChip(ur ? 'SOS موڈ' : 'SOS Mode', tone: HaqTone.onRed),
-      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 1),
-      children: [
-        HaqDraftBanner(
-          note: ur
-              ? 'یہ اقدامات اور ان کا اردو ترجمہ مسودہ ہیں۔'
-              : 'These steps and their Urdu are drafts.',
-        ),
-        const SizedBox(height: 12),
-        EntryCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                ur
-                    ? 'فوری اقدامات (پرسکون رہیں)'
-                    : 'Immediate Steps (Stay Calm)',
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              _Bullets(ur ? _immediateStepsUr : _immediateSteps),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        EntryCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                ur ? 'ریکارڈ رکھیں' : 'Keep a record',
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              _Bullets(ur ? _recordItemsUr : _recordItems),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        EntryCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                ur ? 'ان کاموں سے بچیں' : 'What to avoid',
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              _Bullets(ur ? _avoidItemsUr : _avoidItems),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        EntryCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                ur ? 'آپ کے حقوق' : 'Your rights',
-                style: theme.textTheme.titleMedium,
-              ),
-              for (final (no, en, urdu) in _keyArticles) ...[
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: () => _openArticle(no),
-                  child: Text(
-                    ur ? 'آرٹیکل $no: $urdu' : 'Article $no: $en',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ],
-              if (_noArticle) ...[
-                const SizedBox(height: 8),
-                HaqActionNotice(
-                  message: ur
-                      ? 'یہ آرٹیکل ابھی اس ورژن میں شامل نہیں۔ یہ قانونی جائزے کا منتظر ہے۔'
-                      : 'This article is not in this version yet. It is waiting for legal review.',
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        EntryCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                ur ? 'خاندان کو الرٹ' : 'Family alert',
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              if (guest) ...[
-                TextField(
-                  enableIMEPersonalizedLearning: false,
-                  controller: _number,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    labelText: ur
-                        ? 'گھر والے کا فون نمبر'
-                        : "A family member's number",
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 8),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: HaqPalette.urgentRed,
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed:
-                      _number.text.trim().isEmpty ||
-                          !CitizenProfile.validPhone(_number.text)
-                      ? null
-                      : () => _sendFamilyAlert(_number.text.trim()),
-                  child: Text(ur ? 'SMS کھولیں' : 'Open Pre-Filled SMS'),
-                ),
-              ] else
-                contact.when(
-                  loading: () => const LinearProgressIndicator(),
-                  error: (_, _) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        ur
-                            ? 'ایمرجنسی رابطہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔'
-                            : 'Your emergency contact could not be loaded. Try again.',
-                      ),
-                      const SizedBox(height: 8),
-                      // Loads the saved contact again, as the message asks.
-                      OutlinedButton(
-                        onPressed: () =>
-                            ref.invalidate(emergencyContactProvider),
-                        child: Text(AppLocalizations.of(context).retry),
-                      ),
-                    ],
-                  ),
-                  data: (phone) => phone == null
-                      ? Text(
-                          ur ? 'پہلے پروفائل میں ایمرجنسی رابطہ شامل کریں۔' : 'Add an emergency contact in your profile first.',
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              ur
-                                  ? 'ایمرجنسی رابطہ: ${isolated(phone)}'
-                                  : 'Emergency contact: $phone',
-                            ),
-                            const SizedBox(height: 8),
-                            FilledButton(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: HaqPalette.urgentRed,
-                                foregroundColor: Colors.white,
-                              ),
-                              onPressed: () => _sendFamilyAlert(phone),
-                              child: Text(
-                                ur ? 'SMS کھولیں' : 'Open Pre-Filled SMS',
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
-              if (_smsError != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  _smsError!,
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-              ],
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(Icons.location_off_outlined, size: 18),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      ur
-                          ? 'لوکیشن لنک شامل نہیں۔'
-                          : 'Location link not included.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        EntryCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                ur ? 'قانونی امداد کی ہیلپ لائنز' : 'Legal aid helplines',
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () => _call('1099'),
-                child: Text(
-                  ur
-                      ? 'وزارت انسانی حقوق، مفت قانونی مشورہ: 1099'
-                      : 'Ministry of Human Rights, free legal advice: 1099',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                ur ? 'رات کو بند ہوتی ہے' : 'Not open at night',
+    return _Sheet(
+      title: AppLocalizations.of(context).guideRights,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, (no, en, urdu)) in _keyArticles.indexed) ...[
+            if (index > 0) const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => _openArticle(no),
+              child: Text(
+                ur ? 'آرٹیکل $no: $urdu' : 'Article $no: $en',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () => _call('15'),
-                child: Text(ur ? 'پولیس ایمرجنسی: 15' : 'Police emergency: 15'),
-              ),
-              if (_callError case final error?) ...[
-                const SizedBox(height: 8),
-                HaqActionNotice(message: error),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          ur
-              ? 'اگر خطرہ ہو تو پہلے مدد بلائیں۔'
-              : 'If you are in danger, call for help first.',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: DiscoveryStyle.green(context),
-          ),
-        ),
-        const SizedBox(height: 12),
-        const NotGovernmentNotice(),
-      ],
+            ),
+          ],
+          if (_noArticle) ...[
+            const SizedBox(height: 8),
+            HaqActionNotice(
+              message: ur
+                  ? 'یہ آرٹیکل ابھی اس ورژن میں شامل نہیں۔ یہ قانونی جائزے کا منتظر ہے۔'
+                  : 'This article is not in this version yet. It is waiting for legal review.',
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
 
-/// A list in the app's language, read in that language's direction.
+/// A list in the app's language, read in that language's direction. *Words*
+/// between stars are bold.
 class _Bullets extends StatelessWidget {
   const _Bullets(this.items);
   final List<String> items;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: double.infinity,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [for (final item in items) Text('• $item')],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyMedium!;
+    return Column(
+      children: [
+        for (final (index, item) in items.indexed) ...[
+          if (index > 0) const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(width: 6),
+              ExcludeSemantics(child: Text('•', style: style)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      for (final (part, words) in item.split('*').indexed)
+                        TextSpan(
+                          text: words,
+                          style: part.isOdd
+                              ? const TextStyle(fontWeight: FontWeight.w700)
+                              : null,
+                        ),
+                    ],
+                  ),
+                  style: style,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
 }

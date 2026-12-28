@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show listEquals, setEquals;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/router/office_location_lifecycle_gate.dart';
+import '../../../core/platform/phone_dialog_gate.dart';
+import '../../../core/platform/phone_location.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_page.dart';
@@ -132,7 +132,8 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
 
   /// The editor is open. A link to the phone field starts with it.
   late bool editing = widget.focusPhone;
-  OfficeLocationLifecycleGate? _locationGate;
+  PhoneDialogGate? _locationGate;
+  late final _location = ref.read(phoneLocationProvider);
   final _result = GlobalKey();
 
   @override
@@ -162,7 +163,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
 
   Future<void> shareOfficeLocation(LawyerProfileReady original, bool ur) async {
     if (requestingLocation || original.busy) return;
-    final gate = ref.read(officeLocationLifecycleGateProvider);
+    final gate = ref.read(phoneDialogGateProvider);
     if (!gate.begin()) return;
     _locationGate = gate;
     final owner = lawyerProfileOwner(
@@ -173,21 +174,8 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
     setState(() => requestingLocation = true);
     try {
       if (owner == null) return;
-      final position = await const MethodChannel('haqsathi/office_location')
-          .invokeMapMethod<String, dynamic>('getForegroundLocation');
+      final (latitude: lat, longitude: lon) = await _location.read();
       if (!mounted) return;
-      final lat = position?['latitude'];
-      final lon = position?['longitude'];
-      if (lat is! num ||
-          lon is! num ||
-          !lat.isFinite ||
-          !lon.isFinite ||
-          lat < -90 ||
-          lat > 90 ||
-          lon < -180 ||
-          lon > 180) {
-        throw const FormatException('Invalid position');
-      }
       final account = await accounts.getMyAccountStatus().timeout(
         const Duration(seconds: 15),
       );
@@ -230,12 +218,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
       // The controller checks that the same owner and state are still current.
       await ref
           .read(lawyerProfileControllerProvider.notifier)
-          .setPin(
-            original,
-            share: true,
-            latitude: lat.toDouble(),
-            longitude: lon.toDouble(),
-          );
+          .setPin(original, share: true, latitude: lat, longitude: lon);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -258,11 +241,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
     if (_locationGate != null) {
       _locationGate!.finish();
       _locationGate = null;
-      unawaited(
-        const MethodChannel('haqsathi/office_location')
-            .invokeMethod<void>('cancelForegroundLocation')
-            .catchError((_) {}),
-      );
+      unawaited(_location.cancel());
     }
     for (final controller in [
       city,

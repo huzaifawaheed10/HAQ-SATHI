@@ -1,21 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/router/route_access.dart';
-import '../../../app/widgets/not_government_notice.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
-import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
+import '../../../core/platform/speech_input.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../discovery/presentation/discovery_style.dart';
 import '../data/bundled_rights_content_repository.dart';
 import '../domain/rights_article.dart';
 import '../domain/rights_search.dart';
-import 'article_sheet.dart';
-import 'exact_text.dart';
+import 'article_card.dart';
+import 'question_keeper.dart';
 
 final rightsArticlesProvider = FutureProvider.autoDispose<List<RightsArticle>>(
   (ref) => ref.watch(rightsContentRepositoryProvider).articles(),
@@ -23,8 +27,14 @@ final rightsArticlesProvider = FutureProvider.autoDispose<List<RightsArticle>>(
   retry: (_, _) => null,
 );
 
-/// S07 Ask Rights: searchable, bilingual draft summaries. Every article is
-/// labelled as an unreviewed draft.
+/// The most articles that answer one question.
+const _answers = 3;
+
+/// The articles people need most. The card below them has all.
+const _common = ['9', '10', '10A', '13', '14', '19', '25', '25A'];
+
+/// S07 Ask Rights: a question in Urdu or English, and the articles of the
+/// Constitution that match it. S22 is the same screen without internet.
 class AskRightsScreen extends ConsumerStatefulWidget {
   const AskRightsScreen({super.key});
 
@@ -32,258 +42,386 @@ class AskRightsScreen extends ConsumerStatefulWidget {
   ConsumerState<AskRightsScreen> createState() => _AskRightsScreenState();
 }
 
+enum _Notice { empty, noSpeech }
+
 class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
-  final _search = TextEditingController();
-  String _query = '';
-  String? _articleChip;
-  final _browse = GlobalKey();
+  final _question = TextEditingController();
+
+  /// The numbers of the articles on the cards. Null before the first question:
+  /// then it is the one on arrest, as in the design.
+  List<String>? _shown;
+  _Notice? _notice;
+  bool _listening = false;
 
   @override
   void dispose() {
-    _search.dispose();
+    _question.dispose();
     super.dispose();
+  }
+
+  void _find() {
+    final question = _question.text.trim();
+    // The answer needs the room of the keyboard.
+    FocusScope.of(context).unfocus();
+    if (question.isEmpty) {
+      setState(() => _notice = _Notice.empty);
+      return;
+    }
+    final articles = ref.read(rightsArticlesProvider).value;
+    if (articles == null) return;
+    final named = articleNamed(articles, question);
+    final found = named != null
+        ? [named.no]
+        : [
+            for (final article in searchArticles(
+              articles,
+              question,
+            ).take(_answers))
+              article.no,
+          ];
+    setState(() {
+      _notice = null;
+      _shown = found;
+    });
+    // Looking up a number is not a question.
+    if (named == null) {
+      unawaited(keepQuestion(ref, question, found).catchError((Object _) {}));
+    }
+  }
+
+  void _pick(BuildContext chip, String number) {
+    setState(() => _shown = [number]);
+    // The card is near the top, and the chips can be far below it.
+    unawaited(
+      Scrollable.of(chip).position.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
+  Future<void> _speak() async {
+    final urdu = isUrduContext(context);
+    setState(() {
+      _notice = null;
+      _listening = true;
+    });
+    String? words;
+    var failed = false;
+    try {
+      words = await ref.read(speechInputProvider).listen(urdu: urdu);
+    } on SpeechUnavailable {
+      failed = true;
+    }
+    if (!mounted) return;
+    setState(() {
+      _listening = false;
+      if (failed) _notice = _Notice.noSpeech;
+      if (words != null) _question.text = words;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
     final ur = isUrduContext(context);
-    final theme = Theme.of(context);
-    final articles = ref.watch(rightsArticlesProvider);
-    final drafts = ref.watch(rightsAreDraftsProvider);
-    final online = switch (ref.watch(onlineStatusProvider)) {
-      AsyncData(:final value) => value,
-      _ => true,
-    };
+    final state = ref.watch(rightsArticlesProvider);
+    final articles = state.value ?? const <RightsArticle>[];
+    // Unknown counts as online.
+    final online = ref.watch(onlineStatusProvider).value ?? true;
+    final account = ref.watch(accountResolutionProvider);
+    // Lawyers and administrators read here too, but look for no lawyer.
+    final citizen =
+        account is! AccountReady || account.account.role == AccountRole.citizen;
 
-    final Widget results = articles.when(
-      loading: () => _LoadingCopy(ur: ur),
-      error: (_, _) => Column(
+    final shown =
+        _shown ??
+        [
+          if (articles.any((article) => article.no == '10'))
+            '10'
+          else if (articles.isNotEmpty)
+            articles.first.no,
+        ];
+
+    Widget chips(Iterable<String> numbers, String Function(String) label) =>
+        Builder(
+          builder: (context) => Wrap(
+            spacing: 6,
+            children: [
+              for (final number in numbers)
+                HaqChoice(
+                  label: label(number),
+                  selected: shown.contains(number),
+                  onSelected: (_) => _pick(context, number),
+                ),
+            ],
+          ),
+        );
+
+    final notice = switch (_notice) {
+      _Notice.empty => text.rightsAskFirst,
+      _Notice.noSpeech => text.rightsNoSpeech,
+      null => null,
+    };
+    final composer = EntryCard(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HaqEmptyState(
-            icon: Icons.error_outline,
-            title: ur ? 'حقوق لوڈ نہیں ہو سکے' : 'Rights could not be loaded',
-            body: ur
-                ? 'دوبارہ کوشش کریں۔'
-                : 'Try again. Your device storage may be unavailable.',
-            actionLabel: ur ? 'دوبارہ کوشش کریں' : 'Try again',
-            onAction: () => ref.invalidate(rightsArticlesProvider),
+          TextField(
+            enableIMEPersonalizedLearning: false,
+            controller: _question,
+            minLines: 1,
+            maxLines: 4,
+            maxLength: 4000,
+            keyboardType: TextInputType.text,
+            textInputAction: TextInputAction.search,
+            onSubmitted: (_) => _find(),
+            decoration: InputDecoration(
+              hintText: text.rightsHint,
+              counterText: '',
+            ),
           ),
-        ],
-      ),
-      data: (items) {
-        if (items.isEmpty && !drafts) {
-          return HaqEmptyState(
-            icon: Icons.menu_book_outlined,
-            title: ur
-                ? 'ابھی کوئی جائزہ شدہ آرٹیکل نہیں'
-                : 'No reviewed articles yet',
-            body: ur
-                ? 'آرٹیکل قانونی جائزے کے منتظر ہیں، اس لیے اس ورژن میں شامل نہیں۔'
-                : 'The articles are waiting for legal review, so this version does not have them.',
-          );
-        }
-        if (items.isEmpty) {
-          return HaqEmptyState(
-            icon: Icons.menu_book_outlined,
-            title: ur ? 'ابھی کوئی آرٹیکل نہیں' : 'No articles yet',
-            body: ur
-                ? 'حقوق کا مواد ابھی دستیاب نہیں۔'
-                : 'Rights content is not available yet.',
-          );
-        }
-        final filtered = [
-          for (final article in searchArticles(items, _query))
-            if (_articleChip == null || article.no == _articleChip) article,
-        ];
-        if (filtered.isEmpty) {
-          return HaqEmptyState(
-            icon: Icons.search_off,
-            title: ur ? 'کوئی آرٹیکل نہیں ملا' : 'No article matches',
-            body: ur
-                ? 'مختصر لفظ لکھیں، جیسے "گرفتاری" یا "police"۔'
-                : 'Try a shorter word, such as "arrest" or "police".',
-            actionLabel: ur ? 'تلاش صاف کریں' : 'Clear search',
-            onAction: () => setState(() {
-              _search.clear();
-              _query = '';
-              _articleChip = null;
-            }),
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final article in filtered) ...[
-              _ArticleTile(
-                article: article,
-                ur: ur,
-                onOpen: () => showArticleSheet(context, ref, article),
+          if (notice != null) ...[
+            const SizedBox(height: 6),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                notice,
+                style: texts.bodySmall!.copyWith(color: p.redInk),
               ),
-              const SizedBox(height: 10),
-            ],
+            ),
           ],
-        );
-      },
-    );
-
-    final chipNumbers = articles.maybeWhen(
-      data: (items) => [for (final a in items) a.no],
-      orElse: () => const <String>[],
-    );
-
-    // A search shows its results right under the box.
-    final searching = _query.trim().isNotEmpty;
-
-    return EntryPage(
-      title: ur ? 'حقوق پوچھیں' : 'Ask Rights',
-      // The name of the app while online. Unknown counts as online.
-      wordmark: online,
-      languagePill: online,
-      chip: online ? null : HaqChip(ur ? 'آف لائن' : 'Offline'),
-      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 0),
-      children: [
-        Text(
-          ur
-              ? 'بتائیں کیا ہوا، یا آرٹیکل تلاش کریں۔'
-              : 'Describe what happened, or search an article.',
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 12),
-        if (!online) ...[
-          const HaqOfflineBanner(),
-          const SizedBox(height: 8),
-          _OfflineRows(ur: ur),
-          const SizedBox(height: 12),
-        ] else if (ref.watch(accountResolutionProvider)
-            case AccountReady(:final account)
-            when account.role != AccountRole.citizen)
-          ...[]
-        else ...[
-          OutlinedButton(
-            onPressed: () => context.go(lawyerDirectoryPath),
-            child: Text(ur ? 'وکیل تلاش کریں' : 'Find a lawyer'),
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (drafts) ...[const HaqDraftBanner(), const SizedBox(height: 12)],
-        EntryCard(
-          child: Row(
+          const SizedBox(height: 6),
+          Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error),
-              const SizedBox(width: 10),
+              OutlinedButton(
+                onPressed: _listening ? null : _speak,
+                child: Text(text.rightsSpeak),
+              ),
+              const SizedBox(width: 8),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      ur
-                          ? 'ایمرجنسی: پولیس نے کسی کو روکا یا گرفتار کیا'
-                          : 'Emergency: police stopped or arrested someone',
-                      style: TextStyle(
-                        color: theme.colorScheme.error,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(48, 48),
-                        alignment: Alignment.centerLeft,
-                      ),
-                      onPressed: () => context.go(citizenEmergencyPath),
-                      child: Text(
-                        ur
-                            ? 'ایمرجنسی گائیڈ کھولیں →'
-                            : 'Open the emergency guide →',
-                      ),
-                    ),
-                  ],
+                child: FilledButton(
+                  onPressed: _find,
+                  child: Text(text.rightsFind, textAlign: TextAlign.center),
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          enableIMEPersonalizedLearning: false,
-          controller: _search,
-          decoration: InputDecoration(
-            label: FieldLabel(
-              ur
-                  ? 'صورتحال یا آرٹیکل تلاش کریں'
-                  : 'Search situation or article',
-            ),
-            prefixIcon: const Icon(Icons.search),
-          ),
-          onChanged: (value) => setState(() {
-            _query = value;
-            _articleChip = null;
-          }),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          ur
-              ? 'بولنے کے لیے اپنے کی بورڈ پر مائیک دبائیں۔'
-              : 'To speak, tap the microphone on your keyboard.',
-          style: theme.textTheme.bodySmall,
-        ),
-        if (chipNumbers.isNotEmpty && !searching) ...[
-          const SizedBox(height: 12),
-          Text(
-            ur ? 'آرٹیکل نمبر کے مطابق دیکھیں' : 'Browse by article',
-            key: _browse,
-            style: theme.textTheme.labelLarge,
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              // A picked article leaves only its own button, so that it
-              // follows at once. Pressing that again brings the others back.
-              for (final no in chipNumbers)
-                if (_articleChip == null || _articleChip == no)
-                  ChoiceChip(
-                    label: Text('Art. $no'),
-                    selected: _articleChip == no,
-                    onSelected: (selected) => _pick(selected ? no : null),
-                  ),
-            ],
-          ),
         ],
-        const SizedBox(height: 16),
-        results,
-        const SizedBox(height: 12),
-        Text(
-          drafts
-              ? (ur
-                    ? 'خلاصے قانونی جائزے سے پہلے کے مسودے ہیں۔ انہیں قانونی مشورہ نہ سمجھیں۔'
-                    : 'These summaries are drafts, not legal advice.')
-              : (ur
-                    ? 'خلاصے عام معلومات ہیں، قانونی مشورہ نہیں۔'
-                    : 'Summaries are general information, not legal advice.'),
-          style: theme.textTheme.bodySmall,
-        ),
-        // Below the search, which is what people come here for.
-        const SizedBox(height: 12),
-        const NotGovernmentNotice(),
-      ],
+      ),
     );
-  }
 
-  void _pick(String? no) {
-    setState(() => _articleChip = no);
-    if (no == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final browse = _browse.currentContext;
-      if (browse != null) Scrollable.ensureVisible(browse);
-    });
+    final answer = <Widget>[
+      if (state.isLoading)
+        _Loading(ur: ur)
+      else if (state.hasError)
+        HaqEmptyState(
+          icon: Icons.error_outline,
+          title: ur ? 'حقوق لوڈ نہیں ہو سکے' : 'Rights could not be loaded',
+          body: ur
+              ? 'دوبارہ کوشش کریں۔'
+              : 'Try again. Your device storage may be unavailable.',
+          actionLabel: ur ? 'دوبارہ کوشش کریں' : 'Try again',
+          onAction: () => ref.invalidate(rightsArticlesProvider),
+        )
+      else if (articles.isEmpty)
+        ref.watch(rightsAreDraftsProvider)
+            ? HaqEmptyState(
+                icon: Icons.menu_book_outlined,
+                title: ur ? 'ابھی کوئی آرٹیکل نہیں' : 'No articles yet',
+                body: ur
+                    ? 'حقوق کا مواد ابھی دستیاب نہیں۔'
+                    : 'Rights content is not available yet.',
+              )
+            : HaqEmptyState(
+                icon: Icons.menu_book_outlined,
+                title: ur
+                    ? 'ابھی کوئی جائزہ شدہ آرٹیکل نہیں'
+                    : 'No reviewed articles yet',
+                body: ur
+                    ? 'آرٹیکل قانونی جائزے کے منتظر ہیں، اس لیے اس ورژن میں شامل نہیں۔'
+                    : 'The articles are waiting for legal review, so this version does not have them.',
+              )
+      else if (shown.isEmpty)
+        HaqEmptyState(
+          icon: Icons.search_off,
+          title: text.rightsNoMatch,
+          body: text.rightsNoMatchHelp,
+        )
+      else
+        for (final number in shown)
+          for (final article in articles)
+            if (article.no == number)
+              ArticleCard(
+                key: ValueKey(number),
+                article: article,
+                offline: !online,
+              ),
+    ];
+
+    final browse = <Widget>[
+      if (articles.isNotEmpty) ...[
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              text.rightsBrowse,
+              style: texts.labelMedium!.copyWith(color: p.mute),
+            ),
+            chips(
+              _common.where(
+                (number) => articles.any((article) => article.no == number),
+              ),
+              (number) => number,
+            ),
+          ],
+        ),
+        EntryCard(
+          title: text.rightsBrowse,
+          child: chips(
+            articles.map((article) => article.no),
+            (number) => articleChip(number, ur: ur),
+          ),
+        ),
+      ],
+    ];
+
+    return EntryPage(
+      title: ur ? 'حقوق پوچھیں' : 'Ask Rights',
+      wordmark: online,
+      languagePill: online,
+      chip: online ? null : HaqChip(text.offlineChip),
+      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 0),
+      gap: 10,
+      children: online
+          ? [const _EmergencyCard(), composer, ...answer, ...browse]
+          : [
+              const HaqOfflineBanner(),
+              composer,
+              ...answer,
+              if (citizen) ...[
+                FilledButton(
+                  onPressed: null,
+                  child: Text(
+                    text.offlineFindLawyer,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                Text(
+                  text.offlineSync,
+                  textAlign: TextAlign.center,
+                  style: texts.bodySmall!.copyWith(color: p.mute),
+                ),
+              ],
+              EntryCard(
+                title: text.offlineWorks,
+                child: _Lines(Icons.check_rounded, [
+                  text.offlineWorksArticles,
+                  text.offlineWorksGuide,
+                  text.offlineWorksHistory,
+                ]),
+              ),
+              EntryCard(
+                title: text.offlineNeeds,
+                child: _Lines(Icons.remove_rounded, [
+                  text.offlineNeedsLawyers,
+                  text.offlineNeedsUpdates,
+                ]),
+              ),
+              ...browse,
+            ],
+    );
   }
 }
 
-class _LoadingCopy extends StatelessWidget {
-  const _LoadingCopy({required this.ur});
+class _Lines extends StatelessWidget {
+  const _Lines(this.icon, this.lines);
+  final IconData icon;
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final (index, line) in lines.indexed) ...[
+        if (index > 0) const SizedBox(height: 6),
+        HaqCheckLine(line, icon: icon),
+      ],
+    ],
+  );
+}
+
+/// The way to the Emergency Guide, above everything else.
+class _EmergencyCard extends StatelessWidget {
+  const _EmergencyCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: p.redLight,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: p.redLine),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.go(citizenEmergencyPath),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: HaqPalette.urgentRed,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.priority_high_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          text.rightsEmergency,
+                          style: texts.bodyMedium!.copyWith(
+                            color: p.redInk,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          text.rightsEmergencyOpens,
+                          style: texts.bodySmall!.copyWith(color: p.redInk),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading({required this.ur});
   final bool ur;
 
   @override
@@ -306,115 +444,4 @@ class _LoadingCopy extends StatelessWidget {
       ),
     ],
   );
-}
-
-class _ArticleTile extends StatelessWidget {
-  const _ArticleTile({
-    required this.article,
-    required this.ur,
-    required this.onOpen,
-  });
-  final RightsArticle article;
-  final bool ur;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    // The summary opens the article; the exact text opens on the card itself.
-    return EntryCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            onTap: onOpen,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: DiscoveryStyle.mint(context),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Art. ${article.no}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        article.title,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(ur ? article.simpleUr : article.simpleEn),
-                const SizedBox(height: 6),
-                Text(
-                  ur
-                      ? 'آرٹیکل ${article.no} پر مبنی · محفوظ خلاصہ'
-                      : 'Based on Article ${article.no} · Stored summary',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          ExactText(article: article, ur: ur),
-        ],
-      ),
-    );
-  }
-}
-
-/// What works offline and what needs a connection. Plain copy only.
-class _OfflineRows extends StatelessWidget {
-  const _OfflineRows({required this.ur});
-
-  final bool ur;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.check_circle_outline, color: theme.colorScheme.primary),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                ur
-                    ? 'حقوق اور بنڈل شدہ ایمرجنسی اقدامات آف لائن کام کرتے ہیں۔'
-                    : 'Rights and the bundled Emergency steps work offline.',
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Icon(Icons.cloud_off_outlined, color: theme.colorScheme.outline),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                ur
-                    ? 'محفوظ ایمرجنسی رابطہ نمبر کے لیے انٹرنیٹ چاہیے۔'
-                    : 'The saved emergency contact needs a connection.',
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 }

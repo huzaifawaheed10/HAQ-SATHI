@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/platform/phone_dialog_gate.dart';
 import '../connectivity/connectivity_status.dart';
 import '../../features/account/domain/account_status.dart';
 import '../../features/account/presentation/account_resolution_controller.dart';
@@ -35,7 +36,6 @@ import '../widgets/entry_header.dart';
 import '../../features/legal/presentation/privacy_policy_screen.dart';
 import '../../features/legal/presentation/terms_screen.dart';
 import 'route_access.dart';
-import 'office_location_lifecycle_gate.dart';
 import 'visited_screens.dart';
 import '../../features/safety/presentation/blocked_people_screen.dart';
 
@@ -45,8 +45,8 @@ bool _restricted(AccountStatus account) =>
         account.lawyerStatus != LawyerApplicationStatus.verified);
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final locationGate = ref.read(officeLocationLifecycleGateProvider);
-  locationGate.onRelease = () => scheduleMicrotask(() {
+  final dialogGate = ref.read(phoneDialogGateProvider);
+  dialogGate.onRelease = () => scheduleMicrotask(() {
     if (ref.mounted) {
       ref.read(accountResolutionProvider.notifier).refreshCurrentAccount();
     }
@@ -81,7 +81,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refresh.value++;
   });
   final lifecycle = _AccountResumeObserver(() {
-    if (!locationGate.pending) {
+    if (!dialogGate.pending) {
       // Recheck the account on return without leaving the screen in use.
       ref.read(accountResolutionProvider.notifier).refreshCurrentAccount();
     }
@@ -289,7 +289,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   ref.onDispose(() {
     router.routerDelegate.removeListener(rememberScreen);
-    locationGate.onRelease = null;
+    dialogGate.onRelease = null;
     WidgetsBinding.instance.removeObserver(lifecycle);
     router.dispose();
     refresh.dispose();

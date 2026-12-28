@@ -41,8 +41,6 @@ void main() {
   for (final (name, path) in [
     ('the privacy policy', privacyPolicyPath),
     ('the page of the terms', termsPath),
-    ('Ask Rights', citizenRightsPath),
-    ('the Emergency Guide', citizenEmergencyPath),
   ]) {
     testWidgets('$name says it is not a government app, with sources', (
       tester,

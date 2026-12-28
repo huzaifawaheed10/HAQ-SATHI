@@ -2,7 +2,7 @@
 -- on a hosted project. All rows are synthetic and rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(153);
+select plan(155);
 
 -- 901, 902 and 906 citizens, 903 and 904 verified lawyers, 905 an
 -- administrator, 907 someone who applies as a lawyer.
@@ -529,6 +529,17 @@ set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000905';
 select is(
   (select questions_asked from public.admin_get_overview_counts()), 8::bigint,
   'the number of questions stays');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000901';
+select lives_ok(
+  $$insert into public.question_history (id, citizen_id, question)
+    values ('00000000-0000-0000-0000-0000000009f1',
+      '00000000-0000-0000-0000-000000000901', 'Synthetic, sent again')$$,
+  'the app chooses the id of a question');
+select throws_ok(
+  $$insert into public.question_history (id, citizen_id, question)
+    values ('00000000-0000-0000-0000-0000000009f1',
+      '00000000-0000-0000-0000-000000000901', 'Synthetic, sent again')$$,
+  '23505', null, 'so a second try does not save it twice');
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000902';
 insert into public.question_history (citizen_id, question)
 select '00000000-0000-0000-0000-000000000902', 'Synthetic question ' || n
@@ -606,7 +617,7 @@ set local role anon;
 set local request.jwt.claim.sub = '';
 select results_eq(
   $$select phone, note_en from public.helplines order by created_at$$,
-  $$values ('1099', 'Not open at night'), ('15', null)$$,
+  $$values ('1099', 'Free legal advice. Not open at night.'), ('15', null)$$,
   'a guest reads the two helplines of the guide');
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000901';

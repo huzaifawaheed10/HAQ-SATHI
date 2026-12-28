@@ -767,7 +767,8 @@ cross join unnest(question.matched_article_nos) as matched (article_no)
 group by 1, 2;
 
 -- A question that was asked without internet is saved later, with its own time.
-grant insert (created_at) on public.question_history to authenticated;
+-- The app chooses its id, so that a second try cannot save it twice.
+grant insert (id, created_at) on public.question_history to authenticated;
 
 create function app_private.keep_question_time()
 returns trigger
@@ -995,10 +996,9 @@ insert into public.helplines (
   name_en, name_ur, phone, jurisdiction, source_url, note_en, note_ur,
   verified_at, active, created_at
 ) values
-  ('Ministry of Human Rights, free legal advice', 'وزارت انسانی حقوق، مفت قانونی مشورہ',
-    '1099', 'Pakistan',
+  ('Ministry of Human Rights', 'وزارت انسانی حقوق', '1099', 'Pakistan',
     'https://www.mohr.gov.pk/Detail/YWRiYjU0NzktMGE2Zi00NDYyLTljNzktMTA2N2M2MjBlZWZl',
-    'Not open at night', 'رات کو بند ہوتی ہے',
+    'Free legal advice. Not open at night.', 'مفت قانونی مشورہ۔ رات کو بند ہوتی ہے۔',
     '2026-12-24 12:00:00+05', true, '2026-12-24 12:00:00+05'),
   ('Police emergency', 'پولیس ایمرجنسی', '15', 'Pakistan',
     'https://www.islamabadpolice.gov.pk/initiatives/-mergency-elplines', null, null,

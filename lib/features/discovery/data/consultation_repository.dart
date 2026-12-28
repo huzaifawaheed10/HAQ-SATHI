@@ -1,9 +1,8 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/ids/new_id.dart';
 import '../../../core/supabase/server_refusal.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 
@@ -107,15 +106,6 @@ class ConsultationRepository {
     return true;
   }
 
-  String _newKey() {
-    final random = Random.secure();
-    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final s = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-    return '${s.substring(0, 8)}-${s.substring(8, 12)}-${s.substring(12, 16)}-${s.substring(16, 20)}-${s.substring(20)}';
-  }
-
   /// Throws [RequestRefused] when nothing was sent. After any other error the
   /// request may have arrived; sending it again cannot make a second one.
   Future<RequestOutcome> submit(
@@ -131,7 +121,7 @@ class ConsultationRepository {
     }
     final existing = await _attempts.read(owner, lawyer);
     if (existing == 'sent') throw StateError('Confirm previous request first');
-    final key = existing ?? _newKey();
+    final key = existing ?? newId();
     if (existing == null) await _attempts.write(owner, lawyer, key);
     if (client.auth.currentSession?.user.id != owner) {
       throw StateError('Session changed');

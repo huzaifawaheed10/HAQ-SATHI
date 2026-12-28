@@ -75,7 +75,39 @@ class HaqChoice extends StatelessWidget {
       side: BorderSide(color: selected ? HaqPalette.accent : p.line),
       shape: const StadiumBorder(),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      visualDensity: const VisualDensity(vertical: -1),
+    );
+  }
+}
+
+/// A small green button inside a card. It can be tapped in 48 dp around it.
+class HaqSmallButton extends StatelessWidget {
+  const HaqSmallButton(this.label, {super.key, this.icon, this.onPressed});
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = HaqPalette.of(context);
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: p.mint,
+        foregroundColor: p.green,
+        minimumSize: const Size(44, 30),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        textStyle: Theme.of(context).textTheme.labelLarge!
+            .copyWith(fontWeight: FontWeight.w700),
+        // The other buttons are higher.
+        foregroundBuilder: (_, _, child) => child!,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
+        ],
+      ),
     );
   }
 }
@@ -396,10 +428,29 @@ String articleChip(String number, {required bool ur}) =>
 /// A sentence with links: the words in [square brackets], each with its own
 /// entry in [onTap].
 class LinkedText extends StatefulWidget {
-  const LinkedText(this.text, {super.key, required this.onTap, this.textAlign});
+  const LinkedText(this.text, {super.key, required this.onTap, this.textAlign})
+    : before = '',
+      style = null,
+      textDirection = null;
+
+  /// [before] as it is, whatever brackets it has, and one link after it.
+  LinkedText.after(
+    this.before, {
+    super.key,
+    required String link,
+    required VoidCallback onTap,
+    this.style,
+    this.textDirection,
+  }) : text = '[$link]',
+       onTap = [onTap],
+       textAlign = null;
+
+  final String before;
   final String text;
   final List<VoidCallback?> onTap;
   final TextAlign? textAlign;
+  final TextStyle? style;
+  final TextDirection? textDirection;
 
   @override
   State<LinkedText> createState() => _LinkedTextState();
@@ -425,7 +476,7 @@ class _LinkedTextState extends State<LinkedText> {
   Widget build(BuildContext context) {
     _release();
     final p = HaqPalette.of(context);
-    final spans = <TextSpan>[];
+    final spans = [if (widget.before.isNotEmpty) TextSpan(text: widget.before)];
     for (final part in widget.text.split('[')) {
       final end = part.indexOf(']');
       if (end < 0) {
@@ -447,15 +498,21 @@ class _LinkedTextState extends State<LinkedText> {
     return Text.rich(
       TextSpan(children: spans),
       textAlign: widget.textAlign,
-      style: Theme.of(context).textTheme.bodySmall!.copyWith(color: p.mute),
+      textDirection: widget.textDirection,
+      style:
+          widget.style ??
+          Theme.of(context).textTheme.bodySmall!.copyWith(color: p.mute),
     );
   }
 }
 
 /// What a screen can do besides what the design shows, behind three dots.
 class HaqMenu extends StatelessWidget {
-  const HaqMenu(this.items, {super.key, this.compact = false});
+  const HaqMenu(this.items, {super.key, this.compact = false, this.color});
   final List<HaqMenuItem> items;
+
+  /// Of the dots, where they do not stand on the page's own colours.
+  final Color? color;
 
   /// On a card, where the dots stand at the end of its first row.
   final bool compact;
@@ -467,7 +524,7 @@ class HaqMenu extends StatelessWidget {
       tooltip: Localizations.localeOf(context).languageCode == 'ur'
           ? 'مزید'
           : 'More',
-      icon: Icon(Icons.more_vert, size: 20, color: p.mute),
+      icon: Icon(Icons.more_vert, size: 20, color: color ?? p.mute),
       onSelected: (item) => item.onTap(),
       itemBuilder: (_) => [
         for (final item in items)

@@ -8,6 +8,9 @@ import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repositor
 import 'package:haqsathi/features/admin/domain/verified_lawyer.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/router/app_router.dart';
+import 'package:haqsathi/core/platform/external_app.dart';
+import 'package:haqsathi/core/platform/phone_location.dart';
+import 'package:haqsathi/core/platform/speech_input.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_screen.dart';
@@ -50,6 +53,8 @@ import 'package:haqsathi/features/discovery/presentation/request_sent_screen.dar
 import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
 import 'package:haqsathi/features/earnings/domain/earnings.dart';
 import 'package:haqsathi/features/earnings/presentation/earnings_screen.dart';
+import 'package:haqsathi/features/emergency/data/helpline_repository.dart';
+import 'package:haqsathi/features/emergency/domain/helpline.dart';
 import 'package:haqsathi/features/emergency/presentation/emergency_guide_screen.dart';
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
 import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
@@ -69,7 +74,10 @@ import 'package:haqsathi/features/profile/data/supabase_citizen_profile_reposito
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_history_screen.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_profile_screen.dart';
+import 'package:haqsathi/features/rights/data/article_review_repository.dart';
 import 'package:haqsathi/features/rights/data/phone_read_aloud.dart';
+import 'package:haqsathi/features/rights/data/question_repository.dart';
+import 'package:haqsathi/features/rights/domain/article_review.dart';
 import 'package:haqsathi/features/rights/domain/read_aloud.dart';
 import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
@@ -79,7 +87,9 @@ import 'package:material_ui/material_ui.dart';
 import 'choose_city.dart';
 import 'fake_notices.dart';
 import 'fake_oauth_attempt_store.dart';
+import 'fake_phone.dart';
 import 'fake_phone_sharing.dart';
+import 'fake_questions.dart';
 import 'feature_test_harness.dart';
 import 'profile_fakes.dart';
 
@@ -154,6 +164,8 @@ List<Override> appData({List<Override> replacedBy = const []}) {
   final all = [
     ..._directory(directory),
     ..._rights(online: true),
+    helplineRepositoryProvider.overrideWithValue(_Helplines()),
+    phoneLocationProvider.overrideWithValue(FakeLocation()),
     ..._adminData(_figures),
     citizenHistoryRepositoryProvider.overrideWithValue(_History()),
     consultationRepositoryProvider.overrideWithValue(_Consultation()),
@@ -243,15 +255,11 @@ final designFrames = <DesignFrame>[
     'S07 Ask Rights',
     const AskRightsScreen(),
     overrides: () => _rights(online: true),
-    open: (tester) async {
-      await tester.enterText(find.byType(TextField), 'arrest');
-      await settle(tester);
-    },
   ),
   DesignFrame(
     'S08 Emergency Guide',
     const EmergencyGuideScreen(),
-    overrides: _citizenProfile,
+    overrides: _guide,
   ),
   // The design's list by distance. The app lists by city instead, on the
   // screen of S14, so this is the same list with free cases only.
@@ -528,11 +536,34 @@ final otherViews = <DesignFrame>[
     _press('Stop sharing office pin', 'دفتر کا مقام شیئر کرنا بند کریں'),
   ]),
   _over('S07', 'article', [_press('Synthetic title about arrest')]),
-  _over('S07', 'exact text', [_press('Exact text', 'اصل متن')]),
-  _over('S07', 'no voice to listen with', [
+  _over('S07', 'exact text', [
     _press('Synthetic title about arrest'),
-    _press('Listen', 'سنیں'),
+    _press('Exact text', 'اصل متن'),
   ]),
+  _over('S07', 'no voice to listen with', [_press('Listen', 'سنیں')]),
+  _over('S07', 'no speech recognition', [_press('Speak', 'بولیں')]),
+  _over('S07', 'several answers', [
+    _type('arrest and privacy'),
+    _press('Find my rights', 'میرے حقوق دکھائیں'),
+  ]),
+  _over('S07', 'no answer', [
+    _type('zzzz'),
+    _press('Find my rights', 'میرے حقوق دکھائیں'),
+  ]),
+  DesignFrame(
+    'S08 no contact saved',
+    const EmergencyGuideScreen(),
+    overrides: () => _guide(contact: false),
+  ),
+  DesignFrame(
+    'S08 no location',
+    const EmergencyGuideScreen(),
+    overrides: () => _guide(problem: LocationProblem.off),
+    open: (tester) async {
+      await tester.tap(find.textContaining(RegExp('GPS Pin|تیار SMS')).first);
+      await settle(tester);
+    },
+  ),
   _over('S12', 'approve', [
     _press('Approve and publish', 'منظور کریں اور'),
   ], dialog: true),
@@ -1033,7 +1064,47 @@ class _Earnings implements EarningsRepository {
 List<Override> _rights({required bool online}) => [
   rightsContentRepositoryProvider.overrideWithValue(_Rights()),
   readAloudProvider.overrideWithValue(_NoVoice()),
+  questionRepositoryProvider.overrideWithValue(FakeQuestions()),
+  articleReviewRepositoryProvider.overrideWithValue(_Reviews()),
+  speechInputProvider.overrideWithValue(FakeSpeech()..unavailable = true),
   onlineStatusProvider.overrideWith((ref) => Stream.value(online)),
+];
+
+/// The second article was reviewed, the first was not.
+class _Reviews implements ArticleReviewRepository {
+  @override
+  Future<List<ArticleReview>?> onPhone() async => null;
+
+  @override
+  Future<List<ArticleReview>> load() async => [
+    ArticleReview(
+      articleNo: '14',
+      reviewer: 'Synthetic Reviewer',
+      reviewedOn: DateTime(2026, 9, 14),
+      textHash: articleTextHash((await _Rights().articles()).last),
+    ),
+  ];
+}
+
+class _Helplines implements HelplineRepository {
+  @override
+  Future<List<Helpline>?> onPhone() async => null;
+
+  @override
+  Future<List<Helpline>> load() async => bundledHelplines;
+}
+
+/// The Emergency Guide of a citizen who saved a contact, or of one who did not.
+List<Override> _guide({bool contact = true, LocationProblem? problem}) => [
+  if (contact)
+    ..._citizenProfile()
+  else
+    citizenProfileRepositoryProvider.overrideWithValue(
+      FakeProfiles()..first = const CitizenProfile(),
+    ),
+  helplineRepositoryProvider.overrideWithValue(_Helplines()),
+  phoneLocationProvider.overrideWithValue(FakeLocation()..problem = problem),
+  externalAppProvider.overrideWithValue((_) async => true),
 ];
 
 class _NoVoice implements ReadAloud {

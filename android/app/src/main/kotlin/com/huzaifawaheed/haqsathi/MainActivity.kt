@@ -6,6 +6,7 @@ import io.flutter.plugin.common.MethodChannel
 import android.os.Handler
 import android.os.Looper
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.location.Location
@@ -19,7 +20,9 @@ class MainActivity : FlutterActivity() {
     private var locationResult: MethodChannel.Result? = null
     private var locationCancellation: CancellationSignal? = null
     private val locationPermissionRequest = 7431
+    private var searchMilliseconds = 20000L
     private var activityStarted = false
+    private val otherApps = OtherApps(this)
 
     // The list of recent apps shows a blank card instead of the last screen,
     // which can hold a case or a phone number. Screenshots stay possible.
@@ -31,6 +34,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        otherApps.listenTo(flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "haqsathi/office_location")
             .setMethodCallHandler { call, result ->
                 if (call.method == "cancelForegroundLocation") {
@@ -42,6 +46,7 @@ class MainActivity : FlutterActivity() {
                     result.error("busy", "Location request already in progress", null)
                 } else {
                     locationResult = result
+                    searchMilliseconds = call.argument<Number>("milliseconds")?.toLong() ?: 20000L
                     if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                         checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                         requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), locationPermissionRequest)
@@ -60,6 +65,13 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    @Deprecated("Deprecated in Android")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        otherApps.onActivityResult(requestCode, resultCode, data)
+    }
+
     private fun requestOfficeLocation() {
         if (!activityStarted) { finishLocationError("cancelled"); return }
         try {
@@ -70,7 +82,7 @@ class MainActivity : FlutterActivity() {
                 else { finishLocationError("location_disabled"); return }
             val cancel = CancellationSignal()
             locationCancellation = cancel
-            main.postDelayed({ if (locationCancellation === cancel) finishLocationError("timeout") }, 20000)
+            main.postDelayed({ if (locationCancellation === cancel) finishLocationError("timeout") }, searchMilliseconds)
             fun complete(location: Location?) {
                 if (locationCancellation !== cancel) return
                 locationCancellation = null
@@ -120,6 +132,7 @@ class MainActivity : FlutterActivity() {
     }
     override fun onDestroy() {
         if (locationResult != null) finishLocationError("cancelled")
+        otherApps.onDestroy()
         super.onDestroy()
     }
 }

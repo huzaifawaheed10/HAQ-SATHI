@@ -41,7 +41,7 @@ drop trigger question_history_count on public.question_history;
 drop trigger question_history_time on public.question_history;
 drop function app_private.count_question();
 drop function app_private.keep_question_time();
-revoke insert (created_at) on public.question_history from authenticated;
+revoke insert (id, created_at) on public.question_history from authenticated;
 drop table app_private.article_searches;
 drop table app_private.question_counts;
 
