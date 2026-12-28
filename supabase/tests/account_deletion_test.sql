@@ -166,14 +166,19 @@ select is((select string_agg(body, ',') from public.case_updates
 select is((select withdrawn_at is not null from public.case_shares
   where case_id = '00000000-0000-0000-0000-0000000c0002'), true,
   'sharing has stopped');
-select is((select count(*) from public.consultation_requests
-  where citizen_id = '00000000-0000-0000-0000-000000000612'
-    and status = 'cancelled' and lawyer_id <> '00000000-0000-0000-0000-000000000621'),
-  2::bigint, 'the client keeps both requests, ended');
-select is((select count(*) from public.notifications
-  where recipient_id = '00000000-0000-0000-0000-000000000612'
-    and kind in ('consultation_cancelled', 'case_sharing_withdrawn')), 3::bigint,
-  'and is told');
+select results_eq(
+  $$select right(id::text, 5), status::text from public.consultation_requests
+    where citizen_id = '00000000-0000-0000-0000-000000000612'
+      and lawyer_id <> '00000000-0000-0000-0000-000000000621'
+    order by id$$,
+  $$values ('a0002', 'accepted'), ('a0003', 'cancelled')$$,
+  'the client keeps both requests, the one without an answer is cancelled');
+select results_eq(
+  $$select kind::text, right(related_id::text, 5) from public.notifications
+    where recipient_id = '00000000-0000-0000-0000-000000000612'
+    order by kind::text$$,
+  $$values ('consultation_cancelled', 'a0003'), ('contact_unavailable', null)$$,
+  'and is told once about each');
 select is((select count(*) from public.reports where reason = 'About 621'
   and lawyer_id <> '00000000-0000-0000-0000-000000000621'), 1::bigint,
   'the report about the lawyer stays');
