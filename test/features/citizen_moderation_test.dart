@@ -3,6 +3,8 @@ import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/features/account/data/citizen_suspension_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/admin/data/citizen_moderation_repository.dart';
+import 'package:haqsathi/features/admin/domain/admin_activity.dart';
+import 'package:haqsathi/features/admin/presentation/admin_activity_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
@@ -89,6 +91,11 @@ void main() {
       find.textContaining('Do not name the person who reported'),
       findsOneWidget,
     );
+    expect(
+      find.textContaining('Accepted requests and cases stay'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('open requests end'), findsNothing);
     await app.tapText('Confirm suspension');
     expect(moderation.done, isEmpty);
     expect(find.text('Write a reason.'), findsOneWidget);
@@ -120,23 +127,59 @@ void main() {
     expect(moderation.done, ['dismiss k1: Synthetic.']);
   });
 
-  testWidgets('a suspended citizen reads the reason', (tester) async {
+  for (final (who, consent) in [
+    ('a suspended citizen', true),
+    // A new account that is suspended from the start.
+    ('somebody who signed up again after a suspension', false),
+  ]) {
+    testWidgets('$who reads the reason, and can delete the account', (
+      tester,
+    ) async {
+      final app = await pumpApp(
+        tester,
+        account: AccountStatus(
+          role: AccountRole.citizen,
+          isActive: false,
+          lawyerStatus: null,
+          requiredConsentVersion: reviewedDevelopmentConsentVersion,
+          hasCurrentConsent: consent,
+        ),
+        overrides: [
+          citizenSuspensionProvider.overrideWith(
+            (ref) async => 'Synthetic reason.',
+          ),
+        ],
+      );
+      expect(app.path, '/account');
+      expect(find.textContaining('Synthetic reason.'), findsOneWidget);
+      expect(find.text('Delete my account'), findsOneWidget);
+    });
+  }
+
+  testWidgets('the activity says that a suspended citizen came back', (
+    tester,
+  ) async {
     final app = await pumpApp(
       tester,
-      account: const AccountStatus(
-        role: AccountRole.citizen,
-        isActive: false,
-        lawyerStatus: null,
-        requiredConsentVersion: reviewedDevelopmentConsentVersion,
-        hasCurrentConsent: true,
-      ),
+      account: administrator,
       overrides: [
-        citizenSuspensionProvider.overrideWith(
-          (ref) async => 'Synthetic reason.',
+        recentActivityProvider.overrideWith(
+          (ref) async => [
+            AuditEvent(
+              id: 'e1',
+              action: 'citizen_suspended_again',
+              targetType: 'citizen',
+              occurredAt: DateTime(2026, 12, 28),
+              reason: 'Synthetic reason.',
+            ),
+          ],
         ),
       ],
     );
-    expect(app.path, '/account');
-    expect(find.textContaining('Synthetic reason.'), findsOneWidget);
+    await app.go(adminOverviewPath);
+    await _show(
+      tester,
+      find.text('A suspended citizen signed up again and is still suspended'),
+    );
   });
 }

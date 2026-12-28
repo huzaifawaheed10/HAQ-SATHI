@@ -7,7 +7,10 @@ enum NoticeKind {
   caseShared('case_shared'),
   sharingStopped('case_sharing_withdrawn'),
   stageChanged('case_stage_changed'),
-  updateShared('case_update_shared');
+  updateShared('case_update_shared'),
+
+  /// The other person of an accepted request was suspended or left.
+  contactUnavailable('contact_unavailable');
 
   const NoticeKind(this.raw);
 

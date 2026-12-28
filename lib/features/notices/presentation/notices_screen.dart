@@ -135,7 +135,13 @@ class _NoticeListState extends ConsumerState<_NoticeList> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: LinkCard(
                   icon: _icon(notice.kind),
-                  title: _text(notice.kind, t),
+                  title: _text(
+                    notice.kind,
+                    t,
+                    gone: widget.lawyer
+                        ? AppLocalizations.of(context).noticePersonGone
+                        : AppLocalizations.of(context).noticeLawyerGone,
+                  ),
                   subtitle: _date(notice.at, ur),
                   badge: notice.isNew || _new.contains(notice.id)
                       ? DiscoveryStyle.badge(context, t('New', 'نئی'))
@@ -168,45 +174,52 @@ IconData _icon(NoticeKind? kind) => switch (kind) {
   NoticeKind.sharingStopped ||
   NoticeKind.stageChanged ||
   NoticeKind.updateShared => Icons.work_outline,
+  NoticeKind.contactUnavailable => Icons.person_off_outlined,
   null => Icons.notifications_none,
 };
 
-String _text(NoticeKind? kind, String Function(String en, String urdu) t) =>
-    switch (kind) {
-      NoticeKind.applicationDecided => t(
-        'Your lawyer application was reviewed.',
-        'آپ کی وکیل کی درخواست کا جائزہ مکمل ہو گیا ہے۔',
-      ),
-      NoticeKind.requestReceived => t(
-        'You have a new request.',
-        'آپ کو ایک نئی درخواست ملی ہے۔',
-      ),
-      NoticeKind.requestAnswered => t(
-        'A lawyer answered your request.',
-        'ایک وکیل نے آپ کی درخواست کا جواب دیا ہے۔',
-      ),
-      NoticeKind.requestCancelled => t(
-        'One of your requests was cancelled.',
-        'آپ کی ایک درخواست منسوخ ہو گئی ہے۔',
-      ),
-      NoticeKind.caseShared => t(
-        'A lawyer shared a case with you.',
-        'ایک وکیل نے آپ کے ساتھ مقدمہ شیئر کیا ہے۔',
-      ),
-      NoticeKind.sharingStopped => t(
-        'A lawyer stopped sharing a case with you.',
-        'ایک وکیل نے آپ کے ساتھ مقدمہ شیئر کرنا روک دیا ہے۔',
-      ),
-      NoticeKind.stageChanged => t(
-        'A shared case moved to a new stage.',
-        'شیئر کیا گیا ایک مقدمہ نئے مرحلے میں چلا گیا ہے۔',
-      ),
-      NoticeKind.updateShared => t(
-        'A shared case has a new update.',
-        'شیئر کیے گئے ایک مقدمے میں نئی اپڈیٹ ہے۔',
-      ),
-      null => t(
-        'Something changed on your account.',
-        'آپ کے اکاؤنٹ میں کچھ بدلا ہے۔',
-      ),
-    };
+/// [gone] is the text for a person who is not there any more. It depends on
+/// who reads it.
+String _text(
+  NoticeKind? kind,
+  String Function(String en, String urdu) t, {
+  required String gone,
+}) => switch (kind) {
+  NoticeKind.contactUnavailable => gone,
+  NoticeKind.applicationDecided => t(
+    'Your lawyer application was reviewed.',
+    'آپ کی وکیل کی درخواست کا جائزہ مکمل ہو گیا ہے۔',
+  ),
+  NoticeKind.requestReceived => t(
+    'You have a new request.',
+    'آپ کو ایک نئی درخواست ملی ہے۔',
+  ),
+  NoticeKind.requestAnswered => t(
+    'A lawyer answered your request.',
+    'ایک وکیل نے آپ کی درخواست کا جواب دیا ہے۔',
+  ),
+  NoticeKind.requestCancelled => t(
+    'One of your requests was cancelled.',
+    'آپ کی ایک درخواست منسوخ ہو گئی ہے۔',
+  ),
+  NoticeKind.caseShared => t(
+    'A lawyer shared a case with you.',
+    'ایک وکیل نے آپ کے ساتھ مقدمہ شیئر کیا ہے۔',
+  ),
+  NoticeKind.sharingStopped => t(
+    'A lawyer stopped sharing a case with you.',
+    'ایک وکیل نے آپ کے ساتھ مقدمہ شیئر کرنا روک دیا ہے۔',
+  ),
+  NoticeKind.stageChanged => t(
+    'A shared case moved to a new stage.',
+    'شیئر کیا گیا ایک مقدمہ نئے مرحلے میں چلا گیا ہے۔',
+  ),
+  NoticeKind.updateShared => t(
+    'A shared case has a new update.',
+    'شیئر کیے گئے ایک مقدمے میں نئی اپڈیٹ ہے۔',
+  ),
+  null => t(
+    'Something changed on your account.',
+    'آپ کے اکاؤنٹ میں کچھ بدلا ہے۔',
+  ),
+};

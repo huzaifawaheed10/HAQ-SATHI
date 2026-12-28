@@ -92,6 +92,12 @@ void main() {
 
     await app.tapText('Delete my account');
     expect(find.textContaining('your requests and notices'), findsOneWidget);
+    // What stays, and what the others read.
+    expect(
+      find.textContaining('a code made from your Google sign-in'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('are told that your account'), findsOneWidget);
     expect(deletion.owners, isEmpty);
     await app.tapText('Continue');
     expect(find.text('This cannot be undone.'), findsOneWidget);
@@ -127,6 +133,11 @@ void main() {
     );
     await app.tapText('Delete my account');
     expect(find.textContaining('Clients keep the updates'), findsOneWidget);
+    expect(
+      find.textContaining('a code made from your Google sign-in'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('are told that you are not'), findsOneWidget);
   });
 
   testWidgets('the only admin is told why nothing happens', (tester) async {

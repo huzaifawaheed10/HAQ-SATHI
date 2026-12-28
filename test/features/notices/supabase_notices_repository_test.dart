@@ -74,14 +74,19 @@ void main() {
   );
 
   test('knows every kind the server writes', () {
-    final migration = File(
-      'supabase/migrations/20261214132350_core_schema_security.sql',
-    ).readAsStringSync();
+    final migrations = [
+      for (final file in Directory('supabase/migrations').listSync())
+        if (file is File) file.readAsStringSync(),
+    ].join('\n');
     final written = RegExp(
       r'create type public\.notification_kind as enum \(([^)]*)\)',
-    ).firstMatch(migration)![1]!;
+    ).firstMatch(migrations)![1]!;
     final kinds = [
       for (final name in RegExp("'([a-z_]+)'").allMatches(written)) name[1]!,
+      for (final added in RegExp(
+        r"alter type public\.notification_kind add value '([a-z_]+)'",
+      ).allMatches(migrations))
+        added[1]!,
     ];
     expect(kinds, hasLength(NoticeKind.values.length));
     expect(kinds.map(NoticeKind.parse), unorderedEquals(NoticeKind.values));

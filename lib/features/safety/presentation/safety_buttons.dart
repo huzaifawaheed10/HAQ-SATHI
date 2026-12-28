@@ -47,8 +47,10 @@ class _BlockButtonState extends ConsumerState<BlockButton> {
     var message = text.blockDone;
     try {
       await ref.read(safetyRepositoryProvider).block(owner, widget.target);
-    } on SafetyFailure {
-      message = text.blockFailed;
+    } on SafetyFailure catch (failure) {
+      message = failure.problem == SafetyProblem.nobodyThere
+          ? text.blockNobody
+          : text.blockFailed;
     }
     messenger.showSnackBar(SnackBar(content: Text(message)));
     if (!mounted) return;
@@ -137,6 +139,7 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
         _busy = false;
         _problem = switch (failure.problem) {
           SafetyProblem.alreadyReported => text.reportPersonAlready,
+          SafetyProblem.nobodyThere ||
           SafetyProblem.refused => text.reportPersonRefused,
           SafetyProblem.unconfirmed => text.reportPersonFailed,
         };

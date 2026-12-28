@@ -596,11 +596,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountCitizen =>
-      'This deletes your account, your profile, your phone numbers, your requests and notices, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Reports you made stay for 2 years without your name.';
+      'This deletes your account, your profile, your phone numbers, your requests and notices, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Lawyers who accepted your requests are told that your account is not active. Reports you made stay for 2 years without your name. If your account is suspended or someone has blocked you, a code made from your Google sign-in stays for 2 years, with the reason for the suspension. It is used only to recognise you if you sign up again.';
 
   @override
   String get deleteAccountLawyer =>
-      'This deletes your account, your public profile, your licence details, and your private cases, notes and fees. Clients keep the updates you shared with them. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too.';
+      'This deletes your account, your public profile, your licence details, and your private cases, notes and fees. Clients keep the updates you shared with them. People whose requests you accepted are told that you are not available. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too. If someone has blocked you, a code made from your Google sign-in stays for 2 years. It is used only to recognise you if you sign up again.';
 
   @override
   String get deleteAccountAdmin =>
@@ -776,7 +776,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get citizenSuspendWhat =>
-      'The account is switched off, open requests end and phone sharing stops. The suspended person reads your reason.';
+      'The account is switched off and phone sharing stops. Requests without an answer are cancelled. Accepted requests and cases stay, and those lawyers are told that the account is not active, not why. The suspended person reads your reason.';
 
   @override
   String get citizenSuspendWarning =>
@@ -818,4 +818,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileNameLocked =>
       'Not saved. Your name cannot be changed after a licence application. Put your name back and save again.';
+
+  @override
+  String get lawyerGone => 'This lawyer is not available in HaqSathi now.';
+
+  @override
+  String get lawyerGoneEnd =>
+      'You can end this request and ask another lawyer.';
+
+  @override
+  String get personGone => 'This person\'s account is not active now.';
+
+  @override
+  String get goneEndWhat => 'This cannot be undone.';
+
+  @override
+  String get goneEndFailed =>
+      'Could not confirm whether the request has ended. Pull down to check.';
+
+  @override
+  String get noticeLawyerGone =>
+      'A lawyer who accepted your request is not available in HaqSathi now.';
+
+  @override
+  String get noticePersonGone =>
+      'The account of a person whose request you accepted is not active now.';
+
+  @override
+  String get blockNobody => 'There is nobody to block here now.';
+
+  @override
+  String get goneEndKeeps => 'Updates that were shared with you stay readable.';
 }

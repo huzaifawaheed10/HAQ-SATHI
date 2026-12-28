@@ -28,6 +28,9 @@ enum SafetyProblem {
   /// A report about this person is still open.
   alreadyReported,
 
+  /// The person has no account any more.
+  nobodyThere,
+
   /// The server said no; nothing changed.
   refused,
 

@@ -30,6 +30,9 @@ List<String> suspensionLines(
       ? '• جن درخواستوں کا جواب نہیں دیا گیا وہ منسوخ ہو جائیں گی، اور یہ ان شہریوں کی ہسٹری میں نظر آئے گا۔'
       : '• Requests they have not answered are cancelled, and those citizens see this in their History.',
   ur
+      ? '• قبول شدہ درخواستیں اور شیئر کیے گئے مقدمات باقی رہیں گے۔ ان شہریوں کو بتایا جائے گا کہ وکیل دستیاب نہیں، وجہ نہیں۔'
+      : '• Accepted requests and shared cases stay. Those citizens are told that the lawyer is not available, not why.',
+  ur
       ? '• آپ کی وجہ وکیل کے ریکارڈ میں محفوظ ہوگی، اور وکیل کا اکاؤنٹ اسے پڑھ سکتا ہے۔'
       : '• Your reason is saved on the lawyer\'s record, and the lawyer\'s account can read it.',
   ur

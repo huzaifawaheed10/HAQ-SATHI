@@ -54,6 +54,7 @@ final class SupabaseSafetyRepository implements SafetyRepository {
     } on PostgrestException catch (error) {
       throw SafetyFailure(switch (error.code) {
         'PT409' => SafetyProblem.alreadyReported,
+        '42501' => SafetyProblem.nobodyThere,
         _ when serverRefused(error) => SafetyProblem.refused,
         _ => SafetyProblem.unconfirmed,
       });

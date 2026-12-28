@@ -33,6 +33,7 @@ import 'package:haqsathi/features/cases/data/case_progress_repository.dart';
 import 'package:haqsathi/features/cases/domain/case_fee.dart';
 import 'package:haqsathi/features/cases/domain/case_progress.dart'
     hide CaseUpdate;
+import 'package:haqsathi/features/contacts/domain/contact_state.dart';
 import 'package:haqsathi/features/cases/domain/case_progress.dart'
     as progress
     show CaseUpdate;
@@ -416,6 +417,56 @@ final otherViews = <DesignFrame>[
       lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
     ],
     open: _press(r'Closed \(', r'بند \('),
+  ),
+  DesignFrame(
+    'S03 person who is gone',
+    const LawyerWorkScreen(cases: false),
+    account: verifiedLawyer,
+    overrides: () => [
+      lawyerWorkRepositoryProvider.overrideWithValue(
+        _Work(const [
+          LawyerWorkItem(
+            id: 'r3',
+            title: 'emergency',
+            status: 'accepted',
+            contact: ContactState.goneCanEnd,
+          ),
+        ]),
+      ),
+      lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
+    ],
+    open: _press(r'Accepted \(', r'قبول \('),
+  ),
+  DesignFrame(
+    'S04 person who is gone',
+    const LawyerWorkScreen(cases: true),
+    account: verifiedLawyer,
+    overrides: () => [
+      lawyerWorkRepositoryProvider.overrideWithValue(
+        _Work(const [
+          LawyerWorkItem(
+            id: 'c1',
+            title: 'State vs Synthetic Khan, bail hearing',
+            status: 'hearing',
+            clientName: 'Synthetic Afridi',
+            court: 'District Court Peshawar',
+            sharing: CaseSharing.shared,
+            feeStatus: FeeStatus.free,
+            contact: ContactState.gone,
+          ),
+        ]),
+      ),
+      lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
+    ],
+  ),
+  DesignFrame(
+    'S10 lawyer who is gone',
+    const CitizenHistoryScreen(),
+    overrides: () => [
+      citizenHistoryRepositoryProvider.overrideWithValue(
+        _History(ContactState.goneCanEnd),
+      ),
+    ],
   ),
   DesignFrame(
     'S10 no phone number saved',
@@ -1156,6 +1207,9 @@ Override _phoneSharing() => phoneSharingRepositoryProvider.overrideWithValue(
 );
 
 class _History implements CitizenHistoryRepository {
+  _History([this.lawyer = ContactState.active]);
+  final ContactState lawyer;
+
   @override
   Future<CitizenHistory> load(String owner) async => CitizenHistory(
     [
@@ -1166,6 +1220,7 @@ class _History implements CitizenHistoryRepository {
         lawyerName: _lawyerName,
         purpose: 'legal_issue',
         sentAt: _now.subtract(const Duration(days: 20)),
+        contact: lawyer,
       ),
       SentRequest(
         'Advice about a rent deposit.',
@@ -1189,6 +1244,7 @@ class _History implements CitizenHistoryRepository {
             postedAt: _now.subtract(const Duration(days: 2)),
           ),
         ],
+        contact: lawyer,
       ),
     ],
   );

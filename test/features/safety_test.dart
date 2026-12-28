@@ -104,6 +104,15 @@ void main() {
     );
   });
 
+  testWidgets('a block of somebody who has no account any more says so', (
+    tester,
+  ) async {
+    safety.problem = SafetyProblem.nobodyThere;
+    final app = await start(tester, citizenHistoryPath);
+    await block(tester, app);
+    expect(find.text('There is nobody to block here now.'), findsOneWidget);
+  });
+
   testWidgets('a lawyer reports a citizen from a request', (tester) async {
     final app = await start(tester, lawyerRequestsPath, lawyer: true);
     await _show(tester, find.text('Report this person').first);
