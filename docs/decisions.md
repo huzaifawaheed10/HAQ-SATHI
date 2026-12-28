@@ -187,3 +187,19 @@ What was built is in [TASKS.md](TASKS.md), under "Job 6".
 | Terms, reporting, blocking | All three are built. |
 | Limit of 3 waiting requests | Removed from the security SQL. |
 | Old records | A daily task erases what is older than 2 years. |
+
+## Job 12 answers (28 December 2026)
+
+| Question | Decision |
+|---|---|
+| Can a suspended citizen delete the account and start again clean? | No. When a suspended citizen's account is deleted, a fingerprint of the Google sign-in stays for 2 years. It is made from the id that Google gives the person, not from the email, with a secret key that exists only in the database, never in this repository |
+| And somebody who had been blocked? | The same fingerprint is kept, and the blocks are put back |
+| Is the new sign-up refused? | No. The new account starts as suspended with the old reason, so that the person can read why and an administrator can reinstate it |
+| What if this step fails? | It must never stop anyone else from signing up. The database tests cover a missing table, a broken function and a locked table |
+| How long is the fingerprint kept? | 2 years. A daily task erases it. The privacy policy says all of this |
+| What does the other person learn when an account is suspended or deleted? | One notice, and a sentence on the request and the case: not available, never that it was a suspension or why. Accepted requests and shared cases stay, so that a wrong suspension can be undone |
+| Temporary test folders | Delete only the `flutter_tools.*` folders in %TEMP%, and only while no build or test is running |
+| Paper 4 for the lawyer | Make it again with the new Urdu texts. It has not been sent |
+| "This cannot be sent or shared between you and this person." | Keep it |
+
+The key is in every full copy of the database. Keep such copies private: with the key, somebody who already knows a Google id could find out whether that person is in the list.

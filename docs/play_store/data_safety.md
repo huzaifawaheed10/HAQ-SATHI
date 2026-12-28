@@ -29,6 +29,7 @@ Draft, 28 December 2026, from what the app stores ([privacy policy](../../assets
 | Other info | Lawyer licence number, bar council, fees, education, experience | Required for lawyers | App functionality, fraud prevention |
 | Other info | Accepted privacy text and terms of use, with version and time | Required for an account | Account management, legal compliance |
 | Other info | Whom a person blocked; why an account was suspended | Optional / set by an administrator | App functionality, safety |
+| Other info | After a suspended or blocked account was deleted: a code made from its Google account id with a secret key, the reason of the suspension and who had blocked it, for 2 years | Set by the server | Fraud prevention, security |
 | App interactions | Count of article openings, not linked to a person | | Analytics |
 
 Not collected: financial info (fees a lawyer types are case notes, not payments; declare them under "Other user-generated content"), health, messages, contacts list, files, audio, calendar, browsing history, crash logs, advertising ID.
