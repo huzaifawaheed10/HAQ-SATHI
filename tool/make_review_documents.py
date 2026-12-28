@@ -1,7 +1,7 @@
 """Makes the Word files for the lawyer and the Urdu reader from docs/review/,
 the privacy policy and the terms of use. No packages needed.
-usage: python tool/make_review_documents.py [5]
-With 5 it makes part 5 only and leaves the parts already sent untouched.
+usage: python tool/make_review_documents.py [4] [5]
+With numbers it makes only those parts and leaves the others untouched.
 Word can save each file as PDF (tool/docx_to_pdf.ps1)."""
 import csv
 import json
@@ -90,24 +90,27 @@ def table(widths, rows, header=False):
 PAGE = 9600  # text width, in twentieths of a point
 
 
-def answer_box():
-    inside = (paragraph('☐ Correct          ☐ Change to:', after=40)
+def answer_box(text='☐ Correct          ☐ Change to:'):
+    inside = (paragraph(text, after=40)
               + paragraph('', after=0) * 3)
     return table([PAGE], [[inside]]) + paragraph('', size=8, after=0)
 
 
 def both(english, urdu):
+    # The two languages and the box for the answer stay on one page.
     xml = ''
     if english:
-        xml += label('English') + paragraph(english)
+        xml += label('English') + paragraph(english, keep=True)
     if urdu:
-        xml += label('Urdu') + paragraph(urdu, urdu=True)
+        xml += label('Urdu') + paragraph(urdu, urdu=True, keep=True)
     return xml
 
 
 def signature():
     lines = ['Name', 'Bar council and licence number', 'Date', 'Signature']
-    rows = [[paragraph(f'{name}', bold=True, after=0), paragraph('', after=240)]
+    # Each line stays with the next one, so the table is never split.
+    rows = [[paragraph(name, bold=True, after=0, keep=name != lines[-1]),
+             paragraph('', after=240, keep=name != lines[-1])]
             for name in lines]
     return heading('Reviewer') + table([3600, 6000], rows)
 
@@ -307,7 +310,17 @@ def policy_changes():
             xml += heading(part['title']) + both(english, urdu) + answer_box()
             count += 1
     assert count, 'no changed lines'
-    return xml
+    xml += heading('Two questions about these lines')
+    xml += paragraph(
+        'When a suspended or blocked account is deleted, the app keeps a code of '
+        'the Google sign-in for 2 years. Is that lawful and reasonable, and do '
+        'the lines above say it clearly enough?')
+    xml += paragraph(
+        'Part 3 says that old records are erased the next time somebody deletes '
+        'an account. That has changed: a daily task now erases everything that '
+        'is older than 2 years. Does this change your answer about the 2-year '
+        'rule?', keep=True)
+    return xml + answer_box('Your answers:')
 
 
 def terms_paper():
@@ -320,16 +333,22 @@ def terms_paper():
         body += heading(en['title']) + label('English')
         for text in en['paragraphs']:
             body += paragraph(text)
-        body += label('Urdu') + paragraph(ur['title'], urdu=True, bold=True)
+        body += label('Urdu') + paragraph(ur['title'], urdu=True, bold=True,
+                                          keep=True)
         for text in ur['paragraphs']:
-            body += paragraph(text, urdu=True)
+            body += paragraph(text, urdu=True, keep=text == ur['paragraphs'][-1])
         body += answer_box()
     save('5-terms-of-use', body + policy_changes())
 
 
+def screen_paper():
+    save('4-urdu-screen-texts', app_texts())
+
+
 def main():
-    if sys.argv[1:] == ['5']:
-        terms_paper()
+    if sys.argv[1:]:
+        for part in sys.argv[1:]:
+            {'4': screen_paper, '5': terms_paper}[part]()
         return
     found = articles()
     body = title('HaqSathi legal review, part 1: the most urgent texts')
@@ -349,7 +368,7 @@ def main():
     body += intro('The new privacy text, the privacy policy and the 2-year rule.')
     save('3-privacy', body + privacy_text() + privacy_policy() + two_year_rule())
 
-    save('4-urdu-screen-texts', app_texts())
+    screen_paper()
     save_letter()
 
 
