@@ -4,8 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Texts that come with the app, in English and Urdu. The web page of the
-/// policy is made from the same file (tool/build_web_pages.py).
+/// Texts that come with the app, in English and Urdu.
 const privacyPolicyAsset = 'assets/content/privacy_policy.json';
 const termsAsset = 'assets/content/terms.json';
 

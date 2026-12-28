@@ -117,7 +117,7 @@ const _keyArticles = <(String no, String en, String ur)>[
 ];
 
 /// S08 Emergency Guide. Steps are design text pending legal review. The sources
-/// of the helpline numbers are in docs/review/helplines.md.
+/// of the helpline numbers are in README.md.
 class EmergencyGuideScreen extends ConsumerStatefulWidget {
   const EmergencyGuideScreen({super.key});
 

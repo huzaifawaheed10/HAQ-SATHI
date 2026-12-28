@@ -4,7 +4,7 @@
             <!-- Supabase's app_links listener owns the callback, not GoRouter. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
             <!-- A verified https link: only this app opens it, once the web
-                 address lists the app's signing key (docs/release_build.md). -->
+                 address lists the app's signing key. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

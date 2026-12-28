@@ -11,7 +11,7 @@ final officialConstitution = Uri.parse(
   'https://www.pakp.gov.pk/wp-content/uploads/2024/07/CoP27thA.pdf',
 );
 
-/// Where the helpline numbers come from (docs/review/helplines.md).
+/// Where the helpline numbers come from (README.md, Sources).
 final _helplineSources = [
   (
     'Ministry of Human Rights',

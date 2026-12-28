@@ -1,51 +1,49 @@
 # HaqSathi
 
-An Android app that explains constitutional rights in Pakistan in simple English and Urdu, and connects citizens with verified lawyers. It is a university semester project, built with Flutter and Supabase.
+An Android app in English and Urdu that explains constitutional rights in Pakistan and connects citizens with lawyers. It is our semester project for App Development, built with Flutter and Supabase.
 
-The app is in development. Only debug builds can be made, and they use the development database. The legal texts are drafts that no lawyer has checked yet.
+HaqSathi is not a government app. It gives legal information, not legal advice. The summaries of the articles are drafts, and no lawyer has checked them yet.
 
-## What works
+## What it does
 
-| Who | What they can do |
+- **Citizens** describe a situation and see the articles that fit, also without internet. They open the Emergency Guide, find a lawyer, send a request, follow a shared case and report a lawyer.
+- **Lawyers** apply with their licence number, answer requests, keep their cases with stages, hearings and fees, and see their earnings.
+- **Admins** approve or reject lawyers, handle reports, and see what happens in the app.
+
+## Team
+
+- Huzaifa Waheed (team lead)
+- Kaleem Ullah
+- Inayat Ullah
+
+## Screens
+
+The design has 25 screens. Open [the design file](design/haqsathi_design_reference_final.html) in a browser to see them.
+
+| For | Screens |
 |---|---|
-| Citizen | Ask about rights without internet (12 draft articles), open the Emergency Guide, find a lawyer (own city first), send a request, report a lawyer, see their history, edit their profile |
-| Lawyer | Apply with a licence number, answer requests, keep private cases with stages, updates, hearings and fees, see earnings, edit a public profile with the office location |
-| Administrator | Approve or reject lawyers, handle reports, see recent activity |
+| Everyone | 01 Sign Up, 02 Privacy & Safety |
+| Citizens | 07 Ask Rights, 08 Emergency Guide, 09 Nearby Lawyers, 10 My Cases & History, 14 Find a Lawyer, 15 Filter, 16 My Profile, 17 Advocate Profile, 18 Send Request, 20 Report Lawyer, 22 Offline, 23 Loading, 24 Location Off, 25 Request Sent |
+| Lawyers | 03 Requests, 04 My Cases, 05 Earnings, 06 Profile, 19 New Case, 21 No Requests Yet |
+| Admins | 11 Overview, 12 Verify Advocate, 13 Reports & Content |
 
-Every screen exists in English and Urdu, in light and dark. Only the consent text is still in English alone.
-
-## What does not work yet
-
-The app says "Not connected yet" where the server part is missing.
-
-- **Calling from the app:** on an accepted request, both people can share their phone number, but there is no button to call it yet.
-- **The admin figure "Most searched articles":** searches are not recorded, so there is nothing to count.
-- **Not built:** reading an article aloud, saving questions in History, sharing a case with a client, hearing reminders, voice notes, editing content in the app, lifting a suspension. Some of these wait for a decision, see [docs/decisions.md](docs/decisions.md).
-
-## Set up
+## Run it
 
 You need Flutter 3.50.2 or newer, the Android SDK, and an Android phone or emulator.
 
-1. Get the packages:
+1. Copy `supabase.local.example.json` to `supabase.local.json`. Fill in the address and the publishable key of the development project; ask the team lead for them. Git ignores this file. Never put a secret key in it.
+2. Get the packages and start the app:
 
    ```powershell
    flutter pub get
+   flutter run --dart-define-from-file=supabase.local.json
    ```
 
-2. Copy `supabase.local.example.json` to `supabase.local.json`, and fill in the address and the publishable key of the development project. Ask the project owner for them. Git ignores this file. Never put a secret or service-role key in it.
+3. Sign in with Google. Every new account is a citizen. An admin approves lawyers; the first admin is set in the database by hand.
 
-3. Connect a phone, find its id, and start the app:
+If the app stops with a configuration error, the key was changed in Supabase: update its fingerprint in `lib/core/config/supabase_config.dart`. If the Android build says "Could not close incremental caches", put the package cache in the project folder and get the packages again: `$env:PUB_CACHE = Join-Path (Get-Location).Path '.pub-cache'`.
 
-   ```powershell
-   flutter devices
-   flutter run -d <device id> --dart-define-from-file=supabase.local.json
-   ```
-
-Sign in with Google. Facebook sign-in has not been tested. Every new account is a citizen. Only an administrator can make someone a lawyer, and administrators are set in the database by hand.
-
-**If the app stops with a configuration error:** it accepts only the development project and its current key. When the key is changed in Supabase, update its fingerprint in `lib/core/config/supabase_config.dart`.
-
-## Check your work
+## Check it
 
 ```powershell
 flutter analyze
@@ -53,44 +51,26 @@ flutter test -j 8
 flutter build apk --debug --dart-define-from-file=supabase.local.json
 ```
 
-There are about 1,200 tests. They take a few minutes, and need no internet and no database.
-
-**If the Android build fails with "Could not close incremental caches":** the package cache is on another drive than the project. Keep it in the project folder, then run `flutter pub get` again:
-
-```powershell
-$env:PUB_CACHE = Join-Path (Get-Location).Path '.pub-cache'
-```
+The tests need no internet and no database. GitHub runs the database tests in `supabase/tests/` when a push changes the database files.
 
 ## Where things are
 
 | Folder | What is in it |
 |---|---|
-| `lib/app/` | Start, navigation, theme, language, shared widgets |
-| `lib/core/` | Configuration, connection limits, Supabase client, text helpers |
-| `lib/features/<name>/` | One feature each: `domain` (rules), `data` (server calls), `presentation` (screens) |
-| `test/` | Same layout as `lib/`. `test/app/` tests the whole app, `test/support/` has the made-up server |
-| `supabase/migrations/` | What the development database has now |
-| `supabase/undo/` | Takes the newest migrations out again, one script for each |
-| `supabase/tests/` | Database tests. GitHub runs the `*_test.sql` files on each push to `feature/authentication` that changes database files. On your own computer they need Docker |
-| `content/sources/` | The Constitution and other official sources. Do not change them |
-| `design/` | The design. It is the only source for how screens look |
+| `lib/app/`, `lib/core/` | Start, navigation, theme, language, shared parts |
+| `lib/features/<name>/` | One feature each: `domain` (rules), `data` (server and phone), `presentation` (screens) |
+| `supabase/` | The database: `migrations`, `undo` scripts and `tests` |
+| `content/` | The draft articles, and the Constitution they are made from |
+| `docs/` | [What the app must do](docs/PRD.md), [how it is built](docs/ARCHITECTURE.md), [database](docs/SUPABASE.md), [screens and navigation](docs/USER_FLOWS.md), [decisions](docs/decisions.md) |
 
-## Rules
+## Sources
 
-- Screens never call the server directly. They go through a repository in `data`.
-- Say "saved" or "sent" only after the server has confirmed it. When the answer is lost, say so and offer a check.
-- Never write names, phone numbers, or what people typed to a log.
-- Every new text needs English and Urdu. List new Urdu as unreviewed in `docs/TASKS.md`.
-- Do not apply SQL to a hosted database, publish, or add a paid service without the owner's approval.
+- **The Constitution of Pakistan:** the [official PDF](https://www.pakp.gov.pk/wp-content/uploads/2024/07/CoP27thA.pdf), kept in `content/sources/`.
+- **Helplines**, checked on 24 December 2026 on the web pages of the authorities. Nobody has called the numbers.
 
-## Read more
+  | Number | For | Source |
+  |---|---|---|
+  | 1099 | Free legal advice, Ministry of Human Rights | [Ministry of Human Rights](https://www.mohr.gov.pk/Detail/YWRiYjU0NzktMGE2Zi00NDYyLTljNzktMTA2N2M2MjBlZWZl). The page gives no opening hours for the helpline; "Not open at night" is our wording |
+  | 15 | Police emergency | [Islamabad Police](https://www.islamabadpolice.gov.pk/initiatives/-mergency-elplines), [Punjab Commission on the Status of Women](https://pcsw.punjab.gov.pk/important_helplines) |
 
-- [docs/PRD.md](docs/PRD.md): what the app must do
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it is built
-- [docs/SUPABASE.md](docs/SUPABASE.md): database, access rules and approved texts
-- [docs/USER_FLOWS.md](docs/USER_FLOWS.md): screens and navigation
-- [docs/TASKS.md](docs/TASKS.md): what is done and what is open
-- [docs/release_checklist.md](docs/release_checklist.md): what must happen before a release
-- [docs/decisions.md](docs/decisions.md): open product decisions
-- [docs/review/](docs/review/): sheets for the Urdu and legal reviewers
-- [AGENTS.md](AGENTS.md): instructions for AI coding tools
+- **City centres:** contains data from [GeoNames](https://www.geonames.org/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We took the coordinates of 28 cities (download of 20 December 2026) and rounded them to three decimals. GeoNames does not endorse HaqSathi.

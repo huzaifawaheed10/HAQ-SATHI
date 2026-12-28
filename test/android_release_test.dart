@@ -90,11 +90,6 @@ void main() {
       expect(adaptive, contains('<monochrome'));
     });
 
-    test('the store has its icon and banner', () {
-      expect(size('docs/play_store/icon-512.png'), (512, 512));
-      expect(size('docs/play_store/banner-1024x500.png'), (1024, 500));
-    });
-
     test('the opening screen shows the icon on green, not white', () {
       for (final folder in ['drawable', 'drawable-v21']) {
         final launch = read('$res/$folder/launch_background.xml');
