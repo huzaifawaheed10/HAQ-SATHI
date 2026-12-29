@@ -98,12 +98,14 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
             HaqRow([
               HaqMetric(
                 labelFirst: true,
+                larger: 1,
                 label: ur ? 'موصول رقم' : 'Money received',
                 value: rupeesLabel(data.receivedPaisa),
                 color: palette.green,
               ),
               HaqMetric(
                 labelFirst: true,
+                larger: 1,
                 label: ur ? 'باقی رقم' : 'Still to receive',
                 value: rupeesLabel(data.stillToReceivePaisa),
               ),
@@ -111,6 +113,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
             HaqRow([
               HaqMetric(
                 labelFirst: true,
+                larger: 1,
                 label: ur ? 'مکمل مقدمات' : 'Completed cases',
                 value: ur
                     ? isolated('${data.completedCases} / ${data.totalCases}')
@@ -118,6 +121,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
               ),
               HaqMetric(
                 labelFirst: true,
+                larger: 1,
                 label: ur ? 'مفت (پرو بونو)' : 'Free (Pro Bono)',
                 value: text.casesCount(data.freeCases),
                 color: palette.goldInk,
@@ -161,6 +165,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
             HaqChoice(
               label: label,
               selected: _period == period,
+              quiet: true,
               onSelected: (_) => setState(() => _period = period),
             ),
         ],
@@ -349,7 +354,7 @@ class _MonthsCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           DateFormat.MMM(locale).format(month.month),
-                          style: small,
+                          style: small?.copyWith(color: p.ink),
                         ),
                       ],
                     ),

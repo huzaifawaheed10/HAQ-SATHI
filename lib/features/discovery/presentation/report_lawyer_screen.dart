@@ -346,7 +346,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           contentPadding: EdgeInsets.zero,
-                          horizontalTitleGap: 4,
+                          horizontalTitleGap: 8,
                           minTileHeight: 48,
                         ),
                     ],

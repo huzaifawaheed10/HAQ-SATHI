@@ -260,6 +260,7 @@ class _QuickCaseUpdateState extends ConsumerState<QuickCaseUpdate>
       busy: _step.isWaiting,
       child: EntryCard(
         title: text.caseUpdateTitle,
+        plain: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,

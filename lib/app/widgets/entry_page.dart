@@ -185,9 +185,13 @@ class EntryCard extends StatelessWidget {
     this.end,
     this.menu,
     this.tight = false,
+    this.plain = false,
     required this.child,
   });
   final String? title;
+
+  /// The [title] is in the font of the text. The design has both.
+  final bool plain;
 
   /// At the end of the row of the [title].
   final Widget? end;
@@ -241,7 +245,9 @@ class EntryCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title!,
-                      style: Theme.of(context).textTheme.titleSmall,
+                      style: plain
+                          ? Theme.of(context).textTheme.labelLarge
+                          : Theme.of(context).textTheme.titleSmall,
                     ),
                   ),
                   ?end,

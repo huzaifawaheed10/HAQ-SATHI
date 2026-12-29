@@ -672,7 +672,7 @@ final otherViews = <DesignFrame>[
     _pressLast(FilledButton),
   ], dialog: true),
   _over('S13', 'dismiss', [_press('^Dismiss', '^خارج کریں')]),
-  _over('S13', 'closed report', [_press('Rude behaviour')]),
+  _over('S13', 'closed report', [_press('Adv. Synthetic Yousafzai')]),
   _over('S13', 'suspend', [
     _press('Suspend Lawyer', 'وکیل معطل کریں'),
     _type('Synthetic reason for a layout check'),
@@ -1471,7 +1471,7 @@ class _Directory
     summary: _lawyers.first,
     bio: 'Criminal defence and family law. Synthetic text for a layout check.',
     education: 'LLB, Synthetic University',
-    caseHighlights: 'Synthetic highlight for a layout check.',
+    caseHighlights: 'Synthetic highlight for a layout check.\nA second synthetic highlight.',
     officeAddress: '4-B, Synthetic Plaza, University Road',
     officeHours: '10 AM to 5 PM, Mon-Fri',
   );

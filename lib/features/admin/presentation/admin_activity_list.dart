@@ -79,9 +79,12 @@ class AdminActivityLog extends ConsumerWidget {
       ),
       data: (events) => EntryCard(
         title: text.adminActivityLog,
+        plain: true,
         child: events.isEmpty
             ? Text(ur ? 'ابھی کوئی سرگرمی نہیں۔' : 'No recent activity.')
-            : HaqBullets([for (final event in events) line(event)]),
+            : HaqBullets([
+                for (final event in events) line(event),
+              ], quiet: true),
       ),
     );
   }

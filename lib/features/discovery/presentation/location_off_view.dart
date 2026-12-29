@@ -92,7 +92,9 @@ class _LocationOffViewState extends ConsumerState<LocationOffView> {
         Text(
           text.placeOffTitle,
           textAlign: TextAlign.center,
-          style: texts.titleMedium,
+          style: texts.titleMedium!
+              .copyWith(fontWeight: FontWeight.w800)
+              .apply(fontSizeDelta: 1),
         ),
         const SizedBox(height: 4),
         Text(

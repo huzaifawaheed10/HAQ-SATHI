@@ -1,6 +1,6 @@
 # HaqSathi: Product Requirements Document (PRD)
 
-**Version:** 2.0 — fresh rebuild planning baseline
+**Version:** 2.1 (30 December 2026). Where [decisions.md](decisions.md) says something newer, that counts.
 **Project:** App Development semester project
 **Team:** Huzaifa Waheed (24PWBCS1262, team lead), Kaleem Ullah (24PWBCS1181), Inayat Ullah (24PWBCS1303)
 **Design source of truth:** `design/haqsathi_design_reference_final.html` (25 screens in six flows)
@@ -33,7 +33,7 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 
 - In-app payments, donations and funds.
 - In-app chat and video calls.
-- Ratings and reviews. The Discover design shows star ratings and a rating filter. They are built only if a rating step after a closed case is added; otherwise the stars and the rating filter are hidden.
+- Written reviews of lawyers. There are only stars, from citizens whose request the lawyer accepted.
 - Pashto content.
 - Push notifications to closed apps (outside current scope; delivery infrastructure and costs not approved).
 - A free-form chatbot over the whole Constitution.
@@ -52,8 +52,7 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 
 ### 6.1 Accounts and profiles
 
-- **FR-1:** Sign in with Google, Facebook or phone number (one-time code). A user may request Citizen or Lawyer registration. Admin sign-in is reserved for manually provisioned accounts; selecting a card never grants privileges. Phone OTP is deferred until provider availability, country support and cost are confirmed; do not silently replace the required method.
-- **FR-1 owner decision:** A person choosing Google or Facebook sign-in who has no existing account may receive a new Citizen account. Existing server roles and lawyer-application status take precedence; registration interest never grants a role or automatically submits an application. Live provider behavior and the development project's signup settings still require separate verification and approval.
+- **FR-1:** Sign in with Google. There is no phone code and no Facebook. Every new account is a citizen. The cards Citizen, Lawyer and Admin never give a role: the Lawyer card leads to the application, and administrators are set in the database by hand.
 - **FR-2:** Show the current Privacy & Safety consent before restricted account features. Record its version and acceptance time; require renewed consent when the required version changes.
 - **FR-3:** Citizen profile: name, phone, city, emergency contact, sign-in method, simple activity summary.
 - **FR-4:** Lawyer profile: specialization, years of experience, languages, consultation fee, short bio, city, phone, license number (read-only, set by the admin), verification status.
@@ -62,11 +61,11 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 ### 6.2 Rights explainer
 
 - **FR-6:** A "Describe your situation" box accepts typed or spoken text and matches it to the relevant articles using keywords.
-- **FR-7:** Each result is an answer card with "Based on Article X", a simple explanation in English or Urdu, an expandable exact article text taken from the official PDF, and a source label (stored summary, or AI-simplified).
+- **FR-7:** Each result is an answer card with "Based on Article X", a simple explanation in English or Urdu, an expandable exact article text taken from the official PDF, and a label that says whether somebody has reviewed the summary.
 - **FR-8:** A Listen button reads the simple explanation aloud.
 - **FR-9:** Users can browse Articles 8 to 28 directly by article number.
 - **FR-10:** Every user question and its matched articles is saved to the user's history and can be reopened or deleted.
-- **FR-11 (optional):** An "Explain simply" button asks Gemini to rewrite an article in simpler words, using only the article text, with a fallback to the stored summary.
+- **FR-11 (optional, not built):** An "Explain simply" button that asks an AI to rewrite an article in simpler words. The app uses no AI.
 
 ### 6.3 Emergency help
 
@@ -105,7 +104,7 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 
 - **FR-30:** The Lawyers tab opens a Discover home with a search box, a filter button, top categories (Property, Criminal, Family, Labour, Rights, Tax), nearby lawyers and top lawyers, plus a note that people can talk to a lawyer without an emergency.
 - **FR-31:** A filter sheet narrows lawyers by work experience, distance, consultation fee, minimum rating, category and language, with switches for free cases only and available now.
-- **FR-32:** A lawyer portfolio page shows the lawyer's initials, specialization, distance, availability, years of experience, consultation fee, about, practice areas, courts, languages, education, case highlights and the office with hours and a Get Directions button. Hide public case counts for the MVP.
+- **FR-32:** A lawyer portfolio page shows the lawyer's initials, specialization, distance, availability, years of experience, the number of cases that the lawyer keeps in HaqSathi, consultation fee, about, practice areas, courts, languages, education, case highlights and the office with hours and a Get Directions button.
 - **FR-33:** A lawyer sets an office address, office hours and an exact pin from the device location. Without a pin the city centre is used for distance.
 - **FR-34:** A citizen can share documents with an accepted lawyer through the phone's share sheet or WhatsApp. HaqSathi does not store the files.
 
@@ -121,7 +120,7 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 
 - **FR-37:** Admin Overview shows verified, pending and rejected lawyers, open reports, requests by status, questions asked, verified lawyers by city and the most searched articles (counts only).
 - **FR-38:** License review shows the lawyer's details and a checklist. Rejecting requires a reason that the lawyer sees, with a Resubmit for review button.
-- **FR-39:** Admin Content manages helplines (name and number) and lets the admin edit an article's simple English or Urdu summary and record the reviewer's name and date.
+- **FR-39:** Admin Content manages helplines (name and number) and records who reviewed an article and when. The summaries themselves are part of the app; a changed text counts as a draft again.
 - **FR-40:** An activity log records approvals, rejections, suspensions, reinstatements and content edits with times.
 
 ## 7. Non-functional requirements
@@ -130,7 +129,7 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 - All screens usable in English and Urdu (right-to-left text for Urdu).
 - Responsive on small screens; supports large text and dark mode.
 - Touch targets of at least 44 px and readable text (nothing below 10 px).
-- No personal details are sent to the AI service.
+- No question and no personal detail is sent to an AI service, because the app uses none.
 - Citizen GPS is used transiently for local sorting or explicitly approved SMS sharing and is never stored or uploaded. A lawyer may publish an office pin with consent.
 - Clear error and empty states: no internet, permission denied, no results.
 - Free services only.
@@ -147,7 +146,6 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 | Risk | Mitigation |
 | --- | --- |
 | Legal accuracy: summaries and article numbers could be wrong. | Legal reviewer; exact text always shown beside the summary; disclaimer visible. |
-| AI errors in explanations. | Stored reviewed summaries are the default; AI output is optional, labeled and limited to the supplied text. |
 | Free tier limits. | Offline data, fallbacks, and verifying plan limits before relying on a service. |
 | Rules about how lawyers may be listed or advertised. | Ask the instructor or a law student; present the app as a connection platform. |
 | Scope is large for one semester. | Build in priority order (MVP first); drop optional items if time runs short. |
@@ -156,8 +154,8 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 
 - **Must have (MVP):** sign-in with roles, consent screen, rights explainer with answer cards (Articles 8 to 28, English and Urdu, audio), emergency guide, Discover and lawyer list with location sorting, request with accept or decline, history, citizen and lawyer profiles, admin verification.
 - **Should have:** case management with reminders, case tracking and shared updates, earnings dashboard, report a lawyer, settings, feedback states, phone and SMS links, admin Overview and Content.
-- **Could have:** voice note or transcript sharing, Gemini "Explain simply", filters beyond distance and fee, lawyer map, bookmarks.
-- **Future work:** payments, chat, ratings, Pashto, push to a closed app, complaint templates, in-app file storage.
+- **Could have:** voice notes, ratings and filters beyond distance and fee (all built), "Explain simply", a map of lawyers, bookmarks (not built).
+- **Future work:** payments, chat, Pashto, push to a closed app, complaint templates, in-app file storage.
 
 ## 11. Screens (from the design reference)
 
@@ -169,16 +167,12 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 - **Feedback states (5):** 21 Empty State, 22 Offline Mode, 23 Loading, 24 Location Off, 25 Request Sent.
 
 
-## 12. Rebuild decisions and release gates
-- Confirmed by owner: fresh Flutter/Dart app, Supabase/PostgreSQL backend, existing final HTML is authoritative for visual design; no legacy code reuse.
-- Technical proposal: Riverpod, GoRouter, feature-first architecture, local reviewed JSON; confirm in Phase 0. See ARCHITECTURE.md and SUPABASE.md.
-- Preserve FR-1–40 and their original priorities. Phone OTP remains deferred until provider availability, country support and cost are confirmed. Resolve social auth, optional AI and voice-note costs before implementing them; no paid service without approval. Do not silently drop a requirement.
-- HTML is a static mockup: its Firebase OTP label is obsolete; admin role card means authorized sign-in only. All example names, counts, fees, ratings, dates, distances, article summaries and verification labels are illustrative. Hide ratings until an approved real review feature exists. Do not treat a progress percentage as a predicted outcome.
-- Source conflict: the license-review mockup shows a PDF scan, while document storage is excluded. Proposed exception for private verification evidence only, subject to approval; otherwise manual review without upload. Client FIR/PDF sharing remains external only.
-- Source conflict: offline screen mentions request sync but lawyer search and requests need internet. Proposed: sync saved question history only; request mutations require connectivity and explicit retry. Approve before implementation.
-- Source conflict: profile license number is admin-controlled, but lawyer must submit a candidate number. Keep submitted credentials separate from verified public credentials.
-- Owner-approved product decisions (2026-12-14): renew consent after each required-version change; cancel still-pending consultations and notify citizens when a lawyer is suspended; require manual admin approval for reinstatement; allow either phone owner to withdraw future access; allow an active lawyer to withdraw case sharing during suspension or outdated consent while preserving already shared client history, without private data access; retain the one-to-many accepted-consultation-to-case relationship; use PKR, Asia/Karachi calendar months and `paid_at` for future earnings; hide public case counts for the MVP; keep report moderation manual; defer phone OTP pending provider/cost confirmation; approve the English consent text for development testing only and require reviewed Urdu localization before production; defer irreversible account deletion until a retention schedule is approved.
-- Owner-approved product decisions (2026-12-24), all in [decisions.md](decisions.md). They change these requirements: questions are not saved in History (FR-10); the family alert has no location link (FR-13); no voice notes (FR-20); reminders without a banner so far (FR-22); a city list instead of distances (FR-31, FR-33); documents are given to the lawyer outside the app (FR-34); openings of an article are counted instead of searches (FR-37).
-- The English consent text in `SUPABASE.md` is approved for development testing only. Production English/Urdu copy and reviewed Urdu localization remain release gates. A consent-version change must be recorded in a migration and requires renewed acceptance before restricted operations or public discovery.
-- Legal release gate: obtain official current constitutional text and source references for Articles 8–28, including applicable lettered articles, legal review of both languages and emergency guidance, official helpline verification. Existing JSON is draft only and must not be bundled as production legal content.
-- Remaining release decisions: approve production English/Urdu consent copy and reviewed localization; define account retention periods, legal-hold exceptions and deletion scope; confirm phone/social provider setup and costs; approve official legal sources, reviewer and helplines. No invented verification, legal or financial records.
+## 12. What was decided later
+
+- The app is a semester project and is not published. So there is no release, no legal review before one, and no paid service.
+- The design decides what a screen shows. All names, numbers, ratings, dates and "Verified" marks in it are examples: the app shows real values or says that there are none.
+- "Reviewed" and "Verified" appear only where they are true. The summaries of the articles are drafts until somebody has reviewed them, and only a debug build shows the drafts.
+- Built after all, although an earlier decision had left them out: saved questions, voice notes, ratings, distances, the location link in the family SMS, sharing a document from the app.
+- Not built: the phone code, Facebook, "Explain simply".
+- A bar card is a photo, not a PDF, and is optional.
+- The reasons, and every place where a screen differs from the design, are in [decisions.md](decisions.md).

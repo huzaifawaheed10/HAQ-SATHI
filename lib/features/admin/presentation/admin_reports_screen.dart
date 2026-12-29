@@ -113,10 +113,11 @@ class AdminReportsScreen extends ConsumerWidget {
                       for (final report in closed)
                         HaqLinkRow(
                           label: _own(_reportedName(context, report), ur),
-                          detail: _own(report.reason, ur),
-                          end: HaqChip(
+                          quiet: true,
+                          end: Text(
                             _statusLabel(report.status, ur),
-                            tone: HaqTone.plain,
+                            style: Theme.of(context).textTheme.bodySmall!
+                                .copyWith(fontWeight: FontWeight.w600),
                           ),
                           onTap: () => _openReport(context, report, null),
                         ),
@@ -164,8 +165,11 @@ class _SummaryAudit extends ConsumerWidget {
         if (review != null && review.textHash == articleTextHash(article))
           review,
     ];
+    final p = HaqPalette.of(context);
+    final small = Theme.of(context).textTheme.bodySmall!;
     return EntryCard(
       title: text.adminSummaryAudit,
+      tight: true,
       end: content == null
           ? null
           : HaqChip(
@@ -177,7 +181,9 @@ class _SummaryAudit extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          if (done.isEmpty) Text(text.adminSummaryNone),
+          const SizedBox.shrink(),
+          if (done.isEmpty)
+            Text(text.adminSummaryNone, style: small.copyWith(color: p.mute)),
           for (final review in done)
             Text(
               text.adminSummaryBy(
@@ -185,6 +191,7 @@ class _SummaryAudit extends ConsumerWidget {
                 isolated(review.reviewer),
                 _date(review.reviewedOn, ur),
               ),
+              style: small.copyWith(color: p.mute),
             ),
           Align(
             alignment: AlignmentDirectional.centerStart,

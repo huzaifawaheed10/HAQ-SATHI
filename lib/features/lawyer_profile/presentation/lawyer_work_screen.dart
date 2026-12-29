@@ -403,13 +403,15 @@ class _NothingYet extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             title,
-            style: texts.titleMedium!.copyWith(fontWeight: FontWeight.w800),
+            style: texts.titleMedium!
+                .copyWith(fontWeight: FontWeight.w800)
+                .apply(fontSizeDelta: 1),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
           Text(
             body,
-            style: texts.bodyMedium!.copyWith(color: p.mute),
+            style: texts.bodySmall!.copyWith(color: p.mute),
             textAlign: TextAlign.center,
           ),
         ],
@@ -440,6 +442,7 @@ class _IdentityCard extends StatelessWidget {
         final name? => ur ? isolated(name) : name,
         null => null,
       },
+      tight: profile.displayName != null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -492,6 +495,46 @@ class _Availability extends ConsumerWidget {
           .setSwitches(state, available: on);
     }
 
+    final below = [
+      if (state.busy) const LinearProgressIndicator(),
+      if (state.message case final message?
+          when message != LawyerProfileMessage.saved)
+        Text(
+          _pick(
+            ur,
+            'The change could not be saved. Check your profile.',
+            'تبدیلی محفوظ نہیں ہو سکی۔ اپنی پروفائل دیکھیں۔',
+          ),
+        ),
+      if (!profile.available) ...[
+        Text(
+          _pick(
+            ur,
+            'Citizens cannot see you yet.',
+            'شہری آپ کو ابھی نہیں دیکھ سکتے۔',
+          ),
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        if (missing.isNotEmpty) ...[
+          Text(
+            '${_pick(ur, 'Missing:', 'باقی:')} '
+            '${missing.join(_pick(ur, ', ', '، '))}',
+          ),
+          TextButton(
+            onPressed: () => context.go(lawyerProfilePath),
+            child: Text(_pick(ur, 'Open my profile', 'میری پروفائل کھولیں')),
+          ),
+        ] else
+          Text(
+            _pick(
+              ur,
+              'Switch on Available to be listed.',
+              'فہرست میں آنے کے لیے دستیابی آن کریں۔',
+            ),
+          ),
+      ],
+    ];
+
     // The switches draw their ripple on it.
     return Material(
       type: MaterialType.transparency,
@@ -517,45 +560,14 @@ class _Availability extends ConsumerWidget {
                         .read(lawyerProfileControllerProvider.notifier)
                         .setSwitches(state, proBono: on),
             ),
-          if (state.busy) const LinearProgressIndicator(),
-          if (state.message case final message?
-              when message != LawyerProfileMessage.saved)
-            Text(
-              _pick(
-                ur,
-                'The change could not be saved. Check your profile.',
-                'تبدیلی محفوظ نہیں ہو سکی۔ اپنی پروفائل دیکھیں۔',
+          if (below.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: below,
               ),
             ),
-          if (!profile.available) ...[
-            Text(
-              _pick(
-                ur,
-                'Citizens cannot see you yet.',
-                'شہری آپ کو ابھی نہیں دیکھ سکتے۔',
-              ),
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            if (missing.isNotEmpty) ...[
-              Text(
-                '${_pick(ur, 'Missing:', 'باقی:')} '
-                '${missing.join(_pick(ur, ', ', '، '))}',
-              ),
-              TextButton(
-                onPressed: () => context.go(lawyerProfilePath),
-                child: Text(
-                  _pick(ur, 'Open my profile', 'میری پروفائل کھولیں'),
-                ),
-              ),
-            ] else
-              Text(
-                _pick(
-                  ur,
-                  'Switch on Available to be listed.',
-                  'فہرست میں آنے کے لیے دستیابی آن کریں۔',
-                ),
-              ),
-          ],
         ],
       ),
     );

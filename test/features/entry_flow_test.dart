@@ -221,6 +221,13 @@ void main() {
 
       expect(location(tester), '/auth');
       expect(chosen(tester, 'Citizen'), isTrue);
+      for (final icon in [
+        Icons.person_outline,
+        Icons.business_center_outlined,
+        Icons.verified_user_outlined,
+      ]) {
+        expect(find.byIcon(icon), findsOneWidget);
+      }
       expect(chosen(tester, 'Lawyer'), isFalse);
       expect(chosen(tester, 'Admin'), isFalse);
       // No phone code and no Facebook.
@@ -499,6 +506,15 @@ void main() {
     expect(find.byType(FilledButton), findsOneWidget);
     expect(find.byType(OutlinedButton), findsNothing);
     expect(find.byType(TextButton), findsNothing);
+    // The pictures of the design: a page with text, and a check mark.
+    expect(find.byIcon(Icons.article_outlined), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(FilledButton),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
     expect(consent.versions, isEmpty);
   });
 

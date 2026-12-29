@@ -40,7 +40,9 @@ class HaqEmptyState extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             title,
-            style: theme.textTheme.titleMedium,
+            style: theme.textTheme.titleMedium!
+                .copyWith(fontWeight: FontWeight.w800)
+                .apply(fontSizeDelta: 1),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),

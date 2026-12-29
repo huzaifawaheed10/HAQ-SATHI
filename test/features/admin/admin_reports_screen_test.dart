@@ -758,9 +758,12 @@ void main() {
   testWidgets('a closed report shows no actions', (tester) async {
     repo.items = [_closed];
     await start(tester);
-    await tapText(tester, 'Rude behaviour');
+    // The list has no room for the reason, as in the design.
+    expect(find.text('Rude behaviour'), findsNothing);
+    await tapText(tester, 'Synthetic Lawyer B');
     await transition(tester);
 
+    expect(find.textContaining('Rude behaviour'), findsOneWidget);
     expect(find.text('This report is closed.'), findsOneWidget);
     expect(inSheet('Dismiss'), findsNothing);
     expect(inSheet('Suspend Lawyer'), findsNothing);

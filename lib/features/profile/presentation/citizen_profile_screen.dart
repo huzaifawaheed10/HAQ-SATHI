@@ -156,7 +156,9 @@ class _DeleteHistory extends ConsumerWidget {
     final p = HaqPalette.of(context);
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
-        foregroundColor: p.redInk,
+        foregroundColor: Theme.of(context).brightness == Brightness.light
+            ? const Color(0xFFDC2626)
+            : p.redInk,
         side: BorderSide(color: p.redLine),
       ),
       onPressed: () => _delete(context, ref),

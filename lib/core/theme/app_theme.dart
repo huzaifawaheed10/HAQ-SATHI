@@ -151,10 +151,10 @@ abstract final class AppTheme {
         englishLike: _english,
         tall: _tallScripts,
       ),
-      // The design's page backgrounds (haq-bg, haq-bgDark).
+      // The design's screens (phone-frame), a little lighter than the fields.
       scaffoldBackgroundColor: light
-          ? const Color(0xFFF5F7F5)
-          : const Color(0xFF0C1411),
+          ? const Color(0xFFF7F9F8)
+          : const Color(0xFF0F1915),
       textTheme: const TextTheme(
         headlineLarge: _heading,
         headlineMedium: _heading,
@@ -183,7 +183,7 @@ abstract final class AppTheme {
         style: _button(
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.disabled)
-                ? colorScheme.secondaryContainer
+                ? line.withValues(alpha: light ? .6 : 1)
                 : null,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
@@ -193,7 +193,7 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: _button(
-          backgroundColor: WidgetStatePropertyAll(card),
+          backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
           foregroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.disabled)
                 ? colorScheme.onSurface.withValues(alpha: .38)
@@ -229,6 +229,10 @@ abstract final class AppTheme {
             color: selected ? colorScheme.primary : mute,
           );
         }),
+      ),
+      // The circle stands at the edge of its row, as the boxes of the filters.
+      radioTheme: const RadioThemeData(
+        visualDensity: VisualDensity(horizontal: VisualDensity.minimumDensity),
       ),
       dividerTheme: DividerThemeData(color: line, space: 1, thickness: 1),
     );

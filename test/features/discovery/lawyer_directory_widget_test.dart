@@ -82,6 +82,22 @@ void main() {
       expect(top, greaterThan(last), reason: '$part');
       last = top;
     }
+    // A title that can be tapped is 48 dp high. That is space enough.
+    for (final (title, card) in [
+      ('Nearby lawyers', 'Family · Peshawar'),
+      ('Top lawyers', 'Criminal · 8 yrs'),
+    ]) {
+      final cards = find.ancestor(
+        of: find.text(card),
+        matching: find.byType(InkWell),
+      );
+      expect(
+        tester.getTopLeft(cards.first).dy -
+            tester.getBottomLeft(find.text(title)).dy,
+        lessThanOrEqualTo(16),
+        reason: title,
+      );
+    }
     expect(find.text('Peshawar'), findsOneWidget);
     expect(find.byTooltip('Filter By'), findsOneWidget);
     expect(find.byType(BackButton), findsNothing);
