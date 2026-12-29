@@ -13,7 +13,6 @@ import android.speech.RecognizerIntent
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 
 /**
  * Asks other apps of the phone for something and hands their answer to Dart.
@@ -43,14 +42,8 @@ class OtherApps(private val activity: Activity) {
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language)
                     .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                speech = result
-                try {
-                    @Suppress("DEPRECATION")
-                    activity.startActivityForResult(intent, speechRequest)
-                } catch (_: ActivityNotFoundException) {
-                    speech = null
-                    result.error("unavailable", "No speech recognition", null)
-                }
+                if (open(intent, speechRequest)) speech = result
+                else result.error("unavailable", "No speech recognition", null)
             }
         }
         // A PDF or a picture goes from one app to another. HaqSathi only
@@ -65,15 +58,9 @@ class OtherApps(private val activity: Activity) {
                     .addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("*/*")
                     .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/pdf", "image/*"))
-                file = result
                 shareTitle = call.argument<String>("title")
-                try {
-                    @Suppress("DEPRECATION")
-                    activity.startActivityForResult(intent, fileRequest)
-                } catch (_: ActivityNotFoundException) {
-                    file = null
-                    result.error("unavailable", "No app to choose a file", null)
-                }
+                if (open(intent, fileRequest)) file = result
+                else result.error("unavailable", "No app to choose a file", null)
             }
         }
         // One photo, which HaqSathi reads. The answer is a smaller copy.
@@ -86,16 +73,21 @@ class OtherApps(private val activity: Activity) {
                 val intent = Intent(Intent.ACTION_GET_CONTENT)
                     .addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("image/*")
-                photo = result
-                try {
-                    @Suppress("DEPRECATION")
-                    activity.startActivityForResult(intent, photoRequest)
-                } catch (_: ActivityNotFoundException) {
-                    photo = null
-                    result.error("unavailable", "No app to choose a photo", null)
-                }
+                if (open(intent, photoRequest)) photo = result
+                else result.error("unavailable", "No app to choose a photo", null)
             }
         }
+    }
+
+    /** False when the phone has no app for it that others may open. */
+    private fun open(intent: Intent, request: Int): Boolean = try {
+        @Suppress("DEPRECATION")
+        activity.startActivityForResult(intent, request)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
     }
 
     private fun readPhoto(chosen: Uri?) {
@@ -106,11 +98,10 @@ class OtherApps(private val activity: Activity) {
             return
         }
         Thread {
+            // The photo comes from another app, so anything can be wrong with it.
             val copy = try {
                 smallCopy(chosen)
-            } catch (_: IOException) {
-                null
-            } catch (_: SecurityException) {
+            } catch (_: Exception) {
                 null
             } catch (_: OutOfMemoryError) {
                 null

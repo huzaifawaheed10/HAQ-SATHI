@@ -233,6 +233,7 @@ How some things work:
 | What is "Cases handled"? | The number of cases that the lawyer keeps in HaqSathi |
 | When is a lawyer flagged in red? | When three or more people reported the lawyer. Dismissed reports do not count |
 | Where is a lawyer without an office pin? | In the centre of the city, for the distance |
+| What if GPS finds nothing, for example in a building? | "Near Me" and the message to the family then use the place that the phone knows from its network, which can be some hundred metres off. The office pin of a lawyer uses GPS alone when it is on |
 | Where are voice notes and photos of bar cards? | In two private buckets of the file storage. A bar card is seen by the lawyer and the administrators. The server does not delete an account that still has files. It says so, and the app deletes the files then |
 | What is not in the design but works | It stays, in a menu or in Settings: notices, blocking, reporting a citizen, ending a request, stopping to share a case, the terms, the note that this is not a government app, and deleting the account |
 

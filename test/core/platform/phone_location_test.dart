@@ -86,8 +86,18 @@ void main() {
     await location.read();
     await location.read(search: const Duration(seconds: 10));
     expect(searches, [
-      {'milliseconds': 20000},
-      {'milliseconds': 10000},
+      {'milliseconds': 20000, 'exact': false},
+      {'milliseconds': 10000, 'exact': false},
+    ]);
+  });
+
+  // GPS finds nothing in many buildings. The phone may then answer with the
+  // place that its network knows, but not for the pin of an office.
+  test('says when only the exact place will do', () async {
+    answer = () => {'latitude': 34.0, 'longitude': 71.5};
+    await location.read(exact: true);
+    expect(searches, [
+      {'milliseconds': 20000, 'exact': true},
     ]);
   });
 
