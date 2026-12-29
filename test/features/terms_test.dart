@@ -3,11 +3,13 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/features/account/data/supabase_consent_repository.dart';
 import 'package:haqsathi/features/account/data/supabase_terms_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/domain/consent_repository.dart';
 import 'package:haqsathi/features/account/domain/terms_repository.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
 
@@ -83,7 +85,69 @@ void main() {
       expect(_words(policy, 'en').toLowerCase(), contains(word), reason: word);
     }
     expect(_words(policy, 'en'), contains('Developer: HaqSathi.'));
-    expect(_words(policy, 'en'), contains('[CONTACT EMAIL]'));
+  });
+
+  test('the privacy policy says what the app stores and reads now', () {
+    final policy = _asset('privacy_policy.json');
+    final (en, ur) = (_words(policy, 'en'), _words(policy, 'ur'));
+    for (final (fact, urdu) in [
+      ('we also save the questions you ask', 'پوچھے گئے سوال بھی محفوظ'),
+      ('We count for each day how many questions', 'ہر دن کتنے سوال'),
+      ('rate the lawyer once', 'ایک بار ریٹنگ'),
+      ('does not show who rated', 'کس نے ریٹنگ دی'),
+      ('photo of the bar card', 'بار کارڈ کی تصویر'),
+      ('voice note of up to one minute', 'ایک منٹ تک کا صوتی پیغام'),
+      ('who reviewed a legal text and when', 'جائزہ کس نے'),
+      ('Your location is read only after you tap', 'صرف آپ کے دبانے پر'),
+      ('It stays on the phone and is not saved', 'فون پر رہتا ہے'),
+      ('Microphone: only while a lawyer records', 'مائیکروفون: صرف'),
+      ('the speech app of your phone', 'فون کی آواز پہچاننے والی ایپ'),
+      ('keeps no copy', 'کوئی نقل نہیں رکھتی'),
+      ('the filters you used last', 'آخری فلٹر'),
+    ]) {
+      expect(en, contains(fact), reason: fact);
+      expect(ur, contains(urdu), reason: fact);
+    }
+    for (final text in [en, ur]) {
+      expect(text, isNot(contains('CONTACT EMAIL')));
+      expect(text, contains('(https://github.com/huzaifawaheed10/HAQ-SATHI)'));
+    }
+    // What is no longer true.
+    expect(en, isNot(contains('article is opened')));
+    expect(en, isNot(contains('are not saved. We do not store')));
+  });
+
+  testWidgets('the contact in the privacy policy opens the project page', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    var works = true;
+    final app = await pumpApp(
+      tester,
+      signedIn: false,
+      overrides: [
+        externalAppProvider.overrideWithValue((uri) async {
+          opened.add(uri);
+          return works;
+        }),
+      ],
+    );
+    await app.go(privacyPolicyPath);
+    const page = 'https://github.com/huzaifawaheed10/HAQ-SATHI';
+    // The address itself is not part of the text.
+    expect(find.textContaining('github.com'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.textContaining('the GitHub page of the project'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await app.tapLink('the GitHub page of the project');
+    expect(opened, [Uri.parse(page)]);
+
+    // Without a browser it can be read.
+    works = false;
+    await app.tapLink('the GitHub page of the project');
+    expect(find.text(page), findsOneWidget);
   });
 
   test('the privacy policy says what is kept to recognise somebody again', () {

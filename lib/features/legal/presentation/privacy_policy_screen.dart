@@ -16,7 +16,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
       title: text.privacyPolicy,
       showBackButton: true,
       children: [
-        EntryCard(child: Text(text.policyDraft)),
+        EntryCard(child: Text(text.termsDraft)),
         const SizedBox(height: 12),
         const LegalText(privacyPolicyAsset),
         const SizedBox(height: 12),

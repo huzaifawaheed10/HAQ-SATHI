@@ -272,10 +272,30 @@ class HaqSwitchRow extends StatelessWidget {
                 SizedBox(
                   height: 26,
                   child: FittedBox(
-                    child: Switch(
-                      value: value,
-                      onChanged: change,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    child: Opacity(
+                      opacity: change == null ? 0.5 : 1,
+                      child: Switch(
+                        value: value,
+                        onChanged: change,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        // An icon, also an empty one, makes the knob of a
+                        // switch that is off as big as the other.
+                        thumbIcon: const WidgetStatePropertyAll(Icon(null)),
+                        thumbColor: WidgetStatePropertyAll(
+                          value
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Theme.of(context).brightness == Brightness.dark
+                              ? p.mute
+                              : Colors.white,
+                        ),
+                        trackColor: WidgetStatePropertyAll(
+                          value ? p.green : p.line,
+                        ),
+                        trackOutlineColor: WidgetStatePropertyAll(
+                          value ? Colors.transparent : p.mute,
+                        ),
+                        trackOutlineWidth: const WidgetStatePropertyAll(1),
+                      ),
                     ),
                   ),
                 ),

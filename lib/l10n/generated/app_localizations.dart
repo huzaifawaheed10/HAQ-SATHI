@@ -191,12 +191,6 @@ abstract class AppLocalizations {
   /// **'Experience'**
   String get portfolioExperienceLabel;
 
-  /// No description provided for @portfolioYearsValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{years, plural, =1{1 year} other{{years} years}}'**
-  String portfolioYearsValue(int years);
-
   /// No description provided for @portfolioConsultationLabel.
   ///
   /// In en, this message translates to:
@@ -335,12 +329,6 @@ abstract class AppLocalizations {
   /// **'No map app could open this office pin.'**
   String get portfolioDirectionsError;
 
-  /// No description provided for @portfolioNoPin.
-  ///
-  /// In en, this message translates to:
-  /// **'An office pin has not been shared.'**
-  String get portfolioNoPin;
-
   /// No description provided for @portfolioPhonePrivacy.
   ///
   /// In en, this message translates to:
@@ -358,30 +346,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search for a lawyer'**
   String get directorySearch;
-
-  /// No description provided for @directoryCity.
-  ///
-  /// In en, this message translates to:
-  /// **'City (optional)'**
-  String get directoryCity;
-
-  /// No description provided for @directoryMaximumFee.
-  ///
-  /// In en, this message translates to:
-  /// **'Maximum consultation fee (PKR)'**
-  String get directoryMaximumFee;
-
-  /// No description provided for @directoryInvalidFee.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a non-negative whole amount in PKR.'**
-  String get directoryInvalidFee;
-
-  /// No description provided for @directoryApply.
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get directoryApply;
 
   /// No description provided for @directoryReset.
   ///
@@ -407,41 +371,11 @@ abstract class AppLocalizations {
   /// **'Lawyers could not be loaded. Check your connection and try again.'**
   String get directoryError;
 
-  /// No description provided for @directoryCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'Categories'**
-  String get directoryCategories;
-
-  /// No description provided for @directoryAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All categories'**
-  String get directoryAll;
-
-  /// No description provided for @directoryAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Available lawyers'**
-  String get directoryAvailable;
-
   /// No description provided for @directoryEmpty.
   ///
   /// In en, this message translates to:
   /// **'No lawyers match. Change the filters or the city.'**
   String get directoryEmpty;
-
-  /// No description provided for @directoryPrevious.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous page'**
-  String get directoryPrevious;
-
-  /// No description provided for @directoryNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Next page'**
-  String get directoryNext;
 
   /// No description provided for @directoryUnnamed.
   ///
@@ -449,29 +383,11 @@ abstract class AppLocalizations {
   /// **'Name not provided'**
   String get directoryUnnamed;
 
-  /// No description provided for @directoryExperience.
-  ///
-  /// In en, this message translates to:
-  /// **'Experience: {years, plural, =1{1 year} other{{years} years}}'**
-  String directoryExperience(int years);
-
-  /// No description provided for @directoryFee.
-  ///
-  /// In en, this message translates to:
-  /// **'Consultation fee: PKR {amount}'**
-  String directoryFee(String amount);
-
   /// No description provided for @directoryProBono.
   ///
   /// In en, this message translates to:
   /// **'Takes free cases'**
   String get directoryProBono;
-
-  /// No description provided for @directoryLanguages.
-  ///
-  /// In en, this message translates to:
-  /// **'Languages'**
-  String get directoryLanguages;
 
   /// No description provided for @directoryEnglish.
   ///
@@ -533,41 +449,11 @@ abstract class AppLocalizations {
   /// **'Submitted'**
   String get adminReviewSubmitted;
 
-  /// No description provided for @adminReviewCity.
-  ///
-  /// In en, this message translates to:
-  /// **'City'**
-  String get adminReviewCity;
-
-  /// No description provided for @adminReviewApprove.
-  ///
-  /// In en, this message translates to:
-  /// **'Approve and publish profile'**
-  String get adminReviewApprove;
-
-  /// No description provided for @adminReviewReject.
-  ///
-  /// In en, this message translates to:
-  /// **'Reject with reason'**
-  String get adminReviewReject;
-
-  /// No description provided for @adminReviewReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason for rejection'**
-  String get adminReviewReason;
-
   /// No description provided for @adminReviewConfirm.
   ///
   /// In en, this message translates to:
   /// **'Confirm that you have independently verified the submitted license. Approval publishes the profile.'**
   String get adminReviewConfirm;
-
-  /// No description provided for @adminApplicationsPending.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 application pending} other{{count} applications pending}}'**
-  String adminApplicationsPending(int count);
 
   /// No description provided for @lawyerApplicationTitle.
   ///
@@ -677,12 +563,6 @@ abstract class AppLocalizations {
   /// **'My Profile'**
   String get myProfile;
 
-  /// No description provided for @profileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile & Settings'**
-  String get profileTitle;
-
   /// No description provided for @profileSignedInGoogle.
   ///
   /// In en, this message translates to:
@@ -694,42 +574,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed in with Facebook'**
   String get profileSignedInFacebook;
-
-  /// No description provided for @profileFamilyAlert.
-  ///
-  /// In en, this message translates to:
-  /// **'Family Alert'**
-  String get profileFamilyAlert;
-
-  /// No description provided for @profilePhoneHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'A lawyer can see it only after accepting your request, and only if you share it.'**
-  String get profilePhoneHelper;
-
-  /// No description provided for @profileStorageNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Stored: your profile, requests and reports. Not stored: your questions and your location.'**
-  String get profileStorageNote;
-
-  /// No description provided for @profileArticleCountNote.
-  ///
-  /// In en, this message translates to:
-  /// **'We count how often an article is opened, without your name or your question.'**
-  String get profileArticleCountNote;
-
-  /// No description provided for @profileGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Google account'**
-  String get profileGoogle;
-
-  /// No description provided for @profileFacebook.
-  ///
-  /// In en, this message translates to:
-  /// **'Facebook account'**
-  String get profileFacebook;
 
   /// No description provided for @profileName.
   ///
@@ -754,18 +598,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Emergency contact (used by Family Alert)'**
   String get profileEmergency;
-
-  /// No description provided for @profilePrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'A lawyer can see your current phone number, including changes, only after accepting your request and with your permission. Your emergency contact number stays private.'**
-  String get profilePrivacy;
-
-  /// No description provided for @profileOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'All fields are optional. Clear a field to remove its value.'**
-  String get profileOptional;
 
   /// No description provided for @profileTextError.
   ///
@@ -905,29 +737,11 @@ abstract class AppLocalizations {
   /// **'Unable to continue. Please try again.'**
   String get authUnexpectedFailure;
 
-  /// No description provided for @getStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in or create account'**
-  String get getStarted;
-
-  /// No description provided for @signInTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to HaqSathi'**
-  String get signInTitle;
-
   /// No description provided for @signInDescription.
   ///
   /// In en, this message translates to:
   /// **'Continue with Google. A new account is a citizen account until a lawyer application is approved.'**
   String get signInDescription;
-
-  /// No description provided for @chooseRegistration.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose how you want to join'**
-  String get chooseRegistration;
 
   /// No description provided for @citizenChoice.
   ///
@@ -940,18 +754,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lawyer'**
   String get lawyerChoice;
-
-  /// No description provided for @citizenChoiceHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Find legal information and connect with lawyers.'**
-  String get citizenChoiceHelp;
-
-  /// No description provided for @lawyerChoiceHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply to be listed as a lawyer.'**
-  String get lawyerChoiceHelp;
 
   /// No description provided for @serverCitizen.
   ///
@@ -1037,30 +839,6 @@ abstract class AppLocalizations {
   /// **'This version of the app cannot show the current privacy text. Update the app, then try again.'**
   String get consentUnavailable;
 
-  /// No description provided for @consentAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept and continue'**
-  String get consentAccept;
-
-  /// No description provided for @consentDecline.
-  ///
-  /// In en, this message translates to:
-  /// **'Decline'**
-  String get consentDecline;
-
-  /// No description provided for @consentDeclined.
-  ///
-  /// In en, this message translates to:
-  /// **'To use your account, please accept the privacy text. You can read it again at any time.'**
-  String get consentDeclined;
-
-  /// No description provided for @consentReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Read the privacy text'**
-  String get consentReview;
-
   /// No description provided for @consentFailure.
   ///
   /// In en, this message translates to:
@@ -1072,18 +850,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving your answer…'**
   String get consentSaving;
-
-  /// No description provided for @alreadyRegistered.
-  ///
-  /// In en, this message translates to:
-  /// **'Already registered? Sign in'**
-  String get alreadyRegistered;
-
-  /// No description provided for @newHere.
-  ///
-  /// In en, this message translates to:
-  /// **'New here? Create account'**
-  String get newHere;
 
   /// No description provided for @askRights.
   ///
@@ -1205,23 +971,11 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get privacyPolicy;
 
-  /// No description provided for @policyDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft for legal review. It is not final.'**
-  String get policyDraft;
-
   /// No description provided for @emergencyFamilyMessage.
   ///
   /// In en, this message translates to:
   /// **'HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer.'**
   String get emergencyFamilyMessage;
-
-  /// No description provided for @accountAge.
-  ///
-  /// In en, this message translates to:
-  /// **'An account is for people aged 18 or older. Anyone may read Ask Rights and the Emergency Guide.'**
-  String get accountAge;
 
   /// No description provided for @termsTitle.
   ///
@@ -1234,18 +988,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draft. Not yet reviewed by a lawyer.'**
   String get termsDraft;
-
-  /// No description provided for @termsAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept the terms of use'**
-  String get termsAccept;
-
-  /// No description provided for @consentAlsoTerms.
-  ///
-  /// In en, this message translates to:
-  /// **'Pressing Accept and continue also accepts the terms of use below.'**
-  String get consentAlsoTerms;
 
   /// No description provided for @block.
   ///
@@ -4192,6 +3934,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A voice note or the photo of your bar card could not be deleted, so your account was not deleted. Check your connection and try again.'**
   String get deleteAccountFiles;
+
+  /// No description provided for @proBono.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro Bono'**
+  String get proBono;
 }
 
 class _AppLocalizationsDelegate

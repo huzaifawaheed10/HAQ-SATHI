@@ -52,11 +52,7 @@ class LawyerIdentity extends StatelessWidget {
                     square: true,
                   ),
                   if (profile.acceptsProBono)
-                    HaqChip(
-                      text.directoryProBono,
-                      tone: HaqTone.gold,
-                      square: true,
-                    ),
+                    HaqChip(text.proBono, tone: HaqTone.gold, square: true),
                 ],
               ),
             ],

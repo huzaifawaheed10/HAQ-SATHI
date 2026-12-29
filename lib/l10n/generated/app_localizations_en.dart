@@ -58,17 +58,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioExperienceLabel => 'Experience';
 
   @override
-  String portfolioYearsValue(int years) {
-    String _temp0 = intl.Intl.pluralLogic(
-      years,
-      locale: localeName,
-      other: '$years years',
-      one: '1 year',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get portfolioConsultationLabel => 'Consultation';
 
   @override
@@ -143,9 +132,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No map app could open this office pin.';
 
   @override
-  String get portfolioNoPin => 'An office pin has not been shared.';
-
-  @override
   String get portfolioPhonePrivacy =>
       'The phone number appears after the lawyer accepts your request and shares it.';
 
@@ -154,18 +140,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get directorySearch => 'Search for a lawyer';
-
-  @override
-  String get directoryCity => 'City (optional)';
-
-  @override
-  String get directoryMaximumFee => 'Maximum consultation fee (PKR)';
-
-  @override
-  String get directoryInvalidFee => 'Enter a non-negative whole amount in PKR.';
-
-  @override
-  String get directoryApply => 'Search';
 
   @override
   String get directoryReset => 'Reset';
@@ -182,48 +156,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lawyers could not be loaded. Check your connection and try again.';
 
   @override
-  String get directoryCategories => 'Categories';
-
-  @override
-  String get directoryAll => 'All categories';
-
-  @override
-  String get directoryAvailable => 'Available lawyers';
-
-  @override
   String get directoryEmpty =>
       'No lawyers match. Change the filters or the city.';
-
-  @override
-  String get directoryPrevious => 'Previous page';
-
-  @override
-  String get directoryNext => 'Next page';
 
   @override
   String get directoryUnnamed => 'Name not provided';
 
   @override
-  String directoryExperience(int years) {
-    String _temp0 = intl.Intl.pluralLogic(
-      years,
-      locale: localeName,
-      other: '$years years',
-      one: '1 year',
-    );
-    return 'Experience: $_temp0';
-  }
-
-  @override
-  String directoryFee(String amount) {
-    return 'Consultation fee: PKR $amount';
-  }
-
-  @override
   String get directoryProBono => 'Takes free cases';
-
-  @override
-  String get directoryLanguages => 'Languages';
 
   @override
   String get directoryEnglish => 'English';
@@ -259,31 +199,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminReviewSubmitted => 'Submitted';
 
   @override
-  String get adminReviewCity => 'City';
-
-  @override
-  String get adminReviewApprove => 'Approve and publish profile';
-
-  @override
-  String get adminReviewReject => 'Reject with reason';
-
-  @override
-  String get adminReviewReason => 'Reason for rejection';
-
-  @override
   String get adminReviewConfirm =>
       'Confirm that you have independently verified the submitted license. Approval publishes the profile.';
-
-  @override
-  String adminApplicationsPending(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count applications pending',
-      one: '1 application pending',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get lawyerApplicationTitle => 'Lawyer application';
@@ -348,34 +265,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myProfile => 'My Profile';
 
   @override
-  String get profileTitle => 'Profile & Settings';
-
-  @override
   String get profileSignedInGoogle => 'Signed in with Google';
 
   @override
   String get profileSignedInFacebook => 'Signed in with Facebook';
-
-  @override
-  String get profileFamilyAlert => 'Family Alert';
-
-  @override
-  String get profilePhoneHelper =>
-      'A lawyer can see it only after accepting your request, and only if you share it.';
-
-  @override
-  String get profileStorageNote =>
-      'Stored: your profile, requests and reports. Not stored: your questions and your location.';
-
-  @override
-  String get profileArticleCountNote =>
-      'We count how often an article is opened, without your name or your question.';
-
-  @override
-  String get profileGoogle => 'Google account';
-
-  @override
-  String get profileFacebook => 'Facebook account';
 
   @override
   String get profileName => 'Name';
@@ -389,14 +282,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileEmergency => 'Emergency contact (used by Family Alert)';
-
-  @override
-  String get profilePrivacy =>
-      'A lawyer can see your current phone number, including changes, only after accepting your request and with your permission. Your emergency contact number stays private.';
-
-  @override
-  String get profileOptional =>
-      'All fields are optional. Clear a field to remove its value.';
 
   @override
   String get profileTextError => 'Use up to 120 characters on one line.';
@@ -483,30 +368,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authUnexpectedFailure => 'Unable to continue. Please try again.';
 
   @override
-  String get getStarted => 'Sign in or create account';
-
-  @override
-  String get signInTitle => 'Welcome to HaqSathi';
-
-  @override
   String get signInDescription =>
       'Continue with Google. A new account is a citizen account until a lawyer application is approved.';
-
-  @override
-  String get chooseRegistration => 'Choose how you want to join';
 
   @override
   String get citizenChoice => 'Citizen';
 
   @override
   String get lawyerChoice => 'Lawyer';
-
-  @override
-  String get citizenChoiceHelp =>
-      'Find legal information and connect with lawyers.';
-
-  @override
-  String get lawyerChoiceHelp => 'Apply to be listed as a lawyer.';
 
   @override
   String get serverCitizen => 'Current account: Citizen';
@@ -557,30 +426,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This version of the app cannot show the current privacy text. Update the app, then try again.';
 
   @override
-  String get consentAccept => 'Accept and continue';
-
-  @override
-  String get consentDecline => 'Decline';
-
-  @override
-  String get consentDeclined =>
-      'To use your account, please accept the privacy text. You can read it again at any time.';
-
-  @override
-  String get consentReview => 'Read the privacy text';
-
-  @override
   String get consentFailure =>
       'We could not save your answer. Please try again.';
 
   @override
   String get consentSaving => 'Saving your answer…';
-
-  @override
-  String get alreadyRegistered => 'Already registered? Sign in';
-
-  @override
-  String get newHere => 'New here? Create account';
 
   @override
   String get askRights => 'Ask Rights';
@@ -653,28 +503,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy policy';
 
   @override
-  String get policyDraft => 'Draft for legal review. It is not final.';
-
-  @override
   String get emergencyFamilyMessage =>
       'HaqSathi alert: police have stopped or arrested me. Please check on me and help me reach a lawyer.';
-
-  @override
-  String get accountAge =>
-      'An account is for people aged 18 or older. Anyone may read Ask Rights and the Emergency Guide.';
 
   @override
   String get termsTitle => 'Terms of use';
 
   @override
   String get termsDraft => 'Draft. Not yet reviewed by a lawyer.';
-
-  @override
-  String get termsAccept => 'Accept the terms of use';
-
-  @override
-  String get consentAlsoTerms =>
-      'Pressing Accept and continue also accepts the terms of use below.';
 
   @override
   String get block => 'Block';
@@ -2364,4 +2200,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountFiles =>
       'A voice note or the photo of your bar card could not be deleted, so your account was not deleted. Check your connection and try again.';
+
+  @override
+  String get proBono => 'Pro Bono';
 }

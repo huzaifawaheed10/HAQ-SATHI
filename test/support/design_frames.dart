@@ -111,6 +111,8 @@ import 'profile_fakes.dart';
 import 'package:haqsathi/features/admin/data/citizen_moderation_repository.dart';
 import 'package:haqsathi/features/cases/data/voice_note_repository.dart';
 import 'package:haqsathi/features/cases/domain/voice_note.dart';
+import 'package:haqsathi/features/legal/presentation/privacy_policy_screen.dart';
+import 'package:haqsathi/features/legal/presentation/terms_screen.dart';
 import 'package:haqsathi/features/settings/presentation/settings_screen.dart';
 
 /// One frame of the design file and the screen of the app that stands for it,
@@ -362,13 +364,14 @@ final designFrames = <DesignFrame>[
     overrides: () => [
       ..._directory(_Directory(_lawyers)),
       consultationRepositoryProvider.overrideWithValue(_Consultation()),
+      rightsContentRepositoryProvider.overrideWithValue(_Rights()),
     ],
   ),
   DesignFrame(
     'S19 New Case',
     const NewCaseScreen(requestId: 'r1', now: longestDate),
     account: verifiedLawyer,
-    overrides: _voice,
+    overrides: _accepted,
   ),
   DesignFrame(
     'S20 Report Lawyer',
@@ -583,7 +586,7 @@ final otherViews = <DesignFrame>[
     'S19 with a voice note',
     const NewCaseScreen(requestId: 'r1', now: longestDate),
     account: verifiedLawyer,
-    overrides: _voice,
+    overrides: _accepted,
     open: (tester) async {
       for (final icon in [Icons.mic_none_rounded, Icons.stop_rounded]) {
         await _pressIcon(icon)(tester);
@@ -675,6 +678,10 @@ final otherViews = <DesignFrame>[
     _type('Synthetic reason for a layout check'),
     _pressLast(FilledButton),
   ], dialog: true),
+  _over('S18', 'rights that match', [
+    _type('Police arrested my brother without a warrant'),
+    _press('Art. 10', 'آرٹیکل'),
+  ]),
   _over('S19', 'date', [_pickDate], fromMaterial: true),
   _over('S19', 'year', [
     _pickDate,
@@ -796,6 +803,8 @@ final otherViews = <DesignFrame>[
   ),
   const DesignFrame('Start', AppStartScreen()),
   const DesignFrame('Account', AccountScreen()),
+  const DesignFrame('Privacy policy', PrivacyPolicyScreen(), account: null),
+  const DesignFrame('Terms', TermsScreen(), account: null),
   _application('Lawyer application form', const LawyerApplicationScreen()),
   _application(
     'Lawyer application, sent',
@@ -1023,6 +1032,22 @@ final _soon = LawyerWorkItem(
 List<Override> _voice() => [
   phoneVoiceProvider.overrideWithValue(FakeVoice()),
   voiceNoteRepositoryProvider.overrideWithValue(FakeVoiceNotes()),
+];
+
+/// New Case for an accepted request.
+List<Override> _accepted() => [
+  ..._voice(),
+  lawyerWorkRepositoryProvider.overrideWithValue(
+    _Work(const [
+      LawyerWorkItem(
+        id: 'r1',
+        title: 'emergency',
+        status: 'accepted',
+        body: _situation,
+        citizenName: 'Synthetic Afridi',
+      ),
+    ]),
+  ),
 ];
 
 /// One notice of each of [kinds]. The first three are new.

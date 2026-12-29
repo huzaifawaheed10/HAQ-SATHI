@@ -1,11 +1,11 @@
 {
-  "version": "draft-3",
-  "updated": "2026-12-28",
+  "version": "draft-4",
+  "updated": "2026-12-30",
   "en": [
     {
       "title": "What HaqSathi is",
       "paragraphs": [
-        "HaqSathi gives general legal information about fundamental rights in Pakistan and helps people find lawyers. It is not a government app, and it does not give legal advice.",
+        "HaqSathi is a semester project. It gives general legal information about fundamental rights in Pakistan and helps people find lawyers. It is not a government app, and it does not give legal advice.",
         "Ask Rights and the Emergency Guide work without an account and without internet."
       ]
     },
@@ -13,28 +13,33 @@
       "title": "What we store when you sign in",
       "paragraphs": [
         "You sign in with Google. The sign-in service keeps your name, your email address, the link to your Google picture and the times you signed in. We never see your Google password.",
-        "We store your profile: your name, city, language, phone number and the number of your emergency contact, and the versions of the privacy text and of the terms of use you accepted and when."
+        "We store your profile: your name, city, language, phone number and the number of your emergency contact, and the versions of the privacy text and of the terms of use you accepted and when.",
+        "While you are signed in, we also save the questions you ask in Ask Rights, with the articles they led to and the time. The app shows them only to you, in History, and you can delete them there. Without an account no question is saved."
       ]
     },
     {
       "title": "Requests to a lawyer",
       "paragraphs": [
         "A request holds its purpose, your description, the articles you chose to attach and its answer. The lawyer you send it to sees your name and city with it.",
-        "Your phone number is shown to the other person only after a request is accepted and only while you choose to share it."
+        "Your phone number is shown to the other person only after a request is accepted and only while you choose to share it. You can already choose this when you send the request.",
+        "After a lawyer accepted your request, you can rate the lawyer once, from 1 to 5 stars. Everybody sees the average and the number of ratings. The app does not show who rated."
       ]
     },
     {
       "title": "What lawyers give us",
       "paragraphs": [
-        "Name, licence number and bar council, which an administrator checks. A public profile: city, experience, fee, areas of law, languages, courts, education, a description, office address and hours, and the office location only if the lawyer chooses to share it.",
-        "Cases a lawyer records: title, court, type, stage, hearing date, the client's name, private notes, reminders and fees. A client sees only what the lawyer shares."
+        "For the application: name, city, licence number, bar council, main area of law and education, which an administrator checks. A photo of the bar card can be added. Only the lawyer and the administrators can open it. The phone sends a smaller copy, without the place and the time that a camera writes into a photo.",
+        "A public profile: city, experience, fee, areas of law, languages, courts, education, a description, highlights of cases, office address and hours, the number of cases kept in HaqSathi, and the office location only if the lawyer chooses to share it.",
+        "Cases a lawyer records: title, court, type, stage, hearing date, the client's name, private notes, reminders and fees. A client sees only what the lawyer shares.",
+        "A lawyer can record a voice note of up to one minute for the client of a case. Only the lawyer can hear it, and the client if the lawyer shares it. The lawyer can remove it.",
+        "We keep who reviewed a legal text and when. This record is public."
       ]
     },
     {
       "title": "Reports and safety",
       "paragraphs": [
         "A report about a lawyer holds the reason and what you wrote. Administrators see it. We keep a record of administrators' decisions.",
-        "We count how often each article is opened, without saying who opened it.",
+        "We count for each day how many questions were asked and which articles they led to. The counts hold no words of a question and no name. They stay when you delete your history or your account.",
         "A lawyer can report a citizen. That report holds the reason and what the lawyer wrote, and names both of you. Administrators see it. If an account is suspended we store the reason, and you are shown it.",
         "If you block somebody, we store who you blocked and when. They are not told.",
         "If an account is suspended or deleted, the people who have an accepted request or a shared case with it read that this person is not available. We do not tell them why."
@@ -43,27 +48,29 @@
     {
       "title": "What stays on your phone",
       "paragraphs": [
-        "Your sign-in, language, light or dark mode, text size, the emergency contact number, hearing reminders, and a mark that stops a request or report from being sent twice. Signing out removes your reminders and your emergency contact from the phone.",
-        "Your questions in Ask Rights are not saved. We do not store a citizen's location. We do not use advertising or tracking tools."
+        "Your sign-in, language, light or dark mode, text size, the emergency contact number, hearing reminders, the filters you used last, a copy of your saved questions, the last list of helplines and reviews, and a mark that stops a request or report from being sent twice. Signing out removes your reminders, your emergency contact, your filters and the copy of your questions from the phone.",
+        "Your location is read only after you tap for it: to show how far away lawyers are, or to add a link to the message for your family. It stays on the phone and is not saved, and it never reaches us. The link goes only to the person you send the message to.",
+        "We do not use advertising or tracking tools."
       ]
     },
     {
       "title": "Phone permissions",
       "paragraphs": [
-        "Location: only when a lawyer chooses to share the office location. Notifications: for hearing reminders. Internet: to sign in and to reach your account. Calls and text messages open in your phone's own apps; HaqSathi does not send them."
+        "Location: for the two uses above, and when a lawyer chooses to share the office location. Microphone: only while a lawyer records a voice note. Notifications: for hearing reminders. Internet: to sign in and to reach your account.",
+        "Calls, text messages, WhatsApp and maps open in your phone's own apps; HaqSathi does not send anything by itself. If you speak a question, the speech app of your phone turns it into text, and that app may send your voice to the company that made it. HaqSathi gets only the text. If you send a document, HaqSathi passes the file you choose to the app you choose and keeps no copy."
       ]
     },
     {
       "title": "Who receives your data",
       "paragraphs": [
-        "Supabase hosts our database and sign-in. Google provides the sign-in. We do not sell your data and we do not give it to advertisers."
+        "Supabase hosts our database, the voice notes, the photos and the sign-in. Google provides the sign-in. We do not sell your data and we do not give it to advertisers."
       ]
     },
     {
       "title": "How long we keep it, and deleting your account",
       "paragraphs": [
         "We keep your data while your account exists. You can delete your account in Profile, under Settings.",
-        "Deleting removes your profile, phone numbers, requests, notices, consent records, accepted terms of use and blocks. For a lawyer it also removes the public profile, licence details, private cases, notes and fees. A lawyer keeps their own record of a case you were in, without a link to your account. Clients keep the updates a lawyer shared with them.",
+        "Deleting removes your profile, phone numbers, requests, saved questions, ratings, notices, consent records, accepted terms of use, blocks and an application as a lawyer. For a lawyer it also removes the public profile, licence details, the photo of the bar card, voice notes, private cases, notes and fees. A lawyer keeps their own record of a case you were in, without a link to your account. Clients keep the updates a lawyer shared with them, but not the voice notes.",
         "Reports and administrators' decisions are kept for 2 years without your name. If a lawyer was suspended, the licence number and the reason are kept for 2 years too.",
         "If a suspended citizen deletes the account, or if somebody had blocked the deleted account, we keep a code of the Google sign-in for 2 years. It is made from the number Google gives your account, not from your email address, with a secret key that exists only in our database. The code holds no name and no email address. With it we keep the reason and the date of the suspension, and who had blocked you and when.",
         "We use the code only to recognise the same Google account if it signs up again. An account that was suspended then starts as suspended: you can read the reason, and an administrator can reinstate it. Blocks are put back. After 2 years a daily task erases the code and what is kept with it."
@@ -78,7 +85,7 @@
     {
       "title": "Contact",
       "paragraphs": [
-        "Developer: HaqSathi. Email: [CONTACT EMAIL]."
+        "Developer: HaqSathi. For questions about your data, write on [the GitHub page of the project](https://github.com/huzaifawaheed10/HAQ-SATHI). Everybody can read what is written there, so leave out personal details."
       ]
     }
   ],
@@ -86,7 +93,7 @@
     {
       "title": "حق ساتھی کیا ہے",
       "paragraphs": [
-        "حق ساتھی پاکستان میں بنیادی حقوق کے بارے میں عمومی قانونی معلومات دیتی ہے اور وکیل تلاش کرنے میں مدد کرتی ہے۔ یہ سرکاری ایپ نہیں ہے اور قانونی مشورہ نہیں دیتی۔",
+        "حق ساتھی ایک سمسٹر پروجیکٹ ہے۔ یہ پاکستان میں بنیادی حقوق کے بارے میں عمومی قانونی معلومات دیتی ہے اور وکیل تلاش کرنے میں مدد کرتی ہے۔ یہ سرکاری ایپ نہیں ہے اور قانونی مشورہ نہیں دیتی۔",
         "حقوق کے سوال اور ہنگامی رہنمائی بغیر اکاؤنٹ اور بغیر انٹرنیٹ کے کام کرتے ہیں۔"
       ]
     },
@@ -94,28 +101,33 @@
       "title": "سائن ان کرنے پر ہم کیا محفوظ کرتے ہیں",
       "paragraphs": [
         "آپ گوگل سے سائن ان کرتے ہیں۔ سائن ان سروس آپ کا نام، ای میل پتا، گوگل تصویر کا لنک اور سائن ان کے اوقات رکھتی ہے۔ ہم آپ کا گوگل پاس ورڈ کبھی نہیں دیکھتے۔",
-        "ہم آپ کی پروفائل محفوظ کرتے ہیں: نام، شہر، زبان، فون نمبر اور ہنگامی رابطے کا نمبر، اور یہ کہ آپ نے رازداری کی عبارت اور استعمال کی شرائط کا کون سا نسخہ کب منظور کیا۔"
+        "ہم آپ کی پروفائل محفوظ کرتے ہیں: نام، شہر، زبان، فون نمبر اور ہنگامی رابطے کا نمبر، اور یہ کہ آپ نے رازداری کی عبارت اور استعمال کی شرائط کا کون سا نسخہ کب منظور کیا۔",
+        "سائن ان ہونے کی حالت میں ہم حقوق کے سوال میں پوچھے گئے سوال بھی محفوظ کرتے ہیں، ان سے ملنے والے آرٹیکلز اور وقت کے ساتھ۔ ایپ یہ صرف آپ کو تاریخچہ میں دکھاتی ہے۔ انہیں وہاں حذف کیا جا سکتا ہے۔ بغیر اکاؤنٹ کے کوئی سوال محفوظ نہیں ہوتا۔"
       ]
     },
     {
       "title": "وکیل کو درخواست",
       "paragraphs": [
         "درخواست میں اس کا مقصد، آپ کی تفصیل، آپ کے منتخب کردہ آرٹیکل اور جواب ہوتا ہے۔ جس وکیل کو آپ بھیجیں وہ اس کے ساتھ آپ کا نام اور شہر دیکھتا ہے۔",
-        "آپ کا فون نمبر دوسرے فریق کو صرف درخواست قبول ہونے کے بعد اور صرف اس وقت تک دکھایا جاتا ہے جب تک آپ اسے شیئر رکھیں۔"
+        "آپ کا فون نمبر دوسرے فریق کو صرف درخواست قبول ہونے کے بعد اور صرف اس وقت تک دکھایا جاتا ہے جب تک آپ اسے شیئر رکھیں۔ آپ یہ درخواست بھیجتے وقت بھی منتخب کر سکتے ہیں۔",
+        "جب وکیل آپ کی درخواست قبول کر لے تو آپ اسے ایک بار ریٹنگ دے سکتے ہیں، 1 سے 5 ستارے۔ اوسط اور ریٹنگز کی تعداد سب دیکھتے ہیں۔ ایپ یہ نہیں دکھاتی کہ کس نے ریٹنگ دی۔"
       ]
     },
     {
       "title": "وکیل ہمیں کیا دیتے ہیں",
       "paragraphs": [
-        "نام، لائسنس نمبر اور بار کونسل، جنہیں ایڈمن چیک کرتا ہے۔ عوامی پروفائل: شہر، تجربہ، فیس، قانون کے شعبے، زبانیں، عدالتیں، تعلیم، تعارف، دفتر کا پتا اور اوقات، اور دفتر کا مقام صرف اگر وکیل خود شیئر کرے۔",
-        "وکیل کے درج کردہ مقدمات: عنوان، عدالت، قسم، مرحلہ، سماعت کی تاریخ، مؤکل کا نام، نجی نوٹس، یاد دہانیاں اور فیس۔ مؤکل صرف وہی دیکھتا ہے جو وکیل شیئر کرے۔"
+        "درخواست کے لیے: نام، شہر، لائسنس نمبر، بار کونسل، قانون کا بنیادی شعبہ اور تعلیم، جنہیں ایڈمن چیک کرتا ہے۔ بار کارڈ کی تصویر شامل کی جا سکتی ہے۔ اسے صرف وکیل اور ایڈمن کھول سکتے ہیں۔ فون اس کی ایک چھوٹی نقل بھیجتا ہے، اس جگہ اور وقت کے بغیر جو کیمرہ تصویر میں لکھتا ہے۔",
+        "عوامی پروفائل: شہر، تجربہ، فیس، قانون کے شعبے، زبانیں، عدالتیں، تعلیم، تعارف، نمایاں مقدمات، دفتر کا پتا اور اوقات، حق ساتھی میں رکھے گئے مقدمات کی تعداد، اور دفتر کا مقام صرف اگر وکیل خود شیئر کرے۔",
+        "وکیل کے درج کردہ مقدمات: عنوان، عدالت، قسم، مرحلہ، سماعت کی تاریخ، مؤکل کا نام، نجی نوٹس، یاد دہانیاں اور فیس۔ مؤکل صرف وہی دیکھتا ہے جو وکیل شیئر کرے۔",
+        "وکیل مقدمے کے مؤکل کے لیے ایک منٹ تک کا صوتی پیغام ریکارڈ کر سکتا ہے۔ اسے صرف وکیل سن سکتا ہے، اور مؤکل بھی اگر وکیل شیئر کرے۔ وکیل اسے ہٹا سکتا ہے۔",
+        "ہم یہ رکھتے ہیں کہ کسی قانونی متن کا جائزہ کس نے اور کب لیا۔ یہ ریکارڈ عوامی ہے۔"
       ]
     },
     {
       "title": "رپورٹیں اور حفاظت",
       "paragraphs": [
         "وکیل کے بارے میں رپورٹ میں وجہ اور آپ کی لکھی ہوئی بات ہوتی ہے۔ اسے ایڈمن دیکھتے ہیں۔ ہم ایڈمن کے فیصلوں کا ریکارڈ رکھتے ہیں۔",
-        "ہم گنتے ہیں کہ ہر آرٹیکل کتنی بار کھولا گیا، یہ بتائے بغیر کہ کس نے کھولا۔",
+        "ہم گنتے ہیں کہ ہر دن کتنے سوال پوچھے گئے اور ان سے کون سے آرٹیکل ملے۔ اس گنتی میں نہ سوال کے الفاظ ہوتے ہیں نہ نام۔ تاریخچہ یا اکاؤنٹ حذف ہونے پر بھی یہ گنتی رہتی ہے۔",
         "وکیل کسی شہری کی رپورٹ کر سکتا ہے۔ اس رپورٹ میں وجہ اور وکیل کی لکھی ہوئی بات ہوتی ہے اور دونوں کا تعلق درج ہوتا ہے۔ اسے ایڈمن دیکھتے ہیں۔ اگر اکاؤنٹ معطل ہو تو ہم وجہ محفوظ کرتے ہیں اور آپ کو دکھاتے ہیں۔",
         "اگر آپ کسی کو بلاک کریں تو ہم محفوظ کرتے ہیں کہ آپ نے کسے اور کب بلاک کیا۔ اسے نہیں بتایا جاتا۔",
         "اگر کوئی اکاؤنٹ معطل یا حذف ہو جائے تو جن لوگوں کی اس کے ساتھ قبول شدہ درخواست یا شیئر کیا گیا مقدمہ ہو، وہ پڑھتے ہیں کہ یہ شخص دستیاب نہیں۔ ہم انہیں وجہ نہیں بتاتے۔"
@@ -124,27 +136,29 @@
     {
       "title": "آپ کے فون پر کیا رہتا ہے",
       "paragraphs": [
-        "آپ کا سائن ان، زبان، لائٹ یا ڈارک موڈ، متن کا سائز، ہنگامی رابطے کا نمبر، سماعت کی یاد دہانیاں، اور ایک نشان جو درخواست یا رپورٹ کو دو بار بھیجنے سے روکتا ہے۔ سائن آؤٹ کرنے پر آپ کی یاد دہانیاں اور ہنگامی رابطہ فون سے ہٹا دیے جاتے ہیں۔",
-        "حقوق کے سوال میں پوچھے گئے آپ کے سوال محفوظ نہیں ہوتے۔ ہم شہری کا مقام محفوظ نہیں کرتے۔ ہم اشتہارات یا ٹریکنگ کے اوزار استعمال نہیں کرتے۔"
+        "آپ کا سائن ان، زبان، لائٹ یا ڈارک موڈ، متن کا سائز، ہنگامی رابطے کا نمبر، سماعت کی یاد دہانیاں، آپ کے استعمال کیے ہوئے آخری فلٹر، آپ کے محفوظ سوالوں کی نقل، ہیلپ لائنز اور جائزوں کی آخری فہرست، اور ایک نشان جو درخواست یا رپورٹ کو دو بار بھیجنے سے روکتا ہے۔ سائن آؤٹ کرنے پر آپ کی یاد دہانیاں، ہنگامی رابطہ، فلٹر اور سوالوں کی نقل فون سے ہٹا دیے جاتے ہیں۔",
+        "آپ کا مقام صرف آپ کے دبانے پر پڑھا جاتا ہے: یہ دکھانے کے لیے کہ وکیل کتنی دور ہیں، یا گھر والوں کے پیغام میں لنک شامل کرنے کے لیے۔ یہ فون پر رہتا ہے، محفوظ نہیں ہوتا اور ہم تک نہیں پہنچتا۔ لنک صرف اسی شخص کو جاتا ہے جسے آپ پیغام بھیجیں۔",
+        "ہم اشتہارات یا ٹریکنگ کے اوزار استعمال نہیں کرتے۔"
       ]
     },
     {
       "title": "فون کی اجازتیں",
       "paragraphs": [
-        "مقام: صرف جب وکیل دفتر کا مقام شیئر کرنا چاہے۔ نوٹیفکیشن: سماعت کی یاد دہانی کے لیے۔ انٹرنیٹ: سائن ان اور اکاؤنٹ تک رسائی کے لیے۔ کال اور ایس ایم ایس آپ کے فون کی اپنی ایپس میں کھلتے ہیں؛ حق ساتھی خود نہیں بھیجتی۔"
+        "مقام: اوپر دیے گئے دو کاموں کے لیے، اور جب وکیل دفتر کا مقام شیئر کرنا چاہے۔ مائیکروفون: صرف جب وکیل صوتی پیغام ریکارڈ کرے۔ نوٹیفکیشن: سماعت کی یاد دہانی کے لیے۔ انٹرنیٹ: سائن ان اور اکاؤنٹ تک رسائی کے لیے۔",
+        "کال، ایس ایم ایس، واٹس ایپ اور نقشے آپ کے فون کی اپنی ایپس میں کھلتے ہیں؛ حق ساتھی خود کچھ نہیں بھیجتی۔ اگر آپ بول کر سوال پوچھیں تو فون کی آواز پہچاننے والی ایپ اسے متن میں بدلتی ہے، اور وہ ایپ آپ کی آواز اپنی کمپنی کو بھیج سکتی ہے۔ حق ساتھی کو صرف متن ملتا ہے۔ اگر آپ کوئی دستاویز بھیجیں تو حق ساتھی آپ کی منتخب فائل آپ کی منتخب ایپ کو دیتی ہے اور کوئی نقل نہیں رکھتی۔"
       ]
     },
     {
       "title": "آپ کا ڈیٹا کس کو ملتا ہے",
       "paragraphs": [
-        "Supabase ہمارا ڈیٹا بیس اور سائن ان چلاتا ہے۔ سائن ان گوگل فراہم کرتا ہے۔ ہم آپ کا ڈیٹا نہیں بیچتے اور اشتہار دینے والوں کو نہیں دیتے۔"
+        "Supabase ہمارا ڈیٹا بیس، صوتی پیغامات، تصویریں اور سائن ان چلاتا ہے۔ سائن ان گوگل فراہم کرتا ہے۔ ہم آپ کا ڈیٹا نہیں بیچتے اور اشتہار دینے والوں کو نہیں دیتے۔"
       ]
     },
     {
       "title": "ہم اسے کتنا عرصہ رکھتے ہیں، اور اکاؤنٹ حذف کرنا",
       "paragraphs": [
         "جب تک آپ کا اکاؤنٹ موجود ہے ہم آپ کا ڈیٹا رکھتے ہیں۔ آپ پروفائل میں ترتیبات کے تحت اپنا اکاؤنٹ حذف کر سکتے ہیں۔",
-        "حذف کرنے سے آپ کی پروفائل، فون نمبر، درخواستیں، نوٹسز، منظوری کا ریکارڈ، قبول کی ہوئی استعمال کی شرائط اور بلاک ختم ہو جاتے ہیں۔ وکیل کے لیے عوامی پروفائل، لائسنس کی تفصیلات، نجی مقدمات، نوٹس اور فیس بھی۔ جس مقدمے میں آپ مؤکل تھے، وکیل اس کا اپنا ریکارڈ رکھتا ہے، لیکن آپ کے اکاؤنٹ سے تعلق کے بغیر۔ وکیل کی شیئر کی ہوئی اپڈیٹس مؤکلوں کے پاس رہتی ہیں۔",
+        "حذف کرنے سے آپ کی پروفائل، فون نمبر، درخواستیں، محفوظ سوال، ریٹنگز، نوٹسز، منظوری کا ریکارڈ، قبول کی ہوئی استعمال کی شرائط، بلاک اور وکیل کی درخواست ختم ہو جاتے ہیں۔ وکیل کے لیے عوامی پروفائل، لائسنس کی تفصیلات، بار کارڈ کی تصویر، صوتی پیغامات، نجی مقدمات، نوٹس اور فیس بھی۔ جس مقدمے میں آپ مؤکل تھے، وکیل اس کا اپنا ریکارڈ رکھتا ہے، لیکن آپ کے اکاؤنٹ سے تعلق کے بغیر۔ وکیل کی شیئر کی ہوئی اپڈیٹس مؤکلوں کے پاس رہتی ہیں، لیکن صوتی پیغامات نہیں۔",
         "رپورٹیں اور ایڈمن کے فیصلے آپ کے نام کے بغیر 2 سال تک رکھے جاتے ہیں۔ اگر وکیل معطل تھا تو لائسنس نمبر اور وجہ بھی 2 سال تک رکھے جاتے ہیں۔",
         "اگر کوئی معطل شہری اپنا اکاؤنٹ حذف کرے، یا حذف ہونے والے اکاؤنٹ کو کسی نے بلاک کر رکھا ہو، تو ہم گوگل سائن ان کا ایک کوڈ 2 سال تک رکھتے ہیں۔ یہ اس نمبر سے بنتا ہے جو گوگل آپ کے اکاؤنٹ کو دیتا ہے، آپ کے ای میل پتے سے نہیں، اور ایک خفیہ کلید سے جو صرف ہمارے ڈیٹا بیس میں ہے۔ اس کوڈ میں نہ نام ہوتا ہے نہ ای میل پتا۔ اس کے ساتھ ہم معطلی کی وجہ اور تاریخ رکھتے ہیں، اور یہ کہ آپ کو کس نے اور کب بلاک کیا تھا۔",
         "ہم یہ کوڈ صرف اس لیے استعمال کرتے ہیں کہ وہی گوگل اکاؤنٹ دوبارہ سائن اپ کرے تو اسے پہچان سکیں۔ جو اکاؤنٹ معطل تھا وہ پھر معطل ہی شروع ہوتا ہے: آپ وجہ پڑھ سکتے ہیں، اور ایڈمن اسے بحال کر سکتا ہے۔ بلاک دوبارہ لگ جاتے ہیں۔ 2 سال بعد روزانہ چلنے والا ایک کام یہ کوڈ اور اس کے ساتھ رکھی گئی باتیں مٹا دیتا ہے۔"
@@ -159,7 +173,7 @@
     {
       "title": "رابطہ",
       "paragraphs": [
-        "ڈیولپر: حق ساتھی۔ ای میل: [CONTACT EMAIL]۔"
+        "ڈیولپر: حق ساتھی۔ اپنے ڈیٹا کے بارے میں سوال [منصوبے کے گٹ ہب صفحے](https://github.com/huzaifawaheed10/HAQ-SATHI) پر لکھیں۔ وہاں لکھی ہوئی بات ہر کوئی پڑھ سکتا ہے، اس لیے ذاتی معلومات نہ لکھیں۔"
       ]
     }
   ]

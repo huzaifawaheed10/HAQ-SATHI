@@ -25,7 +25,7 @@ class OtherApps(private val activity: Activity) {
     private val fileRequest = 7433
     private var file: MethodChannel.Result? = null
     private var shareTitle: String? = null
-    private val photoRequest = 7434
+    private val photoRequest = 7435
     private var photo: MethodChannel.Result? = null
     private val photoSide = 1600
 
