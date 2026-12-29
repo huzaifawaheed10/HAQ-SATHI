@@ -496,11 +496,12 @@ void main() {
       ],
     );
     const channel = MethodChannel('haqsathi/office_location');
+    Object? asked;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          channel,
-          (_) async => throw PlatformException(code: 'timeout'),
-        );
+        .setMockMethodCallHandler(channel, (call) async {
+          asked = call.arguments;
+          throw PlatformException(code: 'timeout');
+        });
     addTearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
@@ -528,6 +529,8 @@ void main() {
     );
     await tester.tap(find.text('Share office location'));
     await tester.pumpAndSettle();
+    // Clients find the way with it.
+    expect(asked, containsPair('exact', true));
     expect(find.text('Unsaved city'), findsOneWidget);
     expect(
       find.text(

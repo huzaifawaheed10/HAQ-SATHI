@@ -3,27 +3,22 @@ package com.huzaifawaheed.haqsathi
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import android.os.Handler
-import android.os.Looper
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
-import android.location.Location
-import android.location.LocationListener
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.CancellationSignal
 import android.provider.Settings
 
 class MainActivity : FlutterActivity() {
-    private val main = Handler(Looper.getMainLooper())
     private var locationResult: MethodChannel.Result? = null
-    private var locationCancellation: CancellationSignal? = null
+    private var locationSearch: PlaceSearch? = null
     private val locationPermissionRequest = 7431
     private var searchMilliseconds = 20000L
+    private var exactPlace = false
     private var activityStarted = false
     private val otherApps = OtherApps(this)
     private lateinit var voice: Voice
@@ -56,6 +51,7 @@ class MainActivity : FlutterActivity() {
                 } else {
                     locationResult = result
                     searchMilliseconds = call.argument<Number>("milliseconds")?.toLong() ?: 20000L
+                    exactPlace = call.argument<Boolean>("exact") == true
                     if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                         checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                         requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), locationPermissionRequest)
@@ -93,46 +89,34 @@ class MainActivity : FlutterActivity() {
         if (!activityStarted) { finishLocationError("cancelled"); return }
         try {
             val manager = getSystemService(LOCATION_SERVICE) as LocationManager
-            val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            val provider = if (fine && manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) LocationManager.GPS_PROVIDER
-                else if (manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) LocationManager.NETWORK_PROVIDER
-                else { finishLocationError("location_disabled"); return }
-            val cancel = CancellationSignal()
-            locationCancellation = cancel
-            main.postDelayed({ if (locationCancellation === cancel) finishLocationError("timeout") }, searchMilliseconds)
-            fun complete(location: Location?) {
-                if (locationCancellation !== cancel) return
-                locationCancellation = null
-                val reply = locationResult
-                locationResult = null
-                if (location == null) reply?.error("unavailable", "Location unavailable", null)
-                else reply?.success(mapOf("latitude" to location.latitude, "longitude" to location.longitude))
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                manager.getCurrentLocation(provider, cancel, mainExecutor) { location -> complete(location) }
-            } else {
-                @Suppress("DEPRECATION")
-                val listener = object : LocationListener {
-                    override fun onLocationChanged(location: Location) {
-                        manager.removeUpdates(this)
-                        complete(location)
-                    }
-                    override fun onProviderDisabled(provider: String) {
-                        if (locationCancellation === cancel) finishLocationError("location_disabled")
-                    }
-                    @Deprecated("Deprecated in Android")
-                    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+            val providers = usableProviders(manager)
+            if (providers.isEmpty()) { finishLocationError("location_disabled"); return }
+            val search = PlaceSearch(this, manager) { place ->
+                if (place == null) {
+                    // Somebody may have switched the location off meanwhile.
+                    finishLocationError(if (usableProviders(manager).isEmpty()) "location_disabled" else "unavailable")
+                } else {
+                    val reply = locationResult
+                    locationResult = null
+                    locationSearch = null
+                    reply?.success(mapOf("latitude" to place.latitude, "longitude" to place.longitude))
                 }
-                cancel.setOnCancelListener { manager.removeUpdates(listener) }
-                @Suppress("DEPRECATION")
-                manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
             }
+            locationSearch = search
+            search.start(if (exactPlace) providers.take(1) else providers, searchMilliseconds)
         } catch (_: Exception) { finishLocationError("unavailable") }
     }
 
+    /** The most exact one first. GPS needs the permission for the exact place. */
+    private fun usableProviders(manager: LocationManager): List<String> {
+        val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        return listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .filter { (fine || it != LocationManager.GPS_PROVIDER) && manager.isProviderEnabled(it) }
+    }
+
     private fun finishLocationError(code: String) {
-        locationCancellation?.cancel()
-        locationCancellation = null
+        locationSearch?.cancel()
+        locationSearch = null
         val reply = locationResult
         locationResult = null
         reply?.error(code, "Location unavailable", null)
@@ -144,7 +128,7 @@ class MainActivity : FlutterActivity() {
     }
     override fun onStop() {
         activityStarted = false
-        if (locationCancellation != null) finishLocationError("cancelled")
+        if (locationSearch != null) finishLocationError("cancelled")
         voice.onStop()
         super.onStop()
     }

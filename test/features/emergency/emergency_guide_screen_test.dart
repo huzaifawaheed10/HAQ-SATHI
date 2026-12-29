@@ -173,6 +173,8 @@ void main() {
       );
       // Somebody who needs help does not wait long.
       expect(location.search, const Duration(seconds: 10));
+      // A police station is a building, where GPS often finds nothing.
+      expect(location.exact, isFalse);
       expect(settings.values, isEmpty);
     });
 

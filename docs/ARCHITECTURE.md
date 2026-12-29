@@ -13,7 +13,7 @@
 | Server | Supabase (sign-in, PostgreSQL, file storage) through `supabase_flutter` 2.18.5, on the Free plan |
 | Languages | English and Urdu in `lib/l10n/*.arb`, dates with `intl` |
 | Phone | `url_launcher` (calls, SMS, WhatsApp, maps), `flutter_tts` (reading aloud), `flutter_local_notifications` with `timezone` (reminders), `connectivity_plus` (offline), `shared_preferences` (settings and copies for offline use), `crypto` (hashes) |
-| Own Android code | Three small files in `android/app/src/main/kotlin/`, in place of a package for each: location, voice notes, speech recognition, choosing a photo, the share sheet |
+| Own Android code | Four small files in `android/app/src/main/kotlin/`, in place of a package for each: location, voice notes, speech recognition, choosing a photo, the share sheet |
 
 Android needs JDK 17 and compile SDK 37 (Android Gradle Plugin 9.3.1, Gradle 9.5.0, Kotlin 2.4.20). The exact versions of all packages are in `pubspec.lock`. The Supabase CLI 3.6.0 comes with `npm install`.
 

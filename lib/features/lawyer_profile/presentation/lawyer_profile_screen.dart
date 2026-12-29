@@ -171,7 +171,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
     setState(() => requestingLocation = true);
     try {
       if (owner == null) return;
-      final (latitude: lat, longitude: lon) = await _location.read();
+      final (latitude: lat, longitude: lon) = await _location.read(exact: true);
       if (!mounted) return;
       final account = await accounts.getMyAccountStatus().timeout(
         const Duration(seconds: 15),

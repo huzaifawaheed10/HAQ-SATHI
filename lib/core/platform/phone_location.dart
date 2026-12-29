@@ -28,7 +28,10 @@ final class LocationUnavailable implements Exception {
 abstract interface class PhoneLocation {
   /// Throws [LocationUnavailable]. Asks for the permission when it is missing,
   /// and then looks for the place for as long as [search].
-  Future<MapPoint> read({Duration search});
+  ///
+  /// GPS finds nothing in many buildings. The answer may then be the place
+  /// that the phone knows from its network, unless it must be [exact].
+  Future<MapPoint> read({Duration search, bool exact});
 
   /// Ends a [read] that still waits.
   Future<void> cancel();
@@ -47,39 +50,42 @@ final class AndroidLocation implements PhoneLocation {
   static const _channel = MethodChannel('haqsathi/office_location');
 
   @override
-  Future<MapPoint> read({Duration search = const Duration(seconds: 20)}) =>
-      _gate.during(() async {
-        final Map<String, dynamic>? place;
-        try {
-          place = await _channel
-              .invokeMapMethod<String, dynamic>('getForegroundLocation', {
-                'milliseconds': search.inMilliseconds,
-              })
-              // For a phone that never answers.
-              .timeout(const Duration(seconds: 60));
-        } on TimeoutException {
-          unawaited(cancel());
-          throw const LocationUnavailable(LocationProblem.notFound);
-        } on PlatformException catch (error) {
-          throw LocationUnavailable(switch (error.code) {
-            'permission_denied' => LocationProblem.denied,
-            'location_disabled' => LocationProblem.off,
-            _ => LocationProblem.notFound,
-          });
-        } on MissingPluginException {
-          throw const LocationUnavailable(LocationProblem.notFound);
-        }
-        final (latitude, longitude) = (place?['latitude'], place?['longitude']);
-        if (latitude is! num ||
-            longitude is! num ||
-            !latitude.isFinite ||
-            !longitude.isFinite ||
-            latitude.abs() > 90 ||
-            longitude.abs() > 180) {
-          throw const LocationUnavailable(LocationProblem.notFound);
-        }
-        return (latitude: latitude.toDouble(), longitude: longitude.toDouble());
+  Future<MapPoint> read({
+    Duration search = const Duration(seconds: 20),
+    bool exact = false,
+  }) => _gate.during(() async {
+    final Map<String, dynamic>? place;
+    try {
+      place = await _channel
+          .invokeMapMethod<String, dynamic>('getForegroundLocation', {
+            'milliseconds': search.inMilliseconds,
+            'exact': exact,
+          })
+          // For a phone that never answers.
+          .timeout(const Duration(seconds: 60));
+    } on TimeoutException {
+      unawaited(cancel());
+      throw const LocationUnavailable(LocationProblem.notFound);
+    } on PlatformException catch (error) {
+      throw LocationUnavailable(switch (error.code) {
+        'permission_denied' => LocationProblem.denied,
+        'location_disabled' => LocationProblem.off,
+        _ => LocationProblem.notFound,
       });
+    } on MissingPluginException {
+      throw const LocationUnavailable(LocationProblem.notFound);
+    }
+    final (latitude, longitude) = (place?['latitude'], place?['longitude']);
+    if (latitude is! num ||
+        longitude is! num ||
+        !latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude.abs() > 90 ||
+        longitude.abs() > 180) {
+      throw const LocationUnavailable(LocationProblem.notFound);
+    }
+    return (latitude: latitude.toDouble(), longitude: longitude.toDouble());
+  });
 
   @override
   Future<void> cancel() async {

@@ -26,13 +26,18 @@ final class FakeLocation implements PhoneLocation {
   int reads = 0;
   int cancels = 0;
 
-  /// How long the phone was last allowed to search.
+  /// How long the phone was last allowed to search, and for what.
   Duration? search;
+  bool? exact;
 
   @override
-  Future<MapPoint> read({Duration search = const Duration(seconds: 20)}) async {
+  Future<MapPoint> read({
+    Duration search = const Duration(seconds: 20),
+    bool exact = false,
+  }) async {
     reads++;
     this.search = search;
+    this.exact = exact;
     await searching?.future;
     if (problem case final problem?) throw LocationUnavailable(problem);
     return place;
