@@ -88,13 +88,11 @@ class MainActivity : FlutterActivity() {
     private fun requestOfficeLocation() {
         if (!activityStarted) { finishLocationError("cancelled"); return }
         try {
-            val manager = getSystemService(LOCATION_SERVICE) as LocationManager
-            val providers = usableProviders(manager)
-            if (providers.isEmpty()) { finishLocationError("location_disabled"); return }
-            val search = PlaceSearch(this, manager) { place ->
+            val search = PlaceSearch(this, getSystemService(LOCATION_SERVICE) as LocationManager) { place ->
                 if (place == null) {
                     // Somebody may have switched the location off meanwhile.
-                    finishLocationError(if (usableProviders(manager).isEmpty()) "location_disabled" else "unavailable")
+                    val off = locationSearch?.providers(exactPlace)?.isEmpty() == true
+                    finishLocationError(if (off) "location_disabled" else "unavailable")
                 } else {
                     val reply = locationResult
                     locationResult = null
@@ -102,16 +100,11 @@ class MainActivity : FlutterActivity() {
                     reply?.success(mapOf("latitude" to place.latitude, "longitude" to place.longitude))
                 }
             }
+            val providers = search.providers(exactPlace)
+            if (providers.isEmpty()) { finishLocationError("location_disabled"); return }
             locationSearch = search
-            search.start(if (exactPlace) providers.take(1) else providers, searchMilliseconds)
+            search.start(providers, searchMilliseconds)
         } catch (_: Exception) { finishLocationError("unavailable") }
-    }
-
-    /** The most exact one first. GPS needs the permission for the exact place. */
-    private fun usableProviders(manager: LocationManager): List<String> {
-        val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        return listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-            .filter { (fine || it != LocationManager.GPS_PROVIDER) && manager.isProviderEnabled(it) }
     }
 
     private fun finishLocationError(code: String) {
