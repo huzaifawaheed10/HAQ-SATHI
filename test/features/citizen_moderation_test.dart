@@ -176,10 +176,12 @@ void main() {
         ),
       ],
     );
-    await app.go(adminOverviewPath);
+    await app.go(adminReportsPath);
     await _show(
       tester,
-      find.text('A suspended citizen signed up again and is still suspended'),
+      find.textContaining(
+        'A suspended citizen signed up again and is still suspended',
+      ),
     );
   });
 }

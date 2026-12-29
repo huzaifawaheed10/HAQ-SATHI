@@ -8,6 +8,8 @@ final class AdminOverviewCounts {
     required this.verifiedLawyers,
     required this.lawyersByCity,
     required this.requestsByStatus,
+    required this.questionsAsked,
+    required this.questionsThisWeek,
   });
 
   final int openReports;
@@ -17,33 +19,35 @@ final class AdminOverviewCounts {
   /// lawyers who gave none.
   final List<({String? city, int lawyers})> lawyersByCity;
   final Map<RequestStatus, int> requestsByStatus;
+  final int questionsAsked;
+
+  /// Since Monday.
+  final int questionsThisWeek;
 }
 
-/// An article, and how often it was opened in the last 30 days.
-typedef ArticleOpenings = ({String article, int openings});
+/// An article, and how often a question led to it in the last 30 days.
+typedef ArticleSearches = ({String article, int searches});
 
 abstract interface class AdminOverviewRepository {
-  /// Null while the server does not have the function for these figures.
-  Future<AdminOverviewCounts?> counts(String adminId);
+  Future<AdminOverviewCounts> counts(String adminId);
 
-  /// The articles that were opened most, the first one most often. Null while
-  /// the server does not count them.
-  Future<List<ArticleOpenings>?> articleOpenings(String adminId);
+  /// The articles that were searched most, the first one most often.
+  Future<List<ArticleSearches>> searchedArticles(String adminId);
 }
 
-/// Checks the answer of admin_get_article_openings, as [parseOverviewCounts]
+/// Checks the answer of admin_get_searched_articles, as [parseOverviewCounts]
 /// does with its own.
-List<ArticleOpenings> parseArticleOpenings(Object? rows) => [
+List<ArticleSearches> parseSearchedArticles(Object? rows) => [
   for (final row
       in rows is List<Object?>
           ? rows
-          : throw const FormatException('Invalid article openings'))
+          : throw const FormatException('Invalid article searches'))
     switch (row) {
-      {'article_no': final String article, 'openings': final int openings} => (
+      {'article_no': final String article, 'searches': final int searches} => (
         article: article,
-        openings: openings,
+        searches: searches,
       ),
-      _ => throw const FormatException('Invalid article openings'),
+      _ => throw const FormatException('Invalid article searches'),
     },
 ];
 
@@ -56,11 +60,15 @@ AdminOverviewCounts parseOverviewCounts(Object? rows) {
       'verified_lawyers': final int verifiedLawyers,
       'verified_lawyers_by_city': final List<Object?> cities,
       'requests_by_status': final Map<String, Object?> requests,
+      'questions_asked': final int questionsAsked,
+      'questions_this_week': final int questionsThisWeek,
     },
   ]) {
     return AdminOverviewCounts(
       openReports: openReports,
       verifiedLawyers: verifiedLawyers,
+      questionsAsked: questionsAsked,
+      questionsThisWeek: questionsThisWeek,
       lawyersByCity: [
         for (final row in cities)
           switch (row) {

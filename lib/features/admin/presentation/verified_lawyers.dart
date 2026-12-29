@@ -6,6 +6,7 @@ import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
+import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_suspended_lawyers_repository.dart';
@@ -127,7 +128,8 @@ class _VerifiedLawyersState extends ConsumerState<VerifiedLawyers> {
                           Text(
                             '${text.applicationLicense}: ${own(lawyer.license)}',
                           ),
-                          if (lawyer.city case final city?) Text(own(city)),
+                          if (lawyer.city case final city?)
+                            Text(own(cityLabel(city, urdu: ur))),
                           OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: theme.colorScheme.error,

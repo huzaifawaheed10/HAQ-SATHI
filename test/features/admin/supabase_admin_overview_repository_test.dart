@@ -70,16 +70,18 @@ void main() {
     repository = SupabaseAdminOverviewRepository(client);
   });
 
-  test('reads the six figures in one call', () async {
+  test('reads the figures in one call', () async {
     answer = (request) => reply(request, 200, [_row]);
 
-    final counts = (await repository.counts('admin'))!;
+    final counts = await repository.counts('admin');
 
     expect(requests, [
       ('GET', '/rest/v1/rpc/admin_get_overview_counts', 'Bearer synthetic'),
     ]);
     expect(counts.openReports, 2);
     expect(counts.verifiedLawyers, 3);
+    expect(counts.questionsAsked, 318);
+    expect(counts.questionsThisWeek, 47);
     expect(counts.lawyersByCity, [
       (city: 'Peshawar', lawyers: 2),
       (city: null, lawyers: 1),
@@ -92,43 +94,37 @@ void main() {
     });
   });
 
-  test('reads how often articles were opened', () async {
+  test('reads how often articles were searched', () async {
     answer = (request) => reply(request, 200, [
-      {'article_no': '10A', 'openings': 7},
+      {'article_no': '10A', 'searches': 7},
     ]);
-    expect(await repository.articleOpenings('admin'), [
-      (article: '10A', openings: 7),
+    expect(await repository.searchedArticles('admin'), [
+      (article: '10A', searches: 7),
     ]);
     expect(requests, [
-      ('GET', '/rest/v1/rpc/admin_get_article_openings', 'Bearer synthetic'),
+      ('GET', '/rest/v1/rpc/admin_get_searched_articles', 'Bearer synthetic'),
     ]);
 
     answer = (request) => reply(request, 200, const <Object>[]);
-    expect(await repository.articleOpenings('admin'), isEmpty);
+    expect(await repository.searchedArticles('admin'), isEmpty);
     for (final rows in const [
       {'article_no': '10'},
       [
-        {'article_no': '10', 'openings': null},
+        {'article_no': '10', 'searches': null},
       ],
     ]) {
       answer = (request) => reply(request, 200, rows);
       await expectLater(
-        repository.articleOpenings('admin'),
+        repository.searchedArticles('admin'),
         throwsFormatException,
       );
     }
   });
 
-  test('a server without the function has no figures yet', () async {
-    answer = refusal(404, 'PGRST202');
-
-    expect(await repository.counts('admin'), isNull);
-    expect(await repository.articleOpenings('admin'), isNull);
-  });
-
-  test('every other problem stays an error', () async {
+  test('every problem stays an error', () async {
     for (final (status, code) in const [
       (403, '42501'), // not an administrator
+      (404, 'PGRST202'),
       (404, 'PGRST205'),
       (502, 'GATEWAY'),
     ]) {
@@ -143,6 +139,9 @@ void main() {
       const <Object>[],
       [
         {..._row, 'open_reports': null},
+      ],
+      [
+        {..._row, 'questions_asked': null},
       ],
       [
         {..._row, 'verified_lawyers_by_city': 'Peshawar'},

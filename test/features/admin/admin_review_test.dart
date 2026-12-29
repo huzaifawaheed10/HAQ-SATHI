@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,8 +27,18 @@ class FakeReview implements AdminReviewRepository {
   Completer<void>? decision;
   bool fail = false;
   int calls = 0;
+  List<PastDecision> decided = const [];
+
+  /// The photo of a bar card. Without one it cannot be read.
+  Uint8List? photo;
+
   @override
-  Future<int> rejectedCount(String userId) async => 0;
+  Future<List<PastDecision>> decisions(String userId, {int most = 5}) async =>
+      decided;
+
+  @override
+  Future<Uint8List> barCard(String userId, String path) async =>
+      photo ?? (throw StateError('no photo'));
 
   @override
   Future<List<PendingApplication>> pending(String userId) async {

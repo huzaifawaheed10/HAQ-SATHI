@@ -1991,4 +1991,302 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get profileFee => 'فیس';
+
+  @override
+  String get adminConsole => 'ایڈمن کنسول';
+
+  @override
+  String get adminSuper => 'سپر ایڈمن';
+
+  @override
+  String get adminTabOverview => 'جائزہ';
+
+  @override
+  String get adminTabLawyers => 'وکلا';
+
+  @override
+  String get adminTabReports => 'رپورٹس';
+
+  @override
+  String get adminTabContent => 'مواد';
+
+  @override
+  String get adminFooter => 'تصدیق اور نگرانی';
+
+  @override
+  String get adminPendingReview => 'زیرِ جائزہ';
+
+  @override
+  String get adminQuestions => 'پوچھے گئے سوالات';
+
+  @override
+  String get adminQuestionsTotal => 'کل';
+
+  @override
+  String get adminQuestionsWeek => 'اس ہفتے';
+
+  @override
+  String get adminSearched => 'سب سے زیادہ تلاش کیے گئے آرٹیکل (صرف تعداد)';
+
+  @override
+  String get adminSearchedNone =>
+      'گزشتہ 30 دن میں کوئی آرٹیکل پانچ بار نہیں ملا۔';
+
+  @override
+  String adminArticle(String number, String title) {
+    return 'آرٹیکل $number ($title)';
+  }
+
+  @override
+  String get adminQueue => 'فہرست';
+
+  @override
+  String get adminVerifyTitle => 'وکیل کی تصدیق';
+
+  @override
+  String get adminPending => 'زیرِ جائزہ';
+
+  @override
+  String get adminLicenseNo => 'بار لائسنس نمبر';
+
+  @override
+  String get adminCitySpecialty => 'شہر اور شعبہ';
+
+  @override
+  String get adminEducation => 'تعلیم اور اندراج';
+
+  @override
+  String get adminNotGiven => 'درج نہیں';
+
+  @override
+  String get adminBarCard => 'بار کارڈ کی تصویر';
+
+  @override
+  String get adminBarCardNone => 'بار کارڈ کی تصویر نہیں';
+
+  @override
+  String get adminView => 'دیکھیں';
+
+  @override
+  String get adminBarCardFailed => 'تصویر لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get adminDecision => 'تصدیق کا فیصلہ';
+
+  @override
+  String get adminApprove => 'منظور کریں اور پروفائل شائع کریں';
+
+  @override
+  String get adminRejectHint => 'مسترد کرنے کی صورت میں وکیل کے لیے وجہ لکھیں…';
+
+  @override
+  String get adminReject => 'وجہ کے ساتھ مسترد کریں';
+
+  @override
+  String get adminRejectMissing => 'پہلے وجہ لکھیں۔ وکیل اسے پڑھے گا۔';
+
+  @override
+  String get adminChecklist => 'جائزے کی فہرست';
+
+  @override
+  String get adminCheckLicense => 'لائسنس نمبر دیا گیا ہے';
+
+  @override
+  String get adminCheckCouncil => 'بار کونسل کی فہرست میں نام ملا';
+
+  @override
+  String get adminCheckCity => 'عدالتیں اور شہر پروفائل کے مطابق ہیں';
+
+  @override
+  String get adminCheckEducation => 'تعلیم کی تفصیل مکمل ہے';
+
+  @override
+  String get adminCheckFirst =>
+      'پہلے بار کونسل کی فہرست اور شہر دیکھیں، پھر دونوں پر نشان لگائیں۔';
+
+  @override
+  String get adminDecisions => 'حالیہ فیصلے';
+
+  @override
+  String get adminDecisionsNone => 'ابھی کوئی فیصلہ نہیں۔';
+
+  @override
+  String get adminApproved => 'منظور';
+
+  @override
+  String adminRejectedBecause(String reason) {
+    return 'مسترد: $reason';
+  }
+
+  @override
+  String adminOpenCount(int count) {
+    return '$count کھلی';
+  }
+
+  @override
+  String get adminReportedByCitizen => 'ایک شہری کی رپورٹ';
+
+  @override
+  String adminFlagged(int count) {
+    return '$count لوگوں نے رپورٹ کی';
+  }
+
+  @override
+  String get adminSummaryAudit => 'آرٹیکل کے خلاصوں کا جائزہ';
+
+  @override
+  String adminSummaryCount(int done, int all) {
+    return '$all میں سے $done کا جائزہ ہوا';
+  }
+
+  @override
+  String get adminSummaryNone => 'ابھی کوئی جائزہ لینے والا درج نہیں۔';
+
+  @override
+  String adminSummaryBy(String number, String name, String date) {
+    return 'آرٹیکل $number: جائزہ $name، $date';
+  }
+
+  @override
+  String get adminSummaryOpen => 'جائزہ درج کریں';
+
+  @override
+  String get adminActivityLog => 'ایڈمن کی حالیہ سرگرمی';
+
+  @override
+  String get adminRules => 'رپورٹس کے اصول';
+
+  @override
+  String get adminRuleFlag =>
+      'تین یا زیادہ رپورٹس پر وکیل سرخ نشان کے ساتھ دکھایا جاتا ہے';
+
+  @override
+  String get adminRuleLog => 'ہر کارروائی آڈٹ لاگ میں لکھی جاتی ہے';
+
+  @override
+  String get adminClosed => 'بند رپورٹس';
+
+  @override
+  String get adminLogSummary => 'آڈٹ لاگ کا خلاصہ';
+
+  @override
+  String get adminApprovalsToday => 'آج کی منظوریاں';
+
+  @override
+  String get adminRejectionsToday => 'آج مسترد';
+
+  @override
+  String get adminSuspensionsWeek => 'اس ہفتے معطلیاں';
+
+  @override
+  String get adminHelplines => 'ہیلپ لائنز';
+
+  @override
+  String get adminHelplineAdd => 'ہیلپ لائن شامل کریں';
+
+  @override
+  String get adminHelplineEdit => 'ہیلپ لائن تبدیل کریں';
+
+  @override
+  String get adminHelplineRemove => 'ہٹائیں';
+
+  @override
+  String adminHelplineRemoveAsk(String name) {
+    return '$name ہٹائیں؟ ایپ اسے ایمرجنسی گائیڈ پر نہیں دکھائے گی۔';
+  }
+
+  @override
+  String get adminHelplineNameEn => 'انگریزی میں نام';
+
+  @override
+  String get adminHelplineNameUr => 'اردو میں نام';
+
+  @override
+  String get adminHelplinePhone => 'نمبر';
+
+  @override
+  String get adminHelplineArea => 'کہاں کے لیے ہے';
+
+  @override
+  String get adminHelplineSource => 'سرکاری صفحے کا پتہ';
+
+  @override
+  String get adminHelplineNoteEn => 'انگریزی میں نوٹ (اختیاری)';
+
+  @override
+  String get adminHelplineNoteUr => 'اردو میں نوٹ (اختیاری)';
+
+  @override
+  String get adminHelplineNotes =>
+      'نوٹ دونوں زبانوں میں لکھیں یا کسی میں نہیں۔';
+
+  @override
+  String get adminFieldNeeded => 'یہ خانہ پُر کریں۔';
+
+  @override
+  String get adminPhoneWrong => 'صرف ہندسے، خالی جگہ اور ہائفن، مثلاً 1099۔';
+
+  @override
+  String get adminSourceWrong =>
+      'سرکاری صفحے کا پتہ دیں۔ یہ https:// سے شروع ہوتا ہے';
+
+  @override
+  String get adminContentSave => 'محفوظ کریں';
+
+  @override
+  String get adminContentSaved =>
+      'محفوظ ہو گیا۔ سب کو اگلی بار آن لائن ہونے پر نظر آئے گا۔';
+
+  @override
+  String get adminContentInvalid => 'سرور نے اسے قبول نہیں کیا۔ خانے دیکھیں۔';
+
+  @override
+  String get adminContentNotDone =>
+      'تصدیق نہیں ہوئی۔ کنکشن دیکھیں، اور دوبارہ کوشش سے پہلے فہرست دیکھیں۔';
+
+  @override
+  String get adminContentFailed => 'مواد لوڈ نہیں ہو سکا۔';
+
+  @override
+  String get adminArticles => 'آرٹیکل کے خلاصے';
+
+  @override
+  String get adminArticlesNote =>
+      'جائزہ صرف تب درج کریں جب کوئی وکیل اس آرٹیکل کے دونوں خلاصے پڑھ چکا ہو۔ ایپ پھر نام اور تاریخ دکھاتی ہے۔ خلاصہ بدلے تو جائزہ شمار نہیں ہوتا۔';
+
+  @override
+  String get adminNotReviewed => 'جائزہ نہیں ہوا';
+
+  @override
+  String get adminReviewed => 'جائزہ ہو چکا';
+
+  @override
+  String get adminReviewOld => 'اس جائزے کے بعد متن بدل گیا۔';
+
+  @override
+  String get adminReviewerName => 'جائزہ لینے والے کا نام';
+
+  @override
+  String get adminReviewedOn => 'جائزے کی تاریخ';
+
+  @override
+  String get adminReviewConfirmNeeded => 'پہلے اس کی تصدیق کریں۔';
+
+  @override
+  String get adminReviewRemove => 'جائزہ ہٹائیں';
+
+  @override
+  String get adminReviewSure => 'یہ شخص وکیل ہے اور دونوں خلاصے پڑھ چکا ہے۔';
+
+  @override
+  String get adminApplicationGone => 'یہ درخواست اب فیصلے کی منتظر نہیں۔';
+
+  @override
+  String get adminWaiting => 'فیصلے کی منتظر';
+
+  @override
+  String get adminNowApproved => 'منظور ہو گیا۔ پروفائل شائع ہو گیا۔';
+
+  @override
+  String get adminNowRejected => 'مسترد ہو گیا۔ وکیل آپ کی وجہ پڑھے گا۔';
 }

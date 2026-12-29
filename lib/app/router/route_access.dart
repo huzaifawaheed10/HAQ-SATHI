@@ -29,6 +29,10 @@ const citizenNoticesPath = '/citizen/notices';
 const lawyerNoticesPath = '/lawyer/notices';
 const adminOverviewPath = '/admin/overview';
 const adminReportsPath = '/admin/reports';
+const adminContentPath = '/admin/content';
+
+/// One licence application, by its `id` in the query.
+const adminApplicationPath = '/admin/application';
 const aboutYouPath = '/welcome';
 const privacyPolicyPath = '/privacy';
 const termsPath = '/terms';
@@ -53,7 +57,10 @@ bool featureRouteAllowed(
       path == lawyerNoticesPath) {
     return lawyerProfileOwner(resolution, auth) != null;
   }
-  if (path == adminOverviewPath || path == adminReportsPath) {
+  if (path == adminOverviewPath ||
+      path == adminReportsPath ||
+      path == adminContentPath ||
+      path == adminApplicationPath) {
     return adminReviewOwner(resolution, auth) != null;
   }
   if (path == blockedPeoplePath || path == settingsPath) {
@@ -186,6 +193,8 @@ String? entryRedirect(
     lawyerNoticesPath,
     adminOverviewPath,
     adminReportsPath,
+    adminContentPath,
+    adminApplicationPath,
     aboutYouPath,
     privacyPolicyPath,
     termsPath,

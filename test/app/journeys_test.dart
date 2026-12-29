@@ -317,32 +317,46 @@ void main() {
       overrides: server.overrides,
     );
     expect(app.path, adminOverviewPath);
-    await app.tapText('Licenses');
-    expect(find.text('1 application pending'), findsOneWidget);
-    await app.tapText('Open licence review');
-    await app.tapText('Approve and publish profile');
+    String? pending() => tester
+        .widget<HaqMetric>(
+          find.byWidgetPredicate(
+            (w) => w is HaqMetric && w.label == 'Pending review',
+          ),
+        )
+        .value;
+    expect(pending(), '1');
+    await app.tapText('Lawyers');
+    await app.tapText(server.applications.single.name!);
+    await app.tapText('Bar council listing found');
+    await app.tapText('Courts and city match the profile');
+    await app.tapText('Approve & Publish Profile');
     await app.tap(find.byType(FilledButton).last);
     expect(server.applications, isEmpty);
+    // The page closes by itself.
+    expect(app.path, adminReviewPath);
     expect(find.text('No applications are waiting for review.'), findsOne);
 
     // The overview is up to date after going back.
     await app.back();
     expect(app.path, adminOverviewPath);
-    expect(find.text('0 applications pending'), findsOneWidget);
+    expect(pending(), '0');
 
     await app.tapText('Reports');
-    await app.tapText('Open reports');
-    await app.tapText('Fee dispute');
-    await type(app, find.byType(TextField).last, 'No evidence was given.');
     await app.tapText('Dismiss');
+    await type(app, find.byType(TextField).last, 'No evidence was given.');
+    await app.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Dismiss'),
+      ),
+    );
     await app.tap(find.byType(FilledButton).last);
     expect(server.reports.single.status, ReportStatus.dismissed);
     expect(find.text('Report dismissed.'), findsOneWidget);
     expect(server.audit, hasLength(2));
+    expect(find.textContaining('No evidence was given.'), findsOneWidget);
     await app.back();
     expect(app.path, adminOverviewPath);
-    await app.tapText('Overview');
-    expect(find.textContaining('No evidence was given.'), findsOneWidget);
     expect(app.closed, 0);
     await app.back();
     expect(app.closed, 1);

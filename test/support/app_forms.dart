@@ -110,7 +110,7 @@ final appForms = <AppForm>[
     account: administrator,
     open: (app) async {
       await app.go(adminReportsPath);
-      await app.tapText('Fee dispute');
+      await app.tapText('Dismiss');
     },
     fill: (app) => typeInto(app, find.byType(TextField).last, 'No evidence'),
     typed: () => fieldWith('No evidence'),
@@ -121,12 +121,24 @@ final appForms = <AppForm>[
     account: administrator,
     open: (app) async {
       await app.go(adminReviewPath);
-      await app.tapText('Reject with reason');
+      await app.tapText('Name not provided');
     },
     fill: (app) =>
         typeInto(app, find.byType(TextField).last, 'Not on the roll'),
     typed: () => fieldWith('Not on the roll'),
     before: adminReviewPath,
+  ),
+  AppForm(
+    'a helpline',
+    account: administrator,
+    open: (app) async {
+      await app.go(adminContentPath);
+      await app.tapText('Add a helpline');
+    },
+    fill: (app) =>
+        typeInto(app, find.byType(TextField).first, 'Synthetic line'),
+    typed: () => fieldWith('Synthetic line'),
+    before: adminContentPath,
   ),
 ];
 

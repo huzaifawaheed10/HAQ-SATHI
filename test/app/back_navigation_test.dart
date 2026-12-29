@@ -50,7 +50,12 @@ const _screens = <(String, AccountStatus, String, List<String>)>[
     'admin',
     administrator,
     adminOverviewPath,
-    [adminReviewPath, adminReportsPath],
+    [
+      adminReviewPath,
+      adminReportsPath,
+      adminContentPath,
+      '$adminApplicationPath?id=a0',
+    ],
   ),
 ];
 
@@ -153,53 +158,33 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester, account: administrator);
-    await app.tapText('Licenses');
+    await app.tapText('Lawyers');
+    expect(app.path, adminReviewPath);
     await app.tapText('Reports');
-    expect(find.text('Open reports'), findsOneWidget);
+    expect(app.path, adminReportsPath);
+    await app.tapText('Content');
+    expect(app.path, adminContentPath);
     expect(app.getsBack, isTrue);
 
-    await app.back();
-    expect(find.text('Open licence review'), findsOneWidget);
-    await app.back();
-    expect(find.text('Lawyers pending'), findsOneWidget);
+    for (final path in [adminReportsPath, adminReviewPath, adminOverviewPath]) {
+      await app.back();
+      expect(app.path, path);
+    }
     expect(app.closed, 0);
     expect(app.getsBack, isFalse);
     await app.back();
     expect(app.closed, 1);
   });
 
-  testWidgets('the Overview tab forgets the admin tabs opened before it', (
+  testWidgets('Back from an application returns to the Lawyers tab', (
     tester,
   ) async {
     final app = await pumpApp(tester, account: administrator);
-    await app.tapText('Reports');
-    await app.tapText('Overview');
+    await app.tapText('Lawyers');
+    await app.tapText('Name not provided');
+    expect(app.path, adminApplicationPath);
     await app.back();
-    expect(app.closed, 1);
-  });
-
-  testWidgets('Back from a licence review keeps the Licenses tab open', (
-    tester,
-  ) async {
-    final app = await pumpApp(tester, account: administrator);
-    await app.tapText('Licenses');
-    await app.tapText('Open licence review');
     expect(app.path, adminReviewPath);
-    await app.back();
-    expect(app.path, adminOverviewPath);
-    expect(find.text('Open licence review'), findsOneWidget);
-  });
-
-  testWidgets('Back from the reports keeps the Reports tab open', (
-    tester,
-  ) async {
-    final app = await pumpApp(tester, account: administrator);
-    await app.tapText('Reports');
-    await app.tapText('Open reports');
-    expect(app.path, adminReportsPath);
-    await app.back();
-    expect(app.path, adminOverviewPath);
-    expect(find.text('Open reports'), findsOneWidget);
   });
 
   testWidgets('Back on the application form returns to the status screen', (

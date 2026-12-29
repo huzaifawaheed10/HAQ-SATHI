@@ -1,113 +1,120 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
-import 'package:haqsathi/app/haqsathi_app.dart';
+import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
-import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
-import 'package:haqsathi/features/admin/data/supabase_suspended_lawyers_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
 import 'package:haqsathi/features/admin/domain/admin_review.dart';
-import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
-import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/nobody_verified.dart';
-import '../../support/nobody_suspended.dart';
-import '../../support/account_home.dart';
-import '../../support/fake_oauth_attempt_store.dart';
-import '../../support/profile_fakes.dart';
+import '../../support/app_harness.dart';
 import 'admin_review_test.dart' show FakeReview;
 
-void main() {
-  testWidgets('approval requires explicit confirmation', (tester) async {
-    final auth = FakeCitizenSession()
-      ..status = const AccountStatus(
-        role: AccountRole.admin,
-        isActive: true,
-        lawyerStatus: null,
-        requiredConsentVersion: 'privacy-safety-v1',
-        hasCurrentConsent: true,
-      );
-    final repo = FakeReview();
-    addTearDown(() => auth.events.close());
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authenticationRepositoryProvider.overrideWithValue(auth),
-          accountStatusRepositoryProvider.overrideWithValue(auth),
-          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
-          adminReviewRepositoryProvider.overrideWithValue(repo),
-          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
-          suspendedLawyersRepositoryProvider.overrideWithValue(
-            NobodySuspended(),
-          ),
-        ],
-        child: const HaqSathiApp(),
-      ),
+const _admin = AccountStatus(
+  role: AccountRole.admin,
+  isActive: true,
+  lawyerStatus: null,
+  requiredConsentVersion: 'privacy-safety-v1',
+  hasCurrentConsent: true,
+);
+
+/// One pixel, enough to see that a photo is shown.
+final _photo = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA'
+  'WjR9awAAAABJRU5ErkJggg==',
+);
+
+PendingApplication _application({String? name, String? education}) =>
+    PendingApplication(
+      id: 'applicant',
+      name: name,
+      license: 'ABC',
+      council: 'Council',
+      city: 'Peshawar',
+      education: education,
+      areasEn: const ['Criminal', 'Family'],
+      areasUr: const ['فوجداری', 'خاندانی'],
+      barCardPath: 'applicant/photo.jpg',
+      submittedAt: DateTime.utc(2026),
     );
-    await tester.pumpAndSettle();
-    await openAccountHome(tester);
-    await tester.tap(find.text('Lawyer verification'));
-    await tester.pumpAndSettle();
-    expect(find.text('City: Synthetic City'), findsOneWidget);
-    expect(find.text('My city: Synthetic City'), findsNothing);
-    // Design frame S12 without its checklist: the application does not ask for
-    // what it would check.
-    expect(find.text('Verify Advocate'), findsWidgets);
-    expect(find.text('Review checklist'), findsNothing);
-    expect(find.text('Not connected yet'), findsNothing);
-    expect(find.textContaining('✓'), findsNothing);
-    await tester.ensureVisible(find.text('Approve and publish profile'));
-    await tester.tap(find.text('Approve and publish profile'));
-    await tester.pumpAndSettle();
+
+/// The Lawyers tab, and the page of one application.
+void main() {
+  late FakeReview repo;
+  setUp(() => repo = FakeReview());
+
+  Future<RunningApp> open(WidgetTester tester) async {
+    final app = await pumpApp(
+      tester,
+      account: _admin,
+      overrides: [adminReviewRepositoryProvider.overrideWithValue(repo)],
+    );
+    await app.go(adminReviewPath);
+    await app.tapText(repo.item.name ?? 'Name not provided');
+    expect(app.path, adminApplicationPath);
+    return app;
+  }
+
+  Future<void> tickBoth(RunningApp app) async {
+    await app.tapText('Bar council listing found');
+    await app.tapText('Courts and city match the profile');
+  }
+
+  bool enabled(WidgetTester tester, String label) => tester
+      .widget<ButtonStyleButton>(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      )
+      .enabled;
+
+  testWidgets('an application shows what the applicant gave', (tester) async {
+    repo.item = _application(
+      name: 'Synthetic Applicant',
+      education: 'LLB, Synthetic University',
+    );
+    await open(tester);
+
+    expect(find.text('Verify Advocate'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('ABC'), findsOneWidget);
+    expect(find.text('Peshawar · Criminal'), findsOneWidget);
+    expect(find.text('LLB, Synthetic University · Council'), findsOneWidget);
+    expect(find.text('No decisions yet.'), findsOneWidget);
+  });
+
+  testWidgets('approving needs the two checks and a confirmation', (
+    tester,
+  ) async {
+    final app = await open(tester);
+
+    await app.tapText('Approve & Publish Profile');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.textContaining('then tick both'), findsOneWidget);
+
+    await tickBoth(app);
+    expect(find.textContaining('then tick both'), findsNothing);
+    await app.tapText('Approve & Publish Profile');
     expect(repo.calls, 0);
     expect(find.textContaining('independently verified'), findsOneWidget);
-    await tester.tap(
-      find.widgetWithText(FilledButton, 'Approve and publish profile').last,
+    await app.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      ),
     );
-    await tester.pumpAndSettle();
+
     expect(repo.calls, 1);
   });
+
   testWidgets('an application without a name can only be rejected', (
     tester,
   ) async {
-    final auth = FakeCitizenSession()
-      ..status = const AccountStatus(
-        role: AccountRole.admin,
-        isActive: true,
-        lawyerStatus: null,
-        requiredConsentVersion: 'privacy-safety-v1',
-        hasCurrentConsent: true,
-      );
-    final repo = FakeReview();
-    repo.item = PendingApplication(
-      id: 'applicant',
-      license: 'ABC',
-      council: 'Council',
-      submittedAt: DateTime.utc(2026),
-    );
-    addTearDown(() => auth.events.close());
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authenticationRepositoryProvider.overrideWithValue(auth),
-          accountStatusRepositoryProvider.overrideWithValue(auth),
-          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
-          adminReviewRepositoryProvider.overrideWithValue(repo),
-          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
-          suspendedLawyersRepositoryProvider.overrideWithValue(
-            NobodySuspended(),
-          ),
-        ],
-        child: const HaqSathiApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await openAccountHome(tester);
-    await tester.tap(find.text('Lawyer verification'));
-    await tester.pumpAndSettle();
-    expect(find.text('Name not provided'), findsOneWidget);
+    repo.item = _application();
+    await open(tester);
+
     expect(
       find.text(
         'Without a name this application cannot be approved. Reject it with a '
@@ -115,181 +122,99 @@ void main() {
       ),
       findsOneWidget,
     );
-    ButtonStyleButton button(String label) => tester.widget(
-      find.ancestor(
-        of: find.text(label),
-        matching: find.bySubtype<ButtonStyleButton>(),
-      ),
-    );
-    expect(button('Approve and publish profile').enabled, isFalse);
-    expect(button('Reject with reason').enabled, isTrue);
+    expect(enabled(tester, 'Approve & Publish Profile'), isFalse);
+    expect(enabled(tester, 'Reject with Reason'), isTrue);
   });
-  testWidgets('narrow Urdu dark review screen is RTL and scrollable', (
+
+  testWidgets('a rejection needs a reason, which the advocate reads', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.localesTestValue = const [Locale('ur')];
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
-    addTearDown(() {
-      tester.view.reset();
-      tester.platformDispatcher.clearLocalesTestValue();
-      tester.platformDispatcher.clearPlatformBrightnessTestValue();
-      tester.platformDispatcher.clearTextScaleFactorTestValue();
-    });
-    final auth = FakeCitizenSession()
-      ..status = const AccountStatus(
-        role: AccountRole.admin,
-        isActive: true,
-        lawyerStatus: null,
-        requiredConsentVersion: 'privacy-safety-v1',
-        hasCurrentConsent: true,
-      );
-    final repo = FakeReview();
-    addTearDown(() => auth.events.close());
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authenticationRepositoryProvider.overrideWithValue(auth),
-          accountStatusRepositoryProvider.overrideWithValue(auth),
-          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
-          adminReviewRepositoryProvider.overrideWithValue(repo),
-          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
-          suspendedLawyersRepositoryProvider.overrideWithValue(
-            NobodySuspended(),
-          ),
-        ],
-        child: const HaqSathiApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await openAccountHome(tester);
-    await tester.ensureVisible(find.text('وکیل کی تصدیق'));
-    await tester.tap(find.text('وکیل کی تصدیق'));
-    await tester.pumpAndSettle();
-    final target = find.textContaining('ABC');
-    expect(find.text('شہر: ${isolated('Synthetic City')}'), findsOneWidget);
-    expect(Directionality.of(tester.element(target)), TextDirection.rtl);
-    expect(Theme.of(tester.element(target)).brightness, Brightness.dark);
-    await tester.ensureVisible(find.text('وجہ کے ساتھ مسترد کریں'));
-    expect(tester.takeException(), isNull);
-  });
-  testWidgets('admin can review a rejection only after entering a reason', (
-    tester,
-  ) async {
-    final auth = FakeCitizenSession()
-      ..status = const AccountStatus(
-        role: AccountRole.admin,
-        isActive: true,
-        lawyerStatus: null,
-        requiredConsentVersion: 'privacy-safety-v1',
-        hasCurrentConsent: true,
-      );
-    final repo = FakeReview();
-    addTearDown(() => auth.events.close());
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authenticationRepositoryProvider.overrideWithValue(auth),
-          accountStatusRepositoryProvider.overrideWithValue(auth),
-          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
-          adminReviewRepositoryProvider.overrideWithValue(repo),
-          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
-          suspendedLawyersRepositoryProvider.overrideWithValue(
-            NobodySuspended(),
-          ),
-        ],
-        child: const HaqSathiApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await openAccountHome(tester);
-    await tester.tap(find.text('Lawyer verification'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('ABC'), findsOneWidget);
-    await tester.ensureVisible(find.text('Reject with reason'));
-    await tester.tap(find.text('Reject with reason'));
-    await tester.pumpAndSettle();
+    final app = await open(tester);
+    await app.tapText('Reject with Reason');
     expect(repo.calls, 0);
+    expect(find.textContaining('Write the reason first'), findsOneWidget);
+
     await tester.enterText(find.byType(TextField), 'Synthetic reason');
-    await tester.pump();
-    await tester.tap(
-      find.widgetWithText(FilledButton, 'Reject with reason').last,
-    );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
+    await app.tapText('Reject with Reason');
     expect(repo.calls, 1);
   });
 
   testWidgets('a rejection that failed keeps its reason for the next try', (
     tester,
   ) async {
-    final auth = FakeCitizenSession()
-      ..status = const AccountStatus(
-        role: AccountRole.admin,
-        isActive: true,
-        lawyerStatus: null,
-        requiredConsentVersion: 'privacy-safety-v1',
-        hasCurrentConsent: true,
-      );
-    final repo = FakeReview();
-    addTearDown(() => auth.events.close());
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authenticationRepositoryProvider.overrideWithValue(auth),
-          accountStatusRepositoryProvider.overrideWithValue(auth),
-          oauthAttemptStoreProvider.overrideWithValue(FakeOAuthAttemptStore()),
-          adminReviewRepositoryProvider.overrideWithValue(repo),
-          verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
-          suspendedLawyersRepositoryProvider.overrideWithValue(
-            NobodySuspended(),
-          ),
-        ],
-        child: const HaqSathiApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await openAccountHome(tester);
-    await tester.tap(find.text('Lawyer verification'));
-    await tester.pumpAndSettle();
-
-    Future<void> openRejection() async {
-      await tester.ensureVisible(find.text('Reject with reason'));
-      await tester.tap(find.text('Reject with reason'));
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> reject() async {
-      await tester.tap(
-        find.widgetWithText(FilledButton, 'Reject with reason').last,
-      );
-      await tester.pumpAndSettle();
-    }
-
-    await openRejection();
+    final app = await open(tester);
     await tester.enterText(find.byType(TextField), 'Synthetic reason');
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     repo.fail = true;
-    await reject();
+    await app.tapText('Reject with Reason');
     expect(find.textContaining('could not be confirmed'), findsOneWidget);
 
     repo.fail = false;
-    await tester.tap(find.text('Try again'));
-    await tester.pumpAndSettle();
-    await openRejection();
+    await app.tapText('Try again');
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       'Synthetic reason',
     );
-    await reject();
+    await app.tapText('Reject with Reason');
     expect(repo.calls, 2);
+  });
 
-    // Once it is done, the reason is not offered again.
-    await openRejection();
+  testWidgets('the photo of the bar card opens, or says that it failed', (
+    tester,
+  ) async {
+    repo.item = _application(name: 'Synthetic Applicant');
+    final app = await open(tester);
+    await app.tapText('View');
     expect(
-      tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      isEmpty,
+      find.text('The photo could not be loaded. Try again.'),
+      findsOneWidget,
     );
+    await app.tapText('Close');
+
+    repo.photo = _photo;
+    await app.tapText('View');
+    expect(find.byType(Image), findsWidgets);
+    expect(find.textContaining('could not be loaded'), findsNothing);
+  });
+
+  testWidgets('without a photo the page says so', (tester) async {
+    await open(tester);
+    expect(find.text('No photo of the bar card'), findsOneWidget);
+    expect(find.text('View'), findsNothing);
+  });
+
+  testWidgets('recent decisions name the advocate and the reason', (
+    tester,
+  ) async {
+    repo.decided = [
+      (
+        name: 'Synthetic A',
+        approved: true,
+        reason: null,
+        at: DateTime.utc(2026),
+      ),
+      (
+        name: 'Synthetic B',
+        approved: false,
+        reason: 'Not on the roll',
+        at: DateTime.utc(2026),
+      ),
+    ];
+    await open(tester);
+    expect(find.text(isolated('Synthetic A')), findsOneWidget);
+    expect(find.text('Approved'), findsOneWidget);
+    expect(
+      find.text('Rejected: ${isolated('Not on the roll')}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an application that is gone says so', (tester) async {
+    final app = await open(tester);
+    await app.go('$adminApplicationPath?id=other');
+    expect(find.textContaining('no longer waiting'), findsOneWidget);
+    await app.tapText('Queue');
+    expect(app.path, adminReviewPath);
   });
 }

@@ -59,4 +59,26 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
+
+  test('the summary of the log has three figures, or it fails', () {
+    const row = {
+      'approvals_today': 3,
+      'rejections_today': 1,
+      'suspensions_this_week': 0,
+    };
+    expect(parseLogSummary([row]), (
+      approvalsToday: 3,
+      rejectionsToday: 1,
+      suspensionsThisWeek: 0,
+    ));
+    for (final rows in [
+      null,
+      const <Object>[],
+      [
+        {...row, 'approvals_today': null},
+      ],
+    ]) {
+      expect(() => parseLogSummary(rows), throwsFormatException);
+    }
+  });
 }

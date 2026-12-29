@@ -1,24 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
-import '../../../app/release_view.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
+import '../../rights/domain/article_review.dart';
 import '../data/report_moderation_repository.dart';
+import '../data/supabase_admin_activity_repository.dart';
+import '../domain/admin_activity.dart';
 import '../domain/report_moderation.dart';
 import 'suspend_confirmation.dart';
 import 'admin_activity_list.dart';
+import 'admin_content_screen.dart';
+import 'admin_page.dart';
 import 'citizen_reports_section.dart';
 
 final adminReportsProvider = FutureProvider.autoDispose<List<ModerationReport>>(
@@ -31,250 +35,302 @@ final adminReportsProvider = FutureProvider.autoDispose<List<ModerationReport>>(
   retry: (_, _) => null,
 );
 
-/// S13 Reports & Content: review open reports, then suspend or dismiss with a reason.
+final _logSummaryProvider = FutureProvider.autoDispose<LogSummary>((ref) async {
+  // Each action changes the activity and with it the summary.
+  ref.watch(recentActivityProvider);
+  final admin = ref.watch(signedInUserProvider);
+  if (admin == null) throw StateError('Session unavailable');
+  return ref.read(adminActivityRepositoryProvider).summary(admin);
+}, retry: (_, _) => null);
+
+/// S13 Reports & Content: review open reports, then suspend or dismiss with a
+/// reason.
 class AdminReportsScreen extends ConsumerWidget {
   const AdminReportsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ur = isUrduContext(context);
-    final theme = Theme.of(context);
+    final text = AppLocalizations.of(context);
     final reports = ref.watch(adminReportsProvider);
-    final title = ur ? 'رپورٹس اور مواد' : 'Reports & Content';
+    final open = [
+      for (final report in reports.value ?? const <ModerationReport>[])
+        if (report.status == ReportStatus.open) report,
+    ];
+    final closed = [
+      for (final report in reports.value ?? const <ModerationReport>[])
+        if (report.status != ReportStatus.open) report,
+    ];
 
-    final Widget body = reports.when(
-      // Try again and the reload after an action show that they are working.
-      skipLoadingOnRefresh: false,
-      loading: () => const LinearProgressIndicator(),
-      error: (_, _) {
-        return HaqEmptyState(
-          icon: Icons.error_outline,
-          title: ur ? 'رپورٹس لوڈ نہیں ہو سکیں' : 'Reports could not be loaded',
-          body: ur ? 'دوبارہ کوشش کریں۔' : 'Try again.',
-          actionLabel: AppLocalizations.of(context).retry,
-          onAction: () => ref.invalidate(adminReportsProvider),
-        );
-      },
-      data: (items) => items.isEmpty
-          ? HaqEmptyState(
-              icon: Icons.inbox_outlined,
-              title: ur ? 'کوئی رپورٹ نہیں' : 'No reports',
-              body: ur
-                  ? 'ابھی کوئی رپورٹ جمع نہیں ہوئی۔'
-                  : 'No reports have been submitted.',
+    return AdminPage(
+      tab: AdminTab.reports,
+      title: ur ? 'رپورٹس اور مواد' : 'Reports & Content',
+      chip: reports.hasValue
+          ? HaqChip(
+              text.adminOpenCount(open.length),
+              tone: open.isEmpty ? HaqTone.mint : HaqTone.red,
             )
-          : _ReportSections(items: items, ur: ur),
-    );
-
-    return EntryPage(
-      title: title,
+          : const SizedBox.shrink(),
       children: [
-        body,
-        const SizedBox(height: 16),
-        const CitizenReportsSection(),
-        const SizedBox(height: 16),
-        Text(
-          ur ? 'حالیہ سرگرمی' : 'Recent activity',
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        const AdminActivityList(),
-        if (ref.watch(showUnfinishedProvider)) ...[
-          const SizedBox(height: 16),
-          _NotConnectedCard(
-            label: ur ? 'مضمون کے خلاصے کا جائزہ' : 'Article summary audit',
-          ),
-          const SizedBox(height: 12),
-          _NotConnectedCard(label: ur ? 'ہیلپ لائنز' : 'Helplines'),
-        ],
-        const SizedBox(height: 16),
-        EntryCard(
-          child: Row(
-            children: [
-              const Icon(Icons.history, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  ur
-                      ? 'ہر کارروائی سرور آڈٹ لاگ میں لکھی جاتی ہے۔'
-                      : 'Every action is added to the audit log.',
-                ),
+        ...reports.when(
+          // Try again and the reload after an action show that they are
+          // working.
+          skipLoadingOnRefresh: false,
+          loading: () => const [LinearProgressIndicator()],
+          error: (_, _) => [
+            HaqEmptyState(
+              icon: Icons.error_outline,
+              title: ur
+                  ? 'رپورٹس لوڈ نہیں ہو سکیں'
+                  : 'Reports could not be loaded',
+              body: ur ? 'دوبارہ کوشش کریں۔' : 'Try again.',
+              actionLabel: text.retry,
+              onAction: () => ref.invalidate(adminReportsProvider),
+            ),
+          ],
+          data: (_) => [
+            if (open.isEmpty)
+              EntryCard(
+                child: Text(ur ? 'کوئی کھلی رپورٹ نہیں۔' : 'No open reports.'),
               ),
-            ],
+            for (final report in open) _ReportCard(report: report, ur: ur),
+          ],
+        ),
+        const _SummaryAudit(),
+        const AdminActivityLog(),
+        EntryCard(
+          title: text.adminRules,
+          child: HaqBullets([text.adminRuleFlag, text.adminRuleLog]),
+        ),
+        if (reports.hasValue)
+          EntryCard(
+            title: text.adminClosed,
+            tight: closed.isNotEmpty,
+            child: closed.isEmpty
+                ? Text(ur ? 'ابھی کوئی بند رپورٹ نہیں۔' : 'No closed reports.')
+                : Column(
+                    children: [
+                      for (final report in closed)
+                        HaqLinkRow(
+                          label: _own(_reportedName(context, report), ur),
+                          detail: _own(report.reason, ur),
+                          end: HaqChip(
+                            _statusLabel(report.status, ur),
+                            tone: HaqTone.plain,
+                          ),
+                          onTap: () => _openReport(context, report, null),
+                        ),
+                    ],
+                  ),
           ),
-        ),
-        const SizedBox(height: 12),
-        TextButton(
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go(adminOverviewPath),
-          child: Text(ur ? 'ایڈمن اوورویو' : 'Admin Overview'),
-        ),
+        const _LogSummaryCard(),
+        const CitizenReportsSection(),
       ],
     );
   }
 }
 
-/// A figure or item the design shows but no backend source exists for yet.
-class _NotConnectedCard extends StatelessWidget {
-  const _NotConnectedCard({required this.label});
-  final String label;
+String _reportedName(BuildContext context, ModerationReport report) =>
+    report.lawyerName ?? AppLocalizations.of(context).adminReviewUnnamed;
+
+/// Shows [report], with the reason and the button for [decision].
+Future<void> _openReport(
+  BuildContext context,
+  ModerationReport report,
+  ReportDecision? decision,
+) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  // A drag closes a sheet without asking, and the reason would be lost.
+  enableDrag: false,
+  builder: (_) => _ReportSheet(
+    report: report,
+    decision: decision,
+    ur: isUrduContext(context),
+  ),
+);
+
+class _SummaryAudit extends ConsumerWidget {
+  const _SummaryAudit();
 
   @override
-  Widget build(BuildContext context) => EntryCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 8),
-        const HaqNotConnectedNote(),
-      ],
-    ),
-  );
-}
-
-class _ReportSections extends StatelessWidget {
-  const _ReportSections({required this.items, required this.ur});
-  final List<ModerationReport> items;
-  final bool ur;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final open = items.where((r) => r.status == ReportStatus.open).toList();
-    final closed = items.where((r) => r.status != ReportStatus.open).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          ur ? '${open.length} کھلی رپورٹس' : '${open.length} open',
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        if (open.isEmpty)
-          EntryCard(
-            child: Text(ur ? 'کوئی کھلی رپورٹ نہیں۔' : 'No open reports.'),
-          ),
-        for (final report in open) ...[
-          _ReportTile(report: report, ur: ur),
-          const SizedBox(height: 10),
-        ],
-        const SizedBox(height: 8),
-        Text(
-          ur ? 'بند رپورٹس' : 'Closed reports',
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        if (closed.isEmpty)
-          EntryCard(
-            child: Text(
-              ur ? 'ابھی کوئی بند رپورٹ نہیں۔' : 'No closed reports.',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = AppLocalizations.of(context);
+    final ur = isUrduContext(context);
+    final content = ref.watch(articleAuditProvider).value;
+    final done = [
+      for (final (:article, :review) in content ?? const <ArticleAudit>[])
+        if (review != null && review.textHash == articleTextHash(article))
+          review,
+    ];
+    return EntryCard(
+      title: text.adminSummaryAudit,
+      end: content == null
+          ? null
+          : HaqChip(
+              text.adminSummaryCount(done.length, content.length),
+              tone: done.isEmpty ? HaqTone.gold : HaqTone.mint,
+              square: true,
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          if (done.isEmpty) Text(text.adminSummaryNone),
+          for (final review in done)
+            Text(
+              text.adminSummaryBy(
+                review.articleNo,
+                isolated(review.reviewer),
+                _date(review.reviewedOn, ur),
+              ),
+            ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => LeaveScope.openTab(context, adminContentPath),
+              child: Text(text.adminSummaryOpen),
             ),
           ),
-        for (final report in closed) ...[
-          _ReportTile(report: report, ur: ur),
-          const SizedBox(height: 10),
         ],
-      ],
+      ),
+    );
+  }
+}
+
+String _date(DateTime day, bool ur) =>
+    _own(DateFormat('d MMM yyyy').format(day), ur);
+
+/// What a person wrote, or a date, in its own order after an Urdu label.
+String _own(String value, bool ur) => ur ? isolated(value) : value;
+
+class _LogSummaryCard extends ConsumerWidget {
+  const _LogSummaryCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = AppLocalizations.of(context);
+    return EntryCard(
+      title: text.adminLogSummary,
+      child: ref
+          .watch(_logSummaryProvider)
+          .when(
+            loading: () => const LinearProgressIndicator(),
+            error: (_, _) => Text(text.notLoaded),
+            data: (log) => Column(
+              spacing: 6,
+              children: [
+                HaqFact(text.adminApprovalsToday, '${log.approvalsToday}'),
+                HaqFact(text.adminRejectionsToday, '${log.rejectionsToday}'),
+                HaqFact(
+                  text.adminSuspensionsWeek,
+                  '${log.suspensionsThisWeek}',
+                ),
+              ],
+            ),
+          ),
     );
   }
 }
 
 /// "Report: name", as the design titles a report card.
-class _ReportHeading extends StatelessWidget {
-  const _ReportHeading({required this.report, required this.ur});
-  final ModerationReport report;
-  final bool ur;
-
-  @override
-  Widget build(BuildContext context) {
-    final name =
-        report.lawyerName ?? AppLocalizations.of(context).adminReviewUnnamed;
-    return Text(
-      ur ? 'رپورٹ: $name' : 'Report: $name',
-      style: Theme.of(context).textTheme.titleMedium,
-    );
-  }
+String _reportTitle(BuildContext context, ModerationReport report, bool ur) {
+  final name = _reportedName(context, report);
+  return ur ? 'رپورٹ: $name' : 'Report: $name';
 }
 
-class _ReportTile extends StatelessWidget {
-  const _ReportTile({required this.report, required this.ur});
+class _ReportCard extends StatelessWidget {
+  const _ReportCard({required this.report, required this.ur});
   final ModerationReport report;
   final bool ur;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        // A drag closes a sheet without asking, and the reason would be lost.
-        enableDrag: false,
-        builder: (_) => _ReportSheet(report: report, ur: ur),
-      ),
-      child: EntryCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _ReportHeading(report: report, ur: ur),
+    final text = AppLocalizations.of(context);
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    final date = _date(report.reportedAt.toLocal(), ur);
+    return EntryCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          // The reason stands at the end of the row, or under a long name.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Text(_reportTitle(context, report, ur), style: texts.titleSmall),
+              HaqChip(_own(report.reason, ur), tone: HaqTone.red, square: true),
+            ],
+          ),
+          if (report.reporters > 0)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: HaqChip(
+                text.adminFlagged(report.reporters),
+                tone: HaqTone.red,
+                square: true,
+              ),
+            ),
+          if (report.details case final details?)
+            Text('“${isolatedLines(details)}”'),
+          Text(
+            '${text.adminReportedByCitizen} · $date',
+            style: texts.bodySmall!.copyWith(color: p.mute),
+          ),
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: FilledButton(
+                  style: suspendStyle,
+                  onPressed: () =>
+                      _openReport(context, report, ReportDecision.suspend),
+                  child: Text(
+                    ur ? 'وکیل معطل کریں' : 'Suspend Lawyer',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-                const SizedBox(width: 8),
-                _StatusChip(status: report.status, ur: ur),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(report.reason),
-            const SizedBox(height: 4),
-            Text(
-              DateFormat.yMMMd(Localizations.localeOf(context).toString())
-                  .format(report.reportedAt.toLocal()),
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-        ),
+              ),
+              Expanded(
+                child: FilledButton.tonal(
+                  onPressed: () =>
+                      _openReport(context, report, ReportDecision.dismiss),
+                  child: Text(ur ? 'خارج کریں' : 'Dismiss'),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status, required this.ur});
-  final ReportStatus status;
-  final bool ur;
+String _statusLabel(ReportStatus status, bool ur) => switch (status) {
+  ReportStatus.open => ur ? 'کھلی' : 'Open',
+  ReportStatus.actionTaken => ur ? 'کارروائی ہوئی' : 'Action taken',
+  ReportStatus.dismissed => ur ? 'خارج' : 'Dismissed',
+};
 
-  @override
-  Widget build(BuildContext context) {
-    final palette = HaqPalette.of(context);
-    final (label, color) = switch (status) {
-      ReportStatus.open => (ur ? 'کھلی' : 'Open', palette.open),
-      ReportStatus.actionTaken => (
-        ur ? 'کارروائی ہوئی' : 'Action taken',
-        HaqPalette.urgentRed,
-      ),
-      ReportStatus.dismissed => (ur ? 'خارج' : 'Dismissed', palette.closed),
-    };
-    return Chip(
-      visualDensity: VisualDensity.compact,
-      label: Text(
-        label,
-        style: TextStyle(color: color, fontWeight: FontWeight.w700),
-      ),
-    );
-  }
-}
-
-/// Reason and actions for one report. Both actions stay disabled until the
-/// reason is valid, and closed reports show no actions. The sheet closes with
+/// The reason for the action on one report. The action stays disabled until the
+/// reason is valid, and closed reports show none. The sheet closes with
 /// a success message only when the server has confirmed the action.
 class _ReportSheet extends ConsumerStatefulWidget {
-  const _ReportSheet({required this.report, required this.ur});
+  const _ReportSheet({
+    required this.report,
+    required this.decision,
+    required this.ur,
+  });
   final ModerationReport report;
+
+  /// What was pressed on the card. Null for a closed report.
+  final ReportDecision? decision;
   final bool ur;
 
   @override
@@ -476,7 +532,10 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _ReportHeading(report: report, ur: ur),
+                Text(
+                  _reportTitle(context, report, ur),
+                  style: theme.textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 Text(ur ? 'وجہ' : 'Reason', style: theme.textTheme.labelLarge),
                 const SizedBox(height: 4),
@@ -522,18 +581,15 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                 if (_open) ...[
                   const SizedBox(height: 8),
                   FilledButton(
-                    style: suspendStyle,
-                    onPressed: _canAct
-                        ? () => _act(ReportDecision.suspend)
+                    style: widget.decision == ReportDecision.suspend
+                        ? suspendStyle
                         : null,
-                    child: Text(ur ? 'وکیل معطل کریں' : 'Suspend Lawyer'),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: _canAct
-                        ? () => _act(ReportDecision.dismiss)
-                        : null,
-                    child: Text(ur ? 'خارج کریں' : 'Dismiss'),
+                    onPressed: _canAct ? () => _act(widget.decision!) : null,
+                    child: Text(
+                      widget.decision == ReportDecision.suspend
+                          ? (ur ? 'وکیل معطل کریں' : 'Suspend Lawyer')
+                          : (ur ? 'خارج کریں' : 'Dismiss'),
+                    ),
                   ),
                 ] else if (_step == ActionStep.overtaken) ...[
                   const SizedBox(height: 8),

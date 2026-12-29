@@ -388,7 +388,8 @@ final class _Review extends _Part implements AdminReviewRepository {
   _Review(super.server);
 
   @override
-  Future<int> rejectedCount(String userId) async => 0;
+  Future<List<PastDecision>> decisions(String userId, {int most = 5}) async =>
+      const [];
 
   @override
   Future<List<PendingApplication>> pending(String userId) async => [
@@ -417,6 +418,10 @@ final class _Activity extends _Part implements AdminActivityRepository {
 
   @override
   Future<List<AuditEvent>> recent(String adminId) async => [...server.audit];
+
+  @override
+  Future<LogSummary> summary(String adminId) async =>
+      (approvalsToday: 0, rejectionsToday: 0, suspensionsThisWeek: 0);
 }
 
 final class _Moderation extends _Part implements ReportModerationRepository {

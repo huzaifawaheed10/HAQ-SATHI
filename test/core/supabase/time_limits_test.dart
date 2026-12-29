@@ -9,6 +9,7 @@ import 'package:haqsathi/features/account/data/suspension_reason_repository.dart
 import 'package:haqsathi/features/account/data/supabase_consent_repository.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
+import 'package:haqsathi/features/admin/data/supabase_admin_content_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_overview_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
 import 'package:haqsathi/features/admin/domain/admin_review.dart';
@@ -244,8 +245,8 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
       SupabaseRequestFollowUpRepository(c).cancel(_user, 'r1'),
   'the end of a request': (c) =>
       SupabasePhoneSharingRepository(c).end(_user, 'r1'),
-  'the opened articles': (c) =>
-      SupabaseAdminOverviewRepository(c).articleOpenings(_user),
+  'the searched articles': (c) =>
+      SupabaseAdminOverviewRepository(c).searchedArticles(_user),
   'the questions': (c) =>
       SupabaseQuestionRepository(() => c, MemoryPreferences()).load(_user),
   'deleting the questions': (c) =>
@@ -259,8 +260,12 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
   'the admin figures': (c) => SupabaseAdminOverviewRepository(c).counts(_user),
   'the activity log': (c) => SupabaseAdminActivityRepository(c).recent(_user),
   'the applications': (c) => SupabaseAdminReviewRepository(c).pending(_user),
-  'the rejected figure': (c) =>
-      SupabaseAdminReviewRepository(c).rejectedCount(_user),
+  'the past decisions': (c) =>
+      SupabaseAdminReviewRepository(c).decisions(_user),
+  'the summary of the log': (c) =>
+      SupabaseAdminActivityRepository(c).summary(_user),
+  'removing a helpline': (c) =>
+      SupabaseAdminContentRepository(c).removeHelpline(_user, 'h1'),
   'a licence decision': (c) =>
       SupabaseAdminReviewRepository(c)
           .decide(_user, _application, approve: true),

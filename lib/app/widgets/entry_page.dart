@@ -54,7 +54,7 @@ class EntryPage extends StatelessWidget {
   /// the Back button of the phone does it.
   final bool showBackButton;
 
-  /// In place of the arrow.
+  /// In place of the arrow. The [title] then stands in the middle.
   final Widget? leading;
 
   /// Stays under the content while it scrolls, as the buttons of the filters.
@@ -94,6 +94,7 @@ class EntryPage extends StatelessWidget {
             logo: logo,
             urgent: urgent,
             leading: leading ?? (canGoBack ? const BackButton() : null),
+            centered: leading != null,
             chip: chip,
             action: languagePill ? const _LanguagePill() : action,
             under: under,

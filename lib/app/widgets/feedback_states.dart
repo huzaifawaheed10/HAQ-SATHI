@@ -182,18 +182,3 @@ class HaqActionNotice extends StatelessWidget {
     );
   }
 }
-
-/// Shown beside any control whose backend call does not exist yet.
-class HaqNotConnectedNote extends StatelessWidget {
-  const HaqNotConnectedNote({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final ur = isUrduContext(context);
-    return Text(
-      ur ? 'ابھی منسلک نہیں ہے' : 'Not connected yet',
-      style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(fontStyle: FontStyle.italic),
-    );
-  }
-}

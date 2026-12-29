@@ -190,7 +190,7 @@ void main() {
         formerSuspensionsRepositoryProvider.overrideWithValue(_Former('a0')),
       ],
     );
-    await app.go(adminReviewPath);
+    await app.go('$adminApplicationPath?id=a0');
     expect(find.textContaining('Synthetic old reason'), findsOneWidget);
   });
 }

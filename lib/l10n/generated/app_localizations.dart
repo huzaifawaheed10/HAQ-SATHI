@@ -3550,6 +3550,558 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fee'**
   String get profileFee;
+
+  /// No description provided for @adminConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Console'**
+  String get adminConsole;
+
+  /// No description provided for @adminSuper.
+  ///
+  /// In en, this message translates to:
+  /// **'Super Admin'**
+  String get adminSuper;
+
+  /// No description provided for @adminTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get adminTabOverview;
+
+  /// No description provided for @adminTabLawyers.
+  ///
+  /// In en, this message translates to:
+  /// **'Lawyers'**
+  String get adminTabLawyers;
+
+  /// No description provided for @adminTabReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get adminTabReports;
+
+  /// No description provided for @adminTabContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get adminTabContent;
+
+  /// No description provided for @adminFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification & Governance'**
+  String get adminFooter;
+
+  /// No description provided for @adminPendingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get adminPendingReview;
+
+  /// No description provided for @adminQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions asked'**
+  String get adminQuestions;
+
+  /// No description provided for @adminQuestionsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get adminQuestionsTotal;
+
+  /// No description provided for @adminQuestionsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get adminQuestionsWeek;
+
+  /// No description provided for @adminSearched.
+  ///
+  /// In en, this message translates to:
+  /// **'Most searched articles (counts only)'**
+  String get adminSearched;
+
+  /// No description provided for @adminSearchedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No article was found five times in the last 30 days.'**
+  String get adminSearchedNone;
+
+  /// No description provided for @adminArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Article {number} ({title})'**
+  String adminArticle(String number, String title);
+
+  /// No description provided for @adminQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get adminQueue;
+
+  /// No description provided for @adminVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Advocate'**
+  String get adminVerifyTitle;
+
+  /// No description provided for @adminPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get adminPending;
+
+  /// No description provided for @adminLicenseNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar License No.'**
+  String get adminLicenseNo;
+
+  /// No description provided for @adminCitySpecialty.
+  ///
+  /// In en, this message translates to:
+  /// **'City & Specialty'**
+  String get adminCitySpecialty;
+
+  /// No description provided for @adminEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education & Enrolment'**
+  String get adminEducation;
+
+  /// No description provided for @adminNotGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Not given'**
+  String get adminNotGiven;
+
+  /// No description provided for @adminBarCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of the bar card'**
+  String get adminBarCard;
+
+  /// No description provided for @adminBarCardNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo of the bar card'**
+  String get adminBarCardNone;
+
+  /// No description provided for @adminView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get adminView;
+
+  /// No description provided for @adminBarCardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be loaded. Try again.'**
+  String get adminBarCardFailed;
+
+  /// No description provided for @adminDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification Decision'**
+  String get adminDecision;
+
+  /// No description provided for @adminApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve & Publish Profile'**
+  String get adminApprove;
+
+  /// No description provided for @adminRejectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If rejecting, enter reason for advocate...'**
+  String get adminRejectHint;
+
+  /// No description provided for @adminReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject with Reason'**
+  String get adminReject;
+
+  /// No description provided for @adminRejectMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the reason first. The advocate reads it.'**
+  String get adminRejectMissing;
+
+  /// No description provided for @adminChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Review checklist'**
+  String get adminChecklist;
+
+  /// No description provided for @adminCheckLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'License number provided'**
+  String get adminCheckLicense;
+
+  /// No description provided for @adminCheckCouncil.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar council listing found'**
+  String get adminCheckCouncil;
+
+  /// No description provided for @adminCheckCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Courts and city match the profile'**
+  String get adminCheckCity;
+
+  /// No description provided for @adminCheckEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education details complete'**
+  String get adminCheckEducation;
+
+  /// No description provided for @adminCheckFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the bar council\'s list and the city first, then tick both.'**
+  String get adminCheckFirst;
+
+  /// No description provided for @adminDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent decisions'**
+  String get adminDecisions;
+
+  /// No description provided for @adminDecisionsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No decisions yet.'**
+  String get adminDecisionsNone;
+
+  /// No description provided for @adminApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get adminApproved;
+
+  /// No description provided for @adminRejectedBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected: {reason}'**
+  String adminRejectedBecause(String reason);
+
+  /// No description provided for @adminOpenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Open'**
+  String adminOpenCount(int count);
+
+  /// No description provided for @adminReportedByCitizen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by a citizen'**
+  String get adminReportedByCitizen;
+
+  /// No description provided for @adminFlagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by {count} people'**
+  String adminFlagged(int count);
+
+  /// No description provided for @adminSummaryAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Article Summary Audit'**
+  String get adminSummaryAudit;
+
+  /// No description provided for @adminSummaryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {all} reviewed'**
+  String adminSummaryCount(int done, int all);
+
+  /// No description provided for @adminSummaryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviewer is recorded yet.'**
+  String get adminSummaryNone;
+
+  /// No description provided for @adminSummaryBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Article {number}: reviewed by {name}, {date}'**
+  String adminSummaryBy(String number, String name, String date);
+
+  /// No description provided for @adminSummaryOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a review'**
+  String get adminSummaryOpen;
+
+  /// No description provided for @adminActivityLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Admin Activity Log'**
+  String get adminActivityLog;
+
+  /// No description provided for @adminRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Report rules'**
+  String get adminRules;
+
+  /// No description provided for @adminRuleFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'Three or more reports flag a lawyer in red'**
+  String get adminRuleFlag;
+
+  /// No description provided for @adminRuleLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Every action is added to the audit log'**
+  String get adminRuleLog;
+
+  /// No description provided for @adminClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed reports'**
+  String get adminClosed;
+
+  /// No description provided for @adminLogSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log summary'**
+  String get adminLogSummary;
+
+  /// No description provided for @adminApprovalsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals today'**
+  String get adminApprovalsToday;
+
+  /// No description provided for @adminRejectionsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejections today'**
+  String get adminRejectionsToday;
+
+  /// No description provided for @adminSuspensionsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspensions this week'**
+  String get adminSuspensionsWeek;
+
+  /// No description provided for @adminHelplines.
+  ///
+  /// In en, this message translates to:
+  /// **'Helplines'**
+  String get adminHelplines;
+
+  /// No description provided for @adminHelplineAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a helpline'**
+  String get adminHelplineAdd;
+
+  /// No description provided for @adminHelplineEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the helpline'**
+  String get adminHelplineEdit;
+
+  /// No description provided for @adminHelplineRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get adminHelplineRemove;
+
+  /// No description provided for @adminHelplineRemoveAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}? The app no longer shows it on the Emergency Guide.'**
+  String adminHelplineRemoveAsk(String name);
+
+  /// No description provided for @adminHelplineNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in English'**
+  String get adminHelplineNameEn;
+
+  /// No description provided for @adminHelplineNameUr.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in Urdu'**
+  String get adminHelplineNameUr;
+
+  /// No description provided for @adminHelplinePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get adminHelplinePhone;
+
+  /// No description provided for @adminHelplineArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it answers'**
+  String get adminHelplineArea;
+
+  /// No description provided for @adminHelplineSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Official page (https://…)'**
+  String get adminHelplineSource;
+
+  /// No description provided for @adminHelplineNoteEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Note in English (optional)'**
+  String get adminHelplineNoteEn;
+
+  /// No description provided for @adminHelplineNoteUr.
+  ///
+  /// In en, this message translates to:
+  /// **'Note in Urdu (optional)'**
+  String get adminHelplineNoteUr;
+
+  /// No description provided for @adminHelplineNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the note in both languages or in none.'**
+  String get adminHelplineNotes;
+
+  /// No description provided for @adminFieldNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in this field.'**
+  String get adminFieldNeeded;
+
+  /// No description provided for @adminPhoneWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Only digits, spaces and hyphens, for example 1099.'**
+  String get adminPhoneWrong;
+
+  /// No description provided for @adminSourceWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the address of the official page. It starts with https://'**
+  String get adminSourceWrong;
+
+  /// No description provided for @adminContentSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get adminContentSave;
+
+  /// No description provided for @adminContentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Everybody sees it the next time they are online.'**
+  String get adminContentSaved;
+
+  /// No description provided for @adminContentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept this. Check the fields.'**
+  String get adminContentInvalid;
+
+  /// No description provided for @adminContentNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed. Check your connection and look at the list before you try again.'**
+  String get adminContentNotDone;
+
+  /// No description provided for @adminContentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The content could not be loaded.'**
+  String get adminContentFailed;
+
+  /// No description provided for @adminArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'Article summaries'**
+  String get adminArticles;
+
+  /// No description provided for @adminArticlesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a review only after a lawyer has read both summaries of that article. The app then shows the name and the date. When a summary changes, the review no longer counts.'**
+  String get adminArticlesNote;
+
+  /// No description provided for @adminNotReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reviewed'**
+  String get adminNotReviewed;
+
+  /// No description provided for @adminReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get adminReviewed;
+
+  /// No description provided for @adminReviewOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The text changed after this review.'**
+  String get adminReviewOld;
+
+  /// No description provided for @adminReviewerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the reviewer'**
+  String get adminReviewerName;
+
+  /// No description provided for @adminReviewedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed on'**
+  String get adminReviewedOn;
+
+  /// No description provided for @adminReviewConfirmNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this first.'**
+  String get adminReviewConfirmNeeded;
+
+  /// No description provided for @adminReviewRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the review'**
+  String get adminReviewRemove;
+
+  /// No description provided for @adminReviewSure.
+  ///
+  /// In en, this message translates to:
+  /// **'This person is a lawyer and has read both summaries.'**
+  String get adminReviewSure;
+
+  /// No description provided for @adminApplicationGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This application is no longer waiting for a decision.'**
+  String get adminApplicationGone;
+
+  /// No description provided for @adminWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a decision'**
+  String get adminWaiting;
+
+  /// No description provided for @adminNowApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved. The profile is published.'**
+  String get adminNowApproved;
+
+  /// No description provided for @adminNowRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected. The advocate reads your reason.'**
+  String get adminNowRejected;
 }
 
 class _AppLocalizationsDelegate

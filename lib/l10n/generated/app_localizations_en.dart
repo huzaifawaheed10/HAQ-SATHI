@@ -2011,4 +2011,306 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileFee => 'Fee';
+
+  @override
+  String get adminConsole => 'Admin Console';
+
+  @override
+  String get adminSuper => 'Super Admin';
+
+  @override
+  String get adminTabOverview => 'Overview';
+
+  @override
+  String get adminTabLawyers => 'Lawyers';
+
+  @override
+  String get adminTabReports => 'Reports';
+
+  @override
+  String get adminTabContent => 'Content';
+
+  @override
+  String get adminFooter => 'Verification & Governance';
+
+  @override
+  String get adminPendingReview => 'Pending review';
+
+  @override
+  String get adminQuestions => 'Questions asked';
+
+  @override
+  String get adminQuestionsTotal => 'Total';
+
+  @override
+  String get adminQuestionsWeek => 'This week';
+
+  @override
+  String get adminSearched => 'Most searched articles (counts only)';
+
+  @override
+  String get adminSearchedNone =>
+      'No article was found five times in the last 30 days.';
+
+  @override
+  String adminArticle(String number, String title) {
+    return 'Article $number ($title)';
+  }
+
+  @override
+  String get adminQueue => 'Queue';
+
+  @override
+  String get adminVerifyTitle => 'Verify Advocate';
+
+  @override
+  String get adminPending => 'Pending';
+
+  @override
+  String get adminLicenseNo => 'Bar License No.';
+
+  @override
+  String get adminCitySpecialty => 'City & Specialty';
+
+  @override
+  String get adminEducation => 'Education & Enrolment';
+
+  @override
+  String get adminNotGiven => 'Not given';
+
+  @override
+  String get adminBarCard => 'Photo of the bar card';
+
+  @override
+  String get adminBarCardNone => 'No photo of the bar card';
+
+  @override
+  String get adminView => 'View';
+
+  @override
+  String get adminBarCardFailed => 'The photo could not be loaded. Try again.';
+
+  @override
+  String get adminDecision => 'Verification Decision';
+
+  @override
+  String get adminApprove => 'Approve & Publish Profile';
+
+  @override
+  String get adminRejectHint => 'If rejecting, enter reason for advocate...';
+
+  @override
+  String get adminReject => 'Reject with Reason';
+
+  @override
+  String get adminRejectMissing =>
+      'Write the reason first. The advocate reads it.';
+
+  @override
+  String get adminChecklist => 'Review checklist';
+
+  @override
+  String get adminCheckLicense => 'License number provided';
+
+  @override
+  String get adminCheckCouncil => 'Bar council listing found';
+
+  @override
+  String get adminCheckCity => 'Courts and city match the profile';
+
+  @override
+  String get adminCheckEducation => 'Education details complete';
+
+  @override
+  String get adminCheckFirst =>
+      'Check the bar council\'s list and the city first, then tick both.';
+
+  @override
+  String get adminDecisions => 'Recent decisions';
+
+  @override
+  String get adminDecisionsNone => 'No decisions yet.';
+
+  @override
+  String get adminApproved => 'Approved';
+
+  @override
+  String adminRejectedBecause(String reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String adminOpenCount(int count) {
+    return '$count Open';
+  }
+
+  @override
+  String get adminReportedByCitizen => 'Reported by a citizen';
+
+  @override
+  String adminFlagged(int count) {
+    return 'Reported by $count people';
+  }
+
+  @override
+  String get adminSummaryAudit => 'Article Summary Audit';
+
+  @override
+  String adminSummaryCount(int done, int all) {
+    return '$done of $all reviewed';
+  }
+
+  @override
+  String get adminSummaryNone => 'No reviewer is recorded yet.';
+
+  @override
+  String adminSummaryBy(String number, String name, String date) {
+    return 'Article $number: reviewed by $name, $date';
+  }
+
+  @override
+  String get adminSummaryOpen => 'Record a review';
+
+  @override
+  String get adminActivityLog => 'Recent Admin Activity Log';
+
+  @override
+  String get adminRules => 'Report rules';
+
+  @override
+  String get adminRuleFlag => 'Three or more reports flag a lawyer in red';
+
+  @override
+  String get adminRuleLog => 'Every action is added to the audit log';
+
+  @override
+  String get adminClosed => 'Closed reports';
+
+  @override
+  String get adminLogSummary => 'Audit log summary';
+
+  @override
+  String get adminApprovalsToday => 'Approvals today';
+
+  @override
+  String get adminRejectionsToday => 'Rejections today';
+
+  @override
+  String get adminSuspensionsWeek => 'Suspensions this week';
+
+  @override
+  String get adminHelplines => 'Helplines';
+
+  @override
+  String get adminHelplineAdd => 'Add a helpline';
+
+  @override
+  String get adminHelplineEdit => 'Change the helpline';
+
+  @override
+  String get adminHelplineRemove => 'Remove';
+
+  @override
+  String adminHelplineRemoveAsk(String name) {
+    return 'Remove $name? The app no longer shows it on the Emergency Guide.';
+  }
+
+  @override
+  String get adminHelplineNameEn => 'Name in English';
+
+  @override
+  String get adminHelplineNameUr => 'Name in Urdu';
+
+  @override
+  String get adminHelplinePhone => 'Number';
+
+  @override
+  String get adminHelplineArea => 'Where it answers';
+
+  @override
+  String get adminHelplineSource => 'Official page (https://…)';
+
+  @override
+  String get adminHelplineNoteEn => 'Note in English (optional)';
+
+  @override
+  String get adminHelplineNoteUr => 'Note in Urdu (optional)';
+
+  @override
+  String get adminHelplineNotes =>
+      'Write the note in both languages or in none.';
+
+  @override
+  String get adminFieldNeeded => 'Fill in this field.';
+
+  @override
+  String get adminPhoneWrong =>
+      'Only digits, spaces and hyphens, for example 1099.';
+
+  @override
+  String get adminSourceWrong =>
+      'Give the address of the official page. It starts with https://';
+
+  @override
+  String get adminContentSave => 'Save';
+
+  @override
+  String get adminContentSaved =>
+      'Saved. Everybody sees it the next time they are online.';
+
+  @override
+  String get adminContentInvalid =>
+      'The server did not accept this. Check the fields.';
+
+  @override
+  String get adminContentNotDone =>
+      'Not confirmed. Check your connection and look at the list before you try again.';
+
+  @override
+  String get adminContentFailed => 'The content could not be loaded.';
+
+  @override
+  String get adminArticles => 'Article summaries';
+
+  @override
+  String get adminArticlesNote =>
+      'Record a review only after a lawyer has read both summaries of that article. The app then shows the name and the date. When a summary changes, the review no longer counts.';
+
+  @override
+  String get adminNotReviewed => 'Not reviewed';
+
+  @override
+  String get adminReviewed => 'Reviewed';
+
+  @override
+  String get adminReviewOld => 'The text changed after this review.';
+
+  @override
+  String get adminReviewerName => 'Name of the reviewer';
+
+  @override
+  String get adminReviewedOn => 'Reviewed on';
+
+  @override
+  String get adminReviewConfirmNeeded => 'Confirm this first.';
+
+  @override
+  String get adminReviewRemove => 'Remove the review';
+
+  @override
+  String get adminReviewSure =>
+      'This person is a lawyer and has read both summaries.';
+
+  @override
+  String get adminApplicationGone =>
+      'This application is no longer waiting for a decision.';
+
+  @override
+  String get adminWaiting => 'Waiting for a decision';
+
+  @override
+  String get adminNowApproved => 'Approved. The profile is published.';
+
+  @override
+  String get adminNowRejected => 'Rejected. The advocate reads your reason.';
 }
