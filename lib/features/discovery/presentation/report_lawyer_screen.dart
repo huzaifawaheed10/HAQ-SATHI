@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 import '../../../app/widgets/action_step.dart';
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../data/report_repository.dart';
-import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 import 'lawyer_identity_card.dart';
 import '../../safety/domain/refusal_text.dart';
@@ -303,7 +303,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
       child: EntryPage(
         title: text.reportTitle,
         chip: HaqChip(text.reportToAdmin),
-        bottomNavigationBar: const CitizenDiscoveryNavigation(),
+        bottomNavigationBar: const CitizenNavigation(),
         gap: 10,
         children: [
           LawyerIdentityCard(

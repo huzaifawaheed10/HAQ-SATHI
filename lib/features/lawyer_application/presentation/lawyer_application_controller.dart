@@ -27,15 +27,19 @@ final class ApplicationError extends LawyerApplicationState {
 final class ApplicationReady extends LawyerApplicationState {
   const ApplicationReady(
     this.application, {
-    this.savedName,
+    this.applicant,
     this.submitting = false,
+    this.photoFailed = false,
   });
   final LawyerApplication? application;
 
-  /// The name in the profile, for the form. Not read while the application is
-  /// pending, because there is no form then.
-  final String? savedName;
+  /// What the form starts with. Not read while the application is pending,
+  /// because there is no form then.
+  final Applicant? applicant;
   final bool submitting;
+
+  /// Nothing was sent, because the photo did not arrive.
+  final bool photoFailed;
 }
 
 final lawyerApplicationControllerProvider =
@@ -99,22 +103,20 @@ final class LawyerApplicationController
       if (actual != expected) {
         throw StateError('Account status must be refreshed');
       }
-      final name = app?.status == ApplicationStatus.pending
+      final applicant = app?.status == ApplicationStatus.pending
           ? null
-          : await repository.savedName(owner);
+          : await repository.applicant(owner);
       if (!_current(scope, owner)) return;
-      state = ApplicationReady(app, savedName: name);
+      state = ApplicationReady(app, applicant: applicant);
     } catch (_) {
       if (_current(scope, owner)) state = const ApplicationError();
     }
   }
 
   Future<void> submit(
-    ApplicationReady original, {
-    required String fullName,
-    required String license,
-    required String council,
-  }) async {
+    ApplicationReady original,
+    ApplicationEntries entries,
+  ) async {
     final scope = ref;
     final owner = citizenProfileOwner(
       scope.read(accountResolutionProvider),
@@ -124,30 +126,30 @@ final class LawyerApplicationController
         !identical(state, original) ||
         original.submitting ||
         original.application?.status == ApplicationStatus.pending ||
-        !validFullName(fullName) ||
-        !validApplicationField(license, 120) ||
-        !validApplicationField(council, 160)) {
+        !entries.complete) {
       return;
     }
     state = ApplicationReady(
       original.application,
-      savedName: original.savedName,
+      applicant: original.applicant,
       submitting: true,
     );
     try {
       await scope
           .read(lawyerApplicationRepositoryProvider)
-          .submit(
-            owner,
-            fullName: fullName.trim(),
-            license: license.trim(),
-            barCouncil: council.trim(),
-          );
+          .submit(owner, entries, before: original.application?.barCardPath);
       if (!_current(scope, owner)) return;
       _forgetProfile(scope);
       // A successful RPC alone does not create an applicant-side role grant.
       // The screen stays open and shows the status the server returns.
       await reload();
+    } on BarCardNotSent {
+      if (!_current(scope, owner)) return;
+      state = ApplicationReady(
+        original.application,
+        applicant: original.applicant,
+        photoFailed: true,
+      );
     } catch (_) {
       // The RPC may have committed even if its reply was lost. Do not allow
       // a repeat submission until both account and application are reloaded.

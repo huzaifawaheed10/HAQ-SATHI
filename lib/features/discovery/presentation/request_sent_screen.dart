@@ -2,12 +2,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import 'discovery_style.dart';
 import 'lawyer_identity_card.dart' show NextStepsCard;
 
 /// Values match the backend enum consultation_purpose. Unknown values fall back to a plain consultation.
@@ -42,7 +42,7 @@ class RequestSentScreen extends StatelessWidget {
     return EntryPage(
       title: text.sentTitle,
       chip: HaqChip(text.sentChip),
-      bottomNavigationBar: const CitizenDiscoveryNavigation(),
+      bottomNavigationBar: const CitizenNavigation(),
       gap: 12,
       children: [
         const SizedBox(height: 8),

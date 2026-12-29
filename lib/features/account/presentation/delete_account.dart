@@ -59,6 +59,7 @@ Future<void> deleteMyAccount(BuildContext context, WidgetRef ref) async {
     problem = switch (error.failure) {
       AccountDeletionFailure.lastAdmin => text.deleteAccountLastAdmin,
       AccountDeletionFailure.notAvailable => text.deleteAccountNotAvailable,
+      AccountDeletionFailure.filesLeft => text.deleteAccountFiles,
       AccountDeletionFailure.unconfirmed => text.deleteAccountUnconfirmed,
     };
   }

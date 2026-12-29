@@ -518,14 +518,18 @@ $$;
 
 -- 4. The application of a lawyer ----------------------------------------------
 
--- With the education, and a photo of the bar card if the applicant added one.
+-- With what the administrator compares: the city, the main area, the education,
+-- and a photo of the bar card if the applicant added one. What an older app
+-- does not send stays as it is.
 drop function public.submit_lawyer_application(text, text, text);
 create function public.submit_lawyer_application(
   p_full_name text,
   p_submitted_license text,
   p_bar_council text,
   p_education text default null,
-  p_bar_card_path text default null
+  p_bar_card_path text default null,
+  p_city text default null,
+  p_practice_area_id bigint default null
 )
 returns void
 language plpgsql
@@ -548,8 +552,16 @@ begin
   end if;
   if char_length(btrim(coalesce(p_submitted_license, ''))) not between 1 and 120
      or char_length(btrim(coalesce(p_bar_council, ''))) not between 1 and 160
-     or char_length(btrim(p_education)) not between 1 and 300 then
+     or char_length(btrim(p_education)) not between 1 and 300
+     or char_length(btrim(p_city)) not between 1 and 120 then
     raise exception using errcode = '22023', message = 'Invalid license application';
+  end if;
+  if p_practice_area_id is not null and not exists (
+    select 1
+    from public.practice_areas as area
+    where area.id = p_practice_area_id and area.is_active
+  ) then
+    raise exception using errcode = '22023', message = 'Unknown practice area';
   end if;
   if p_bar_card_path is not null and (
     not starts_with(p_bar_card_path, v_user_id::text || '/')
@@ -578,7 +590,8 @@ begin
   end if;
 
   update public.profiles
-  set display_name = btrim(p_full_name)
+  set display_name = btrim(p_full_name),
+      city = coalesce(btrim(p_city), city)
   where user_id = v_user_id;
 
   insert into app_private.lawyer_credentials (
@@ -601,13 +614,25 @@ begin
       submitted_at = now(),
       bar_card_path = excluded.bar_card_path;
 
-  insert into public.lawyer_public_profiles as listed (user_id, display_name, education)
-  select profile.user_id, profile.display_name, btrim(p_education)
+  insert into public.lawyer_public_profiles as listed (
+    user_id, display_name, education, city
+  )
+  select profile.user_id, profile.display_name, btrim(p_education), btrim(p_city)
   from public.profiles as profile
   where profile.user_id = v_user_id
   on conflict (user_id) do update
   set display_name = excluded.display_name,
-      education = coalesce(excluded.education, listed.education);
+      education = coalesce(excluded.education, listed.education),
+      city = coalesce(excluded.city, listed.city);
+
+  if p_practice_area_id is not null then
+    delete from public.lawyer_practice_areas as chosen
+    where chosen.lawyer_user_id = v_user_id
+      and chosen.practice_area_id <> p_practice_area_id;
+    insert into public.lawyer_practice_areas (lawyer_user_id, practice_area_id)
+    values (v_user_id, p_practice_area_id)
+    on conflict do nothing;
+  end if;
 end;
 $$;
 
@@ -623,7 +648,8 @@ returns table (
   submitted_at timestamptz,
   reviewed_at timestamptz,
   education text,
-  bar_card_path text
+  bar_card_path text,
+  practice_area_id bigint
 )
 language sql
 stable
@@ -640,7 +666,12 @@ as $$
     credentials.submitted_at,
     credentials.reviewed_at,
     listed.education,
-    credentials.bar_card_path
+    credentials.bar_card_path,
+    (
+      select min(chosen.practice_area_id)
+      from public.lawyer_practice_areas as chosen
+      where chosen.lawyer_user_id = credentials.lawyer_user_id
+    )
   from app_private.lawyer_credentials as credentials
   left join public.lawyer_public_profiles as listed
     on listed.user_id = credentials.lawyer_user_id
@@ -1209,14 +1240,6 @@ begin
   if not found then
     raise exception using errcode = '42501', message = 'Account is unavailable';
   end if;
-  if exists (
-    select 1
-    from storage.objects as file
-    where file.bucket_id in ('voice-notes', 'bar-cards')
-      and split_part(file.name, '/', 1) = v_user_id::text
-  ) then
-    raise exception using errcode = 'PT409', message = 'Delete the files of this account first';
-  end if;
 
   if v_role = 'admin' then
     -- Two administrators leaving at the same moment wait for each other here.
@@ -1231,6 +1254,17 @@ begin
       raise exception using errcode = '55000',
         message = 'The only administrator cannot delete the account';
     end if;
+  end if;
+
+  -- Only the storage deletes files. This comes after the check above, so that
+  -- none goes while the account stays.
+  if exists (
+    select 1
+    from storage.objects as file
+    where file.bucket_id in ('voice-notes', 'bar-cards')
+      and split_part(file.name, '/', 1) = v_user_id::text
+  ) then
+    raise exception using errcode = 'PT409', message = 'Delete the files of this account first';
   end if;
 
   -- After a suspension the others know already.
@@ -1349,7 +1383,7 @@ revoke all on function
   public.rate_lawyer(uuid, integer),
   public.save_case_voice_note(uuid, text, integer),
   public.remove_case_voice_note(uuid),
-  public.submit_lawyer_application(text, text, text, text, text),
+  public.submit_lawyer_application(text, text, text, text, text, text, bigint),
   public.get_my_lawyer_application(),
   public.admin_get_lawyer_applications(text),
   public.admin_get_searched_articles(),
@@ -1364,7 +1398,7 @@ grant execute on function
   public.rate_lawyer(uuid, integer),
   public.save_case_voice_note(uuid, text, integer),
   public.remove_case_voice_note(uuid),
-  public.submit_lawyer_application(text, text, text, text, text),
+  public.submit_lawyer_application(text, text, text, text, text, text, bigint),
   public.get_my_lawyer_application(),
   public.admin_get_lawyer_applications(text),
   public.admin_get_searched_articles(),

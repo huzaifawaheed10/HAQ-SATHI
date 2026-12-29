@@ -1,17 +1,22 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/city_field.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
+import '../../../core/platform/photo_picker.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
+import '../../lawyer_profile/domain/lawyer_profile.dart';
 import '../domain/lawyer_application.dart';
 import 'lawyer_application_controller.dart';
 import 'lawyer_application_status_screen.dart';
-
-/// What the applicant typed.
-typedef _Entries = ({String fullName, String license, String council});
 
 class LawyerApplicationScreen extends ConsumerStatefulWidget {
   const LawyerApplicationScreen({super.key});
@@ -25,7 +30,7 @@ class _LawyerApplicationScreenState
     extends ConsumerState<LawyerApplicationScreen> {
   /// What was last sent. The form makes room for the check of a submission
   /// without an answer, and starts with these when nothing had arrived.
-  _Entries? _sent;
+  ApplicationEntries? _sent;
 
   @override
   Widget build(BuildContext context) {
@@ -100,8 +105,8 @@ class _ApplicationForm extends ConsumerStatefulWidget {
     required this.onSend,
   });
   final ApplicationReady ready;
-  final _Entries? entries;
-  final ValueChanged<_Entries> onSend;
+  final ApplicationEntries? entries;
+  final ValueChanged<ApplicationEntries> onSend;
   @override
   ConsumerState<_ApplicationForm> createState() => _ApplicationFormState();
 }
@@ -109,15 +114,41 @@ class _ApplicationForm extends ConsumerStatefulWidget {
 class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   final form = GlobalKey<FormState>();
   bool hasValidated = false;
+
+  LawyerApplication? get _before => widget.ready.application;
+  Applicant? get _applicant => widget.ready.applicant;
+
   late final fullName = TextEditingController(
-    text: widget.entries?.fullName ?? widget.ready.savedName,
+    text: widget.entries?.fullName ?? _applicant?.name,
   );
   late final license = TextEditingController(
-    text: widget.entries?.license ?? widget.ready.application?.license,
+    text: widget.entries?.license ?? _before?.license,
   );
   late final council = TextEditingController(
-    text: widget.entries?.council ?? widget.ready.application?.barCouncil,
+    text: widget.entries?.barCouncil ?? _before?.barCouncil,
   );
+  late final city = TextEditingController(
+    text: widget.entries?.city ?? _applicant?.city,
+  );
+  late final education = TextEditingController(
+    text: widget.entries?.education ?? _before?.education,
+  );
+  late int? area = _offered(
+    widget.entries?.practiceAreaId ?? _before?.practiceAreaId,
+  );
+  late Uint8List? photo = widget.entries?.photo;
+
+  /// The photo of the last application, until it is removed or replaced.
+  late String? photoBefore = widget.entries == null
+      ? _before?.barCardPath
+      : widget.entries!.barCardPath;
+  bool photoUnreadable = false;
+
+  List<LawyerPracticeArea> get _areas => _applicant?.areas ?? const [];
+
+  /// [id], unless this area is no longer offered. Then one has to be chosen
+  /// again.
+  int? _offered(int? id) => _areas.any((area) => area.id == id) ? id : null;
 
   @override
   void didChangeDependencies() {
@@ -134,31 +165,102 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
 
   @override
   void dispose() {
-    fullName.dispose();
-    license.dispose();
-    council.dispose();
+    for (final field in [fullName, license, council, city, education]) {
+      field.dispose();
+    }
     super.dispose();
+  }
+
+  bool get _changed {
+    bool differs(TextEditingController field, String? saved) =>
+        field.text.trim() != (saved ?? '').trim();
+    return differs(fullName, _applicant?.name) ||
+        differs(license, _before?.license) ||
+        differs(council, _before?.barCouncil) ||
+        differs(city, _applicant?.city) ||
+        differs(education, _before?.education) ||
+        area != _offered(_before?.practiceAreaId) ||
+        photo != null ||
+        photoBefore != _before?.barCardPath;
+  }
+
+  Future<void> _choosePhoto() async {
+    Uint8List? chosen;
+    var unreadable = false;
+    try {
+      chosen = await ref.read(photoPickerProvider).choose();
+    } on PhotoUnavailable {
+      unreadable = true;
+    }
+    if (!mounted) return;
+    setState(() {
+      photoUnreadable = unreadable;
+      if (chosen != null) {
+        photo = chosen;
+        photoBefore = null;
+      }
+    });
+  }
+
+  void _send() {
+    hasValidated = true;
+    if (!form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    final entries = ApplicationEntries(
+      fullName: fullName.text,
+      city: city.text,
+      license: license.text,
+      barCouncil: council.text,
+      practiceAreaId: area,
+      education: education.text,
+      barCardPath: photoBefore,
+      photo: photo,
+    );
+    widget.onSend(entries);
+    ref
+        .read(lawyerApplicationControllerProvider.notifier)
+        .submit(widget.ready, entries);
   }
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final rejected =
-        widget.ready.application?.status == ApplicationStatus.rejected;
-    final sent = widget.ready.application;
+    final ur = isUrduContext(context);
+    final ready = widget.ready;
+    final rejected = _before?.status == ApplicationStatus.rejected;
+    Widget field(
+      TextEditingController controller,
+      String label,
+      bool Function(String value) valid, {
+      String? note,
+      String? wrong,
+    }) => TextFormField(
+      controller: controller,
+      onChanged: (_) => hasValidated = true,
+      enabled: !ready.submitting,
+      decoration: InputDecoration(
+        labelText: label,
+        helperText: note,
+        helperMaxLines: 8,
+        errorMaxLines: 8,
+      ),
+      validator: (value) =>
+          valid(value ?? '') ? null : wrong ?? text.applicationRequired,
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
+    );
     return UnsavedEntries(
-      hasEntries: () =>
-          fullName.text.trim() != (widget.ready.savedName ?? '').trim() ||
-          license.text.trim() != (sent?.license ?? '') ||
-          council.text.trim() != (sent?.barCouncil ?? ''),
-      busy: widget.ready.submitting,
+      hasEntries: () => _changed,
+      busy: ready.submitting,
       child: Form(
         key: form,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
           children: [
-            if (rejected) ...[
+            if (rejected)
               EntryCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,10 +272,10 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                     Text(
-                      widget.ready.application!.rejectionReason!,
+                      _before!.rejectionReason!,
                       textDirection:
                           Bidi.detectRtlDirectionality(
-                            widget.ready.application!.rejectionReason!,
+                            _before!.rejectionReason!,
                           )
                           ? TextDirection.rtl
                           : TextDirection.ltr,
@@ -182,88 +284,91 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-            ],
-            TextFormField(
-              controller: fullName,
-              onChanged: (_) => hasValidated = true,
-              enabled: !widget.ready.submitting,
-              decoration: InputDecoration(
-                labelText: text.applicationName,
-                helperText: text.applicationNameNote,
-                helperMaxLines: 8,
-                errorMaxLines: 8,
-              ),
-              validator: (value) => validFullName(value ?? '')
-                  ? null
-                  : text.applicationNameRequired,
-              autocorrect: false,
-              enableSuggestions: false,
-              enableIMEPersonalizedLearning: false,
+            field(
+              fullName,
+              text.applicationName,
+              validFullName,
+              note: text.applicationNameNote,
+              wrong: text.applicationNameRequired,
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: license,
-              onChanged: (_) => hasValidated = true,
-              enabled: !widget.ready.submitting,
-              decoration: InputDecoration(
-                labelText: text.applicationLicense,
-                errorMaxLines: 8,
-              ),
+            field(
+              license,
+              text.applicationLicense,
+              (value) => validApplicationField(value, 120),
+            ),
+            field(
+              council,
+              text.applicationCouncil,
+              (value) => validApplicationField(value, 160),
+            ),
+            CityField(
+              controller: city,
+              label: text.applicationCity,
+              enabled: !ready.submitting,
+              missing: text.applicationChoose,
               validator: (value) => validApplicationField(value ?? '', 120)
                   ? null
                   : text.applicationRequired,
-              autocorrect: false,
-              enableSuggestions: false,
-              enableIMEPersonalizedLearning: false,
+              onChanged: () => hasValidated = true,
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: council,
-              onChanged: (_) => hasValidated = true,
-              enabled: !widget.ready.submitting,
+            DropdownButtonFormField<int>(
+              initialValue: area,
+              style: Theme.of(context).textTheme.bodyLarge,
+              isExpanded: true,
+              menuMaxHeight: 400,
+              hint: Text(ur ? 'منتخب کریں' : 'Choose'),
               decoration: InputDecoration(
-                labelText: text.applicationCouncil,
+                label: FieldLabel(text.applicationArea),
                 errorMaxLines: 8,
               ),
-              validator: (value) => validApplicationField(value ?? '', 160)
+              items: [
+                for (final area in _areas)
+                  DropdownMenuItem(
+                    value: area.id,
+                    child: Text(ur ? area.urdu : area.english),
+                  ),
+              ],
+              validator: (value) =>
+                  value == null ? text.applicationChoose : null,
+              onChanged: ready.submitting
                   ? null
-                  : text.applicationRequired,
-              autocorrect: false,
-              enableSuggestions: false,
-              enableIMEPersonalizedLearning: false,
+                  : (value) => setState(() {
+                      hasValidated = true;
+                      area = value;
+                    }),
             ),
-            const SizedBox(height: 16),
+            field(
+              education,
+              text.applicationEducation,
+              (value) => validApplicationField(value, 300),
+              note: text.applicationEducationNote,
+            ),
+            _BarCardPhoto(
+              photo: photo,
+              before: photoBefore != null,
+              problem: photoUnreadable
+                  ? text.applicationPhotoUnreadable
+                  : ready.photoFailed && photo != null
+                  ? text.applicationPhotoFailed
+                  : null,
+              onChoose: ready.submitting ? null : _choosePhoto,
+              onRemove: ready.submitting
+                  ? null
+                  : () => setState(() {
+                      photo = null;
+                      photoBefore = null;
+                    }),
+            ),
             Text(
-              Localizations.localeOf(context).languageCode == 'ur'
+              ur
                   ? 'منظوری کے بعد یہ اکاؤنٹ وکیل کا اکاؤنٹ بن جائے گا۔ وکیلوں کو بھیجی گئی آپ کی وہ درخواستیں ختم ہو جائیں گی جن کا کوئی مقدمہ نہیں۔'
                   : 'After approval, this account becomes a lawyer account. Your own requests to lawyers that have no case will end.',
             ),
-            const SizedBox(height: 12),
-            if (widget.ready.submitting) const LinearProgressIndicator(),
+            if (ready.submitting) const LinearProgressIndicator(),
             FilledButton(
-              onPressed: widget.ready.submitting
-                  ? null
-                  : () {
-                      hasValidated = true;
-                      if (!form.currentState!.validate()) return;
-                      FocusScope.of(context).unfocus();
-                      widget.onSend((
-                        fullName: fullName.text,
-                        license: license.text,
-                        council: council.text,
-                      ));
-                      ref
-                          .read(lawyerApplicationControllerProvider.notifier)
-                          .submit(
-                            widget.ready,
-                            fullName: fullName.text,
-                            license: license.text,
-                            council: council.text,
-                          );
-                    },
+              onPressed: ready.submitting ? null : _send,
               child: Text(
-                widget.ready.submitting
+                ready.submitting
                     ? text.applicationSaving
                     : rejected
                     ? text.applicationResubmit
@@ -273,6 +378,84 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The photo of the bar card, which an applicant can add.
+class _BarCardPhoto extends StatelessWidget {
+  const _BarCardPhoto({
+    required this.photo,
+    required this.before,
+    required this.problem,
+    required this.onChoose,
+    required this.onRemove,
+  });
+  final Uint8List? photo;
+
+  /// Whether the photo of the last application stays.
+  final bool before;
+  final String? problem;
+  final VoidCallback? onChoose;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final small = Theme.of(context).textTheme.bodySmall!;
+    final p = HaqPalette.of(context);
+    final added = photo != null || before;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text(
+          text.applicationPhoto,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        if (added)
+          Row(
+            spacing: 12,
+            children: [
+              if (photo case final photo?)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.memory(
+                    photo,
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, _, _) =>
+                        const HaqIconBox(Icons.badge_outlined, size: 56),
+                  ),
+                )
+              else
+                const HaqIconBox(Icons.badge_outlined, size: 56),
+              Expanded(
+                child: Text(
+                  photo == null
+                      ? text.applicationPhotoBefore
+                      : text.applicationPhotoAdded,
+                ),
+              ),
+              IconButton(
+                onPressed: onRemove,
+                tooltip: text.applicationPhotoRemove,
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+        if (problem case final problem?) HaqActionNotice(message: problem),
+        OutlinedButton.icon(
+          onPressed: onChoose,
+          icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+          label: Text(
+            added ? text.applicationPhotoChange : text.applicationPhotoAdd,
+          ),
+        ),
+        Text(text.applicationPhotoNote, style: small.copyWith(color: p.mute)),
+      ],
     );
   }
 }

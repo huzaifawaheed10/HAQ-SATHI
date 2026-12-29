@@ -211,7 +211,7 @@ The app is only a semester project now, so nothing goes to Google Play, and all 
 | No voice notes (decision 1) | A lawyer records up to one minute for the client of a case. Only the lawyer and the client can hear it |
 | Openings of an article are counted (decision 3) | The articles that a question matched are counted, together with the questions. The card is called "Most searched articles (counts only)". An article still shows from five on. The counter of openings is deleted |
 | Questions are not saved in History | They are, for signed-in citizens. "Delete my history" deletes them. The two numbers for the administrator are back, without names or words |
-| No review checklist | It is back. The application asks for the education, and a photo of the bar card can be added |
+| No review checklist | It is back. The application asks for the city, the main practice area and the education, and a photo of the bar card can be added |
 | "Location is off" removed, no "nearby", "top lawyers" or "available now", and no ratings | All built. The location is read only after a tap, stays on the phone and is never saved |
 | A phone number can be shared only after the lawyer accepted | The citizen can also choose it while sending, with a switch that is off at first. The number is shared from the moment the lawyer accepts, never before |
 | "Location link not included." | The family SMS has a link to the place, if the person adds it |
@@ -233,7 +233,7 @@ How some things work:
 | What is "Cases handled"? | The number of cases that the lawyer keeps in HaqSathi |
 | When is a lawyer flagged in red? | When three or more people reported the lawyer. Dismissed reports do not count |
 | Where is a lawyer without an office pin? | In the centre of the city, for the distance |
-| Where are voice notes and photos of bar cards? | In two private buckets of the file storage. A bar card is seen by the lawyer and the administrators. The app deletes the files first when an account is deleted; the server refuses the deletion until they are gone |
+| Where are voice notes and photos of bar cards? | In two private buckets of the file storage. A bar card is seen by the lawyer and the administrators. The server does not delete an account that still has files. It says so, and the app deletes the files then |
 | What is not in the design but works | It stays, in a menu or in Settings: notices, blocking, reporting a citizen, ending a request, stopping to share a case, the terms, the note that this is not a government app, and deleting the account |
 
 Where a screen still differs from the design, and why:

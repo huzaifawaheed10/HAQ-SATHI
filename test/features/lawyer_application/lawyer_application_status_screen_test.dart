@@ -70,7 +70,7 @@ void main() {
     expect(find.text('Lawyer application'), findsOneWidget);
     expect(find.text('Not applied yet'), findsOneWidget);
     expect(
-      find.textContaining('Submit your full name, license number'),
+      find.textContaining('Give what the administrator needs'),
       findsOneWidget,
     );
     expect(find.text('Submitted'), findsNothing);

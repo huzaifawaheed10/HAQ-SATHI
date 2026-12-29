@@ -87,6 +87,7 @@ void main() {
 
     await app.tapText('Delete my account');
     expect(find.textContaining('your requests and notices'), findsOneWidget);
+    expect(find.textContaining('saved questions and ratings'), findsOneWidget);
     // What stays, and what the others read.
     expect(
       find.textContaining('a code made from your Google sign-in'),
@@ -122,7 +123,14 @@ void main() {
   testWidgets('a lawyer is told what clients keep', (tester) async {
     final app = await settings(tester, _Deletion(), account: verifiedLawyer);
     await app.tapText('Delete my account');
-    expect(find.textContaining('Clients keep the updates'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'Clients keep the updates you shared with them, but not the voice '
+        'notes.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('the photo of your bar card'), findsOneWidget);
     expect(
       find.textContaining('a code made from your Google sign-in'),
       findsOneWidget,
@@ -146,6 +154,21 @@ void main() {
     await app.tapText('Delete for good');
 
     expect(find.textContaining('the only admin'), findsOneWidget);
+    expect(app.session.signOuts, 0);
+  });
+
+  testWidgets('a file that could not be deleted is named as the reason', (
+    tester,
+  ) async {
+    final app = await settings(
+      tester,
+      _Deletion(AccountDeletionFailure.filesLeft),
+    );
+    await app.tapText('Delete my account');
+    await app.tapText('Continue');
+    await app.tapText('Delete for good');
+
+    expect(find.textContaining('your account was not deleted'), findsOneWidget);
     expect(app.session.signOuts, 0);
   });
 

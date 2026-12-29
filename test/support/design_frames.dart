@@ -803,6 +803,11 @@ final otherViews = <DesignFrame>[
     _sentApplication(ApplicationStatus.pending),
   ),
   _application(
+    'Lawyer application, again',
+    const LawyerApplicationScreen(),
+    _sentApplication(ApplicationStatus.rejected),
+  ),
+  _application(
     'Lawyer application, not loaded',
     const LawyerApplicationScreen(),
     _sentApplication(ApplicationStatus.pending),
@@ -1091,6 +1096,9 @@ LawyerApplication _sentApplication(ApplicationStatus status) =>
       status: status,
       license: '2018-1123',
       barCouncil: 'Khyber Pakhtunkhwa Bar Council',
+      education: 'LLB (Hons), Synthetic University, 2014',
+      practiceAreaId: 1,
+      barCardPath: 'synthetic/card.jpg',
       submittedAt: _now.subtract(const Duration(days: 3)),
       reviewedAt: status == ApplicationStatus.rejected ? _now : null,
       rejectionReason: status == ApplicationStatus.rejected
@@ -1136,7 +1144,14 @@ class _Applications implements LawyerApplicationRepository {
   Future<LawyerApplication?> load(String userId) async => application;
 
   @override
-  Future<String?> savedName(String userId) async => _lawyerName;
+  Future<Applicant> applicant(String userId) async => (
+    name: _lawyerName,
+    city: 'Peshawar',
+    areas: const [
+      LawyerPracticeArea(1, 'Criminal law', 'فوجداری قانون'),
+      LawyerPracticeArea(2, 'Family law', 'خاندانی قانون'),
+    ],
+  );
 
   @override
   Never noSuchMethod(Invocation invocation) => throw UnimplementedError();

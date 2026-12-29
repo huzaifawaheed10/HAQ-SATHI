@@ -4,6 +4,7 @@ import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
 import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
+import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_harness.dart';
@@ -115,7 +116,11 @@ class _Rejected implements LawyerApplicationRepository {
       );
 
   @override
-  Future<String?> savedName(String userId) async => 'Synthetic Person';
+  Future<Applicant> applicant(String userId) async => (
+    name: 'Synthetic Person',
+    city: 'Peshawar',
+    areas: const <LawyerPracticeArea>[],
+  );
 
   @override
   Never noSuchMethod(Invocation invocation) => throw UnimplementedError();

@@ -14,10 +14,12 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../emergency/data/helpline_repository.dart';
 import '../../emergency/domain/helpline.dart';
+import '../../emergency/presentation/helplines_provider.dart';
 import '../../rights/data/article_review_repository.dart';
 import '../../rights/data/bundled_rights_content_repository.dart';
 import '../../rights/domain/article_review.dart';
 import '../../rights/domain/rights_article.dart';
+import '../../rights/presentation/article_reviews_provider.dart';
 import '../data/supabase_admin_content_repository.dart';
 import '../domain/admin_content.dart';
 import 'admin_page.dart';
@@ -44,6 +46,16 @@ final _helplinesProvider = FutureProvider.autoDispose<List<Helpline>>(
   (ref) => ref.watch(helplineRepositoryProvider).load(),
   retry: (_, _) => null,
 );
+
+/// What shows the helplines or the reviews, also on a page below this one.
+final _helplineLists = <ProviderOrFamily>[
+  _helplinesProvider,
+  helplinesProvider,
+];
+final _reviewLists = <ProviderOrFamily>[
+  articleAuditProvider,
+  articleReviewsProvider,
+];
 
 /// The Content tab: the helplines, and who reviewed which article.
 class AdminContentScreen extends ConsumerWidget {
@@ -275,7 +287,7 @@ class _HelplineDialogState extends ConsumerState<_HelplineDialog>
     await send(
       (content, admin) =>
           content.saveHelpline(admin, _typed, isNew: widget.line == null),
-      [_helplinesProvider],
+      _helplineLists,
     );
   }
 
@@ -303,9 +315,10 @@ class _HelplineDialogState extends ConsumerState<_HelplineDialog>
       ),
     );
     if (sure != true || !mounted) return;
-    await send((content, admin) => content.removeHelpline(admin, line.id), [
-      _helplinesProvider,
-    ]);
+    await send(
+      (content, admin) => content.removeHelpline(admin, line.id),
+      _helplineLists,
+    );
   }
 
   @override
@@ -467,7 +480,7 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog>
           textHash: articleTextHash(article),
         ),
       ),
-      [articleAuditProvider],
+      _reviewLists,
     );
   }
 
@@ -545,7 +558,7 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog>
                   : () => send(
                       (content, admin) =>
                           content.removeReview(admin, article.no),
-                      [articleAuditProvider],
+                      _reviewLists,
                     ),
               child: Text(
                 text.adminReviewRemove,

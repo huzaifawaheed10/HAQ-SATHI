@@ -11,12 +11,14 @@ import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
+import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import '../../support/account_home.dart';
+import '../../support/application_form.dart';
 import '../../support/fake_oauth_attempt_store.dart';
 import '../../support/profile_fakes.dart';
 import '../lawyer_application/lawyer_application_status_screen_test.dart'
@@ -43,18 +45,12 @@ final class _SavingApplications extends FakeApplications {
 
   @override
   Future<void> submit(
-    String userId, {
-    required String fullName,
-    required String license,
-    required String barCouncil,
+    String userId,
+    ApplicationEntries entries, {
+    String? before,
   }) async {
-    await super.submit(
-      userId,
-      fullName: fullName,
-      license: license,
-      barCouncil: barCouncil,
-    );
-    profiles.first = CitizenProfile(displayName: fullName);
+    await super.submit(userId, entries, before: before);
+    profiles.first = CitizenProfile(displayName: entries.fullName);
     auth.status = citizenWith(LawyerApplicationStatus.pending);
     current = pendingApplication();
   }
@@ -121,7 +117,7 @@ void main() {
     tester,
   ) async {
     final profiles = FakeProfiles();
-    final apps = _SavingApplications(profiles, auth);
+    final apps = _SavingApplications(profiles, auth)..city = 'Peshawar';
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -142,9 +138,8 @@ void main() {
     await tester.pumpAndSettle();
     unawaited(router.push(lawyerApplicationPath));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(0), 'Newly Typed');
-    await tester.enterText(find.byType(TextFormField).at(1), 'TEST-123');
-    await tester.enterText(find.byType(TextFormField).at(2), 'Test Council');
+    await tester.enterText(applicationField('Full name'), 'Newly Typed');
+    await fillInApplication(tester);
     await tester.ensureVisible(find.text('Submit application'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Submit application'));

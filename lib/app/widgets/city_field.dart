@@ -15,6 +15,7 @@ class CityField extends StatefulWidget {
     this.enabled = true,
     this.maxLength,
     this.validator,
+    this.missing,
     this.onChanged,
     this.onChosen,
   });
@@ -28,6 +29,9 @@ class CityField extends StatefulWidget {
 
   /// Checks a typed city.
   final FormFieldValidator<String>? validator;
+
+  /// What the list says while no city is chosen, where one has to be.
+  final String? missing;
   final VoidCallback? onChanged;
 
   /// A city of the list was chosen, not one that is still being typed.
@@ -93,7 +97,10 @@ class _CityFieldState extends State<CityField> {
               final label? => FieldLabel(label),
               null => null,
             },
+            errorMaxLines: 8,
           ),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: (value) => value == _none ? widget.missing : null,
           items: [
             DropdownMenuItem(
               value: _none,

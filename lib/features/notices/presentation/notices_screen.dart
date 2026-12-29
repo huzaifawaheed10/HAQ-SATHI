@@ -5,12 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../discovery/presentation/discovery_style.dart';
 import '../data/supabase_notices_repository.dart';
 import '../domain/notice.dart';
 import 'notices_badge.dart';
@@ -99,7 +100,7 @@ class _NoticeListState extends ConsumerState<_NoticeList> {
       },
       bottomNavigationBar: widget.lawyer
           ? LawyerNavigation(selectedIndex: 0, ur: ur)
-          : const CitizenDiscoveryNavigation(selectedIndex: 3),
+          : const CitizenNavigation(selectedIndex: 3),
       children: [
         if (state.isLoading && !state.hasValue) const LinearProgressIndicator(),
         if (state.hasError && !state.isLoading) ...[
@@ -141,7 +142,7 @@ class _NoticeListState extends ConsumerState<_NoticeList> {
                   ),
                   subtitle: _date(notice.at, ur),
                   badge: notice.isNew || _new.contains(notice.id)
-                      ? DiscoveryStyle.badge(context, t('New', 'نئی'))
+                      ? HaqChip(t('New', 'نئی'))
                       : null,
                   onTap: () => context.go(_target(notice.kind)),
                 ),

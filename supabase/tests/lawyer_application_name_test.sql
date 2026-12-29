@@ -42,11 +42,11 @@ select hasnt_function('public', 'submit_lawyer_application', array['text', 'text
   'the call without a name is gone');
 select ok(
   has_function_privilege('authenticated',
-    'public.submit_lawyer_application(text, text, text, text, text)', 'execute'),
+    'public.submit_lawyer_application(text, text, text, text, text, text, bigint)', 'execute'),
   'someone who is signed in can apply');
 select ok(
   not has_function_privilege('anon',
-    'public.submit_lawyer_application(text, text, text, text, text)', 'execute'),
+    'public.submit_lawyer_application(text, text, text, text, text, text, bigint)', 'execute'),
   'someone who is not signed in cannot apply');
 select ok(
   not has_function_privilege('authenticated', 'app_private.is_full_name(text)',
@@ -56,7 +56,7 @@ select ok(
   (select bool_and(prosecdef and proconfig = array['search_path=""'])
    from pg_proc
    where oid in (
-     'public.submit_lawyer_application(text, text, text, text, text)'::regprocedure,
+     'public.submit_lawyer_application(text, text, text, text, text, text, bigint)'::regprocedure,
      'public.review_lawyer_application(uuid, text, text, text)'::regprocedure
    )),
   'both functions run as their owner with an empty search path');
