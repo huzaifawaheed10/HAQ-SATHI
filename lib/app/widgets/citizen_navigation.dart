@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../account/domain/account_status.dart';
-import '../../account/presentation/account_resolution_controller.dart';
-import '../../../app/router/route_access.dart';
-import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/lawyer_navigation.dart' show BottomBar;
-import '../../../app/widgets/leave_scope.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../features/account/domain/account_status.dart';
+import '../../features/account/presentation/account_resolution_controller.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../router/route_access.dart';
+import 'entry_header.dart';
+import 'lawyer_navigation.dart' show BottomBar;
+import 'leave_scope.dart';
 
-/// Destinations without implemented routes are shown disabled, never fabricated.
-class CitizenDiscoveryNavigation extends ConsumerWidget {
-  const CitizenDiscoveryNavigation({super.key, this.selectedIndex = 2});
+/// The tabs of a citizen.
+class CitizenNavigation extends ConsumerWidget {
+  const CitizenNavigation({super.key, this.selectedIndex = 2});
 
   /// 0 Rights, 1 Emergency, 2 Lawyers, 3 History. Null selects no tab.
   final int? selectedIndex;
@@ -103,57 +103,4 @@ class CitizenDiscoveryNavigation extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Palette from the approved discovery and portfolio frames.
-abstract final class DiscoveryStyle {
-  static Color green(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xff67c49e)
-      : const Color(0xff134e3a);
-  static Color mint(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xff1a2e25)
-      : const Color(0xffe3efe9);
-
-  static Widget initials(BuildContext context, String? name) {
-    final words = (name ?? '')
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((word) => word.isNotEmpty);
-    final letters = words
-        .take(2)
-        .map((word) => String.fromCharCode(word.runes.first))
-        .join();
-    return Container(
-      width: 48,
-      height: 48,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: green(context),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        letters.isEmpty ? '?' : letters,
-        style: TextStyle(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? const Color(0xff0c1411)
-              : Colors.white,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-
-  static Widget badge(BuildContext context, String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      color: mint(context),
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(color: green(context), fontWeight: FontWeight.w700),
-    ),
-  );
 }

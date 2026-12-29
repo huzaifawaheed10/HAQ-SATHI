@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
@@ -15,7 +16,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/domain/authentication_repository.dart';
-import '../../discovery/presentation/discovery_style.dart';
 import '../../notices/presentation/notices_badge.dart';
 import '../../rights/data/question_repository.dart';
 import '../../rights/presentation/question_keeper.dart';
@@ -50,7 +50,7 @@ class CitizenProfileScreen extends ConsumerWidget {
       chip: HaqChip(text.citizenChoice),
       gap: 10,
       // It belongs to the History tab, which the design keeps selected.
-      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
+      bottomNavigationBar: const CitizenNavigation(selectedIndex: 3),
       children: [
         ...switch (state) {
           ProfileLoading() => [

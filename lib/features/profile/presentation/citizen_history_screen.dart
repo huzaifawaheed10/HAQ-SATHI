@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
@@ -18,7 +19,6 @@ import '../../cases/domain/case_progress.dart' show CaseStage;
 import '../../cases/presentation/case_actions.dart' show caseStageLabel;
 import '../../contacts/presentation/contact_gone.dart';
 import '../../discovery/data/request_follow_up_repository.dart';
-import '../../discovery/presentation/discovery_style.dart';
 import '../../discovery/presentation/rate_lawyer.dart';
 import '../../notices/presentation/notices_badge.dart';
 import '../../phone_sharing/presentation/request_contact.dart';
@@ -99,7 +99,7 @@ class _CitizenHistoryScreenState extends ConsumerState<CitizenHistoryScreen> {
       title: text.historyTitle,
       onRefresh: () => _refresh(owner),
       action: _MyProfile(owner),
-      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
+      bottomNavigationBar: const CitizenNavigation(selectedIndex: 3),
       gap: 10,
       children: [
         if (state.isLoading && history == null) const LinearProgressIndicator(),

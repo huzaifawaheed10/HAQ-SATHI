@@ -578,7 +578,7 @@ abstract class AppLocalizations {
   /// No description provided for @applicationIntro.
   ///
   /// In en, this message translates to:
-  /// **'Submit your full name, license number and bar council for administrator review. You remain a Citizen until approved.'**
+  /// **'Give what the administrator needs to check your license. You remain a Citizen until approved.'**
   String get applicationIntro;
 
   /// No description provided for @applicationName.
@@ -602,7 +602,7 @@ abstract class AppLocalizations {
   /// No description provided for @applicationLicense.
   ///
   /// In en, this message translates to:
-  /// **'Submitted license number'**
+  /// **'License number'**
   String get applicationLicense;
 
   /// No description provided for @applicationCouncil.
@@ -1112,13 +1112,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountCitizen.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your account, your profile, your phone numbers, your requests and notices, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Lawyers who accepted your requests are told that your account is not active. Reports you made stay for 2 years without your name. If your account is suspended or someone has blocked you, a code made from your Google sign-in stays for 2 years, with the reason for the suspension. It is used only to recognise you if you sign up again.'**
+  /// **'This deletes your account, your profile, your phone numbers, your requests and notices, your saved questions and ratings, an application as a lawyer with its photo, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Lawyers who accepted your requests are told that your account is not active. Reports you made stay for 2 years without your name. If your account is suspended or someone has blocked you, a code made from your Google sign-in stays for 2 years, with the reason for the suspension. It is used only to recognise you if you sign up again.'**
   String get deleteAccountCitizen;
 
   /// No description provided for @deleteAccountLawyer.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your account, your public profile, your licence details, and your private cases, notes and fees. Clients keep the updates you shared with them. People whose requests you accepted are told that you are not available. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too. If someone has blocked you, a code made from your Google sign-in stays for 2 years. It is used only to recognise you if you sign up again.'**
+  /// **'This deletes your account, your public profile with its ratings, your licence details, the photo of your bar card, your voice notes, and your private cases, notes and fees. Clients keep the updates you shared with them, but not the voice notes. People whose requests you accepted are told that you are not available. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too. If someone has blocked you, a code made from your Google sign-in stays for 2 years. It is used only to recognise you if you sign up again.'**
   String get deleteAccountLawyer;
 
   /// No description provided for @deleteAccountAdmin.
@@ -4102,6 +4102,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rejected. The advocate reads your reason.'**
   String get adminNowRejected;
+
+  /// No description provided for @applicationArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Main practice area'**
+  String get applicationArea;
+
+  /// No description provided for @applicationChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one.'**
+  String get applicationChoose;
+
+  /// No description provided for @applicationEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get applicationEducation;
+
+  /// No description provided for @applicationEducationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: LLB (Hons), University of Peshawar, 2014'**
+  String get applicationEducationNote;
+
+  /// No description provided for @applicationPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of your bar card (optional)'**
+  String get applicationPhoto;
+
+  /// No description provided for @applicationPhotoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and the administrators of HaqSathi can see it. It is deleted with your account.'**
+  String get applicationPhotoNote;
+
+  /// No description provided for @applicationPhotoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get applicationPhotoAdd;
+
+  /// No description provided for @applicationPhotoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another photo'**
+  String get applicationPhotoChange;
+
+  /// No description provided for @applicationPhotoAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bar card is added'**
+  String get applicationPhotoAdded;
+
+  /// No description provided for @applicationPhotoBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo from your last application stays'**
+  String get applicationPhotoBefore;
+
+  /// No description provided for @applicationPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the photo'**
+  String get applicationPhotoRemove;
+
+  /// No description provided for @applicationPhotoUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo cannot be opened. Choose another one.'**
+  String get applicationPhotoUnreadable;
+
+  /// No description provided for @applicationPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be sent, so nothing was sent. Try again, or remove the photo.'**
+  String get applicationPhotoFailed;
+
+  /// No description provided for @applicationCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get applicationCity;
+
+  /// No description provided for @deleteAccountFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'A voice note or the photo of your bar card could not be deleted, so your account was not deleted. Check your connection and try again.'**
+  String get deleteAccountFiles;
 }
 
 class _AppLocalizationsDelegate

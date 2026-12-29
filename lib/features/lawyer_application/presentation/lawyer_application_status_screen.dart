@@ -4,10 +4,10 @@ import 'package:intl/intl.dart' show Bidi, DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../discovery/presentation/discovery_style.dart';
 import '../domain/lawyer_application.dart';
 import 'lawyer_application_controller.dart';
 
@@ -38,7 +38,7 @@ class LawyerApplicationStatusScreen extends ConsumerWidget {
       onRefresh: () async =>
           ref.read(lawyerApplicationControllerProvider.notifier).reload(),
       // Opened from Profile, which keeps the History tab selected.
-      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 3),
+      bottomNavigationBar: const CitizenNavigation(selectedIndex: 3),
       children: [
         if (state is ApplicationLoading) ...[
           const LinearProgressIndicator(),

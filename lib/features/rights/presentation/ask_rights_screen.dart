@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
@@ -14,7 +15,6 @@ import '../../../core/platform/speech_input.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
-import '../../discovery/presentation/discovery_style.dart';
 import '../data/bundled_rights_content_repository.dart';
 import '../domain/rights_article.dart';
 import '../domain/rights_search.dart';
@@ -294,7 +294,7 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen> {
       wordmark: online,
       languagePill: online,
       chip: online ? null : HaqChip(text.offlineChip),
-      bottomNavigationBar: const CitizenDiscoveryNavigation(selectedIndex: 0),
+      bottomNavigationBar: const CitizenNavigation(selectedIndex: 0),
       gap: 10,
       children: online
           ? [const _EmergencyCard(), composer, ...answer, ...browse]

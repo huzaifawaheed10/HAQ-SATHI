@@ -26,6 +26,7 @@ import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repos
 import 'package:haqsathi/features/earnings/data/earnings_repository.dart';
 import 'package:haqsathi/features/earnings/domain/earnings.dart';
 import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_application_repository.dart';
+import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
@@ -176,10 +177,20 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
       SupabaseCitizenProfileRepository(c)
           .updateContacts(_user, phone: null, emergencyPhone: null),
   'the application': (c) => SupabaseLawyerApplicationRepository(c).load(_user),
-  'the name for the application': (c) =>
-      SupabaseLawyerApplicationRepository(c).savedName(_user),
-  'sending the application': (c) => SupabaseLawyerApplicationRepository(c)
-      .submit(_user, fullName: 'Name', license: 'L-1', barCouncil: 'Council'),
+  'the details for the application': (c) =>
+      SupabaseLawyerApplicationRepository(c).applicant(_user),
+  'sending the application': (c) =>
+      SupabaseLawyerApplicationRepository(c).submit(
+        _user,
+        ApplicationEntries(
+          fullName: 'Name',
+          city: 'Peshawar',
+          license: 'L-1',
+          barCouncil: 'Council',
+          practiceAreaId: 1,
+          education: 'LLB',
+        ),
+      ),
   'the lawyer profile': (c) => SupabaseLawyerProfileRepository(c).load(_user),
   'saving the lawyer profile': (c) =>
       SupabaseLawyerProfileRepository(c).updateProfile(

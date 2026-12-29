@@ -70,7 +70,7 @@ alter table public.consultation_requests
   drop column accepted_at,
   drop column citizen_shares_phone_if_accepted;
 
-drop function public.submit_lawyer_application(text, text, text, text, text);
+drop function public.submit_lawyer_application(text, text, text, text, text, text, bigint);
 drop function public.get_my_lawyer_application();
 drop function public.admin_get_lawyer_applications(text);
 alter table app_private.lawyer_credentials drop column bar_card_path;

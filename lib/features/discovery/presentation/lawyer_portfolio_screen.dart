@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart' show isUrduContext;
@@ -15,7 +16,6 @@ import '../../safety/domain/safety.dart';
 import '../../safety/presentation/safety_buttons.dart';
 import '../domain/lawyer_directory.dart';
 import '../domain/lawyer_search.dart';
-import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 import 'lawyer_parts.dart';
 import 'lawyer_search_controller.dart';
@@ -56,7 +56,7 @@ class LawyerPortfolioScreen extends ConsumerWidget {
                 danger: true,
               ),
             ]),
-      bottomNavigationBar: const CitizenDiscoveryNavigation(),
+      bottomNavigationBar: const CitizenNavigation(),
       gap: 10,
       children: state.isLoading
           ? [const LinearProgressIndicator(), Text(text.portfolioLoading)]

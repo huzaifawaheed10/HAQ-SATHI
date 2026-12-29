@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
@@ -10,7 +11,6 @@ import '../../../core/platform/phone_location.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../profile/presentation/citizen_profile_controller.dart';
 import '../domain/lawyer_directory.dart';
-import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 import 'lawyer_search_controller.dart';
 import 'location_off_view.dart';
@@ -65,7 +65,7 @@ class LawyersPage extends ConsumerWidget {
           : city.isEmpty
           ? null
           : HaqChip(cityLabel(city, urdu: ur)),
-      bottomNavigationBar: const CitizenDiscoveryNavigation(),
+      bottomNavigationBar: const CitizenNavigation(),
       gap: 10,
       children: placeOff
           ? [

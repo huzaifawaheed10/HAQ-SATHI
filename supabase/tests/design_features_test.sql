@@ -2,7 +2,7 @@
 -- on a hosted project. All rows are synthetic and rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(155);
+select plan(166);
 
 -- 901, 902 and 906 citizens, 903 and 904 verified lawyers, 905 an
 -- administrator, 907 someone who applies as a lawyer.
@@ -65,7 +65,7 @@ from unnest(array[
   'public.rate_lawyer(uuid,integer)',
   'public.save_case_voice_note(uuid,text,integer)',
   'public.remove_case_voice_note(uuid)',
-  'public.submit_lawyer_application(text,text,text,text,text)',
+  'public.submit_lawyer_application(text,text,text,text,text,text,bigint)',
   'public.admin_get_searched_articles()',
   'public.admin_get_flagged_lawyers()',
   'public.admin_get_log_summary()',
@@ -409,6 +409,17 @@ delete from storage.objects;
 
 -- The application with the photo of the bar card ------------------------------
 
+reset role;
+insert into public.practice_areas (name_en, name_ur, is_active) values
+  ('Synthetic area', 'Synthetic', true), ('Synthetic other area', 'Synthetic', true),
+  ('Synthetic old area', 'Synthetic', false);
+create function pg_temp.area(name text) returns bigint language sql as $$
+  select id from public.practice_areas where name_en = name
+$$;
+select set_config('haqsathi_test.area', pg_temp.area('Synthetic area')::text, true),
+  set_config('haqsathi_test.other_area', pg_temp.area('Synthetic other area')::text, true),
+  set_config('haqsathi_test.old_area', pg_temp.area('Synthetic old area')::text, true);
+set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000907';
 select throws_ok(
   $$select public.submit_lawyer_application('Synthetic Applicant', 'SYNTHETIC-907',
@@ -428,14 +439,34 @@ select throws_ok(
     'Synthetic Bar Council', %L)$$, wrong),
   '22023', null, 'not an education')
 from unnest(array[' ', repeat('x', 301)]) as wrong;
+select throws_ok(
+  format($$select public.submit_lawyer_application('Synthetic Applicant', 'SYNTHETIC-907',
+    'Synthetic Bar Council', p_city => %L)$$, wrong),
+  '22023', null, 'not a city')
+from unnest(array[' ', repeat('x', 121)]) as wrong;
+select throws_ok(
+  format($$select public.submit_lawyer_application('Synthetic Applicant', 'SYNTHETIC-907',
+    'Synthetic Bar Council', p_practice_area_id => %s)$$, wrong),
+  '22023', null, 'not a practice area')
+from unnest(array['-1', current_setting('haqsathi_test.old_area')]) as wrong;
 select lives_ok(
   $$select public.submit_lawyer_application('Synthetic Applicant', 'SYNTHETIC-907',
-    'Synthetic Bar Council', ' Synthetic degree ', pg_temp.card(907, 1))$$,
+    'Synthetic Bar Council', ' Synthetic degree ', pg_temp.card(907, 1),
+    ' Synthetic City ', current_setting('haqsathi_test.area')::bigint)$$,
   'the application is sent');
 select results_eq(
-  $$select education, bar_card_path from public.get_my_lawyer_application()$$,
-  $$select 'Synthetic degree', pg_temp.card(907, 1)$$,
-  'the applicant sees both again');
+  $$select education, bar_card_path, practice_area_id
+    from public.get_my_lawyer_application()$$,
+  $$select 'Synthetic degree', pg_temp.card(907, 1),
+    current_setting('haqsathi_test.area')::bigint$$,
+  'the applicant sees all of it again');
+select results_eq(
+  $$select city from public.profiles$$, $$values ('Synthetic City')$$,
+  'the city is saved in the profile');
+select is_empty(
+  $$select 1 from public.lawyer_practice_areas
+    where lawyer_user_id <> '00000000-0000-0000-0000-000000000907'$$,
+  'and nobody else got a practice area');
 select throws_ok(
   $$insert into storage.objects (bucket_id, name) values ('bar-cards', pg_temp.card(907, 2))$$,
   '42501', null, 'no other photo while the application waits');
@@ -445,11 +476,11 @@ select is_empty($$select 1 from storage.objects$$, 'another citizen does not see
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000903';
 select is_empty($$select 1 from storage.objects$$, 'nor does a lawyer');
 
+select is_empty(
+  $$select 1 from public.lawyer_practice_areas$$,
+  'the practice area of an applicant is not public');
+
 reset role;
-insert into public.practice_areas (name_en, name_ur) values ('Synthetic area', 'Synthetic');
-insert into public.lawyer_practice_areas (lawyer_user_id, practice_area_id)
-select '00000000-0000-0000-0000-000000000907', id
-from public.practice_areas where name_en = 'Synthetic area';
 insert into public.lawyer_courts (lawyer_user_id, court_name) values
   ('00000000-0000-0000-0000-000000000907', 'Synthetic court B'),
   ('00000000-0000-0000-0000-000000000907', 'Synthetic court A');
@@ -458,7 +489,7 @@ set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000905';
 select results_eq(
   $$select city, education, areas_en, courts, bar_card_path
     from public.admin_get_lawyer_applications('pending')$$,
-  $$select 'Synthetic Town', 'Synthetic degree', array['Synthetic area'],
+  $$select 'Synthetic City', 'Synthetic degree', array['Synthetic area'],
     array['Synthetic court A', 'Synthetic court B'], pg_temp.card(907, 1)$$,
   'the administrator sees what to compare');
 select results_eq(
@@ -482,9 +513,26 @@ select lives_ok(
     'Synthetic Bar Council')$$,
   'the call with three values still works');
 select results_eq(
-  $$select education, bar_card_path from public.get_my_lawyer_application()$$,
-  $$values ('Synthetic degree', null::text)$$,
-  'the education stays, and the photo is not named any more');
+  $$select education, bar_card_path, practice_area_id
+    from public.get_my_lawyer_application()$$,
+  $$select 'Synthetic degree', null::text, current_setting('haqsathi_test.area')::bigint$$,
+  'the education and the area stay, and the photo is not named any more');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000905';
+select lives_ok(
+  $$select public.review_lawyer_application(
+    '00000000-0000-0000-0000-000000000907', 'reject', 'Synthetic reason')$$,
+  'it is rejected again');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000907';
+select lives_ok(
+  $$select public.submit_lawyer_application('Synthetic Applicant', 'SYNTHETIC-907',
+    'Synthetic Bar Council',
+    p_practice_area_id => current_setting('haqsathi_test.other_area')::bigint)$$,
+  'and sent with another area');
+select results_eq(
+  $$select practice_area_id from public.lawyer_practice_areas
+    where lawyer_user_id = '00000000-0000-0000-0000-000000000907'$$,
+  $$select current_setting('haqsathi_test.other_area')::bigint$$,
+  'which takes the place of the first');
 
 -- Questions ------------------------------------------------------------------
 
@@ -608,7 +656,7 @@ from (values
 set local role authenticated;
 select results_eq(
   $$select * from public.admin_get_log_summary()$$,
-  $$values (1::bigint, 1::bigint, 1::bigint)$$,
+  $$values (1::bigint, 2::bigint, 1::bigint)$$,
   'today and this week, in the time of Pakistan');
 
 -- Helplines ------------------------------------------------------------------
@@ -753,6 +801,12 @@ select is(
   (select count(*)::integer from public.case_voice_notes)
     + (select count(*)::integer from public.lawyer_ratings),
   0, 'no voice note and no rating of the lawyer stays');
+insert into storage.objects (bucket_id, name) values
+  ('bar-cards', pg_temp.account(905) || '/synthetic');
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000905';
+select throws_ok($$select public.delete_my_account()$$, '55000', null,
+  'the only administrator is not asked for the files first');
 
 select * from finish();
 rollback;

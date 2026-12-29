@@ -1,10 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/admin/domain/admin_content.dart';
 import 'package:haqsathi/features/admin/presentation/admin_content_screen.dart';
+import 'package:haqsathi/features/emergency/presentation/helplines_provider.dart';
 import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
 import 'package:haqsathi/features/rights/domain/article_review.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
+import 'package:haqsathi/features/rights/presentation/article_reviews_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_admin_content.dart';
@@ -145,6 +148,37 @@ void main() {
       await press(tester, 'Discard');
       expect(find.byType(AlertDialog), findsNothing);
     }
+  });
+
+  testWidgets('a page below that shows it reads the change too', (
+    tester,
+  ) async {
+    await start(tester);
+    // As the Emergency Guide and an article do.
+    final app = ProviderScope.containerOf(
+      tester.element(find.byType(AdminContentScreen)),
+    );
+    addTearDown(app.listen(helplinesProvider, (_, _) {}).close);
+    addTearDown(app.listen(articleReviewsProvider, (_, _) {}).close);
+
+    await press(tester, 'Police emergency');
+    await write(tester, 'Number', '16');
+    await press(tester, 'Save');
+    expect(
+      app.read(helplinesProvider).map((line) => line.phone),
+      contains('16'),
+    );
+
+    await press(tester, 'Article 10 (${isolated('Synthetic title')})');
+    await tester.enterText(find.byType(TextField), 'Synthetic Reviewer');
+    await tester.pump(const Duration(milliseconds: 500));
+    await press(tester, 'This person is a lawyer and has read both summaries.');
+    await press(tester, 'Save');
+    expect(app.read(articleReviewsProvider).keys, ['10']);
+
+    await press(tester, 'Article 10 (${isolated('Synthetic title')})');
+    await press(tester, 'Remove the review');
+    expect(app.read(articleReviewsProvider), isEmpty);
   });
 
   testWidgets('a review needs a name and the confirmation', (tester) async {

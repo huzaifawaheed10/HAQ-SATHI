@@ -290,7 +290,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applicationIntro =>
-      'Submit your full name, license number and bar council for administrator review. You remain a Citizen until approved.';
+      'Give what the administrator needs to check your license. You remain a Citizen until approved.';
 
   @override
   String get applicationName => 'Full name';
@@ -304,7 +304,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter your full name in letters, on one line and with at most 120 characters.';
 
   @override
-  String get applicationLicense => 'Submitted license number';
+  String get applicationLicense => 'License number';
 
   @override
   String get applicationCouncil => 'Bar council';
@@ -597,11 +597,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountCitizen =>
-      'This deletes your account, your profile, your phone numbers, your requests and notices, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Lawyers who accepted your requests are told that your account is not active. Reports you made stay for 2 years without your name. If your account is suspended or someone has blocked you, a code made from your Google sign-in stays for 2 years, with the reason for the suspension. It is used only to recognise you if you sign up again.';
+      'This deletes your account, your profile, your phone numbers, your requests and notices, your saved questions and ratings, an application as a lawyer with its photo, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Lawyers who accepted your requests are told that your account is not active. Reports you made stay for 2 years without your name. If your account is suspended or someone has blocked you, a code made from your Google sign-in stays for 2 years, with the reason for the suspension. It is used only to recognise you if you sign up again.';
 
   @override
   String get deleteAccountLawyer =>
-      'This deletes your account, your public profile, your licence details, and your private cases, notes and fees. Clients keep the updates you shared with them. People whose requests you accepted are told that you are not available. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too. If someone has blocked you, a code made from your Google sign-in stays for 2 years. It is used only to recognise you if you sign up again.';
+      'This deletes your account, your public profile with its ratings, your licence details, the photo of your bar card, your voice notes, and your private cases, notes and fees. Clients keep the updates you shared with them, but not the voice notes. People whose requests you accepted are told that you are not available. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too. If someone has blocked you, a code made from your Google sign-in stays for 2 years. It is used only to recognise you if you sign up again.';
 
   @override
   String get deleteAccountAdmin =>
@@ -2313,4 +2313,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminNowRejected => 'Rejected. The advocate reads your reason.';
+
+  @override
+  String get applicationArea => 'Main practice area';
+
+  @override
+  String get applicationChoose => 'Choose one.';
+
+  @override
+  String get applicationEducation => 'Education';
+
+  @override
+  String get applicationEducationNote =>
+      'For example: LLB (Hons), University of Peshawar, 2014';
+
+  @override
+  String get applicationPhoto => 'Photo of your bar card (optional)';
+
+  @override
+  String get applicationPhotoNote =>
+      'Only you and the administrators of HaqSathi can see it. It is deleted with your account.';
+
+  @override
+  String get applicationPhotoAdd => 'Add a photo';
+
+  @override
+  String get applicationPhotoChange => 'Choose another photo';
+
+  @override
+  String get applicationPhotoAdded => 'Your bar card is added';
+
+  @override
+  String get applicationPhotoBefore =>
+      'The photo from your last application stays';
+
+  @override
+  String get applicationPhotoRemove => 'Remove the photo';
+
+  @override
+  String get applicationPhotoUnreadable =>
+      'This photo cannot be opened. Choose another one.';
+
+  @override
+  String get applicationPhotoFailed =>
+      'The photo could not be sent, so nothing was sent. Try again, or remove the photo.';
+
+  @override
+  String get applicationCity => 'City';
+
+  @override
+  String get deleteAccountFiles =>
+      'A voice note or the photo of your bar card could not be deleted, so your account was not deleted. Check your connection and try again.';
 }

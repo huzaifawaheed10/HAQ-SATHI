@@ -141,7 +141,7 @@ The target-account helper `app_private.is_active_contact_account(uuid)` is inter
 | review content | an admin records the actual reviewer and date for the text with this hash; a changed text is a draft again |
 | voice note | the assigned lawyer uploads the file, then saves it for the case with its length; the answer names the old file, which the app deletes; the client gets one notice while it is unread |
 | bar card | the applicant uploads the photo, then sends it with the application; only the applicant and admins can open it |
-| delete the account | refused while the account still has files in a bucket; the app deletes them first |
+| delete the account | refused for the only administrator, then while the account still has files in a bucket; the app deletes them after that answer and asks again |
 | analytics | lawyer aggregate only own fees/cases; admin counts only, no private narratives or fees; counts from authoritative records |
 
 Stage progress is approved as workflow progress: Filed 0%, Hearing 20%, Evidence 40%, Arguments 60%, Judgment 80%, Closed 100%. Future earnings use PKR, Asia/Karachi calendar-month boundaries and `paid_at` for received amounts. The aggregate RPC and dashboard remain deferred; fee/status fields do not represent payment processing.

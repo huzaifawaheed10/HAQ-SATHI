@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
@@ -18,7 +19,6 @@ import '../../rights/domain/rights_article.dart';
 import '../../rights/domain/rights_search.dart';
 import '../../rights/presentation/request_article.dart';
 import '../data/consultation_repository.dart';
-import 'discovery_style.dart';
 import 'lawyer_directory_provider.dart';
 import 'lawyer_identity_card.dart';
 import 'open_request.dart';
@@ -387,7 +387,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       child: EntryPage(
         title: text.lawyerSendRequest,
         chip: HaqChip(text.requestStep),
-        bottomNavigationBar: const CitizenDiscoveryNavigation(),
+        bottomNavigationBar: const CitizenNavigation(),
         gap: 10,
         children: [
           LawyerIdentityCard(
