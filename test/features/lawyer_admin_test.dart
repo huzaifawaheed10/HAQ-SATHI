@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/router/visited_screens.dart';
 import 'package:haqsathi/features/account/data/suspension_reason_repository.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_screen.dart';
 import 'package:haqsathi/features/admin/presentation/suspend_confirmation.dart';
@@ -35,7 +36,9 @@ class _Work implements LawyerWorkRepository {
   Future<List<LawyerWorkItem>> load(
     String owner, {
     required bool cases,
-  }) async => const [];
+  }) async => [
+    if (!cases) const LawyerWorkItem(id: 'r1', title: 'x', status: 'sent'),
+  ];
 }
 
 class _Profile implements LawyerProfileRepository {
@@ -126,7 +129,7 @@ void main() {
   );
 
   Finder available() =>
-      find.widgetWithText(SwitchListTile, 'Available for new requests');
+      find.widgetWithText(HaqSwitchRow, 'Available for new requests');
 
   group('Requests', () {
     testWidgets('says what keeps a new lawyer hidden', (tester) async {
@@ -141,7 +144,7 @@ void main() {
       await tester.tap(available());
       await settle(tester);
       expect(profile.updates, 0);
-      expect(tester.widget<SwitchListTile>(available()).value, isFalse);
+      expect(tester.widget<HaqSwitchRow>(available()).value, isFalse);
     });
 
     testWidgets('has the Available and free cases switches', (tester) async {
@@ -186,9 +189,9 @@ void main() {
         overrides: [lawyerProfileRepositoryProvider.overrideWithValue(profile)],
       );
       await app.go(lawyerProfilePath);
-      await app.tapText('Edit profile');
+      await app.tapText('Edit Profile');
       await change();
-      await app.tapText('Save profile changes');
+      await app.tapText('Save Profile Changes');
       return profile;
     }
 
@@ -197,8 +200,8 @@ void main() {
         tester,
         _Profile(city: null),
         change: () async {
-          await tester.ensureVisible(find.text('Available'));
-          await tester.tap(find.text('Available'));
+          await tester.ensureVisible(available());
+          await tester.tap(available());
           await settle(tester);
         },
       );

@@ -67,11 +67,12 @@ void main() {
     /// The token of the signed-in user ends within a moment.
     Future<void> runOut() async {
       session.renewToken(
-        expiresAt: DateTime.now().add(const Duration(milliseconds: 20)),
+        // Long enough to be read before it ends, on a busy computer too.
+        expiresAt: DateTime.now().add(const Duration(milliseconds: 200)),
       );
       await settle();
       states.clear();
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await Future<void>.delayed(const Duration(milliseconds: 260));
       await settle();
     }
 

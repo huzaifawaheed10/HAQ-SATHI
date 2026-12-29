@@ -742,3 +742,49 @@ final class HaqMenuItem {
   final VoidCallback onTap;
   final bool danger;
 }
+
+/// Opens [children] from below, under [title].
+Future<void> showHaqSheet(
+  BuildContext context,
+  String title,
+  List<Widget> children,
+) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => SafeArea(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ...children,
+        ],
+      ),
+    ),
+  ),
+);
+
+/// The small dark green button in the top bar.
+class HaqBarButton extends StatelessWidget {
+  const HaqBarButton(this.label, {super.key, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: onPressed,
+    style: FilledButton.styleFrom(
+      minimumSize: const Size(44, 32),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      textStyle: Theme.of(context).textTheme.labelLarge!
+          .copyWith(fontWeight: FontWeight.w700),
+      // The other buttons are higher.
+      foregroundBuilder: (_, _, child) => child!,
+    ),
+    child: Text(label, maxLines: 1),
+  );
+}

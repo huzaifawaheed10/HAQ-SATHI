@@ -1700,4 +1700,315 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notLoaded => 'Could not load';
+
+  @override
+  String get voiceNoteForClient => 'Voice note for the client';
+
+  @override
+  String get voiceNoteFromLawyer => 'Voice note from your lawyer';
+
+  @override
+  String get voiceNoteAdd =>
+      'Record a voice note for the client, up to 1 minute';
+
+  @override
+  String get voiceNoteRecord => 'Start recording';
+
+  @override
+  String get voiceNoteRecording => 'Recording';
+
+  @override
+  String get voiceNoteStop => 'Stop recording';
+
+  @override
+  String get voiceNotePlay => 'Play';
+
+  @override
+  String get voiceNoteStopPlaying => 'Stop';
+
+  @override
+  String get voiceNoteRemove => 'Remove';
+
+  @override
+  String get voiceNoteShared => 'Shared';
+
+  @override
+  String get voiceNoteShare => 'Share with the client';
+
+  @override
+  String get voiceNoteMenuAdd => 'Add a voice note';
+
+  @override
+  String get voiceNoteMenuRemove => 'Remove the voice note';
+
+  @override
+  String get voiceNoteRemoveTitle => 'Remove the voice note?';
+
+  @override
+  String get voiceNoteRemoveWhat => 'The client can no longer play it.';
+
+  @override
+  String get voiceNoteDenied =>
+      'HaqSathi may not use the microphone. Allow it in the phone\'s settings to record.';
+
+  @override
+  String get voiceNoteNoRecording =>
+      'The phone could not record. Please try again.';
+
+  @override
+  String get voiceNoteNoSound =>
+      'The voice note could not be played. Check your connection and try again.';
+
+  @override
+  String get voiceNoteNotDone =>
+      'Not done. Check your connection and try again.';
+
+  @override
+  String get voiceNoteNotSaved =>
+      'The case is saved, but the voice note is not. Add it from the menu of the case.';
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayTomorrow => 'Tomorrow';
+
+  @override
+  String get dayYesterday => 'Yesterday';
+
+  @override
+  String get verifiedAdvocate => 'Verified Advocate';
+
+  @override
+  String requestsNewCount(int count) {
+    return '$count New';
+  }
+
+  @override
+  String requestsFilterNew(int count) {
+    return 'New ($count)';
+  }
+
+  @override
+  String requestsFilterAccepted(int count) {
+    return 'Accepted ($count)';
+  }
+
+  @override
+  String requestsFilterDeclined(int count) {
+    return 'Declined ($count)';
+  }
+
+  @override
+  String get requestsNew => 'New';
+
+  @override
+  String get requestsAccepted => 'Accepted';
+
+  @override
+  String get requestsDeclined => 'Declined';
+
+  @override
+  String get requestsGetMore => 'Get more requests';
+
+  @override
+  String get requestsOpenNote =>
+      'Open a request to see the situation and the articles the citizen matched.';
+
+  @override
+  String get requestCitizen => 'Citizen';
+
+  @override
+  String get casesTitle => 'My Cases';
+
+  @override
+  String get casesNew => '+ New Case';
+
+  @override
+  String get casesNote =>
+      'Updates marked Visible to client are shared with the client you notified.';
+
+  @override
+  String caseClient(String name) {
+    return 'Client: $name';
+  }
+
+  @override
+  String get caseClose => 'Close case';
+
+  @override
+  String caseMoveTo(String stage) {
+    return 'Move to $stage';
+  }
+
+  @override
+  String get caseUpdateTitle => 'Quick Case Update';
+
+  @override
+  String get caseUpdateHint => 'Adjourned to 12 Dec · Bring FIR copy';
+
+  @override
+  String get caseUpdateFor => 'Case';
+
+  @override
+  String get caseUpdateNotify => 'Notify client automatically';
+
+  @override
+  String get caseReminderOn => 'Remind me 1 day before';
+
+  @override
+  String get caseReminderOff => 'Remove the reminder';
+
+  @override
+  String get requestOpenIt => 'Open the request';
+
+  @override
+  String get caseTitle => 'Case title';
+
+  @override
+  String get caseClientName => 'Client name';
+
+  @override
+  String get caseCourt => 'Court / place';
+
+  @override
+  String get caseType => 'Case type';
+
+  @override
+  String get caseDate => 'Date';
+
+  @override
+  String get caseTime => 'Time';
+
+  @override
+  String get caseDateChoose => 'Choose a date';
+
+  @override
+  String get caseTimeChoose => 'Choose a time';
+
+  @override
+  String get caseRemind => 'Remind me';
+
+  @override
+  String get caseRemindNone => 'None';
+
+  @override
+  String get caseRemindDay => '1 day before';
+
+  @override
+  String get caseFee => 'Fee (Rs.)';
+
+  @override
+  String get casePayment => 'Payment';
+
+  @override
+  String get casePrivateNotes => 'Private notes (only you can see)';
+
+  @override
+  String get caseNotify => 'Notify client';
+
+  @override
+  String get caseNotifyNobody => 'Nobody';
+
+  @override
+  String caseNotifyPerson(String name) {
+    return '$name (accepted request)';
+  }
+
+  @override
+  String get caseNotifyClient => 'The client of this request';
+
+  @override
+  String get caseNotifyNoRequest =>
+      'Only a case made from an accepted request can be shared.';
+
+  @override
+  String get caseNotifyVoice =>
+      'Choose who hears the voice note, or remove it.';
+
+  @override
+  String get caseOnlyYou =>
+      'Only you will see this case. A client can only be chosen now, not later.';
+
+  @override
+  String caseClientSees(String name) {
+    return 'Only $name will see the title, date, court, stage, shared updates and voice note. Private notes and fees stay with you.';
+  }
+
+  @override
+  String get caseSave => 'Save Case';
+
+  @override
+  String get casePaidNotSaved =>
+      'The case is saved, but not that the fee is paid. Use Mark Paid on the case.';
+
+  @override
+  String get earningsMonth => 'Month';
+
+  @override
+  String get earningsByArea => 'Cases by practice area';
+
+  @override
+  String get earningsDonePending => 'Done and pending';
+
+  @override
+  String get earningsCompleted => 'Completed';
+
+  @override
+  String get earningsPending => 'Pending';
+
+  @override
+  String get earningsTaken => 'Taken so far';
+
+  @override
+  String casesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cases',
+      one: '1 case',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get earningsPayments => 'Payments';
+
+  @override
+  String get earningsMore => 'Average fee and courts';
+
+  @override
+  String get earningsNote =>
+      'HaqSathi does not process payments. It shows only the fees you enter.';
+
+  @override
+  String get profileEdit => 'Edit Profile';
+
+  @override
+  String get profileStopEditing => 'Stop editing';
+
+  @override
+  String get profileSaveChanges => 'Save Profile Changes';
+
+  @override
+  String get profileCourtsAreas => 'Courts & Practice Areas';
+
+  @override
+  String get profileChamber => 'Chamber & Office Hours';
+
+  @override
+  String get profileOfficeHours => 'Office hours';
+
+  @override
+  String get profileHoursHelp =>
+      'One line for each day, for example: Mon to Sat: 10 am to 5 pm';
+
+  @override
+  String get profileHighlightsHelp => 'One line for each. Do not name clients.';
+
+  @override
+  String get profileCases => 'Cases';
+
+  @override
+  String get profileFee => 'Fee';
 }

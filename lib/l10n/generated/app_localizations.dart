@@ -3004,6 +3004,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load'**
   String get notLoaded;
+
+  /// No description provided for @voiceNoteForClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note for the client'**
+  String get voiceNoteForClient;
+
+  /// No description provided for @voiceNoteFromLawyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note from your lawyer'**
+  String get voiceNoteFromLawyer;
+
+  /// No description provided for @voiceNoteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice note for the client, up to 1 minute'**
+  String get voiceNoteAdd;
+
+  /// No description provided for @voiceNoteRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get voiceNoteRecord;
+
+  /// No description provided for @voiceNoteRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get voiceNoteRecording;
+
+  /// No description provided for @voiceNoteStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get voiceNoteStop;
+
+  /// No description provided for @voiceNotePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get voiceNotePlay;
+
+  /// No description provided for @voiceNoteStopPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get voiceNoteStopPlaying;
+
+  /// No description provided for @voiceNoteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get voiceNoteRemove;
+
+  /// No description provided for @voiceNoteShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get voiceNoteShared;
+
+  /// No description provided for @voiceNoteShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with the client'**
+  String get voiceNoteShare;
+
+  /// No description provided for @voiceNoteMenuAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a voice note'**
+  String get voiceNoteMenuAdd;
+
+  /// No description provided for @voiceNoteMenuRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the voice note'**
+  String get voiceNoteMenuRemove;
+
+  /// No description provided for @voiceNoteRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the voice note?'**
+  String get voiceNoteRemoveTitle;
+
+  /// No description provided for @voiceNoteRemoveWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'The client can no longer play it.'**
+  String get voiceNoteRemoveWhat;
+
+  /// No description provided for @voiceNoteDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'HaqSathi may not use the microphone. Allow it in the phone\'s settings to record.'**
+  String get voiceNoteDenied;
+
+  /// No description provided for @voiceNoteNoRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone could not record. Please try again.'**
+  String get voiceNoteNoRecording;
+
+  /// No description provided for @voiceNoteNoSound.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice note could not be played. Check your connection and try again.'**
+  String get voiceNoteNoSound;
+
+  /// No description provided for @voiceNoteNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done. Check your connection and try again.'**
+  String get voiceNoteNotDone;
+
+  /// No description provided for @voiceNoteNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The case is saved, but the voice note is not. Add it from the menu of the case.'**
+  String get voiceNoteNotSaved;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @dayTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dayTomorrow;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dayYesterday;
+
+  /// No description provided for @verifiedAdvocate.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified Advocate'**
+  String get verifiedAdvocate;
+
+  /// No description provided for @requestsNewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} New'**
+  String requestsNewCount(int count);
+
+  /// No description provided for @requestsFilterNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New ({count})'**
+  String requestsFilterNew(int count);
+
+  /// No description provided for @requestsFilterAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted ({count})'**
+  String requestsFilterAccepted(int count);
+
+  /// No description provided for @requestsFilterDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined ({count})'**
+  String requestsFilterDeclined(int count);
+
+  /// No description provided for @requestsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get requestsNew;
+
+  /// No description provided for @requestsAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get requestsAccepted;
+
+  /// No description provided for @requestsDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get requestsDeclined;
+
+  /// No description provided for @requestsGetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Get more requests'**
+  String get requestsGetMore;
+
+  /// No description provided for @requestsOpenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a request to see the situation and the articles the citizen matched.'**
+  String get requestsOpenNote;
+
+  /// No description provided for @requestCitizen.
+  ///
+  /// In en, this message translates to:
+  /// **'Citizen'**
+  String get requestCitizen;
+
+  /// No description provided for @casesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Cases'**
+  String get casesTitle;
+
+  /// No description provided for @casesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'+ New Case'**
+  String get casesNew;
+
+  /// No description provided for @casesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates marked Visible to client are shared with the client you notified.'**
+  String get casesNote;
+
+  /// No description provided for @caseClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client: {name}'**
+  String caseClient(String name);
+
+  /// No description provided for @caseClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close case'**
+  String get caseClose;
+
+  /// No description provided for @caseMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {stage}'**
+  String caseMoveTo(String stage);
+
+  /// No description provided for @caseUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Case Update'**
+  String get caseUpdateTitle;
+
+  /// No description provided for @caseUpdateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjourned to 12 Dec · Bring FIR copy'**
+  String get caseUpdateHint;
+
+  /// No description provided for @caseUpdateFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Case'**
+  String get caseUpdateFor;
+
+  /// No description provided for @caseUpdateNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify client automatically'**
+  String get caseUpdateNotify;
+
+  /// No description provided for @caseReminderOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me 1 day before'**
+  String get caseReminderOn;
+
+  /// No description provided for @caseReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the reminder'**
+  String get caseReminderOff;
+
+  /// No description provided for @requestOpenIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the request'**
+  String get requestOpenIt;
+
+  /// No description provided for @caseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Case title'**
+  String get caseTitle;
+
+  /// No description provided for @caseClientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Client name'**
+  String get caseClientName;
+
+  /// No description provided for @caseCourt.
+  ///
+  /// In en, this message translates to:
+  /// **'Court / place'**
+  String get caseCourt;
+
+  /// No description provided for @caseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Case type'**
+  String get caseType;
+
+  /// No description provided for @caseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get caseDate;
+
+  /// No description provided for @caseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get caseTime;
+
+  /// No description provided for @caseDateChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get caseDateChoose;
+
+  /// No description provided for @caseTimeChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get caseTimeChoose;
+
+  /// No description provided for @caseRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get caseRemind;
+
+  /// No description provided for @caseRemindNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get caseRemindNone;
+
+  /// No description provided for @caseRemindDay.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get caseRemindDay;
+
+  /// No description provided for @caseFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee (Rs.)'**
+  String get caseFee;
+
+  /// No description provided for @casePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get casePayment;
+
+  /// No description provided for @casePrivateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Private notes (only you can see)'**
+  String get casePrivateNotes;
+
+  /// No description provided for @caseNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify client'**
+  String get caseNotify;
+
+  /// No description provided for @caseNotifyNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get caseNotifyNobody;
+
+  /// No description provided for @caseNotifyPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (accepted request)'**
+  String caseNotifyPerson(String name);
+
+  /// No description provided for @caseNotifyClient.
+  ///
+  /// In en, this message translates to:
+  /// **'The client of this request'**
+  String get caseNotifyClient;
+
+  /// No description provided for @caseNotifyNoRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a case made from an accepted request can be shared.'**
+  String get caseNotifyNoRequest;
+
+  /// No description provided for @caseNotifyVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who hears the voice note, or remove it.'**
+  String get caseNotifyVoice;
+
+  /// No description provided for @caseOnlyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you will see this case. A client can only be chosen now, not later.'**
+  String get caseOnlyYou;
+
+  /// No description provided for @caseClientSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name} will see the title, date, court, stage, shared updates and voice note. Private notes and fees stay with you.'**
+  String caseClientSees(String name);
+
+  /// No description provided for @caseSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Case'**
+  String get caseSave;
+
+  /// No description provided for @casePaidNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The case is saved, but not that the fee is paid. Use Mark Paid on the case.'**
+  String get casePaidNotSaved;
+
+  /// No description provided for @earningsMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get earningsMonth;
+
+  /// No description provided for @earningsByArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Cases by practice area'**
+  String get earningsByArea;
+
+  /// No description provided for @earningsDonePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Done and pending'**
+  String get earningsDonePending;
+
+  /// No description provided for @earningsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get earningsCompleted;
+
+  /// No description provided for @earningsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get earningsPending;
+
+  /// No description provided for @earningsTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken so far'**
+  String get earningsTaken;
+
+  /// No description provided for @casesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 case} other{{count} cases}}'**
+  String casesCount(int count);
+
+  /// No description provided for @earningsPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get earningsPayments;
+
+  /// No description provided for @earningsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Average fee and courts'**
+  String get earningsMore;
+
+  /// No description provided for @earningsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'HaqSathi does not process payments. It shows only the fees you enter.'**
+  String get earningsNote;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get profileEdit;
+
+  /// No description provided for @profileStopEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop editing'**
+  String get profileStopEditing;
+
+  /// No description provided for @profileSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Profile Changes'**
+  String get profileSaveChanges;
+
+  /// No description provided for @profileCourtsAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Courts & Practice Areas'**
+  String get profileCourtsAreas;
+
+  /// No description provided for @profileChamber.
+  ///
+  /// In en, this message translates to:
+  /// **'Chamber & Office Hours'**
+  String get profileChamber;
+
+  /// No description provided for @profileOfficeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Office hours'**
+  String get profileOfficeHours;
+
+  /// No description provided for @profileHoursHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One line for each day, for example: Mon to Sat: 10 am to 5 pm'**
+  String get profileHoursHelp;
+
+  /// No description provided for @profileHighlightsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One line for each. Do not name clients.'**
+  String get profileHighlightsHelp;
+
+  /// No description provided for @profileCases.
+  ///
+  /// In en, this message translates to:
+  /// **'Cases'**
+  String get profileCases;
+
+  /// No description provided for @profileFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get profileFee;
 }
 
 class _AppLocalizationsDelegate

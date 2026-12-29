@@ -8,9 +8,11 @@ import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
 import '../../cases/domain/case_fee.dart';
@@ -56,7 +58,8 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
-    final theme = Theme.of(context);
+    final text = AppLocalizations.of(context);
+    final palette = HaqPalette.of(context);
     final summary = ref.watch(earningsSummaryProvider(_period));
 
     final Widget body = summary.when(
@@ -88,163 +91,157 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                 : 'Fees you add to cases appear here.',
           );
         }
-        final paid = data.entries.where((e) => e.paid).toList();
-        final pending = data.entries.where((e) => e.pending).toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
           children: [
-            _statRow(
-              _StatTile(
+            HaqRow([
+              HaqMetric(
+                labelFirst: true,
                 label: ur ? 'موصول رقم' : 'Money received',
                 value: rupeesLabel(data.receivedPaisa),
+                color: palette.green,
               ),
-              _StatTile(
+              HaqMetric(
+                labelFirst: true,
                 label: ur ? 'باقی رقم' : 'Still to receive',
                 value: rupeesLabel(data.stillToReceivePaisa),
               ),
-            ),
-            const SizedBox(height: 12),
-            _statRow(
-              _StatTile(
+            ]),
+            HaqRow([
+              HaqMetric(
+                labelFirst: true,
                 label: ur ? 'مکمل مقدمات' : 'Completed cases',
                 value: ur
                     ? isolated('${data.completedCases} / ${data.totalCases}')
                     : '${data.completedCases} / ${data.totalCases}',
               ),
-              _StatTile(
+              HaqMetric(
+                labelFirst: true,
                 label: ur ? 'مفت (پرو بونو)' : 'Free (Pro Bono)',
-                value: ur
-                    ? '${data.freeCases} مقدمات'
-                    : '${data.freeCases} ${data.freeCases == 1 ? 'case' : 'cases'}',
+                value: text.casesCount(data.freeCases),
+                color: palette.goldInk,
               ),
-            ),
-            const SizedBox(height: 12),
-            _StatTile(
-              label: ur ? 'اوسط فیس' : 'Average fee',
-              value: switch (data.averageFeePaisa) {
-                final paisa? => rupeesLabel(paisa),
-                null => ur ? 'ابھی کوئی فیس نہیں' : 'No fee yet',
-              },
-              note: ur
-                  ? 'مفت مقدمات شامل نہیں۔'
-                  : 'Free cases are not counted.',
-            ),
-            const SizedBox(height: 12),
+            ]),
             // One month has nothing to compare it with.
-            if (_period == EarningsPeriod.allTime &&
-                data.months.isNotEmpty) ...[
+            if (_period == EarningsPeriod.allTime && data.months.isNotEmpty)
               _MonthsCard(months: data.months, ur: ur),
-              const SizedBox(height: 12),
-            ],
             _CasesByCard(
-              title: ur ? 'قسم کے حساب سے مقدمات' : 'Cases by type',
+              title: text.earningsByArea,
               rows: [
                 for (final (:type, :cases, :feePaisa) in data.caseTypes)
                   (name: _typeName(type, ur), cases: cases, feePaisa: feePaisa),
               ],
-              ur: ur,
             ),
-            const SizedBox(height: 12),
-            _CasesByCard(
-              title: ur ? 'عدالت کے حساب سے مقدمات' : 'Cases by court',
-              rows: [
-                for (final (:name, :cases, :feePaisa) in data.courts)
-                  (
-                    name: name.isEmpty
-                        ? (ur ? 'کوئی عدالت درج نہیں' : 'No court saved')
-                        : isolated(name),
-                    cases: cases,
-                    feePaisa: feePaisa,
-                  ),
-              ],
-              ur: ur,
-            ),
-            const SizedBox(height: 12),
-            _StatusBar(
+            _DoneAndPending(
               completed: data.completedCases,
               pending: data.pendingCases,
-              free: data.freeCases,
-              ur: ur,
             ),
-            const SizedBox(height: 16),
-            Text(
-              ur ? 'باقی ادائیگیاں' : 'Pending',
-              style: theme.textTheme.titleMedium,
+            EntryCard(
+              title: text.freeCases,
+              child: HaqFact(text.earningsTaken, '${data.freeCases}'),
             ),
-            const SizedBox(height: 8),
-            if (pending.isEmpty)
-              EntryCard(
-                child: Text(
-                  ur ? 'کوئی باقی ادائیگی نہیں۔' : 'No pending payments.',
-                ),
-              ),
-            for (final entry in pending) ...[
-              _FeeRow(entry: entry, ur: ur, onMarkPaid: () => _markPaid(entry)),
-              const SizedBox(height: 8),
-            ],
-            const SizedBox(height: 8),
-            Text(ur ? 'ادا شدہ' : 'Paid', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            if (paid.isEmpty)
-              EntryCard(
-                child: Text(
-                  ur
-                      ? 'ابھی کوئی ادائیگی درج نہیں۔'
-                      : 'No payments recorded yet.',
-                ),
-              ),
-            for (final entry in paid) ...[
-              _FeeRow(entry: entry, ur: ur),
-              const SizedBox(height: 8),
-            ],
-            if (data.freeCases > 0) ...[
-              const SizedBox(height: 8),
-              Text(
-                ur ? 'مفت مقدمات' : 'Free cases',
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              for (final entry in data.entries.where((e) => e.isFree)) ...[
-                _FeeRow(entry: entry, ur: ur),
-                const SizedBox(height: 8),
-              ],
-            ],
           ],
         );
       },
     );
 
+    final data = summary.value;
     return EntryPage(
       title: ur ? 'آمدنی' : 'Earnings',
+      gap: 10,
+      chip: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          for (final (period, label) in [
+            (EarningsPeriod.allTime, ur ? 'کل وقت' : 'All time'),
+            (EarningsPeriod.thisMonth, text.earningsMonth),
+          ])
+            HaqChoice(
+              label: label,
+              selected: _period == period,
+              onSelected: (_) => setState(() => _period = period),
+            ),
+        ],
+      ),
+      action: data == null || data.entries.isEmpty
+          ? null
+          : HaqMenu([
+              HaqMenuItem(
+                Icons.receipt_long_outlined,
+                text.earningsPayments,
+                () => _showPayments(data),
+              ),
+              HaqMenuItem(
+                Icons.bar_chart_rounded,
+                text.earningsMore,
+                () => _showMore(data),
+              ),
+            ]),
       bottomNavigationBar: LawyerNavigation(selectedIndex: 2, ur: ur),
-      children: [
-        SegmentedButton<EarningsPeriod>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: EarningsPeriod.allTime,
-              label: Text(ur ? 'کل وقت' : 'All time'),
-            ),
-            ButtonSegment(
-              value: EarningsPeriod.thisMonth,
-              label: Text(ur ? 'اس مہینے' : 'This month'),
-            ),
-          ],
-          selected: {_period},
-          onSelectionChanged: (selection) =>
-              setState(() => _period = selection.first),
-        ),
-        const SizedBox(height: 16),
-        body,
-        const SizedBox(height: 16),
-        Text(
-          ur
-              ? 'HaqSathi ادائیگیاں وصول نہیں کرتا۔ یہ صرف آپ کی درج شدہ فیس دکھاتا ہے۔'
-              : 'HaqSathi does not process payments. It shows only the fees you enter.',
-          style: theme.textTheme.bodySmall,
-        ),
-      ],
+      children: [body],
     );
+  }
+
+  /// Every fee, with what is still to be paid first.
+  void _showPayments(EarningsSummary data) {
+    final ur = isUrduContext(context);
+    final text = AppLocalizations.of(context);
+    final titles = Theme.of(context).textTheme.titleSmall;
+    final paid = data.entries.where((e) => e.paid);
+    final pending = data.entries.where((e) => e.pending);
+    final free = data.entries.where((e) => e.isFree);
+    showHaqSheet(context, text.earningsPayments, [
+      Text(text.earningsPending, style: titles),
+      if (pending.isEmpty)
+        Text(ur ? 'کوئی باقی ادائیگی نہیں۔' : 'No pending payments.'),
+      for (final entry in pending)
+        _FeeRow(
+          entry: entry,
+          ur: ur,
+          onMarkPaid: () {
+            Navigator.pop(context);
+            _markPaid(entry);
+          },
+        ),
+      Text(ur ? 'ادا شدہ' : 'Paid', style: titles),
+      if (paid.isEmpty)
+        Text(ur ? 'ابھی کوئی ادائیگی درج نہیں۔' : 'No payments recorded yet.'),
+      for (final entry in paid) _FeeRow(entry: entry, ur: ur),
+      if (free.isNotEmpty) Text(text.freeCases, style: titles),
+      for (final entry in free) _FeeRow(entry: entry, ur: ur),
+      HaqNote(text.earningsNote),
+    ]);
+  }
+
+  void _showMore(EarningsSummary data) {
+    final ur = isUrduContext(context);
+    final average = data.averageFeePaisa;
+    showHaqSheet(context, AppLocalizations.of(context).earningsMore, [
+      HaqMetric(
+        labelFirst: true,
+        label: ur
+            ? 'اوسط فیس، مفت مقدمات کے بغیر'
+            : 'Average fee, without free cases',
+        value: average == null
+            ? (ur ? 'ابھی کوئی فیس نہیں' : 'No fee yet')
+            : rupeesLabel(average),
+      ),
+      _CasesByCard(
+        title: ur ? 'عدالت کے حساب سے مقدمات' : 'Cases by court',
+        rows: [
+          for (final (:name, :cases, :feePaisa) in data.courts)
+            (
+              name: name.isEmpty
+                  ? (ur ? 'کوئی عدالت درج نہیں' : 'No court saved')
+                  : isolated(name),
+              cases: cases,
+              feePaisa: feePaisa,
+            ),
+        ],
+      ),
+    ]);
   }
 }
 
@@ -376,20 +373,17 @@ String _typeName(String type, bool ur) =>
 /// The design's "Cases by practice area", used for the type of a case and for
 /// its court. The bar is full for the row with the most cases.
 class _CasesByCard extends StatelessWidget {
-  const _CasesByCard({
-    required this.title,
-    required this.rows,
-    required this.ur,
-  });
+  const _CasesByCard({required this.title, required this.rows});
   final String title;
 
   /// The most cases first.
   final List<({String name, int cases, int feePaisa})> rows;
-  final bool ur;
 
   @override
   Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
+    final text = AppLocalizations.of(context);
+    final small = Theme.of(context).textTheme.bodySmall!;
     return EntryCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -401,12 +395,10 @@ class _CasesByCard extends StatelessWidget {
               alignment: WrapAlignment.spaceBetween,
               spacing: 12,
               children: [
-                Text(name),
+                Text(name, style: small),
                 Text(
-                  ur
-                      ? '$cases مقدمات · ${isolated(rupeesLabel(feePaisa))}'
-                      : '$cases ${cases == 1 ? 'case' : 'cases'} · ${rupeesLabel(feePaisa)}',
-                  style: TextStyle(color: p.mute),
+                  '${text.casesCount(cases)} · ${isolated(rupeesLabel(feePaisa))}',
+                  style: small.copyWith(color: p.mute),
                 ),
               ],
             ),
@@ -428,97 +420,35 @@ class _CasesByCard extends StatelessWidget {
   }
 }
 
-/// Done / pending / free bar. Completed includes free cases, as in the tiles
-/// above, so the two segments add up to the total cases.
-class _StatusBar extends StatelessWidget {
-  const _StatusBar({
-    required this.completed,
-    required this.pending,
-    required this.free,
-    required this.ur,
-  });
+/// Completed includes free cases, as in the tiles above, so the two add up to
+/// the total.
+class _DoneAndPending extends StatelessWidget {
+  const _DoneAndPending({required this.completed, required this.pending});
   final int completed;
   final int pending;
-  final int free;
-  final bool ur;
 
   @override
   Widget build(BuildContext context) {
-    final palette = HaqPalette.of(context);
+    final p = HaqPalette.of(context);
+    final text = AppLocalizations.of(context);
     final total = completed + pending;
     return EntryCard(
+      title: text.earningsDonePending,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              height: 10,
-              width: double.infinity,
-              child: Stack(
-                children: [
-                  Positioned.fill(child: ColoredBox(color: palette.line)),
-                  FractionallySizedBox(
-                    widthFactor: total == 0 ? 0 : completed / total,
-                    heightFactor: 1,
-                    child: ColoredBox(color: palette.green),
-                  ),
-                ],
-              ),
+          HaqFact(text.earningsCompleted, text.casesCount(completed)),
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              value: total == 0 ? 0 : completed / total,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(3),
+              color: p.green,
+              backgroundColor: p.line,
             ),
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 16,
-            runSpacing: 4,
-            children: [
-              Text('${ur ? 'مکمل' : 'Completed'} $completed'),
-              Text('${ur ? 'باقی' : 'Pending'} $pending'),
-              Text('${ur ? 'مفت' : 'Free'} $free'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Two figures of the same height: digits next to Urdu letters are taller.
-Widget _statRow(Widget first, Widget second) => IntrinsicHeight(
-  child: Row(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Expanded(child: first),
-      const SizedBox(width: 12),
-      Expanded(child: second),
-    ],
-  ),
-);
-
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value, this.note});
-  final String label;
-  final String value;
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return EntryCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: theme.textTheme.labelMedium),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          if (note case final note?)
-            Text(note, style: theme.textTheme.bodySmall),
+          HaqFact(text.earningsPending, text.casesCount(pending)),
         ],
       ),
     );

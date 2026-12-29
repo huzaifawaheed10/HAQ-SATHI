@@ -10,6 +10,13 @@ import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/cases/data/lawyer_case_repository.dart';
 import 'package:haqsathi/features/cases/data/phone_hearing_reminders.dart';
+import 'package:haqsathi/features/cases/data/case_progress_repository.dart';
+import 'package:haqsathi/features/cases/data/voice_note_repository.dart';
+import 'package:haqsathi/features/cases/domain/case_progress.dart';
+import 'package:haqsathi/features/cases/domain/voice_note.dart';
+import 'package:haqsathi/features/contacts/domain/contact_state.dart';
+import 'package:haqsathi/core/platform/voice.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/cases/domain/lawyer_case_draft.dart';
 import 'package:haqsathi/features/cases/presentation/new_case_screen.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
@@ -17,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import '../../support/fake_hearing_reminders.dart';
+import '../../support/fake_voice.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -27,24 +35,27 @@ class FakeCases implements LawyerCaseRepository {
   /// Thrown by the next saves, one each; later saves succeed.
   final failures = <Object>[];
 
-  /// What isSaved answers, or what it throws when this is not a bool.
-  Object savedAnswer = false;
+  /// The case that a check finds, or null for none.
+  String? savedAnswer;
+
+  /// What the check throws instead.
+  Object? checkError;
   final created = <NewCaseDraft>[];
   final checked = <NewCaseDraft>[];
 
   @override
-  Future<void> create(String lawyerId, NewCaseDraft draft) async {
+  Future<String> create(String lawyerId, NewCaseDraft draft) async {
     if (failures.isNotEmpty) throw failures.removeAt(0);
     created.add(draft);
     await hold?.future;
+    return 'k1';
   }
 
   @override
-  Future<bool> isSaved(String lawyerId, NewCaseDraft draft) async {
+  Future<String?> findSaved(String lawyerId, NewCaseDraft draft) async {
     checked.add(draft);
-    final answer = savedAnswer;
-    if (answer is bool) return answer;
-    throw answer;
+    if (checkError case final error?) throw error;
+    return savedAnswer;
   }
 }
 
@@ -80,6 +91,34 @@ class _CaseList implements LawyerWorkRepository {
   }
 }
 
+class _Requests implements LawyerWorkRepository {
+  _Requests(this.items);
+  final List<LawyerWorkItem> items;
+
+  @override
+  Future<List<LawyerWorkItem>> load(
+    String owner, {
+    required bool cases,
+  }) async => cases ? const [] : items;
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _Payments implements CaseProgressRepository {
+  bool fails = false;
+  final paid = <String>[];
+
+  @override
+  Future<void> markPaid(String lawyerId, String caseId) async {
+    paid.add(caseId);
+    if (fails) throw const CaseActionFailure(CaseActionProblem.unconfirmed);
+  }
+
+  @override
+  Never noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 const _notSaved = 'The case was not saved. Your entries are kept. Try again.';
 const _unconfirmed =
     'The app could not confirm that the case was saved. Your entries are '
@@ -104,18 +143,33 @@ void main() {
   late FakeCitizenSession auth;
   late FakeCases repo;
   late FakeHearingReminders phone;
+  late FakeVoice voice;
+  late FakeVoiceNotes notes;
+  late _Payments payments;
 
   setUp(() {
+    voice = FakeVoice();
+    notes = FakeVoiceNotes();
+    payments = _Payments();
     auth = FakeCitizenSession();
     repo = FakeCases();
     phone = FakeHearingReminders();
   });
   tearDown(() => auth.events.close());
 
-  Future<void> start(WidgetTester tester, {String? requestId}) => pumpFeature(
+  Future<void> start(
+    WidgetTester tester, {
+    String? requestId,
+    List<LawyerWorkItem> requests = const [],
+  }) => pumpFeature(
     tester,
     screen: NewCaseScreen(requestId: requestId),
     overrides: [
+      if (requests.isNotEmpty)
+        lawyerWorkRepositoryProvider.overrideWithValue(_Requests(requests)),
+      phoneVoiceProvider.overrideWithValue(voice),
+      voiceNoteRepositoryProvider.overrideWithValue(notes),
+      caseProgressRepositoryProvider.overrideWithValue(payments),
       ...signedInOverrides(auth),
       lawyerCaseRepositoryProvider.overrideWithValue(repo),
       hearingRemindersProvider.overrideWithValue(phone),
@@ -123,8 +177,18 @@ void main() {
   );
 
   /// The text field whose label is [label].
-  Finder field(String label) =>
-      find.ancestor(of: find.text(label), matching: find.byType(TextField));
+  Finder field(String label) => find.descendant(
+    of: find.widgetWithText(LabeledField, label),
+    matching: find.byType(TextField),
+  );
+
+  /// Chooses who follows the case.
+  Future<void> notify(WidgetTester tester, String who) async {
+    await tapText(tester, 'Nobody');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(who).last);
+    await tester.pumpAndSettle();
+  }
 
   /// Taps Save and gives the async write real frame time to finish.
   Future<void> save(WidgetTester tester) async {
@@ -136,7 +200,7 @@ void main() {
 
   /// Picks the 15th of next month, so the hearing is never in the past.
   Future<void> pickNextMonthDate(WidgetTester tester) async {
-    await tester.tap(find.text('Pick date'));
+    await tester.tap(find.text('Choose a date'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Next month'));
     await tester.pumpAndSettle();
@@ -152,7 +216,7 @@ void main() {
   /// midday keeps PM and saves 22:00. The date is next month, so 10:00 AM is
   /// always in the future.
   Future<void> pickTime(WidgetTester tester) async {
-    await tester.tap(find.text('Pick time'));
+    await tester.tap(find.text('Choose a time'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.keyboard_outlined));
     await tester.pumpAndSettle();
@@ -208,8 +272,8 @@ void main() {
     expect(find.text('Case title'), findsOneWidget);
     expect(find.text('Client name'), findsOneWidget);
     expect(find.text('Court / place'), findsOneWidget);
-    expect(find.text('Next hearing date'), findsOneWidget);
-    expect(find.text('Hearing time'), findsOneWidget);
+    expect(find.text('Date'), findsOneWidget);
+    expect(find.text('Time'), findsOneWidget);
     expect(find.text('Remind me'), findsOneWidget);
     expect(find.text('Save Case'), findsOneWidget);
     expect(find.text('Stage'), findsNothing);
@@ -218,13 +282,12 @@ void main() {
   testWidgets('a case without a request cannot be shared', (tester) async {
     await start(tester);
 
-    expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+    expect(find.text('Notify client'), findsNothing);
     expect(
       find.text('Only a case made from an accepted request can be shared.'),
       findsOneWidget,
     );
-    expect(find.textContaining('Voice note'), findsNothing);
-    expect(find.text('Not connected yet'), findsNothing);
+    expect(find.byTooltip('Start recording'), findsNothing);
   });
 
   testWidgets('a case from a request is private unless sharing is chosen', (
@@ -243,7 +306,7 @@ void main() {
   ) async {
     await start(tester, requestId: 'r1');
     await fillValid(tester);
-    await tapText(tester, 'Notify client');
+    await notify(tester, 'The client of this request');
     await save(tester);
 
     expect(
@@ -255,7 +318,7 @@ void main() {
       findsOneWidget,
     );
     expect(repo.created, isEmpty);
-    await tester.tap(find.widgetWithText(TextButton, 'Cancel').last);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(repo.created, isEmpty);
 
@@ -264,6 +327,132 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(repo.created.single.share, isTrue);
   });
+
+  testWidgets('a new case can notify the citizen of any accepted request', (
+    tester,
+  ) async {
+    auth.status = _verifiedLawyer;
+    await start(
+      tester,
+      requests: const [
+        LawyerWorkItem(id: 'r1', title: 'x', status: 'sent'),
+        LawyerWorkItem(
+          id: 'r2',
+          title: 'x',
+          status: 'accepted',
+          citizenName: 'Synthetic Tariq',
+        ),
+        LawyerWorkItem(
+          id: 'r3',
+          title: 'x',
+          status: 'accepted',
+          contact: ContactState.gone,
+          citizenName: 'Synthetic Gone',
+        ),
+      ],
+    );
+    await tapText(tester, 'Nobody');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Synthetic Gone'), findsNothing);
+    await tester.tap(
+      find.text('${isolated('Synthetic Tariq')} (accepted request)').last,
+    );
+    await tester.pumpAndSettle();
+    // The name of the client goes with it.
+    expect(
+      tester.widget<TextField>(field('Client name')).controller!.text,
+      'Synthetic Tariq',
+    );
+    expect(
+      find.textContaining('Only ${isolated('Synthetic Tariq')} will see'),
+      findsOneWidget,
+    );
+    await fillValid(tester);
+    await save(tester);
+    await tester.tap(find.text('Save and share'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      (repo.created.single.requestId, repo.created.single.share),
+      ('r2', true),
+    );
+  });
+
+  group('voice note', () {
+    Future<void> record(WidgetTester tester) async {
+      for (final button in ['Start recording', 'Stop recording']) {
+        await tester.ensureVisible(find.byTooltip(button));
+        await tester.tap(find.byTooltip(button));
+        await settle(tester);
+      }
+    }
+
+    testWidgets('goes on the case once it is saved', (tester) async {
+      await start(tester, requestId: 'r1');
+      await fillValid(tester);
+      await record(tester);
+      await notify(tester, 'The client of this request');
+      await save(tester);
+      expect(notes.saved, isEmpty);
+      await tester.tap(find.text('Save and share'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await settle(tester);
+      expect(notes.saved.single.$1, 'k1');
+      expect(find.text('STUB /lawyer/cases'), findsOneWidget);
+    });
+
+    testWidgets('needs somebody who hears it', (tester) async {
+      await start(tester, requestId: 'r1');
+      await fillValid(tester);
+      await record(tester);
+      await save(tester);
+      expect(
+        find.text('Choose who hears the voice note, or remove it.'),
+        findsOneWidget,
+      );
+      expect(repo.created, isEmpty);
+      await tapText(tester, 'Remove');
+      await save(tester);
+      expect(repo.created, hasLength(1));
+    });
+
+    testWidgets('that is not saved does not hide that the case is', (
+      tester,
+    ) async {
+      notes.problem = VoiceNoteProblem.notDone;
+      await start(tester, requestId: 'r1');
+      await fillValid(tester);
+      await record(tester);
+      await notify(tester, 'The client of this request');
+      await save(tester);
+      await tester.tap(find.text('Save and share'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await settle(tester);
+      expect(find.text('STUB /lawyer/cases'), findsOneWidget);
+      expect(
+        find.textContaining('The case is saved, but the voice note is not.'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  for (final fails in [false, true]) {
+    testWidgets('a paid case is created and then marked as paid '
+        '(${fails ? 'without' : 'with'} an answer)', (tester) async {
+      payments.fails = fails;
+      await start(tester);
+      await fillValid(tester);
+      await tapText(tester, 'Paid');
+      await save(tester);
+      expect(repo.created.single.payment.atFirst, CasePayment.unpaid);
+      expect(repo.created.single.feePaisa, 1500000);
+      expect(payments.paid, ['k1']);
+      expect(find.text('STUB /lawyer/cases'), findsOneWidget);
+      expect(
+        find.textContaining('but not that the fee is paid'),
+        fails ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   testWidgets('the phone is asked about notifications for a reminder only', (
     tester,
@@ -311,7 +500,10 @@ void main() {
 
     await save(tester);
 
-    expect(find.text('An unpaid case needs a fee above zero.'), findsOneWidget);
+    expect(
+      find.text('Enter a fee above zero, or choose Free.'),
+      findsOneWidget,
+    );
     expect(repo.created, isEmpty);
   });
 
@@ -437,7 +629,7 @@ void main() {
     await save(tester);
     expect(find.text(_unconfirmed), findsOneWidget);
 
-    repo.savedAnswer = true;
+    repo.savedAnswer = 'k7';
     await save(tester);
 
     expect(repo.checked.single.title, 'State vs Khan');
@@ -464,7 +656,7 @@ void main() {
     tester,
   ) async {
     repo.failures.add(const CaseSaveFailure(CaseSaveProblem.unconfirmed));
-    repo.savedAnswer = const CaseSaveFailure(CaseSaveProblem.unconfirmed);
+    repo.checkError = const CaseSaveFailure(CaseSaveProblem.unconfirmed);
     await start(tester);
     await fillValid(tester);
     await save(tester);
@@ -635,14 +827,13 @@ void main() {
       expectSameCasesScreen();
     });
 
-    testWidgets('Cancel asks the same question once something is chosen', (
+    testWidgets('Back asks the same question once something is chosen', (
       tester,
     ) async {
       await openNewCase(tester);
       await tapText(tester, 'Criminal');
 
-      await tapText(tester, 'Cancel');
-      await tester.pumpAndSettle();
+      await systemBack(tester);
 
       expect(find.text('Discard this case?'), findsOneWidget);
       await tester.tap(find.text('Discard'));
@@ -669,7 +860,8 @@ void main() {
       expect(find.text(isolated('State vs Khan')), findsNWidgets(2));
       expect(
         find.text(
-          '${isolated('Hamza Tariq')} · ${isolated('Peshawar District Court')}',
+          'Client: ${isolated('Hamza Tariq')} · '
+          '${isolated('Peshawar District Court')}',
         ),
         findsOneWidget,
       );

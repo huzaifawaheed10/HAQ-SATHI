@@ -89,7 +89,7 @@ final appForms = <AppForm>[
     account: verifiedLawyer,
     open: (app) async {
       await app.go(lawyerProfilePath);
-      await app.tapText('Edit profile');
+      await app.tapText('Edit Profile');
     },
     fill: (app) => typeInto(app, find.byType(TextField).first, 'Mardan'),
     typed: () => fieldWith('Mardan'),
@@ -99,13 +99,11 @@ final appForms = <AppForm>[
   AppForm(
     'a case update',
     account: verifiedLawyer,
-    open: (app) async {
-      await app.go(lawyerCasesPath);
-      await app.tapText('Quick case update');
-    },
+    open: (app) => app.go(lawyerCasesPath),
     fill: (app) => typeInto(app, find.byType(TextField).last, 'Adjourned'),
     typed: () => fieldWith('Adjourned'),
-    before: lawyerCasesPath,
+    before: lawyerRequestsPath,
+    tab: ('Earnings', lawyerEarningsPath),
   ),
   AppForm(
     'the reason for an action on a report',

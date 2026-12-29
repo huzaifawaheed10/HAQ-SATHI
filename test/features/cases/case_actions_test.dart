@@ -13,12 +13,16 @@ import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
 import 'package:haqsathi/features/cases/data/case_progress_repository.dart';
 import 'package:haqsathi/features/cases/domain/case_fee.dart';
 import 'package:haqsathi/features/cases/domain/case_progress.dart';
-import 'package:haqsathi/features/cases/presentation/case_actions.dart';
+import 'package:haqsathi/features/cases/data/voice_note_repository.dart';
+import 'package:haqsathi/features/cases/domain/voice_note.dart';
+import 'package:haqsathi/features/cases/presentation/quick_case_update.dart';
+import 'package:haqsathi/core/platform/voice.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
+import '../../support/fake_voice.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -170,15 +174,20 @@ const _verifiedLawyer = AccountStatus(
   hasCurrentConsent: true,
 );
 
-LawyerWorkItem _case(String stage, {bool shared = false, FeeStatus? fee}) =>
-    LawyerWorkItem(
-      id: shared ? 'c-shared' : 'c1',
-      title: shared ? 'Synthetic shared case' : 'Synthetic case',
-      status: stage,
-      sharing: shared ? CaseSharing.shared : CaseSharing.private,
-      feePaisa: fee == null || fee == FeeStatus.free ? 0 : 500000,
-      feeStatus: fee,
-    );
+LawyerWorkItem _case(
+  String stage, {
+  bool shared = false,
+  FeeStatus? fee,
+  VoiceNote? voiceNote,
+}) => LawyerWorkItem(
+  voiceNote: voiceNote,
+  id: shared ? 'c-shared' : 'c1',
+  title: shared ? 'Synthetic shared case' : 'Synthetic case',
+  status: stage,
+  sharing: shared ? CaseSharing.shared : CaseSharing.private,
+  feePaisa: fee == null || fee == FeeStatus.free ? 0 : 500000,
+  feeStatus: fee,
+);
 
 void main() {
   late FakeCitizenSession auth;
@@ -218,6 +227,7 @@ void main() {
       find.descendant(of: find.byType(type), matching: find.text(text));
   Finder inDialog(String text) => within(AlertDialog, text);
   Finder inSheet(String text) => within(BottomSheet, text);
+  Finder inForm(String text) => within(QuickCaseUpdate, text);
 
   bool enabled(WidgetTester tester, Finder label) => tester
       .widget<ButtonStyleButton>(
@@ -245,20 +255,25 @@ void main() {
 
   /// Opens the stage question and confirms it.
   Future<void> move(WidgetTester tester) async {
-    await press(tester, find.text('Move to next stage: Hearing'));
+    await press(tester, find.text('Move to Hearing'));
     await press(tester, inDialog('Move'));
   }
 
-  /// Opens the update sheet and types [text].
+  /// Opens the three dots of the case and chooses [item].
+  Future<void> choose(WidgetTester tester, String item) async {
+    await openMenu(tester);
+    await press(tester, find.text(item));
+  }
+
+  /// Types [text] as an update.
   Future<void> write(WidgetTester tester, String text) async {
-    await press(tester, find.text('Quick case update'));
     await tester.enterText(find.byType(TextField), text);
     await tester.pump();
   }
 
   Future<void> post(WidgetTester tester, String text) async {
     await write(tester, text);
-    await press(tester, inSheet('Post Update'));
+    await press(tester, inForm('Post Update'));
   }
 
   /// Opens another tab, which takes this screen down. Returns the way back.
@@ -281,18 +296,22 @@ void main() {
       cases.items = [_case('filed', shared: true, fee: FeeStatus.unpaid)];
       await start(tester);
 
-      expect(find.text('Shared with the client.'), findsOneWidget);
-      for (final label in const [
-        'Move to next stage: Hearing',
-        'Quick case update',
-        'View updates',
-        'Mark Paid',
-        'Stop sharing',
-      ]) {
+      for (final label in const ['Move to Hearing', 'Mark Paid']) {
         expect(enabled(tester, find.text(label)), isTrue, reason: label);
       }
+      await openMenu(tester);
+      for (final label in const [
+        'View updates',
+        'Stop sharing',
+        'Report this person',
+        'Block',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      await tester.tapAt(const Offset(5, 5));
+      await transition(tester);
 
-      await press(tester, find.text('Move to next stage: Hearing'));
+      await press(tester, find.text('Move to Hearing'));
       expect(
         inDialog('The client sees the new stage in their History.'),
         findsOneWidget,
@@ -304,7 +323,7 @@ void main() {
     ) async {
       cases.items = [_case('filed', shared: true)];
       await start(tester);
-      await press(tester, find.text('Stop sharing'));
+      await choose(tester, 'Stop sharing');
 
       expect(inDialog('Stop sharing this case?'), findsOneWidget);
       expect(
@@ -316,7 +335,7 @@ void main() {
       await press(tester, inDialog('Cancel'));
       expect(progress.stops, isEmpty);
 
-      await press(tester, find.text('Stop sharing'));
+      await choose(tester, 'Stop sharing');
       await press(tester, inDialog('Stop sharing'));
       expect(progress.stops, [('first', 'c-shared')]);
       expect(find.text('Sharing stopped.'), findsOneWidget);
@@ -326,7 +345,7 @@ void main() {
       cases.items = [_case('filed', shared: true)];
       progress.problem = CaseActionProblem.unconfirmed;
       await start(tester);
-      await press(tester, find.text('Stop sharing'));
+      await choose(tester, 'Stop sharing');
       await press(tester, inDialog('Stop sharing'));
       expect(find.text('Sharing stopped.'), findsNothing);
 
@@ -361,28 +380,29 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(inForm('Notify client automatically'), findsNothing);
+      expect(inForm('Only you can see this update.'), findsOneWidget);
+      await openMenu(tester);
       expect(find.text('Stop sharing'), findsNothing);
-      await press(tester, find.text('Quick case update'));
-      expect(inSheet('Visible to client'), findsNothing);
-      expect(inSheet('Only you can see this update.'), findsOneWidget);
     });
 
-    testWidgets('an update reaches the client only when it is switched on', (
+    testWidgets('an update reaches the client unless it is switched off', (
       tester,
     ) async {
       cases.items = [_case('filed', shared: true)];
       await start(tester);
 
+      await press(tester, inForm('Notify client automatically'));
+      expect(inForm('Only you can see this update.'), findsOneWidget);
       await post(tester, 'Synthetic private note.');
       expect(progress.saved!.first.visible, isFalse);
 
       await write(tester, 'Synthetic news.');
-      await press(tester, inSheet('Visible to client'));
-      expect(inSheet('Only you can see this update.'), findsNothing);
-      await press(tester, inSheet('Post Update'));
+      expect(inForm('Only you can see this update.'), findsNothing);
+      await press(tester, inForm('Post Update'));
       expect(progress.saved!.first.visible, isTrue);
 
-      await press(tester, find.text('View updates'));
+      await choose(tester, 'View updates');
       expect(inSheet('Visible to client'), findsOneWidget);
     });
 
@@ -402,7 +422,7 @@ void main() {
         cases.items = [_case(stage)];
         await start(tester);
 
-        expect(find.text('Stage-based progress: $percent%'), findsOneWidget);
+        expect(find.text('$percent%'), findsOneWidget);
         expect(
           tester
               .widget<LinearProgressIndicator>(
@@ -420,28 +440,120 @@ void main() {
       cases.items = [_case('evidence')];
       await start(tester);
 
-      expect(
-        enabled(tester, find.text('Move to next stage: Arguments')),
-        isTrue,
-      );
-      expect(enabled(tester, find.text('Quick case update')), isTrue);
-      expect(enabled(tester, find.text('View updates')), isTrue);
-      expect(find.text('Stop sharing'), findsNothing);
+      expect(enabled(tester, find.text('Move to Arguments')), isTrue);
+      expect(find.byType(QuickCaseUpdate), findsOneWidget);
       expect(find.text('Not connected yet'), findsNothing);
       expect(find.textContaining('Voice note'), findsNothing);
+      await openMenu(tester);
+      expect(find.text('View updates'), findsOneWidget);
+      // Nobody but the lawyer has to do with this case.
+      for (final label in const [
+        'Stop sharing',
+        'Add a voice note',
+        'Report this person',
+        'Block',
+      ]) {
+        expect(find.text(label), findsNothing, reason: label);
+      }
     });
 
     testWidgets('a closed private case can only be read', (tester) async {
       cases.items = [_case('closed')];
       await start(tester);
 
-      expect(find.textContaining('Move to next stage'), findsNothing);
-      expect(find.text('Quick case update'), findsNothing);
+      expect(find.textContaining('Move to'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
       expect(
         find.text('This case is closed, so no more updates can be added.'),
         findsOneWidget,
       );
-      expect(enabled(tester, find.text('View updates')), isTrue);
+      await openMenu(tester);
+      expect(find.text('View updates'), findsOneWidget);
+    });
+
+    testWidgets('it tells the client, the court, the day and the stage', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      cases.items = [
+        LawyerWorkItem(
+          id: 'c1',
+          title: 'Synthetic case',
+          status: 'hearing',
+          clientName: 'Synthetic Client',
+          court: 'Synthetic Court',
+          hearingAt: DateTime(now.year, now.month, now.day, 14),
+        ),
+      ];
+      await start(tester);
+      expect(
+        find.text(
+          'Client: ${isolated('Synthetic Client')} · '
+          '${isolated('Synthetic Court')}',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Today 2:00 PM'), findsOneWidget);
+      expect(find.text('Stage: Hearing (2 of 6)'), findsOneWidget);
+    });
+  });
+
+  group('voice note', () {
+    late FakeVoice voice;
+    late FakeVoiceNotes notes;
+    setUp(() {
+      voice = FakeVoice();
+      notes = FakeVoiceNotes();
+    });
+    Future<void> open(WidgetTester tester, {VoiceNote? note}) {
+      cases.items = [_case('filed', shared: true, voiceNote: note)];
+      return pumpFeature(
+        tester,
+        screen: const LawyerWorkScreen(cases: true),
+        overrides: [
+          ...signedInOverrides(auth),
+          lawyerWorkRepositoryProvider.overrideWithValue(cases),
+          caseProgressRepositoryProvider.overrideWithValue(progress),
+          phoneVoiceProvider.overrideWithValue(voice),
+          voiceNoteRepositoryProvider.overrideWithValue(notes),
+        ],
+      );
+    }
+
+    testWidgets('it is recorded and shared from the menu', (tester) async {
+      await open(tester);
+      await choose(tester, 'Add a voice note');
+      expect(enabled(tester, inSheet('Share with the client')), isFalse);
+      await press(tester, find.byTooltip('Start recording'));
+      await press(tester, find.byTooltip('Stop recording'));
+
+      notes.problem = VoiceNoteProblem.notDone;
+      await press(tester, inSheet('Share with the client'));
+      expect(
+        inSheet('Not done. Check your connection and try again.'),
+        findsOneWidget,
+      );
+      notes.problem = null;
+      await press(tester, inSheet('Share with the client'));
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(notes.saved.single.$1, 'c-shared');
+      expect(cases.loads, 2);
+    });
+
+    testWidgets('it is played on the card and removed from the menu', (
+      tester,
+    ) async {
+      await open(tester, note: const VoiceNote('l1/c1/a.m4a', 24));
+      expect(find.text('Voice note for the client · 0:24'), findsOneWidget);
+      expect(find.text('Shared'), findsOneWidget);
+      await press(tester, find.byTooltip('Play'));
+      expect(voice.played, hasLength(1));
+
+      await choose(tester, 'Remove the voice note');
+      expect(inDialog('The client can no longer play it.'), findsOneWidget);
+      await press(tester, inDialog('Remove'));
+      expect(notes.removed, ['c-shared']);
+      expect(cases.loads, 2);
     });
   });
 
@@ -450,7 +562,7 @@ void main() {
       tester,
     ) async {
       await start(tester);
-      await pressTwice(tester, find.text('Move to next stage: Hearing'));
+      await pressTwice(tester, find.text('Move to Hearing'));
 
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(inDialog(isolated('Synthetic case')), findsOneWidget);
@@ -471,7 +583,7 @@ void main() {
     testWidgets('closing a case says that it is the end of it', (tester) async {
       cases.items = [_case('judgment')];
       await start(tester);
-      await press(tester, find.text('Move to next stage: Closed'));
+      await press(tester, find.text('Close case'));
 
       expect(inDialog('Close this case?'), findsOneWidget);
       expect(
@@ -488,7 +600,7 @@ void main() {
     testWidgets('success shows only once the server confirms', (tester) async {
       progress.hold = Completer<void>();
       await start(tester);
-      await press(tester, find.text('Move to next stage: Hearing'));
+      await press(tester, find.text('Move to Hearing'));
       await pressTwice(tester, inDialog('Move'));
 
       expect(progress.moves, [('first', 'c1', CaseStage.filed)]);
@@ -800,13 +912,35 @@ void main() {
   });
 
   group('quick update', () {
+    testWidgets('it is for the case that is chosen', (tester) async {
+      cases.items = [
+        _case('filed'),
+        const LawyerWorkItem(id: 'c2', title: 'Second case', status: 'hearing'),
+        const LawyerWorkItem(id: 'c3', title: 'Closed one', status: 'closed'),
+      ];
+      await start(tester);
+      await press(tester, find.byType(DropdownButtonFormField<String>));
+      expect(find.text(isolated('Closed one')), findsOneWidget);
+      await press(tester, find.text(isolated('Second case')).last);
+      await post(tester, 'Adjourned');
+      expect(progress.posts, [('first', 'c2', 'Adjourned')]);
+    });
+
+    testWidgets('a half written one outlives an action on the card', (
+      tester,
+    ) async {
+      await start(tester);
+      await write(tester, 'Half written');
+      await move(tester);
+      expect(cases.loads, 2);
+      expect(typed(tester), 'Half written');
+    });
+
     testWidgets('it can be posted once it has a valid text', (tester) async {
       await start(tester);
-      await pressTwice(tester, find.text('Quick case update'));
-      expect(find.byType(BottomSheet), findsOneWidget);
       await tester.enterText(find.byType(TextField), '   ');
       await tester.pump();
-      expect(enabled(tester, inSheet('Post Update')), isFalse);
+      expect(enabled(tester, inForm('Post Update')), isFalse);
       expect(
         find.text(
           'Only you can see this. The case is not shared with a client.',
@@ -817,7 +951,7 @@ void main() {
       // 2100 letters with an accent each: the server counts 4200.
       await tester.enterText(find.byType(TextField), 'e\u0301' * 2100);
       await tester.pump();
-      expect(enabled(tester, inSheet('Post Update')), isFalse);
+      expect(enabled(tester, inForm('Post Update')), isFalse);
       expect(
         find.text('Keep the update within 4000 characters.'),
         findsOneWidget,
@@ -825,30 +959,29 @@ void main() {
 
       await tester.enterText(find.byType(TextField), 'Adjourned');
       await tester.pump();
-      expect(enabled(tester, inSheet('Post Update')), isTrue);
+      expect(enabled(tester, inForm('Post Update')), isTrue);
     });
 
     testWidgets('success shows only once the server confirms', (tester) async {
       progress.hold = Completer<void>();
       await start(tester);
       await write(tester, '  Adjourned to 12 Dec ');
-      await pressTwice(tester, inSheet('Post Update'));
+      await pressTwice(tester, inForm('Post Update'));
 
       expect(progress.posts, [('first', 'c1', 'Adjourned to 12 Dec')]);
       expect(find.text('Update saved.'), findsNothing);
       expect(cases.loads, 1);
+      // It cannot be left either, so the answer is not missed.
       await tester.binding.handlePopRoute();
       await transition(tester);
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byType(QuickCaseUpdate), findsOneWidget);
 
       progress.hold!.complete();
       await transition(tester);
-      expect(find.byType(BottomSheet), findsNothing);
       expect(find.text('Update saved.'), findsOneWidget);
       expect(cases.loads, 2);
 
       // The next update starts empty.
-      await press(tester, find.text('Quick case update'));
       expect(typed(tester), isEmpty);
     });
 
@@ -867,12 +1000,12 @@ void main() {
       progress
         ..prepareProblem = null
         ..problem = CaseActionProblem.notDone;
-      await press(tester, inSheet('Post Update'));
+      await press(tester, inForm('Post Update'));
       expect(typed(tester), 'Adjourned');
       expect(progress.posts, hasLength(1));
 
       progress.problem = null;
-      await press(tester, inSheet('Post Update'));
+      await press(tester, inForm('Post Update'));
       expect(find.text('Update saved.'), findsOneWidget);
     });
 
@@ -884,16 +1017,16 @@ void main() {
       await post(tester, 'Adjourned');
 
       expect(find.textContaining('Could not confirm.'), findsOneWidget);
-      expect(enabled(tester, inSheet('Post Update')), isFalse);
+      expect(enabled(tester, inForm('Post Update')), isFalse);
       // The check looks for this text, so it cannot be edited meanwhile.
       expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
 
-      await press(tester, inSheet('Check case'));
+      await press(tester, inForm('Check case'));
       expect(find.textContaining('Still could not confirm.'), findsOneWidget);
-      expect(enabled(tester, inSheet('Post Update')), isFalse);
+      expect(enabled(tester, inForm('Post Update')), isFalse);
 
       progress.posted = false;
-      await press(tester, inSheet('Check case'));
+      await press(tester, inForm('Check case'));
       expect(
         find.text(
           'Not done. The update was not saved, so you can post it again.',
@@ -901,7 +1034,7 @@ void main() {
         findsOneWidget,
       );
       expect(typed(tester), 'Adjourned');
-      expect(enabled(tester, inSheet('Post Update')), isTrue);
+      expect(enabled(tester, inForm('Post Update')), isTrue);
       expect(progress.posts, hasLength(1));
     });
 
@@ -913,9 +1046,8 @@ void main() {
         ..posted = true;
       await start(tester);
       await post(tester, 'Adjourned');
-      await press(tester, inSheet('Check case'));
+      await press(tester, inForm('Check case'));
 
-      expect(find.byType(BottomSheet), findsNothing);
       expect(find.text('Update saved.'), findsOneWidget);
       expect(progress.posts, hasLength(1));
     });
@@ -924,25 +1056,20 @@ void main() {
       progress.problem = CaseActionProblem.unconfirmed;
       await start(tester);
       await post(tester, 'Adjourned');
-      await tester.binding.handlePopRoute();
-      await transition(tester);
-      expect(find.byType(BottomSheet), findsNothing);
 
       final comeBack = await leaveScreen(tester);
       await comeBack();
 
-      await press(tester, find.text('Quick case update'));
       expect(typed(tester), 'Adjourned');
       expect(find.textContaining('Could not confirm.'), findsOneWidget);
-      expect(enabled(tester, inSheet('Post Update')), isFalse);
+      expect(enabled(tester, inForm('Post Update')), isFalse);
 
       progress.posted = true;
-      await press(tester, inSheet('Check case'));
+      await press(tester, inForm('Check case'));
       expect(find.text('Update saved.'), findsOneWidget);
       expect(progress.posts, hasLength(1));
 
       // Settled: the next update starts empty.
-      await press(tester, find.text('Quick case update'));
       expect(typed(tester), isEmpty);
     });
 
@@ -962,7 +1089,6 @@ void main() {
         progress.hold!.complete();
         await comeBack();
 
-        await press(tester, find.text('Quick case update'));
         expect(typed(tester), kept);
         expect(progress.posts, hasLength(1));
         expect(tester.takeException(), isNull);
@@ -972,6 +1098,7 @@ void main() {
     testWidgets('a case closed elsewhere takes no update', (tester) async {
       progress.problem = CaseActionProblem.outdated;
       await start(tester);
+      cases.items = [_case('closed')];
       await post(tester, 'Adjourned');
 
       expect(
@@ -981,11 +1108,11 @@ void main() {
         findsOneWidget,
       );
       expect(typed(tester), 'Adjourned');
-      expect(inSheet('Post Update'), findsNothing);
+      expect(inForm('Post Update'), findsNothing);
       expect(cases.loads, 2);
 
-      await pressTwice(tester, inSheet('Back to cases'));
-      expect(find.byType(BottomSheet), findsNothing);
+      await press(tester, inForm('Close'));
+      expect(find.byType(TextField), findsNothing);
       expect(find.byType(EntryPage), findsOneWidget);
     });
 
@@ -996,11 +1123,10 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 560);
       addTearDown(tester.view.resetViewInsets);
       await tester.pump();
-      await tester.ensureVisible(find.text('Quick case update'));
       await write(tester, 'Adjourned');
 
       expect(
-        tester.getRect(inSheet('Post Update')).bottom,
+        tester.getRect(inForm('Post Update')).bottom,
         lessThanOrEqualTo((1650 - 560) / 2),
       );
       expect(tester.takeException(), isNull);
@@ -1017,8 +1143,7 @@ void main() {
       postedAt: DateTime(2026, 12, 9, 10),
     );
 
-    Future<void> open(WidgetTester tester) =>
-        press(tester, find.text('View updates'));
+    Future<void> open(WidgetTester tester) => choose(tester, 'View updates');
 
     Future<void> goBack(WidgetTester tester) async {
       await tester.binding.handlePopRoute();
@@ -1051,7 +1176,7 @@ void main() {
     ) async {
       progress.saved = [newer, older];
       await start(tester);
-      await pressTwice(tester, find.text('View updates'));
+      await choose(tester, 'View updates');
 
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(progress.reads, [('first', 'c1')]);
@@ -1118,9 +1243,8 @@ void main() {
       progress
         ..problem = null
         ..posted = false;
-      await press(tester, find.text('Quick case update'));
-      await press(tester, inSheet('Check case'));
-      await press(tester, inSheet('Post Update'));
+      await press(tester, inForm('Check case'));
+      await press(tester, inForm('Post Update'));
       expect(find.text('Update saved.'), findsOneWidget);
       await open(tester);
       expect(shown(tester).skip(2), [
@@ -1191,7 +1315,7 @@ void main() {
         ('ur', 'اپڈیٹس دیکھیں'),
       ]) {
         await start(tester, locale: Locale(locale));
-        await press(tester, find.text(button));
+        await choose(tester, button);
 
         final date = [
           for (final part in ['28', 'Dec', '2026', '10:00', 'AM'])
@@ -1223,7 +1347,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pump();
-      await press(tester, find.text('اپڈیٹس دیکھیں'));
+      await choose(tester, 'اپڈیٹس دیکھیں');
 
       final last = find.textContaining('Papers filed.');
       await tester.scrollUntilVisible(last, 100, scrollable: sheetList);
@@ -1295,13 +1419,12 @@ void main() {
     tester.view.devicePixelRatio = 2;
     await tester.pump();
 
-    await press(tester, find.text('اگلے مرحلے میں لے جائیں: سماعت'));
+    await press(tester, find.text('سماعت کے مرحلے میں لے جائیں'));
     await press(tester, inDialog('منتقل کریں'));
     expect(find.textContaining('تصدیق نہیں ہو سکی۔'), findsOneWidget);
     await press(tester, inDialog('مقدمات پر واپس جائیں'));
 
-    await press(tester, find.text('فوری مقدمہ اپڈیٹ'));
-    expect(inSheet('اپڈیٹ شامل کریں'), findsOneWidget);
+    expect(inForm('اپڈیٹ شامل کریں'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

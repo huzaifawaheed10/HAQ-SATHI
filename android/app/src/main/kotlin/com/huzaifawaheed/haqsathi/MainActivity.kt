@@ -26,6 +26,7 @@ class MainActivity : FlutterActivity() {
     private var searchMilliseconds = 20000L
     private var activityStarted = false
     private val otherApps = OtherApps(this)
+    private lateinit var voice: Voice
 
     // The list of recent apps shows a blank card instead of the last screen,
     // which can hold a case or a phone number. Screenshots stay possible.
@@ -38,6 +39,8 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         otherApps.listenTo(flutterEngine.dartExecutor.binaryMessenger)
+        voice = Voice(this)
+        voice.listenTo(flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "haqsathi/office_location")
             .setMethodCallHandler { call, result ->
                 if (call.method == "cancelForegroundLocation") {
@@ -65,6 +68,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        voice.onPermission(requestCode, grantResults)
         if (requestCode == locationPermissionRequest && locationResult != null) {
             if (grantResults.any { it == PackageManager.PERMISSION_GRANTED }) requestOfficeLocation()
             else finishLocationError("permission_denied")
@@ -141,11 +145,13 @@ class MainActivity : FlutterActivity() {
     override fun onStop() {
         activityStarted = false
         if (locationCancellation != null) finishLocationError("cancelled")
+        voice.onStop()
         super.onStop()
     }
     override fun onDestroy() {
         if (locationResult != null) finishLocationError("cancelled")
         otherApps.onDestroy()
+        voice.onDestroy()
         super.onDestroy()
     }
 }

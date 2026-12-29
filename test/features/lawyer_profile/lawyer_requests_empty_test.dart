@@ -68,10 +68,10 @@ void main() {
     expect(find.text('No requests in this list.'), findsNothing);
   });
 
-  testWidgets('a checklist row opens the lawyer profile', (tester) async {
+  testWidgets('the button opens the lawyer profile', (tester) async {
     await start(tester, items: const []);
 
-    await tapText(tester, 'Add your office location and hours');
+    await tapText(tester, 'Complete my profile');
     await settle(tester);
 
     expect(find.text('STUB $lawyerProfilePath'), findsOneWidget);

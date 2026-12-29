@@ -213,7 +213,7 @@ final _calls = <String, Future<Object?> Function(SupabaseClient client)>{
       LawyerWorkRepository(c).decide(_user, 'r1', true),
   'a new case': (c) => SupabaseLawyerCaseRepository(c).create(_user, _newCase),
   'the check of a new case': (c) =>
-      SupabaseLawyerCaseRepository(c).isSaved(_user, _newCase),
+      SupabaseLawyerCaseRepository(c).findSaved(_user, _newCase),
   'the next stage': (c) =>
       SupabaseCaseProgressRepository(c)
           .moveToNextStage(_user, 'c1', CaseStage.filed),

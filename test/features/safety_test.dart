@@ -81,7 +81,6 @@ void main() {
   }
 
   Future<void> block(WidgetTester tester, RunningApp app) async {
-    await _show(tester, find.text('Block').first);
     await app.tapText('Block');
     expect(find.textContaining('They are not told'), findsOneWidget);
     expect(safety.blockedTargets, isEmpty);
@@ -121,7 +120,7 @@ void main() {
 
   testWidgets('a lawyer reports a citizen from a request', (tester) async {
     final app = await start(tester, lawyerRequestsPath, lawyer: true);
-    await _show(tester, find.text('Report this person').first);
+    await openMenu(tester);
     await app.tapText('Report this person');
     await app.tapText('Send report');
     expect(find.text('Say what is wrong.'), findsOneWidget);
@@ -145,7 +144,7 @@ void main() {
   ) async {
     safety.problem = SafetyProblem.alreadyReported;
     final app = await start(tester, lawyerRequestsPath, lawyer: true);
-    await _show(tester, find.text('Report this person').first);
+    await openMenu(tester);
     await app.tapText('Report this person');
     await tester.enterText(
       find.widgetWithText(TextField, 'What is wrong?'),
@@ -162,7 +161,14 @@ void main() {
     tester,
   ) async {
     final app = await start(tester, lawyerCasesPath, lawyer: true);
-    await _show(tester, find.text('Report this person'));
+    await _show(tester, find.text(isolated('Finished rent case')).first);
+    await openMenu(tester, on: isolated('Finished rent case'));
+    expect(find.text('View updates'), findsOneWidget);
+    expect(find.text('Report this person'), findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await waitForMotion(tester);
+
+    await openMenu(tester, on: isolated('2 shops: shared property case'));
     expect(find.text('Report this person'), findsOneWidget);
     await block(tester, app);
     expect(safety.blockedTargets, ['case c2']);

@@ -1679,4 +1679,316 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get notLoaded => 'لوڈ نہیں ہو سکا';
+
+  @override
+  String get voiceNoteForClient => 'موکل کے لیے صوتی پیغام';
+
+  @override
+  String get voiceNoteFromLawyer => 'آپ کے وکیل کا صوتی پیغام';
+
+  @override
+  String get voiceNoteAdd => 'موکل کے لیے صوتی پیغام ریکارڈ کریں، ایک منٹ تک';
+
+  @override
+  String get voiceNoteRecord => 'ریکارڈنگ شروع کریں';
+
+  @override
+  String get voiceNoteRecording => 'ریکارڈنگ جاری ہے';
+
+  @override
+  String get voiceNoteStop => 'ریکارڈنگ روکیں';
+
+  @override
+  String get voiceNotePlay => 'سنیں';
+
+  @override
+  String get voiceNoteStopPlaying => 'روکیں';
+
+  @override
+  String get voiceNoteRemove => 'ہٹائیں';
+
+  @override
+  String get voiceNoteShared => 'شیئر ہے';
+
+  @override
+  String get voiceNoteShare => 'موکل کے ساتھ شیئر کریں';
+
+  @override
+  String get voiceNoteMenuAdd => 'صوتی پیغام شامل کریں';
+
+  @override
+  String get voiceNoteMenuRemove => 'صوتی پیغام ہٹائیں';
+
+  @override
+  String get voiceNoteRemoveTitle => 'صوتی پیغام ہٹا دیں؟';
+
+  @override
+  String get voiceNoteRemoveWhat => 'موکل اسے مزید نہیں سن سکے گا۔';
+
+  @override
+  String get voiceNoteDenied =>
+      'HaqSathi کو مائیکروفون کی اجازت نہیں ہے۔ ریکارڈ کرنے کے لیے فون کی سیٹنگز میں اجازت دیں۔';
+
+  @override
+  String get voiceNoteNoRecording =>
+      'فون ریکارڈ نہیں کر سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get voiceNoteNoSound =>
+      'صوتی پیغام نہیں چل سکا۔ کنکشن دیکھ کر دوبارہ کوشش کریں۔';
+
+  @override
+  String get voiceNoteNotDone =>
+      'کارروائی نہیں ہوئی۔ کنکشن دیکھ کر دوبارہ کوشش کریں۔';
+
+  @override
+  String get voiceNoteNotSaved =>
+      'مقدمہ محفوظ ہو گیا، لیکن صوتی پیغام نہیں۔ اسے مقدمے کے مینو سے شامل کریں۔';
+
+  @override
+  String get dayToday => 'آج';
+
+  @override
+  String get dayTomorrow => 'کل';
+
+  @override
+  String get dayYesterday => 'گزشتہ کل';
+
+  @override
+  String get verifiedAdvocate => 'تصدیق شدہ وکیل';
+
+  @override
+  String requestsNewCount(int count) {
+    return '$count نئی';
+  }
+
+  @override
+  String requestsFilterNew(int count) {
+    return 'نئی ($count)';
+  }
+
+  @override
+  String requestsFilterAccepted(int count) {
+    return 'قبول ($count)';
+  }
+
+  @override
+  String requestsFilterDeclined(int count) {
+    return 'مسترد ($count)';
+  }
+
+  @override
+  String get requestsNew => 'نئی';
+
+  @override
+  String get requestsAccepted => 'قبول';
+
+  @override
+  String get requestsDeclined => 'مسترد';
+
+  @override
+  String get requestsGetMore => 'مزید درخواستیں حاصل کریں';
+
+  @override
+  String get requestsOpenNote =>
+      'صورتحال اور شہری کے متعلقہ آرٹیکل دیکھنے کے لیے درخواست کھولیں۔';
+
+  @override
+  String get requestCitizen => 'شہری';
+
+  @override
+  String get casesTitle => 'میرے مقدمات';
+
+  @override
+  String get casesNew => '+ نیا مقدمہ';
+
+  @override
+  String get casesNote =>
+      'جن اپڈیٹس پر \"موکل کو دکھائی دے گی\" لکھا ہو وہ اس موکل کو ملتی ہیں جسے آپ نے اطلاع دی۔';
+
+  @override
+  String caseClient(String name) {
+    return 'موکل: $name';
+  }
+
+  @override
+  String get caseClose => 'مقدمہ بند کریں';
+
+  @override
+  String caseMoveTo(String stage) {
+    return '$stage کے مرحلے میں لے جائیں';
+  }
+
+  @override
+  String get caseUpdateTitle => 'فوری مقدمہ اپڈیٹ';
+
+  @override
+  String get caseUpdateHint =>
+      'سماعت 12 دسمبر تک ملتوی · ایف آئی آر کی نقل لائیں';
+
+  @override
+  String get caseUpdateFor => 'مقدمہ';
+
+  @override
+  String get caseUpdateNotify => 'موکل کو خود بخود اطلاع دیں';
+
+  @override
+  String get caseReminderOn => 'ایک دن پہلے یاد دلائیں';
+
+  @override
+  String get caseReminderOff => 'یاد دہانی ہٹائیں';
+
+  @override
+  String get requestOpenIt => 'درخواست کھولیں';
+
+  @override
+  String get caseTitle => 'مقدمے کا عنوان';
+
+  @override
+  String get caseClientName => 'موکل کا نام';
+
+  @override
+  String get caseCourt => 'عدالت / مقام';
+
+  @override
+  String get caseType => 'مقدمے کی قسم';
+
+  @override
+  String get caseDate => 'تاریخ';
+
+  @override
+  String get caseTime => 'وقت';
+
+  @override
+  String get caseDateChoose => 'تاریخ چنیں';
+
+  @override
+  String get caseTimeChoose => 'وقت چنیں';
+
+  @override
+  String get caseRemind => 'یاد دہانی';
+
+  @override
+  String get caseRemindNone => 'کوئی نہیں';
+
+  @override
+  String get caseRemindDay => 'ایک دن پہلے';
+
+  @override
+  String get caseFee => 'فیس (روپے)';
+
+  @override
+  String get casePayment => 'ادائیگی';
+
+  @override
+  String get casePrivateNotes => 'نجی نوٹس (صرف آپ دیکھ سکتے ہیں)';
+
+  @override
+  String get caseNotify => 'موکل کو اطلاع دیں';
+
+  @override
+  String get caseNotifyNobody => 'کسی کو نہیں';
+
+  @override
+  String caseNotifyPerson(String name) {
+    return '$name (قبول شدہ درخواست)';
+  }
+
+  @override
+  String get caseNotifyClient => 'اس درخواست کا موکل';
+
+  @override
+  String get caseNotifyNoRequest =>
+      'صرف وہ مقدمہ شیئر ہو سکتا ہے جو قبول شدہ درخواست سے بنایا جائے۔';
+
+  @override
+  String get caseNotifyVoice =>
+      'چنیں کہ صوتی پیغام کون سنے گا، یا اسے ہٹا دیں۔';
+
+  @override
+  String get caseOnlyYou =>
+      'یہ مقدمہ صرف آپ دیکھیں گے۔ موکل صرف ابھی چنا جا سکتا ہے، بعد میں نہیں۔';
+
+  @override
+  String caseClientSees(String name) {
+    return 'صرف $name عنوان، تاریخ، عدالت، مرحلہ، شیئر شدہ اپڈیٹس اور صوتی پیغام دیکھ سکے گا۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔';
+  }
+
+  @override
+  String get caseSave => 'مقدمہ محفوظ کریں';
+
+  @override
+  String get casePaidNotSaved =>
+      'مقدمہ محفوظ ہو گیا، لیکن ادائیگی درج نہیں ہوئی۔ مقدمے پر ادائیگی درج کریں۔';
+
+  @override
+  String get earningsMonth => 'مہینہ';
+
+  @override
+  String get earningsByArea => 'شعبے کے حساب سے مقدمات';
+
+  @override
+  String get earningsDonePending => 'مکمل اور باقی';
+
+  @override
+  String get earningsCompleted => 'مکمل';
+
+  @override
+  String get earningsPending => 'باقی';
+
+  @override
+  String get earningsTaken => 'اب تک لیے گئے';
+
+  @override
+  String casesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقدمات',
+      one: '1 مقدمہ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get earningsPayments => 'ادائیگیاں';
+
+  @override
+  String get earningsMore => 'اوسط فیس اور عدالتیں';
+
+  @override
+  String get earningsNote =>
+      'HaqSathi ادائیگیاں وصول نہیں کرتا۔ یہ صرف آپ کی درج شدہ فیس دکھاتا ہے۔';
+
+  @override
+  String get profileEdit => 'پروفائل میں ترمیم کریں';
+
+  @override
+  String get profileStopEditing => 'ترمیم بند کریں';
+
+  @override
+  String get profileSaveChanges => 'پروفائل کی تبدیلیاں محفوظ کریں';
+
+  @override
+  String get profileCourtsAreas => 'عدالتیں اور شعبہ ہائے قانون';
+
+  @override
+  String get profileChamber => 'چیمبر اور دفتری اوقات';
+
+  @override
+  String get profileOfficeHours => 'دفتری اوقات';
+
+  @override
+  String get profileHoursHelp =>
+      'ہر دن کے لیے ایک سطر، مثلاً: پیر تا ہفتہ: صبح 10 سے شام 5 بجے';
+
+  @override
+  String get profileHighlightsHelp =>
+      'ہر ایک کے لیے ایک سطر۔ موکل کا نام نہ لکھیں۔';
+
+  @override
+  String get profileCases => 'مقدمات';
+
+  @override
+  String get profileFee => 'فیس';
 }

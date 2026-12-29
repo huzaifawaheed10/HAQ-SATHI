@@ -1,0 +1,144 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/core/platform/voice.dart';
+import 'package:haqsathi/features/cases/data/voice_note_repository.dart';
+import 'package:haqsathi/features/cases/domain/voice_note.dart';
+import 'package:haqsathi/features/cases/presentation/voice_note_row.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/fake_voice.dart';
+import '../../support/feature_test_harness.dart';
+import '../../support/profile_fakes.dart';
+
+void main() {
+  late FakeVoice voice;
+  late FakeVoiceNotes notes;
+  VoiceRecording? recording;
+
+  setUp(() {
+    voice = FakeVoice();
+    notes = FakeVoiceNotes();
+    recording = null;
+  });
+
+  Future<void> pump(WidgetTester tester, Widget child) => pumpFeature(
+    tester,
+    screen: Scaffold(body: child),
+    overrides: [
+      ...signedInOverrides(FakeCitizenSession()),
+      phoneVoiceProvider.overrideWithValue(voice),
+      voiceNoteRepositoryProvider.overrideWithValue(notes),
+    ],
+  );
+
+  Future<void> pumpRecorder(WidgetTester tester) => pump(
+    tester,
+    StatefulBuilder(
+      builder: (context, setState) => VoiceRecorderRow(
+        recording: recording,
+        onChanged: (now) => setState(() => recording = now),
+      ),
+    ),
+  );
+
+  Future<void> tap(WidgetTester tester, String tooltip) async {
+    await tester.tap(find.byTooltip(tooltip));
+    await settle(tester);
+  }
+
+  testWidgets('records, plays and removes a voice note', (tester) async {
+    await pumpRecorder(tester);
+    await tap(tester, 'Start recording');
+    expect(find.text('Recording · 0:00'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Recording · 0:03'), findsOneWidget);
+
+    await tap(tester, 'Stop recording');
+    expect(recording!.seconds, 24);
+    expect(find.text('Voice note for the client · 0:24'), findsOneWidget);
+
+    await tap(tester, 'Play');
+    expect(voice.played.single, recording!.bytes);
+    voice.end();
+    await settle(tester);
+    expect(find.byTooltip('Play'), findsOneWidget);
+
+    await tapText(tester, 'Remove');
+    expect(recording, isNull);
+    expect(find.byTooltip('Start recording'), findsOneWidget);
+  });
+
+  testWidgets('stops by itself after a minute', (tester) async {
+    await pumpRecorder(tester);
+    await tap(tester, 'Start recording');
+    await tester.pump(const Duration(seconds: 59));
+    expect(recording, isNull);
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(recording, isNotNull);
+    expect(voice.calls, ['record', 'stop']);
+  });
+
+  testWidgets('says that the microphone is not allowed', (tester) async {
+    voice.recordProblem = VoiceProblem.denied;
+    await pumpRecorder(tester);
+    await tap(tester, 'Start recording');
+    expect(find.textContaining('may not use the microphone'), findsOneWidget);
+    expect(find.byTooltip('Start recording'), findsOneWidget);
+  });
+
+  testWidgets('says when nothing was recorded', (tester) async {
+    voice.recording = null;
+    await pumpRecorder(tester);
+    await tap(tester, 'Start recording');
+    await tap(tester, 'Stop recording');
+    expect(
+      find.text('The phone could not record. Please try again.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('forgets a recording that is left', (tester) async {
+    await pumpRecorder(tester);
+    await tap(tester, 'Start recording');
+    await tester.pumpWidget(const SizedBox());
+    expect(voice.calls, ['record', 'discard']);
+  });
+
+  testWidgets('plays the voice note of a case and stops it', (tester) async {
+    await pump(
+      tester,
+      const CaseVoiceNote(
+        userId: 'c1',
+        note: VoiceNote('l1/k1/a.m4a', 64),
+        label: 'Voice note from your lawyer',
+      ),
+    );
+    expect(find.text('Voice note from your lawyer · 1:04'), findsOneWidget);
+    await tap(tester, 'Play');
+    expect(notes.loaded, ['l1/k1/a.m4a']);
+    expect(voice.played.single, [9]);
+    await tap(tester, 'Stop');
+    expect(voice.calls.last, 'stopPlaying');
+    // It is not loaded twice.
+    await tap(tester, 'Play');
+    expect(notes.loaded, hasLength(1));
+    voice.end();
+    await settle(tester);
+  });
+
+  testWidgets('says when the sound cannot be loaded', (tester) async {
+    notes.problem = VoiceNoteProblem.notDone;
+    await pump(
+      tester,
+      const CaseVoiceNote(
+        userId: 'c1',
+        note: VoiceNote('l1/k1/a.m4a', 5),
+        label: 'Voice note from your lawyer',
+      ),
+    );
+    await tap(tester, 'Play');
+    expect(find.textContaining('could not be played'), findsOneWidget);
+    expect(find.byTooltip('Play'), findsOneWidget);
+  });
+}

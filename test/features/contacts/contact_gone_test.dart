@@ -279,6 +279,7 @@ void main() {
       expect(find.text('New case from this request'), findsNothing);
       expect(find.textContaining('share your number'), findsNothing);
       expect(find.text('Find another lawyer'), findsNothing);
+      await openMenu(tester);
       expect(find.text('Report this person'), findsOneWidget);
       expect(find.text('Block'), findsOneWidget);
     });
@@ -316,7 +317,7 @@ void main() {
       );
       expect(find.text(_personGone), findsOneWidget);
       expect(find.textContaining('Synthetic Client'), findsOneWidget);
-      expect(find.textContaining('Move to next stage'), findsNWidgets(2));
+      expect(find.text('Move to Hearing'), findsNWidgets(2));
     });
   });
 }

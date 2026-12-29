@@ -2,6 +2,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- The voice note of a lawyer, asked for at the first recording. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Hearing reminders: the permission to show them, and setting them again
          after a restart. Exact alarms are not asked for. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

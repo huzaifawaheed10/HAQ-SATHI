@@ -306,8 +306,10 @@ class _NewCases extends _Part implements LawyerCaseRepository {
   _NewCases(super.server);
 
   @override
-  Future<void> create(String lawyerId, NewCaseDraft draft) async =>
-      server.cases.add(FakeCase(draft));
+  Future<String> create(String lawyerId, NewCaseDraft draft) async {
+    server.cases.add(FakeCase(draft));
+    return '${server.cases.length - 1}';
+  }
 }
 
 class _Progress extends _Part implements CaseProgressRepository {

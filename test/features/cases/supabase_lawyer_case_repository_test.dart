@@ -125,7 +125,7 @@ void main() {
     test('sends the form details to create_case as a private case', () async {
       final draft = _draft();
 
-      await repository.create('owner', draft);
+      expect(await repository.create('owner', draft), 'case-1');
 
       final request = sent.single;
       expect(request.method, 'POST');
@@ -278,7 +278,7 @@ void main() {
     });
   });
 
-  group('isSaved', () {
+  group('findSaved', () {
     test('finds a case with exactly the same details', () async {
       final draft = _draft();
       answer = (request) => reply(
@@ -290,7 +290,7 @@ void main() {
         ]),
       );
 
-      expect(await repository.isSaved('owner', draft), isTrue);
+      expect(await repository.findSaved('owner', draft), 'case-1');
 
       final request = sent.single;
       expect(request.method, 'GET');
@@ -307,7 +307,7 @@ void main() {
       );
       answer = (request) => reply(request, 200, jsonEncode([_row(draft)]));
 
-      expect(await repository.isSaved('owner', draft), isTrue);
+      expect(await repository.findSaved('owner', draft), 'case-1');
     });
 
     test('a case that differs in any detail is not the same case', () async {
@@ -328,8 +328,8 @@ void main() {
             reply(request, 200, jsonEncode([_row(draft, change)]));
 
         expect(
-          await repository.isSaved('owner', draft),
-          isFalse,
+          await repository.findSaved('owner', draft),
+          isNull,
           reason: '$change',
         );
       }
@@ -338,7 +338,7 @@ void main() {
     test('no cases means not saved', () async {
       answer = (request) => reply(request, 200, '[]');
 
-      expect(await repository.isSaved('owner', _draft()), isFalse);
+      expect(await repository.findSaved('owner', _draft()), isNull);
     });
 
     test('when the list does not load it cannot tell', () async {
@@ -349,7 +349,7 @@ void main() {
         type: ContentType.html,
       );
       await expectLater(
-        repository.isSaved('owner', _draft()),
+        repository.findSaved('owner', _draft()),
         _fails(CaseSaveProblem.unconfirmed),
       );
 
@@ -358,7 +358,7 @@ void main() {
         socket.destroy();
       };
       await expectLater(
-        repository.isSaved('owner', _draft()),
+        repository.findSaved('owner', _draft()),
         _fails(CaseSaveProblem.unconfirmed),
       );
     });
@@ -367,7 +367,7 @@ void main() {
       'without a matching session it cannot tell and sends nothing',
       () async {
         await expectLater(
-          repository.isSaved('someone-else', _draft()),
+          repository.findSaved('someone-else', _draft()),
           _fails(CaseSaveProblem.unconfirmed),
         );
 

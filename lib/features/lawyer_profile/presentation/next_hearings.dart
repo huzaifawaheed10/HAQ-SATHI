@@ -21,6 +21,15 @@ List<({DateTime at, LawyerWorkItem item})> hearingsToCome(
       (at: at, item: item),
 ]..sort((a, b) => a.at.compareTo(b.at));
 
+/// Whether [NextHearings] has something to say.
+bool hasNextHearing(List<LawyerWorkItem> cases) {
+  final now = DateTime.now();
+  return hearingsToCome(
+    cases,
+    now,
+  ).any((hearing) => timeToHearing(hearing.at, now, ur: false) != null);
+}
+
 /// The time until a hearing of the next 24 hours: full hours, and minutes in
 /// the last one. Null for any other hearing.
 String? timeToHearing(DateTime hearingAt, DateTime now, {required bool ur}) {
@@ -76,42 +85,41 @@ class _NextHearingsState extends State<NextHearings> {
     final now = DateTime.now();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
       children: [
         for (final (:at, :item) in hearingsToCome(widget.cases, now))
           if (timeToHearing(at, now, ur: ur) case final left?)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: const BoxDecoration(
-                    color: _cream,
-                    border: BorderDirectional(
-                      start: BorderSide(color: AppTheme.antiqueGold, width: 4),
-                    ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: const BoxDecoration(
+                  color: _cream,
+                  border: BorderDirectional(
+                    start: BorderSide(color: AppTheme.antiqueGold, width: 4),
                   ),
-                  child: MergeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ur
-                              ? 'یاد دہانی: $left میں سماعت'
-                              : 'Reminder: Hearing in $left',
-                          style: text.bodyMedium?.copyWith(
-                            color: _ink,
-                            fontWeight: FontWeight.w700,
-                          ),
+                ),
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ur
+                            ? 'یاد دہانی: $left میں سماعت'
+                            : 'Reminder: Hearing in $left',
+                        style: text.bodyMedium?.copyWith(
+                          color: _ink,
+                          fontWeight: FontWeight.w700,
                         ),
-                        Text(
-                          [item.title, ?item.court]
-                              .map((part) => ur ? isolated(part) : part)
-                              .join(' · '),
-                          style: text.bodySmall?.copyWith(color: _ink),
-                        ),
-                      ],
-                    ),
+                      ),
+                      Text(
+                        [
+                          item.title,
+                          ?item.court,
+                        ].map((part) => ur ? isolated(part) : part).join(' · '),
+                        style: text.bodySmall?.copyWith(color: _ink),
+                      ),
+                    ],
                   ),
                 ),
               ),

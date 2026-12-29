@@ -121,12 +121,15 @@ void main() {
     expect(find.text('Rs. 12,000'), findsWidgets);
     // Completed means paid or free: one paid and one free of three cases.
     expect(find.text('2 / 3'), findsOneWidget);
-    expect(find.text(isolated('Sara Khan')), findsOneWidget);
     expect(find.text('Free cases'), findsOneWidget);
-    // Done / pending / free bar: completed includes the free case.
-    expect(find.text('Completed 2'), findsOneWidget);
-    expect(find.text('Pending 1'), findsOneWidget);
-    expect(find.text('Free 1'), findsOneWidget);
+    // Completed includes the free case.
+    expect(find.text('2 cases'), findsOneWidget);
+    expect(find.text('1 case'), findsNWidgets(2));
+    expect(find.text(isolated('Sara Khan')), findsNothing);
+
+    await chooseFromMenu(tester, 'Payments');
+    expect(find.text(isolated('Sara Khan')), findsOneWidget);
+    expect(find.text(isolated('Hamza Tariq')), findsOneWidget);
   });
 
   testWidgets('shows the average fee and the cases by court', (tester) async {
@@ -153,12 +156,12 @@ void main() {
     );
     await start(tester);
 
-    expect(find.text('Average fee'), findsOneWidget);
+    await chooseFromMenu(tester, 'Average fee and courts');
+    expect(find.text('Average fee, without free cases'), findsOneWidget);
     expect(find.text('Rs. 30,000'), findsOneWidget);
-    expect(find.text('Free cases are not counted.'), findsOneWidget);
     expect(find.text('Cases by court'), findsOneWidget);
     expect(find.text(isolated('Synthetic High Court')), findsOneWidget);
-    expect(find.text('2 cases · Rs. 60,000'), findsOneWidget);
+    expect(find.text('2 cases · ${isolated('Rs. 60,000')}'), findsOneWidget);
     // A case saved without a court.
     expect(find.text('No court saved'), findsOneWidget);
   });
@@ -167,6 +170,7 @@ void main() {
     repo.summary_ = const EarningsSummary(entries: [_free]);
     await start(tester);
 
+    await chooseFromMenu(tester, 'Average fee and courts');
     expect(find.text('No fee yet'), findsOneWidget);
   });
 
@@ -183,7 +187,7 @@ void main() {
     repo.summary_ = const EarningsSummary(entries: [_received]);
     await start(tester);
 
-    await tapText(tester, 'This month');
+    await tapText(tester, 'Month');
 
     expect(repo.periods.last, EarningsPeriod.thisMonth);
   });
@@ -194,6 +198,7 @@ void main() {
     repo.summary_ = const EarningsSummary(entries: [_owed]);
     await start(tester);
 
+    await chooseFromMenu(tester, 'Payments');
     await tapText(tester, 'Mark Paid');
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Mark this fee as paid?'), findsOneWidget);
@@ -222,6 +227,7 @@ void main() {
     expect(payments.paid, [('first', 'c2')]);
     expect(find.text('Fee marked as paid.'), findsOneWidget);
     expect(repo.periods, hasLength(2));
+    await chooseFromMenu(tester, 'Payments');
     expect(find.text('No pending payments.'), findsOneWidget);
   });
 
@@ -240,6 +246,7 @@ void main() {
     );
     await start(tester);
 
+    await chooseFromMenu(tester, 'Payments');
     expect(find.text(isolated('Sara Khan')), findsNWidgets(2));
     expect(find.text(isolated('Synthetic unpaid case')), findsOneWidget);
     expect(find.text(isolated('Synthetic second case')), findsOneWidget);
@@ -283,14 +290,17 @@ void main() {
       find.bySemanticsLabel('November 2026: Paid Rs. 45,000, Due Rs. 12,000'),
       findsOneWidget,
     );
-    expect(find.text('Cases by type'), findsOneWidget);
-    expect(find.text('2 cases · Rs. 57,000'), findsOneWidget);
-    expect(find.text('1 case · Rs. 45,000'), findsOneWidget);
+    expect(find.text('Cases by practice area'), findsOneWidget);
+    expect(find.text('2 cases · ${isolated('Rs. 57,000')}'), findsOneWidget);
+    await chooseFromMenu(tester, 'Average fee and courts');
+    expect(find.text('1 case · ${isolated('Rs. 45,000')}'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await waitForMotion(tester);
 
     // One month alone has nothing to compare it with.
-    await tapText(tester, 'This month');
+    await tapText(tester, 'Month');
     expect(find.text('Money by month'), findsNothing);
-    expect(find.text('Cases by type'), findsOneWidget);
+    expect(find.text('Cases by practice area'), findsOneWidget);
     semantics.dispose();
   });
 }

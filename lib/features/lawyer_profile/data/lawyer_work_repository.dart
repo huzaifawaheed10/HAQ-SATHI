@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/supabase/supabase_client_provider.dart';
 import '../../cases/domain/case_fee.dart';
 import '../../cases/domain/case_progress.dart' show CaseSharing;
+import '../../cases/domain/voice_note.dart';
 import '../../contacts/data/gone_contacts.dart';
 import '../../contacts/domain/contact_state.dart';
 
@@ -28,6 +29,7 @@ class LawyerWorkItem {
     this.feeStatus,
     this.citizenName,
     this.citizenCity,
+    this.voiceNote,
     this.contact = ContactState.active,
   });
   final String id;
@@ -50,6 +52,7 @@ class LawyerWorkItem {
 
   /// Null when the server sent a status this app does not know.
   final FeeStatus? feeStatus;
+  final VoiceNote? voiceNote;
 
   /// Whether the citizen of an accepted request or a case is still there.
   final ContactState contact;
@@ -88,89 +91,103 @@ class LawyerWorkRepository {
     if (session == null || session.isExpired || session.user.id != owner) {
       throw StateError('Session unavailable');
     }
-    final PostgrestTransformBuilder<List<Map<String, dynamic>>> query;
-    if (cases) {
-      query = client.rpc<List<Map<String, dynamic>>>(
-        'get_my_cases',
-        params: const {},
-        get: true,
-      );
-    } else {
-      query = client
-          .from('consultation_requests')
-          .select('id,purpose,description,status,created_at')
-          .eq('lawyer_id', owner)
-          .order('created_at', ascending: false);
-    }
-    final rows = await query
-        .setHeader('Authorization', 'Bearer ${session.accessToken}')
-        .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-    if (client.auth.currentSession?.user.id != owner) {
-      throw StateError('Session changed');
-    }
-    // One extra read for matched articles, for all requests at once.
-    final articlesByRequest = <String, List<String>>{};
-    if (!cases && rows.isNotEmpty) {
-      final ids = [for (final row in rows) row['id'] as String];
-      final links = await client
-          .from('request_articles')
-          .select('request_id,article_no')
-          .inFilter('request_id', ids)
+    Future<List<Map<String, dynamic>>> read(
+      PostgrestTransformBuilder<List<Map<String, dynamic>>> query,
+    ) async {
+      final rows = await query
           .setHeader('Authorization', 'Bearer ${session.accessToken}')
           .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
       if (client.auth.currentSession?.user.id != owner) {
         throw StateError('Session changed');
       }
+      return rows;
+    }
+
+    final rows = await read(
+      cases
+          ? client.rpc<List<Map<String, dynamic>>>(
+              'get_my_cases',
+              params: const {},
+              get: true,
+            )
+          : client
+                .from('consultation_requests')
+                .select('id,purpose,description,status,created_at')
+                .eq('lawyer_id', owner)
+                .order('created_at', ascending: false),
+    );
+    if (rows.isEmpty) return const [];
+    // What belongs to the rows, for all of them at once.
+    final articlesByRequest = <String, List<String>>{};
+    final citizens = <Object?, Map<String, dynamic>>{};
+    final sharing = <Object?, CaseSharing>{};
+    final voiceNotes = <Object?, VoiceNote>{};
+    var gone = const <String, ContactState>{};
+    Future<void> articles() async {
+      final links = await read(
+        client
+            .from('request_articles')
+            .select('request_id,article_no')
+            .inFilter('request_id', [
+              for (final row in rows) row['id'] as String,
+            ]),
+      );
       for (final link in links) {
         articlesByRequest
             .putIfAbsent(link['request_id'] as String, () => [])
             .add('${link['article_no']}');
       }
     }
+
     // Who wrote each request. A server that cannot say leaves it out, and so
     // does a failure here: the requests matter more than the names.
-    final citizens = <Object?, Map<String, dynamic>>{};
-    if (!cases && rows.isNotEmpty) {
+    Future<void> names() async {
       try {
-        final people = await client
-            .rpc<List<Map<String, dynamic>>>(
-              'get_my_request_citizens',
-              params: const {},
-              get: true,
-            )
-            .setHeader('Authorization', 'Bearer ${session.accessToken}')
-            .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
+        final people = await read(
+          client.rpc<List<Map<String, dynamic>>>(
+            'get_my_request_citizens',
+            params: const {},
+            get: true,
+          ),
+        );
         for (final person in people) {
           citizens[person['request_id']] = person;
         }
       } catch (_) {}
-      if (client.auth.currentSession?.user.id != owner) {
-        throw StateError('Session changed');
-      }
     }
+
     // A case keeps its share after sharing was stopped.
-    final sharing = <Object?, CaseSharing>{};
-    if (cases && rows.isNotEmpty) {
-      final shares = await client
-          .from('case_shares')
-          .select('case_id,withdrawn_at')
-          .eq('lawyer_user_id', owner)
-          .setHeader('Authorization', 'Bearer ${session.accessToken}')
-          .retry(enabled: false, requestTimeout: const Duration(seconds: 15));
-      if (client.auth.currentSession?.user.id != owner) {
-        throw StateError('Session changed');
-      }
+    Future<void> shares() async {
+      final shares = await read(
+        client
+            .from('case_shares')
+            .select('case_id,withdrawn_at')
+            .eq('lawyer_user_id', owner),
+      );
       for (final share in shares) {
         sharing[share['case_id']] = share['withdrawn_at'] == null
             ? CaseSharing.shared
             : CaseSharing.stopped;
       }
     }
-    final gone =
-        rows.isEmpty ||
-            !cases && !rows.any((row) => row['status'] == 'accepted')
-        ? const <String, ContactState>{}
-        : await loadGoneContacts(client, session);
+
+    Future<void> voices() async {
+      final notes = await read(
+        client
+            .from('case_voice_notes')
+            .select(voiceNoteColumns)
+            .eq('lawyer_user_id', owner),
+      );
+      for (final note in notes) {
+        voiceNotes[note['case_id']] = VoiceNote.parse(note);
+      }
+    }
+
+    await Future.wait([
+      if (cases) ...[shares(), voices()] else ...[articles(), names()],
+      if (cases || rows.any((row) => row['status'] == 'accepted'))
+        loadGoneContacts(client, session).then((found) => gone = found),
+    ]);
     if (client.auth.currentSession?.user.id != owner) {
       throw StateError('Session changed');
     }
@@ -194,6 +211,7 @@ class LawyerWorkRepository {
           reminderMinutes: cases ? row['reminder_minutes'] as int? : null,
           feePaisa: cases ? row['fee_amount_paisa'] as int : 0,
           feeStatus: cases ? FeeStatus.parse(row['payment_status']) : null,
+          voiceNote: voiceNotes[id],
           citizenName: _text(citizens[id]?['display_name']),
           citizenCity: _text(citizens[id]?['city']),
           contact: gone[id] ?? ContactState.active,
