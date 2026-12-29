@@ -1,7 +1,9 @@
 package com.huzaifawaheed.haqsathi
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -32,12 +34,28 @@ class PlaceSearch(
     }
     private val giveUp = Runnable { end(rough) }
 
+    /** What to ask now, the most exact first. Nothing while location is off. */
+    fun providers(exact: Boolean): List<String> {
+        val on = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .filter { manager.isProviderEnabled(it) }
+        return when {
+            // Only the approximate place is allowed, so GPS is no better.
+            activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED -> on.takeLast(1)
+            exact -> on.take(1)
+            else -> on
+        }
+    }
+
     /** Asks all [providers]. [done] is called once, unless this is cancelled. */
     fun start(providers: List<String>, milliseconds: Long) {
         main.postDelayed(takeRough, gpsFirst)
         main.postDelayed(giveUp, milliseconds)
         for (provider in providers) waiting[provider] = CancellationSignal()
-        for (provider in providers) waiting[provider]?.let { ask(provider, it) }
+        for (provider in providers) {
+            val signal = waiting[provider] ?: continue
+            // The others go on when one of them refuses.
+            try { ask(provider, signal) } catch (_: Exception) { answer(provider, null) }
+        }
     }
 
     fun cancel() {
