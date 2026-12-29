@@ -71,17 +71,23 @@ void main() {
       ]);
     });
 
-    for (final number in ['S11', 'S13']) {
-      testWidgets('the date of an admin action on $number', (tester) async {
-        await show(tester, number);
-        final date = DateTime.now().subtract(const Duration(days: 1));
-        readsInOrder(
-          tester,
-          find.textContaining(DateFormat('d MMM yyyy').format(date)),
-          ['${date.day}', DateFormat('MMM').format(date), '${date.year}'],
-        );
-      });
-    }
+    testWidgets('the date of a report', (tester) async {
+      await show(tester, 'S13');
+      final date = DateTime.now().subtract(const Duration(days: 1));
+      readsInOrder(
+        tester,
+        find.textContaining(DateFormat('d MMM yyyy').format(date)),
+        ['${date.day}', DateFormat('MMM').format(date), '${date.year}'],
+      );
+    });
+
+    testWidgets('the reason and the hour in the activity log', (tester) async {
+      await show(tester, 'S13');
+      readsInOrder(tester, find.textContaining('layout check'), [
+        'reason',
+        'check',
+      ]);
+    });
 
     testWidgets('the completed cases on Earnings', (tester) async {
       await show(tester, 'S05');
@@ -90,7 +96,7 @@ void main() {
 
     testWidgets('the licence number the admin checks', (tester) async {
       await show(tester, 'S12');
-      readsInOrder(tester, find.textContaining('1123'), ['2018', '1123']);
+      readsInOrder(tester, find.textContaining('0789'), ['2015', '0789']);
     });
 
     for (final language in ['en', 'ur']) {

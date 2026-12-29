@@ -178,7 +178,7 @@ final _screens = <_Screen>[
   (
     'the activity log',
     administrator,
-    adminOverviewPath,
+    adminReportsPath,
     'Activity could not be loaded. Try again.',
     () => _with(
       SilentActivity(),

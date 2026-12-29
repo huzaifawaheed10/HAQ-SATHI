@@ -1,14 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/admin/data/citizen_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
 import 'package:haqsathi/features/admin/domain/admin_activity.dart';
 import 'package:haqsathi/features/admin/domain/report_moderation.dart';
 import 'package:haqsathi/features/admin/presentation/admin_reports_screen.dart';
+import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
+import 'package:haqsathi/features/rights/domain/article_review.dart';
+import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/fake_admin_content.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -74,22 +80,53 @@ class FakeModeration implements ReportModerationRepository {
 }
 
 class FakeActivity implements AdminActivityRepository {
+  List<AuditEvent> events = const [];
+  Object? error;
   int loads = 0;
 
   @override
   Future<List<AuditEvent>> recent(String adminId) async {
     loads++;
-    return const [];
+    if (error case final failure?) throw failure;
+    return events;
   }
+
+  @override
+  Future<LogSummary> summary(String adminId) async =>
+      (approvalsToday: 3, rejectionsToday: 2, suspensionsThisWeek: 1);
 }
+
+class _Rights implements RightsContentRepository {
+  @override
+  Future<List<RightsArticle>> articles() async => const [_article, _other];
+}
+
+const _article = RightsArticle(
+  no: '10',
+  title: 'Synthetic title',
+  category: 'police',
+  keywords: ['arrest'],
+  simpleEn: 'Synthetic summary.',
+  simpleUr: 'مصنوعی خلاصہ۔',
+);
+const _other = RightsArticle(
+  no: '14',
+  title: 'Synthetic title',
+  category: 'police',
+  keywords: ['privacy'],
+  simpleEn: 'Synthetic summary.',
+  simpleUr: 'مصنوعی خلاصہ۔',
+);
 
 ModerationReport _openReport({
   String? lawyerName = 'Synthetic Lawyer A',
   bool lawyerSuspended = false,
+  int reporters = 0,
 }) => ModerationReport(
   id: 'r1',
   lawyerName: lawyerName,
   lawyerSuspended: lawyerSuspended,
+  reporters: reporters,
   reason: 'Fee Dispute',
   details: 'Asked for extra payment outside the agreed fee.',
   status: ReportStatus.open,
@@ -108,11 +145,13 @@ void main() {
   late FakeCitizenSession auth;
   late FakeModeration repo;
   late FakeActivity activity;
+  late FakeAdminContent content;
 
   setUp(() {
     auth = FakeCitizenSession();
     repo = FakeModeration();
     activity = FakeActivity();
+    content = FakeAdminContent();
   });
   tearDown(() => auth.events.close());
 
@@ -128,6 +167,8 @@ void main() {
       reportModerationRepositoryProvider.overrideWithValue(repo),
       adminActivityRepositoryProvider.overrideWithValue(activity),
       citizenModerationRepositoryProvider.overrideWithValue(_NoCitizens()),
+      rightsContentRepositoryProvider.overrideWithValue(_Rights()),
+      ...content.overrides,
     ],
   );
 
@@ -144,9 +185,14 @@ void main() {
   Finder inDialog(String text) =>
       find.descendant(of: find.byType(AlertDialog), matching: find.text(text));
 
-  /// Opens the open report and types [reason] into its sheet.
-  Future<void> openAndWrite(WidgetTester tester, String reason) async {
-    await tapText(tester, 'Fee Dispute');
+  /// Presses [action] on the card of the open report and types [reason] into
+  /// the sheet that opens.
+  Future<void> openAndWrite(
+    WidgetTester tester,
+    String reason, [
+    String action = 'Dismiss',
+  ]) async {
+    await tapText(tester, action);
     await transition(tester);
     await tester.enterText(find.byType(TextField), reason);
     await tester.pump();
@@ -210,7 +256,9 @@ void main() {
     testWidgets('an empty list shows the empty state', (tester) async {
       await start(tester);
 
-      expect(find.text('No reports'), findsOneWidget);
+      expect(find.text('No open reports.'), findsOneWidget);
+      expect(find.text('No closed reports.'), findsOneWidget);
+      expect(find.text('0 Open'), findsOneWidget);
     });
 
     testWidgets('open and closed reports are grouped into two sections', (
@@ -219,9 +267,8 @@ void main() {
       repo.items = [_openReport(), _closed];
       await start(tester);
 
-      expect(find.text('1 open'), findsOneWidget);
+      expect(find.text('1 Open'), findsOneWidget);
       expect(find.text('Closed reports'), findsOneWidget);
-      expect(find.text('Open'), findsOneWidget);
       expect(find.text('Dismissed'), findsOneWidget);
     });
 
@@ -230,45 +277,106 @@ void main() {
       await start(tester);
 
       expect(find.text('Report: Name not provided'), findsOneWidget);
-      expect(find.text('Report: Synthetic Lawyer B'), findsOneWidget);
-      // Only the article and helpline items still have no source.
-      expect(find.text('Not connected yet'), findsNWidgets(2));
+      expect(find.text('Synthetic Lawyer B'), findsOneWidget);
     });
 
-    testWidgets('the footer and the Admin Overview link are kept', (
+    testWidgets('three reports flag a lawyer in red', (tester) async {
+      repo.items = [_openReport(reporters: 3)];
+      await start(tester);
+      expect(find.text('Reported by 3 people'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      repo.items = [_openReport()];
+      await start(tester);
+      expect(find.textContaining('people'), findsNothing);
+    });
+
+    testWidgets('the audit counts only reviews of the text in the app', (
       tester,
     ) async {
       await start(tester);
+      expect(find.text('0 of 2 reviewed'), findsOneWidget);
+      expect(find.text('No reviewer is recorded yet.'), findsOneWidget);
 
+      await tester.pumpWidget(const SizedBox());
+      content.reviews = [
+        ArticleReview(
+          articleNo: '10',
+          reviewer: 'Synthetic Reviewer',
+          reviewedOn: DateTime(2026, 9, 14),
+          textHash: articleTextHash(_article),
+        ),
+        // Of an older text.
+        ArticleReview(
+          articleNo: '14',
+          reviewer: 'Synthetic Reviewer',
+          reviewedOn: DateTime(2026, 9, 14),
+          textHash: 'a' * 64,
+        ),
+      ];
+      await start(tester);
+      expect(find.text('1 of 2 reviewed'), findsOneWidget);
       expect(
-        find.text('Every action is added to the audit log.'),
+        find.text(
+          'Article 10: reviewed by ${isolated('Synthetic Reviewer')}, '
+          '14 Sep 2026',
+        ),
         findsOneWidget,
       );
-      expect(find.text('Admin Overview'), findsOneWidget);
+      expect(find.textContaining('Article 14'), findsNothing);
+
+      await tapText(tester, 'Record a review');
+      await settle(tester);
+      expect(find.text('STUB /admin/content'), findsOneWidget);
+    });
+
+    testWidgets('the rules and the summary of the log are shown', (
+      tester,
+    ) async {
+      await start(tester);
+      expect(
+        find.textContaining('Three or more reports flag a lawyer in red'),
+        findsOneWidget,
+      );
+      for (final (label, count) in const [
+        ('Approvals today', '3'),
+        ('Rejections today', '2'),
+        ('Suspensions this week', '1'),
+      ]) {
+        expect(
+          find.descendant(
+            of: find.ancestor(
+              of: find.text(label),
+              matching: find.byType(HaqFact),
+            ),
+            matching: find.text(count),
+          ),
+          findsOneWidget,
+          reason: label,
+        );
+      }
     });
   });
 
   group('reason', () {
-    testWidgets('both actions stay disabled until the reason is valid', (
-      tester,
-    ) async {
-      repo.items = [_openReport()];
-      await start(tester);
-      await openAndWrite(tester, '');
+    for (final action in ['Suspend Lawyer', 'Dismiss']) {
+      testWidgets('$action stays disabled until the reason is valid', (
+        tester,
+      ) async {
+        repo.items = [_openReport()];
+        await start(tester);
+        await openAndWrite(tester, '', action);
+        expect(enabled(tester, action), isFalse);
 
-      expect(enabled(tester, 'Suspend Lawyer'), isFalse);
-      expect(enabled(tester, 'Dismiss'), isFalse);
+        await tester.enterText(find.byType(TextField), '   ');
+        await tester.pump();
+        expect(enabled(tester, action), isFalse);
 
-      await tester.enterText(find.byType(TextField), '   ');
-      await tester.pump();
-      expect(enabled(tester, 'Suspend Lawyer'), isFalse);
-      expect(enabled(tester, 'Dismiss'), isFalse);
-
-      await tester.enterText(find.byType(TextField), 'Checked the fee');
-      await tester.pump();
-      expect(enabled(tester, 'Suspend Lawyer'), isTrue);
-      expect(enabled(tester, 'Dismiss'), isTrue);
-    });
+        await tester.enterText(find.byType(TextField), 'Checked the fee');
+        await tester.pump();
+        expect(enabled(tester, action), isTrue);
+      });
+    }
 
     testWidgets('a reason the server would find too long says so', (
       tester,
@@ -326,7 +434,6 @@ void main() {
       expect(repo.loads, 1);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       expect(enabled(tester, 'Dismiss'), isFalse);
-      expect(enabled(tester, 'Suspend Lawyer'), isFalse);
 
       repo.items = [_closed];
       repo.holdAction!.complete();
@@ -337,7 +444,7 @@ void main() {
       // The list and the activity list under it are read again.
       expect(repo.loads, 2);
       expect(activity.loads, 2);
-      expect(find.text('0 open'), findsOneWidget);
+      expect(find.text('0 Open'), findsOneWidget);
     });
 
     testWidgets('suspending names the lawyer and says what it does', (
@@ -345,7 +452,7 @@ void main() {
     ) async {
       repo.items = [_openReport()];
       await start(tester);
-      await openAndWrite(tester, 'Asked for money');
+      await openAndWrite(tester, 'Asked for money', 'Suspend Lawyer');
 
       await tester.tap(inSheet('Suspend Lawyer'));
       await transition(tester);
@@ -388,7 +495,7 @@ void main() {
       (tester) async {
         repo.items = [_openReport(lawyerName: null)];
         await start(tester);
-        await openAndWrite(tester, 'Asked for money');
+        await openAndWrite(tester, 'Asked for money', 'Suspend Lawyer');
 
         await tester.tap(inSheet('Suspend Lawyer'));
         await transition(tester);
@@ -406,7 +513,7 @@ void main() {
     ) async {
       repo.items = [_openReport(lawyerSuspended: true)];
       await start(tester);
-      await openAndWrite(tester, 'Same complaint');
+      await openAndWrite(tester, 'Same complaint', 'Suspend Lawyer');
 
       await tester.tap(inSheet('Suspend Lawyer'));
       await transition(tester);
@@ -459,13 +566,12 @@ void main() {
         ..problem = ReportActionProblem.unconfirmed
         ..found = ReportCheck.stillOpen;
       await start(tester);
-      await openAndWrite(tester, 'Asked for money');
+      await openAndWrite(tester, 'Asked for money', 'Suspend Lawyer');
       await act(tester, 'Suspend Lawyer');
 
       expect(find.textContaining('Could not confirm.'), findsOneWidget);
       expect(typed(tester), 'Asked for money');
       expect(enabled(tester, 'Suspend Lawyer'), isFalse);
-      expect(enabled(tester, 'Dismiss'), isFalse);
       // The check compares the reason that was sent, so it cannot be edited.
       expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
 
@@ -488,7 +594,7 @@ void main() {
         ..problem = ReportActionProblem.unconfirmed
         ..found = ReportCheck.done;
       await start(tester);
-      await openAndWrite(tester, 'Asked for money');
+      await openAndWrite(tester, 'Asked for money', 'Suspend Lawyer');
       await act(tester, 'Suspend Lawyer');
       await tester.tap(inSheet('Check report'));
       await transition(tester);
@@ -593,8 +699,8 @@ void main() {
       repo.items = [_openReport()];
       await start(tester);
 
-      await tester.tap(find.text('Fee Dispute'));
-      await tester.tap(find.text('Fee Dispute'), warnIfMissed: false);
+      await tester.tap(find.text('Dismiss'));
+      await tester.tap(find.text('Dismiss'), warnIfMissed: false);
       await transition(tester);
 
       expect(find.byType(BottomSheet), findsOneWidget);
@@ -667,7 +773,7 @@ void main() {
     await start(tester, locale: const Locale('ur'));
 
     expect(find.text('رپورٹ: Synthetic Lawyer A'), findsOneWidget);
-    await openAndWrite(tester, 'Asked for money');
+    await openAndWrite(tester, 'Asked for money', 'وکیل معطل کریں');
     await tester.tap(inSheet('وکیل معطل کریں'));
     await transition(tester);
     expect(inDialog('Synthetic Lawyer A کو معطل کریں؟'), findsOneWidget);
@@ -681,14 +787,110 @@ void main() {
   testWidgets('English details keep their order in Urdu', (tester) async {
     repo.items = [_openReport()];
     await start(tester, locale: const Locale('ur'));
-    await tapText(tester, 'رپورٹ: Synthetic Lawyer A');
+    await tapText(tester, 'خارج کریں');
     await transition(tester);
 
-    final details = find.textContaining('Asked for extra payment');
+    final details = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.textContaining('Asked for extra payment'),
+    );
     // The full stop follows the last word, on its right.
     expect(
       drawnLeft(tester, details, '.'),
       greaterThan(drawnLeft(tester, details, 'fee')),
     );
+  });
+
+  group('activity', () {
+    AuditEvent event(String action, {String? reason}) => AuditEvent(
+      id: action,
+      action: action,
+      targetType: 'lawyer',
+      occurredAt: DateTime.utc(2026, 12, 20, 9),
+      reason: reason,
+    );
+
+    testWidgets('each action of the server is said in words', (tester) async {
+      // Every action the server writes to the audit log.
+      activity.events = [
+        event('lawyer_application_approve'),
+        event('lawyer_application_reject'),
+        event('lawyer_suspended', reason: 'Fee dispute'),
+        event('lawyer_reinstated'),
+        event('report_dismissed'),
+        event('report_resolved_action_taken'),
+        event('citizen_suspended'),
+        event('citizen_reinstated'),
+        event('citizen_suspended_again'),
+        event('helpline_added'),
+        event('helpline_changed'),
+        event('helpline_removed'),
+        event('article_review_recorded'),
+        event('article_review_removed'),
+      ];
+      for (final (locale, labels) in const [
+        (
+          'en',
+          [
+            'Approved a lawyer application',
+            'Rejected a lawyer application',
+            'Suspended a lawyer: ',
+            'Reinstated a lawyer',
+            'Dismissed a report',
+            'Took action on a report',
+            'Suspended a citizen',
+            'Reinstated a citizen',
+            'A suspended citizen signed up again',
+            'Added a helpline',
+            'Changed a helpline',
+            'Removed a helpline',
+            'Recorded the review of an article',
+            'Removed the review of an article',
+          ],
+        ),
+        (
+          'ur',
+          [
+            'وکیل کی ایک درخواست منظور کی',
+            'وکیل کی ایک درخواست مسترد کی',
+            'ایک وکیل کو معطل کیا',
+            'ایک وکیل کو بحال کیا',
+            'ایک رپورٹ خارج کی',
+            'ایک رپورٹ پر کارروائی کی',
+          ],
+        ),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        await start(tester, locale: Locale(locale));
+        for (final label in labels) {
+          expect(find.textContaining(label), findsOneWidget, reason: label);
+        }
+        expect(find.textContaining(isolated('Fee dispute')), findsOneWidget);
+        expect(find.textContaining('_'), findsNothing);
+      }
+    });
+
+    testWidgets('an empty log says so', (tester) async {
+      await start(tester);
+      expect(find.text('No recent activity.'), findsOneWidget);
+    });
+
+    testWidgets('a log that failed to load can be loaded again', (
+      tester,
+    ) async {
+      activity.error = StateError('network');
+      await start(tester);
+      expect(
+        find.text('Activity could not be loaded. Try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('No recent activity.'), findsNothing);
+
+      activity
+        ..error = null
+        ..events = [event('lawyer_suspended')];
+      await tapText(tester, 'Try again');
+      expect(find.textContaining('Suspended a lawyer'), findsOneWidget);
+    });
   });
 }

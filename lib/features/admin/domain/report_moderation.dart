@@ -19,6 +19,7 @@ final class ModerationReport {
     required this.status,
     required this.reportedAt,
     this.lawyerSuspended = false,
+    this.reporters = 0,
     this.details,
   });
 
@@ -30,6 +31,10 @@ final class ModerationReport {
   /// Whether the lawyer was already suspended when the list was loaded. The
   /// server then closes the report without suspending again.
   final bool lawyerSuspended;
+
+  /// How many different people reported this lawyer, once they are three or
+  /// more. Zero below that.
+  final int reporters;
   final String reason;
   final String? details;
   final ReportStatus status;

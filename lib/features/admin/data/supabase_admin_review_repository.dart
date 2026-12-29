@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -31,36 +33,62 @@ final class SupabaseAdminReviewRepository implements AdminReviewRepository {
     return result;
   }
 
-  @override
-  Future<int> rejectedCount(String userId) async {
+  Future<List<Object?>> _applications(String userId, String status) async {
     final rows = await _request(
       userId,
       client.rpc<dynamic>(
         'admin_get_lawyer_applications',
-        params: {'p_status': 'rejected'},
+        params: {'p_status': status},
         get: true,
       ),
     );
-    if (rows is! List ||
-        rows.any(
-          (row) => row is! Map<String, dynamic> || row['status'] != 'rejected',
-        )) {
-      throw const FormatException('Invalid review list');
+    return rows is List
+        ? rows
+        : throw const FormatException('Invalid review list');
+  }
+
+  @override
+  Future<List<PastDecision>> decisions(String userId, {int most = 5}) async {
+    final decided = <PastDecision>[];
+    for (final row in await _applications(userId, 'all')) {
+      switch (row) {
+        case {'status': 'pending'}:
+          break;
+        case {
+          'status': final String status,
+          'display_name': final String? name,
+          'rejection_reason': final String? reason,
+          'reviewed_at': final String at,
+        }:
+          final approved = status != 'rejected';
+          decided.add((
+            name: name,
+            approved: approved,
+            reason: approved ? null : reason,
+            at: DateTime.parse(at),
+          ));
+        default:
+          throw const FormatException('Invalid review item');
+      }
     }
-    return rows.length;
+    decided.sort((a, b) => b.at.compareTo(a.at));
+    return decided.take(most).toList(growable: false);
+  }
+
+  @override
+  Future<Uint8List> barCard(String userId, String path) async {
+    _session(userId);
+    final photo = await client.storage
+        .from('bar-cards')
+        .download(path)
+        .timeout(const Duration(seconds: 45));
+    _session(userId);
+    return photo;
   }
 
   @override
   Future<List<PendingApplication>> pending(String userId) async {
-    final rows = await _request(
-      userId,
-      client.rpc<dynamic>(
-        'admin_get_lawyer_applications',
-        params: {'p_status': 'pending'},
-        get: true,
-      ),
-    );
-    if (rows is! List) throw const FormatException('Invalid review list');
+    final rows = await _applications(userId, 'pending');
     return List.unmodifiable(
       rows.map((row) {
         if (row is! Map<String, dynamic> ||
@@ -70,7 +98,9 @@ final class SupabaseAdminReviewRepository implements AdminReviewRepository {
             row['submitted_at'] is! String ||
             row['status'] != 'pending' ||
             row['display_name'] is! String? ||
-            row['city'] is! String?) {
+            row['city'] is! String? ||
+            row['education'] is! String? ||
+            row['bar_card_path'] is! String?) {
           throw const FormatException('Invalid review item');
         }
         final date = DateTime.tryParse(row['submitted_at'] as String);
@@ -86,6 +116,10 @@ final class SupabaseAdminReviewRepository implements AdminReviewRepository {
           license: row['submitted_license'] as String,
           council: row['bar_council'] as String,
           submittedAt: date,
+          education: row['education'] as String?,
+          areasEn: List<String>.from(row['areas_en'] as List),
+          areasUr: List<String>.from(row['areas_ur'] as List),
+          barCardPath: row['bar_card_path'] as String?,
         );
       }),
     );

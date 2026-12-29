@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/day_label.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_admin_activity_repository.dart';
 import '../domain/admin_activity.dart';
@@ -38,24 +39,33 @@ String _actionLabel(String action, bool ur) => switch (action) {
     ur
         ? 'ایک معطل شہری نے دوبارہ سائن اپ کیا اور اب بھی معطل ہے'
         : 'A suspended citizen signed up again and is still suspended',
+  'helpline_added' => ur ? 'ایک ہیلپ لائن شامل کی' : 'Added a helpline',
+  'helpline_changed' => ur ? 'ایک ہیلپ لائن تبدیل کی' : 'Changed a helpline',
+  'helpline_removed' => ur ? 'ایک ہیلپ لائن ہٹائی' : 'Removed a helpline',
+  'article_review_recorded' =>
+    ur ? 'ایک آرٹیکل کا جائزہ درج کیا' : 'Recorded the review of an article',
+  'article_review_removed' =>
+    ur ? 'ایک آرٹیکل کا جائزہ ہٹایا' : 'Removed the review of an article',
   _ => action.replaceAll('_', ' '),
 };
 
-String _when(DateTime time, bool ur) {
-  final date = DateFormat('d MMM yyyy, h:mm a').format(time.toLocal());
-  return ur ? isolated(date) : date;
-}
-
-/// Read-only list of recent audit rows. Empty and error states are shown as
-/// they are; no rows are invented.
-class AdminActivityList extends ConsumerWidget {
-  const AdminActivityList({super.key});
+/// The log as a card of short lines, the newest first. Empty and error states
+/// are shown as they are; no rows are invented.
+class AdminActivityLog extends ConsumerWidget {
+  const AdminActivityLog({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final text = AppLocalizations.of(context);
     final ur = isUrduContext(context);
-    final theme = Theme.of(context);
     final activity = ref.watch(recentActivityProvider);
+    String line(AuditEvent event) {
+      final (:day, :hour) = dayAndHour(event.occurredAt, text);
+      final reason = event.reason?.trim() ?? '';
+      return '${_actionLabel(event.action, ur)}'
+          '${reason.isEmpty ? '' : ': ${isolated(reason)}'} ($day $hour)';
+    }
+
     return activity.when(
       // After a failure the next try shows progress.
       skipLoadingOnRefresh: !activity.hasError,
@@ -64,40 +74,15 @@ class AdminActivityList extends ConsumerWidget {
         message: ur
             ? 'سرگرمی لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔'
             : 'Activity could not be loaded. Try again.',
-        actionLabel: AppLocalizations.of(context).retry,
+        actionLabel: text.retry,
         onAction: () => ref.invalidate(recentActivityProvider),
       ),
-      data: (events) {
-        if (events.isEmpty) {
-          return EntryCard(
-            child: Text(ur ? 'ابھی کوئی سرگرمی نہیں۔' : 'No recent activity.'),
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            for (final event in events)
-              EntryCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _actionLabel(event.action, ur),
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    Text(
-                      _when(event.occurredAt, ur),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    if (event.reason != null && event.reason!.trim().isNotEmpty)
-                      Text(isolatedLines(event.reason!)),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
+      data: (events) => EntryCard(
+        title: text.adminActivityLog,
+        child: events.isEmpty
+            ? Text(ur ? 'ابھی کوئی سرگرمی نہیں۔' : 'No recent activity.')
+            : HaqBullets([for (final event in events) line(event)]),
+      ),
     );
   }
 }

@@ -46,13 +46,13 @@ void main() {
       testWidgets('Back leaves at once when nothing was typed', (tester) async {
         final app = await pumpApp(tester, account: form.account);
         await form.open(app);
-        final fields = find.byType(TextField).evaluate().length;
+        final field = find.byType(TextField).evaluate().last;
 
         await app.back();
 
         expect(find.text(_question), findsNothing);
         expect(app.path, form.before);
-        expect(find.byType(TextField).evaluate().length, lessThan(fields));
+        expect(field.mounted, isFalse);
         expect(app.closed, 0);
       });
 

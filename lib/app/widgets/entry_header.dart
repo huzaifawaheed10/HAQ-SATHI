@@ -270,12 +270,17 @@ class HaqTopBar extends StatelessWidget {
     this.logo = false,
     this.urgent = false,
     this.leading,
+    this.centered = false,
     this.chip,
     this.action,
     this.under,
   });
 
   final String title;
+
+  /// Whether the [title] stands between [leading] and [chip], and not at the
+  /// start.
+  final bool centered;
 
   /// Shows "HaqSathi" in place of the title.
   final bool wordmark;
@@ -307,6 +312,7 @@ class HaqTopBar extends StatelessWidget {
           ? const EntryBrandWordmark()
           : Text(
               title,
+              textAlign: centered ? TextAlign.center : null,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontFamilyFallback: const ['NotoNastaliqUrdu'],

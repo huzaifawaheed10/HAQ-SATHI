@@ -29,6 +29,8 @@ import '../../features/discovery/presentation/consultation_request_screen.dart';
 import '../../features/discovery/presentation/request_sent_screen.dart';
 import '../../features/rights/presentation/ask_rights_screen.dart';
 import '../../features/emergency/presentation/emergency_guide_screen.dart';
+import '../../features/admin/presentation/admin_application_screen.dart';
+import '../../features/admin/presentation/admin_content_screen.dart';
 import '../../features/admin/presentation/admin_overview_screen.dart';
 import '../../features/admin/presentation/admin_reports_screen.dart';
 import '../../features/earnings/presentation/earnings_screen.dart';
@@ -202,6 +204,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: adminReportsPath,
         builder: (_, _) => const AdminReportsScreen(),
+      ),
+      GoRoute(
+        path: adminContentPath,
+        builder: (_, _) => const AdminContentScreen(),
+      ),
+      GoRoute(
+        path: adminApplicationPath,
+        builder: (_, state) =>
+            AdminApplicationScreen(id: state.uri.queryParameters['id'] ?? ''),
       ),
       GoRoute(path: '/', builder: (context, _) => const AppStartScreen()),
       GoRoute(

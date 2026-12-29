@@ -29,6 +29,8 @@ import 'package:haqsathi/features/admin/domain/admin_review.dart';
 import 'package:haqsathi/features/admin/data/supabase_suspended_lawyers_repository.dart';
 import 'package:haqsathi/features/admin/domain/report_moderation.dart';
 import 'package:haqsathi/features/admin/domain/suspended_lawyer.dart';
+import 'package:haqsathi/features/admin/presentation/admin_application_screen.dart';
+import 'package:haqsathi/features/admin/presentation/admin_content_screen.dart';
 import 'package:haqsathi/features/admin/presentation/admin_overview_screen.dart';
 import 'package:haqsathi/features/admin/presentation/admin_reports_screen.dart';
 import 'package:haqsathi/features/admin/presentation/admin_review_screen.dart';
@@ -293,25 +295,37 @@ final designFrames = <DesignFrame>[
     'S11 Admin Overview',
     const AdminOverviewScreen(),
     account: administrator,
-    overrides: () => _adminData(_figures),
+    overrides: () => _adminFrame(_figures),
   ),
   DesignFrame(
     'S11 Admin Overview without figures',
     const AdminOverviewScreen(),
     account: administrator,
-    overrides: () => _adminData(null),
+    overrides: () => _adminFrame(null),
   ),
   DesignFrame(
-    'S12 Licence Review',
+    'S12 License Review',
+    const AdminApplicationScreen(id: 'a0'),
+    account: administrator,
+    overrides: () => _adminFrame(null),
+  ),
+  DesignFrame(
+    'Admin Lawyers',
     const AdminReviewScreen(),
     account: administrator,
-    overrides: () => _adminData(null),
+    overrides: () => _adminFrame(null),
+  ),
+  DesignFrame(
+    'Admin Content',
+    const AdminContentScreen(),
+    account: administrator,
+    overrides: () => _adminFrame(null),
   ),
   DesignFrame(
     'S13 Reports and Content',
     const AdminReportsScreen(),
     account: administrator,
-    overrides: () => _adminData(null),
+    overrides: () => _adminFrame(null),
   ),
   DesignFrame(
     'S14 Discover Lawyers',
@@ -626,21 +640,41 @@ final otherViews = <DesignFrame>[
     },
   ),
   _over('S12', 'approve', [
-    _press('Approve and publish', 'منظور کریں اور'),
+    _tick(0),
+    _tick(1),
+    _press('Approve &', 'منظور کریں اور'),
   ], dialog: true),
-  _over('S12', 'reject', [
-    _press('Reject with reason', 'وجہ کے ساتھ مسترد'),
-  ], dialog: true),
-  _over('S12', 'suspend a verified lawyer', [
+  _over('S12', 'approve without the checks', [
+    _press('Approve &', 'منظور کریں اور'),
+  ]),
+  _over('S12', 'reject without a reason', [
+    _press('Reject with Reason', 'وجہ کے ساتھ مسترد'),
+  ]),
+  _over('S12', 'bar card', [_press('^View', '^دیکھیں')], dialog: true),
+  _over('Admin Lawyers', 'suspend a verified lawyer', [
     _press(r'^Suspend$', r'^معطل کریں$'),
   ], dialog: true),
-  _over('S12', 'reinstate', [_press('Reinstate', 'بحال کریں')], dialog: true),
-  _over('S13', 'report', [_press('Fee dispute')]),
+  _over('Admin Lawyers', 'reinstate', [
+    _press('Reinstate', 'بحال کریں'),
+  ], dialog: true),
+  _over('Admin Content', 'helpline', [
+    _press('Police emergency', 'پولیس'),
+  ], dialog: true),
+  _over('Admin Content', 'new helpline, not filled in', [
+    _press('Add a helpline', 'ہیلپ لائن شامل'),
+    _pressLast(FilledButton),
+  ], dialog: true),
+  _over('Admin Content', 'review', [
+    _press('about arrest'),
+    _pressLast(FilledButton),
+  ], dialog: true),
+  _over('S13', 'dismiss', [_press('^Dismiss', '^خارج کریں')]),
+  _over('S13', 'closed report', [_press('Rude behaviour')]),
   _over('S13', 'suspend', [
-    _press('Fee dispute'),
-    _type('Synthetic reason for a layout check'),
     _press('Suspend Lawyer', 'وکیل معطل کریں'),
-  ]),
+    _type('Synthetic reason for a layout check'),
+    _pressLast(FilledButton),
+  ], dialog: true),
   _over('S19', 'date', [_pickDate], fromMaterial: true),
   _over('S19', 'year', [
     _pickDate,
@@ -859,6 +893,9 @@ _Step _press(String en, [String? ur]) =>
 _Step _menuOf(int index) => _tap(() => find.byType(HaqMenu).at(index));
 
 _Step _pressIcon(IconData icon) => _tap(() => find.byIcon(icon).last);
+
+/// Ticks box [index].
+_Step _tick(int index) => _tap(() => find.byType(Checkbox).at(index));
 
 _Step _pressLast(Type button) => _tap(
   () => find.byWidgetPredicate((widget) => widget.runtimeType == button).last,
@@ -1521,6 +1558,8 @@ FakeHistory _openRequests() => FakeHistory([
 ]);
 
 const _figures = AdminOverviewCounts(
+  questionsAsked: 318,
+  questionsThisWeek: 47,
   openReports: 1,
   verifiedLawyers: 18,
   lawyersByCity: [
@@ -1535,6 +1574,14 @@ const _figures = AdminOverviewCounts(
     RequestStatus.cancelled: 2,
   },
 );
+
+/// The data of an admin page, with what the app shows to everybody.
+List<Override> _adminFrame(AdminOverviewCounts? figures) => [
+  ..._adminData(figures),
+  rightsContentRepositoryProvider.overrideWithValue(_Rights()),
+  articleReviewRepositoryProvider.overrideWithValue(_Reviews()),
+  helplineRepositoryProvider.overrideWithValue(_Helplines()),
+];
 
 List<Override> _adminData(AdminOverviewCounts? figures) {
   final data = _Admin(figures);
@@ -1600,14 +1647,27 @@ class _Admin
   final AdminOverviewCounts? figures;
 
   @override
-  Future<int> rejectedCount(String userId) async => 2;
+  Future<List<PastDecision>> decisions(String userId, {int most = 5}) async => [
+    (name: _lawyerName, approved: true, reason: null, at: _now),
+    (
+      name: 'Adv. Synthetic Yousafzai',
+      approved: false,
+      reason: 'the licence is not on the roll of the council',
+      at: _now,
+    ),
+  ];
 
   @override
-  Future<AdminOverviewCounts?> counts(String adminId) async => figures;
+  Future<AdminOverviewCounts> counts(String adminId) async =>
+      figures ?? (throw StateError('no figures'));
 
   @override
-  Future<List<ArticleOpenings>?> articleOpenings(String adminId) async =>
-      const [(article: '10', openings: 41), (article: '14', openings: 12)];
+  Future<LogSummary> summary(String adminId) async =>
+      (approvalsToday: 3, rejectionsToday: 1, suspensionsThisWeek: 0);
+
+  @override
+  Future<List<ArticleSearches>> searchedArticles(String adminId) async =>
+      const [(article: '10', searches: 41), (article: '14', searches: 12)];
 
   @override
   Future<List<PendingApplication>> pending(String userId) async => [
@@ -1617,6 +1677,10 @@ class _Admin
       license: '2015-0789',
       council: 'Islamabad Bar Council',
       city: 'Islamabad',
+      education: 'LLB, Synthetic Law College, 2012',
+      areasEn: const ['Criminal', 'Family'],
+      areasUr: const ['فوجداری', 'خاندانی'],
+      barCardPath: 'a0/photo.jpg',
       submittedAt: _now.subtract(const Duration(days: 4)),
     ),
     PendingApplication(
@@ -1652,6 +1716,7 @@ class _Admin
       lawyerName: _lawyerName,
       reason: 'Fee dispute',
       details: 'Asked for extra payment outside the agreed consultation fee.',
+      reporters: 3,
       status: ReportStatus.open,
       reportedAt: _now.subtract(const Duration(days: 1)),
     ),

@@ -32,6 +32,8 @@ const _stubPaths = [
   adminReviewPath,
   adminOverviewPath,
   adminReportsPath,
+  adminContentPath,
+  adminApplicationPath,
   lawyerEarningsPath,
   lawyerNewCasePath,
   citizenRequestSentPath,

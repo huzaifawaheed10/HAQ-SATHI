@@ -329,22 +329,26 @@ class HaqLinkRow extends StatelessWidget {
                     const SizedBox(width: 12),
                   ],
                   Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          style: texts.bodyMedium!.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        if (detail case final detail?)
+                    child: Padding(
+                      // Room above and below a text of several lines.
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            detail,
-                            style: texts.bodySmall!.copyWith(color: p.mute),
+                            label,
+                            style: texts.bodyMedium!.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                      ],
+                          if (detail case final detail?)
+                            Text(
+                              detail,
+                              style: texts.bodySmall!.copyWith(color: p.mute),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   if (end case final end?) ...[const SizedBox(width: 8), end],
@@ -496,6 +500,11 @@ class HaqFact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodySmall!;
+    final end = Text(
+      value,
+      textAlign: TextAlign.end,
+      style: style.copyWith(fontWeight: FontWeight.w600),
+    );
     return MergeSemantics(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,13 +516,8 @@ class HaqFact extends StatelessWidget {
               style: style.copyWith(color: HaqPalette.of(context).mute),
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: style.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
+          // A number leaves the rest of the row to its label.
+          if (value.length > 8) Expanded(child: end) else end,
         ],
       ),
     );

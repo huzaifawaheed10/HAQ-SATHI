@@ -57,13 +57,15 @@ final class SupabaseReportModerationRepository
           .order('created_at'),
     );
     if (rows.isEmpty) return const [];
-    final lawyers = await _lawyers(adminId, {
-      for (final row in rows) _text(row['lawyer_id']),
-    });
+    final (lawyers, flagged) = await (
+      _lawyers(adminId, {for (final row in rows) _text(row['lawyer_id'])}),
+      _flagged(adminId),
+    ).wait;
     // One unreadable row fails the whole list, so no report goes missing
     // without a word.
     return List.unmodifiable([
-      for (final row in rows) _report(row, lawyers[row['lawyer_id']]),
+      for (final row in rows)
+        _report(row, lawyers[row['lawyer_id']], flagged[row['lawyer_id']] ?? 0),
     ]);
   }
 
@@ -94,13 +96,31 @@ final class SupabaseReportModerationRepository
     };
   }
 
+  /// The lawyers that three or more people reported, and by how many.
+  Future<Map<String, int>> _flagged(String adminId) async {
+    final rows = await _read(
+      adminId,
+      client.rpc<dynamic>(
+        'admin_get_flagged_lawyers',
+        params: const {},
+        get: true,
+      ),
+    );
+    return {
+      for (final row in rows as List)
+        _text((row as Map)['lawyer_id']): row['reporters'] as int,
+    };
+  }
+
   static ModerationReport _report(
     Map<String, dynamic> row,
     ({String? name, bool suspended})? lawyer,
+    int reporters,
   ) => ModerationReport(
     id: _text(row['id']),
     lawyerName: lawyer?.name,
     lawyerSuspended: lawyer?.suspended ?? false,
+    reporters: reporters,
     reason: _text(row['reason']),
     details: _optionalText(row['details']),
     status: switch (row['status']) {

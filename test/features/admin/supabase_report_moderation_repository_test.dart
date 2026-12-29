@@ -18,6 +18,7 @@ typedef _Sent = ({
 
 const _reportsPath = '/rest/v1/reports';
 const _lawyersPath = '/rest/v1/rpc/admin_get_lawyer_applications';
+const _flaggedPath = '/rest/v1/rpc/admin_get_flagged_lawyers';
 const _resolvePath = '/rest/v1/rpc/admin_resolve_report';
 
 const _reason = 'Synthetic decision reason';
@@ -106,7 +107,7 @@ void main() {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     sent = [];
-    answers = {};
+    answers = {_flaggedPath: rows(const [])};
     server.listen((request) async {
       sent.add((
         method: request.method,
@@ -179,7 +180,9 @@ void main() {
 
       await repository.reports('admin');
 
-      final [reports, lawyers] = sent;
+      final [reports, ...others] = sent;
+      final lawyers = others.singleWhere((one) => one.path == _lawyersPath);
+      expect(others.map((one) => one.path), contains(_flaggedPath));
       expect(reports.method, 'GET');
       expect(reports.path, _reportsPath);
       expect(reports.auth, 'Bearer synthetic');
@@ -258,7 +261,26 @@ void main() {
       answers[_lawyersPath] = badGateway;
 
       await expectLater(repository.reports('admin'), throwsA(anything));
-      expect(sent, hasLength(2));
+      expect(sent, hasLength(3));
+    });
+
+    test('a lawyer reported by three people is marked', () async {
+      answers[_reportsPath] = rows([
+        _row(),
+        _row({'id': 'report-2', 'lawyer_id': 'lawyer-2'}),
+      ]);
+      answers[_lawyersPath] = rows([]);
+      answers[_flaggedPath] = rows([
+        {'lawyer_id': 'lawyer-2', 'reporters': 4},
+      ]);
+
+      expect(
+        [for (final r in await repository.reports('admin')) r.reporters],
+        [0, 4],
+      );
+
+      answers[_flaggedPath] = badGateway;
+      await expectLater(repository.reports('admin'), throwsA(anything));
     });
 
     test('without a matching session nothing is sent', () async {

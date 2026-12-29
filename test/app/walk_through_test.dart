@@ -81,6 +81,8 @@ final _screens = <String, (AccountStatus, bool signedIn, List<String>)>{
       adminOverviewPath,
       adminReportsPath,
       adminReviewPath,
+      adminContentPath,
+      '$adminApplicationPath?id=a0',
       citizenRightsPath,
       citizenEmergencyPath,
     ],
@@ -154,7 +156,9 @@ void main() {
               app.router.push(path);
               await app.wait(const Duration(seconds: 1));
             }
-            if (app.path != path) dead.add('$path gave ${app.path}');
+            if (app.path != Uri.parse(path).path) {
+              dead.add('$path gave ${app.path}');
+            }
             if (!_hasAWayOut()) dead.add('$path has no control');
             // Back from a screen that is not the first one stays in the app.
             if (app.path != home) {
