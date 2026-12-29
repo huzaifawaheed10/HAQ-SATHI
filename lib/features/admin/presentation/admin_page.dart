@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/lawyer_navigation.dart' show BottomBar;
@@ -63,6 +64,7 @@ class AdminPage extends StatelessWidget {
               HaqChoice(
                 label: other.label(text),
                 selected: other == tab,
+                quiet: true,
                 onSelected: (_) =>
                     unawaited(LeaveScope.openTab(context, other.path)),
               ),
@@ -81,6 +83,26 @@ class AdminPage extends StatelessWidget {
 class AdminFooter extends StatelessWidget {
   const AdminFooter({super.key});
 
+  Widget _pill(BuildContext context) {
+    final p = HaqPalette.of(context);
+    return Flexible(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
+        decoration: BoxDecoration(
+          color: p.mint,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          AppLocalizations.of(context).adminFooter,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelSmall!
+              .copyWith(color: p.green)
+              .apply(fontSizeDelta: 1),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => BottomBar(
     child: Material(
@@ -91,7 +113,7 @@ class AdminFooter extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [HaqChip(AppLocalizations.of(context).adminFooter)],
+            children: [_pill(context)],
           ),
         ),
       ),

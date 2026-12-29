@@ -87,7 +87,7 @@ class ConsentScreen extends ConsumerWidget {
           ),
         ] else ...[
           _Point(
-            icon: Icons.menu_book_outlined,
+            icon: Icons.article_outlined,
             title: text.consentInfoTitle,
             body: text.consentInfoBody,
           ),
@@ -123,11 +123,16 @@ class ConsentScreen extends ConsumerWidget {
               onTap: [if (needsPrivacy) openPrivacy, if (needsTerms) openTerms],
             ),
           FilledButton.icon(
+            style: FilledButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
             onPressed: submitting
                 ? null
                 : ref.read(consentControllerProvider.notifier).accept,
-            icon: const Icon(Icons.gpp_good_outlined, size: 18),
-            label: Text(text.consentEnter),
+            icon: const Icon(Icons.check_rounded, size: 18),
+            label: HaqMainLabel(text.consentEnter),
           ),
         ],
       ],

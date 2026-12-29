@@ -18,7 +18,7 @@ import 'authentication_state.dart';
 /// role comes from the server, so the Admin card makes nobody an administrator.
 enum _RoleCard {
   citizen(Icons.person_outline, RegistrationIntent.citizen),
-  lawyer(Icons.work_outline, RegistrationIntent.lawyer),
+  lawyer(Icons.business_center_outlined, RegistrationIntent.lawyer),
   admin(Icons.verified_user_outlined, null);
 
   const _RoleCard(this.icon, this.intent);
@@ -130,6 +130,7 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
                 textScaler: TextScaler.noScaling,
                 style: TextStyle(
                   color: Colors.white,
+                  fontFamily: 'Inter',
                   fontSize: 11,
                   height: 1,
                   fontWeight: FontWeight.w800,

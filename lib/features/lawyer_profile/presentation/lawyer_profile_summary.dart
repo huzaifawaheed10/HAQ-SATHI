@@ -89,11 +89,17 @@ class LawyerProfileSummary extends StatelessWidget {
         EntryCard(child: LawyerIdentity(profile: profile)),
         HaqRow([
           HaqMetric(
+            corner: 12,
             value: text.yearsShort(profile.experienceYears),
             label: text.portfolioExperienceLabel,
           ),
-          HaqMetric(value: '${profile.casesHandled}', label: text.profileCases),
           HaqMetric(
+            corner: 12,
+            value: '${profile.casesHandled}',
+            label: text.profileCases,
+          ),
+          HaqMetric(
+            corner: 12,
             value: profile.consultationFeePaisa == 0
                 ? text.feeFree
                 : rupees(context, profile.consultationFeePaisa),
@@ -103,6 +109,7 @@ class LawyerProfileSummary extends StatelessWidget {
         ]),
         EntryCard(
           title: text.profileCourtsAreas,
+          plain: true,
           child: profile.courts.isEmpty && areas.isEmpty
               ? Text(notSet, style: small)
               : Wrap(
@@ -112,7 +119,7 @@ class LawyerProfileSummary extends StatelessWidget {
                     for (final court in profile.courts)
                       HaqChip(
                         isolated(court),
-                        tone: HaqTone.plain,
+                        tone: HaqTone.court,
                         square: true,
                       ),
                     for (final area in areas) HaqChip(area, square: true),
@@ -121,6 +128,7 @@ class LawyerProfileSummary extends StatelessWidget {
         ),
         EntryCard(
           title: text.profileChamber,
+          plain: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 4,

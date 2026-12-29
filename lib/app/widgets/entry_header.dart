@@ -222,7 +222,7 @@ class _LanguageSegment extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: urdu ? 'NotoNastaliqUrdu' : 'Inter',
                       fontSize: urdu ? 12 : 10,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                       // The same 12 dp for both, so that the halves line up.
                       height: urdu ? 1 : 1.2,
                       color: selected ? Colors.white : p.mute,

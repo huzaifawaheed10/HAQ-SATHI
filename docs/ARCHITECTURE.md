@@ -1,55 +1,73 @@
-# HaqSathi architecture
+# HaqSathi: how it is built
 
-Status: proposed implementation blueprint; owner confirmed Flutter and Supabase, other choices are Phase 0 proposals. PRD governs scope; HTML governs appearance; SUPABASE.md governs proposed backend contracts.
+[PRD.md](PRD.md) says what the app must do, [the design](../design/haqsathi_design_reference_final.html) how it looks, [SUPABASE.md](SUPABASE.md) how the database works, and [decisions.md](decisions.md) what the owner decided.
 
-## Stack and constraints
-- Flutter stable / Dart; Android first on Windows, physical device via wireless ADB. iOS only when macOS available. Pin resolved versions via pubspec.lock; inspect installed SDK and compatibility rather than guessing versions.
-- Proposed: flutter_riverpod (state and dependency injection), go_router (role shells and guarded routes), supabase_flutter (Auth/Postgres/Realtime), flutter_localizations + ARB + intl, local reviewed JSON, shared_preferences for non-sensitive settings. Evaluate SQLite/Drift only for approved offline history; sensitive cached text requires secure storage design and account isolation.
-- Feature-specific packages to verify before adding: geolocator, url_launcher, share_plus, speech_to_text, flutter_tts, flutter_local_notifications, timezone, file_picker (only if approved), chart package only if standard widgets cannot satisfy charts. No Dio/GetIt alongside Riverpod by default; no Firebase, React Native, NativeWind or WebView rendering of mockups.
-- Record resolved package versions and any changes here as installed; do not pre-pin unverified releases. Use free-tier services only; see backend decision gates.
-- Added on 2026-12-24 with the owner's approval, for hearing reminders: flutter_local_notifications 23.2.0 and timezone 0.11.2. The first one needs compile SDK 37 and core library desugaring, both set in `android/app/build.gradle.kts`. Reminders are set on the phone, without exact alarms.
+## Parts
 
-## Phase 1 resolved baseline (2026-12-14)
-- Flutter 3.50.2 stable / Dart 3.14.2; JDK 17.0.21; Android SDK platforms 35, 36 and 37; Android Gradle Plugin 9.3.1 / Gradle 9.5.0 / Kotlin Gradle Plugin 2.4.20 (Flutter-generated baseline).
-- Resolved Dart dependencies are locked in `pubspec.lock`: `material_ui` 1.13.0, `flutter_riverpod` 3.5.0, `go_router` 18.2.0, `supabase_flutter` 2.18.5, `intl` 0.20.3, plus Flutter SDK localization support.
-- Supabase CLI 3.6.0 is a project-local npm dev dependency in `package.json` / `package-lock.json`. `supabase init` generated `supabase/config.jsonc`.
-- The existing hosted project's URL and publishable key are supplied locally in ignored `supabase.local.json` and passed using `--dart-define-from-file`; the Android app initializes Supabase before `ProviderScope`. A GET to `/auth/v1/settings` with the publishable key returned HTTP 200. No user auth, database access, or schema deployment was performed.
-- Kotlin initially failed because the default Pub cache was on C: while the project was on D:. The stack trace showed `IllegalArgumentException: this and base files have different roots` from a Kotlin plugin source in Pub cache. Setting process-level `PUB_CACHE` to the ignored workspace `.pub-cache/` resolved package paths; the debug APK then built and launched on the wireless Android device. Do not move the project or change global settings to work around this.
-- Keep `PUB_CACHE` on the project drive in each PowerShell session. See the root README for commands. This keeps Dart package sources and the Android project on the same Windows volume.
-- Flutter's generated Android application ID remains `com.example.haqsathi`; replace it with an owner-approved unique ID before release signing.
-- A local Supabase CLI config exists, but the local service stack is blocked until an existing compatible container runtime is available. The owner asked us not to install Docker. No remote project was created by this work; an owner-provided hosted project is configured for the client only.
+| Part | What we use |
+|---|---|
+| App | Flutter 3.50.2, Dart 3.14.2, for Android. The app id is `com.huzaifawaheed.haqsathi`, with `.dev` at the end for debug builds |
+| State | `flutter_riverpod` 3.5.0, also for passing the parts to each other |
+| Navigation | `go_router` 18.2.0 |
+| Look | `material_ui` 1.13.0 and our own parts in `lib/app/widgets/`. Fonts: Plus Jakarta Sans, Inter, Noto Nastaliq Urdu, all in the app |
+| Server | Supabase (sign-in, PostgreSQL, file storage) through `supabase_flutter` 2.18.5, on the Free plan |
+| Languages | English and Urdu in `lib/l10n/*.arb`, dates with `intl` |
+| Phone | `url_launcher` (calls, SMS, WhatsApp, maps), `flutter_tts` (reading aloud), `flutter_local_notifications` with `timezone` (reminders), `connectivity_plus` (offline), `shared_preferences` (settings and copies for offline use), `crypto` (hashes) |
+| Own Android code | Three small files in `android/app/src/main/kotlin/`, in place of a package for each: location, voice notes, speech recognition, choosing a photo, the share sheet |
 
-## Layout
+Android needs JDK 17 and compile SDK 37 (Android Gradle Plugin 9.3.1, Gradle 9.5.0, Kotlin 2.4.20). The exact versions of all packages are in `pubspec.lock`. The Supabase CLI 3.6.0 comes with `npm install`.
+
+## Folders
+
 ```text
 lib/
   main.dart
-  app/                 # bootstrap, router, session, role shells
-  core/                # theme, errors, config, reusable widgets, platform services
-  l10n/                # app_en.arb, app_ur.arb
-  features/
-    auth/ profile/ rights/ emergency/ discovery/ requests/
-    cases/ earnings/ admin/ settings/
-      domain/          # pure Dart entities, repository interfaces, business rules
-      data/            # DTOs, local/remote sources, repository implementations
-      presentation/    # screens, widgets, providers/controllers
-assets/                # approved fonts/icons/reviewed content only
-supabase/              # config, migrations, seed, tests
- test/                 # unit, widget, fixtures (mirror feature paths)
-integration_test/
+  app/        start, router, theme, language, parts that many screens share
+  core/       small tools without a screen: phone, places, network, text
+  l10n/       the English and Urdu texts
+  features/   one folder for each feature
+    <name>/
+      domain/        types and rules, without Flutter and without Supabase
+      data/          reads and writes: server, phone, files in the app
+      presentation/  screens and their state
+assets/       fonts, privacy policy, terms, reviewed articles
+supabase/     database: migrations, undo scripts, tests
+test/         tests, in the same folders as lib/
 ```
-Create directories only when used. Domain has no Flutter or Supabase imports. Data implements domain; presentation consumes domain via Riverpod controllers; use cases only for nontrivial or reused operations. Composition root wires implementations using providers and test overrides. Never let widgets issue database calls. Immutable entities and typed DTOs; explicit parsing, enum mapping and time/money units. Avoid base classes and generic CRUD abstractions without need.
 
-## Data and UI flow
-Widget -> controller -> domain operation/repository contract -> repository implementation -> Supabase or local source -> typed result -> immutable UI state. Controllers expose loading/data/empty/error/offline and pending mutations; disable duplicate submissions; refresh on retry. Map provider exceptions to safe localized errors; log only redacted diagnostic metadata. Dispose subscriptions and clear private state on sign-out, account switch or role revocation. Do not cache other users' sensitive data. Server is authority for protected state and fee metrics.
+## How a screen gets its data
 
-## Routing
-GoRouter auth/session gate reads trusted server role and verification status; citizen shell (Rights, Emergency, Lawyers, History), lawyer shell (Requests, Cases, Earnings, Profile), admin console (Overview, Lawyers, Reports, Content). Preserve tab state; supporting routes push onto correct stack. Deep links and OAuth callbacks must be validated; UI guards do not replace RLS. Pending lawyers see verification status and resubmit workflow, not privileged workspace. Emergency and rights offline availability before authentication is a proposal requiring owner confirmation. Route map in USER_FLOWS.md.
+Screen → controller (Riverpod) → repository → Supabase or the phone.
 
-## Visual and accessibility implementation
-Read design/haqsathi_design_reference_final.html directly for each screen. Preserve forest green, gold, mint, dark equivalents and approved typography (Plus Jakarta Sans, Inter, Noto Nastaliq Urdu); use ThemeData and semantic tokens extracted from HTML. Do not implement fake status bars, phone frames, reference filter toolbar or print controls. Use actual system insets, accessible labels, at least 44 logical-pixel touch targets (48 preferred), scalable fonts, Directionality via locale, flexible constraints and scrolling. Bundle legally usable fonts for offline use, verify Urdu line height and TTS availability. Check light/dark, 320/360/390/600 widths, large text, keyboard and RTL. No fabricated sample data in release.
+- A screen never talks to the server itself. A repository turns the answer into typed, unchangeable objects.
+- Every server call has a time limit. Loading, empty, error and offline have their own look, and a button to try again.
+- A request, a report, a rating or a case is sent with an id that the app chose. So nothing arrives twice when the answer is lost.
+- The server decides what an account may do. The router only hides what would be refused anyway.
+- Signing out, or another account, removes everything private from the phone and from memory.
 
-## Offline and platform boundaries
-Reviewed versioned content and emergency guidance available without network; local search normalizes English/Urdu and uses deterministic ranking with no-match fallback. Do not send personal narratives to AI. Optional simplification uses only approved article text via trusted server after cost approval. History local queue and sync proposed subject to privacy/retention approval; no offline case/request/fee writes in baseline. Use device GPS in memory only; city fallback; SMS/call/share/directions use OS intents with user confirmation. Local hearing reminders reschedule/cancel on edits and sign-out; verify permission denial and timezone behavior. No background push requirement.
+## Who sees which screens
 
-## Verification
-Use fake repositories for unit/widget tests and isolated Supabase fixtures for integration. Format changed Dart files, flutter analyze, flutter test, targeted integration tests on actual device, flutter build apk --debug at phase gates. Check migrations and RLS using local Supabase tests; verify deployed staging independently.  No claim of pass without evidence.
+The router asks the server for the role and the state of the account. Citizens have Rights, Emergency, Lawyers and History; lawyers Requests, Cases, Earnings and Profile; administrators Overview, Lawyers, Reports and Content. Ask Rights, the Emergency Guide, the terms and the privacy policy open without an account. All addresses are in [USER_FLOWS.md](USER_FLOWS.md).
+
+## Privacy on the phone
+
+- **Location:** read once after a tap, kept in memory for sorting, never sent and never saved. The distance is computed on the phone. Only the family SMS can hold a link to the place, and the person sends it.
+- **Questions:** matched on the phone, without AI. A signed-in citizen's question is saved in the account, for History.
+- **Voice notes and photos of bar cards:** in private file storage, see [SUPABASE.md](SUPABASE.md). A photo is made smaller first, without its hidden data such as the place.
+- **Documents:** the app passes a chosen file to another app and does not keep it.
+- **Reminders:** set on the phone, without the exact-alarm permission.
+
+## The articles
+
+The official text comes from the PDF in `content/sources/`. The summaries in `content/articles_draft_UNREVIEWED.json` are drafts. Only a debug build has them, each marked "Not reviewed yet". Any other build has only the articles in `assets/content/articles_reviewed.json`, which is empty until somebody has reviewed one. An administrator can record a review on the Content page; it counts only while the text stays the same.
+
+## Checks
+
+```powershell
+dart format lib test
+flutter analyze
+flutter test -j 8
+flutter build apk --debug --dart-define-from-file=supabase.local.json
+```
+
+The tests use invented data and no internet. They also draw every screen in both languages, light and dark, on narrow phones and with large text, and check that nothing is cut off, that everything has 48 dp to tap, and that the contrast is high enough. The database has its own tests on GitHub.

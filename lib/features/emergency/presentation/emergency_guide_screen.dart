@@ -335,13 +335,12 @@ class _FamilyAlertState extends ConsumerState<_FamilyAlert> {
           onPressed: phone == null || _locating
               ? null
               : () => _send(phone, withPlace: withPlace),
-          child: Text(
+          child: HaqMainLabel(
             _locating
                 ? text.guideLocating
                 : withPlace
                 ? text.guideSendWithPlace
                 : text.guideSend,
-            textAlign: TextAlign.center,
           ),
         ),
         if (problem != null) ...[

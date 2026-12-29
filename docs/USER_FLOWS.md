@@ -1,48 +1,55 @@
-# HaqSathi user flows
+# HaqSathi: screens and navigation
 
-Functional reference for the 25 frames in design/haqsathi_design_reference_final.html. Route names below are proposed; preserve screen content and visual hierarchy. PRD IDs are authoritative; state frames are reusable states, not necessarily separate routes.
+The 25 screens of [the design](../design/haqsathi_design_reference_final.html), where they are in the app, and what they do. Where a screen looks different, [decisions.md](decisions.md#job-13-the-design-decides-28-december-2026) says why. The FR numbers are from [PRD.md](PRD.md).
 
-| Screen | Proposed route / state | Behaviour | FR |
+## The 25 screens
+
+| Screen | Address in the app | What it does | FR |
 |---|---|---|---|
-| 01 Sign Up | /auth | Role selection (citizen/lawyer registration; admin sign-in only), real auth, validation, sign-in link | 1 |
-| 02 Onboarding | /consent | Explain privacy, legal limits, GPS option; record consent then role gate | 2 |
-| 03 Lawyer Requests | /lawyer/requests | New/accepted/closed tabs, availability/pro bono, request details, accept/decline, hearing banner | 17,18,22,26 |
-| 04 Lawyer Cases | /lawyer/cases | Owned cases, progress, hearing, reminder, shared updates, stop sharing, mark paid, new case | 20–24 |
-| 05 Earnings | /lawyer/earnings | All time/month, actual fee and case aggregates, charts | 25 |
-| 06 Lawyer Profile | /lawyer/profile | Edit permitted profile, office, hours, credentials status; settings entry | 4,26,33,38 |
-| 07 Ask Rights | /citizen/rights | Type or speak, match articles, browse, expand exact text, listen, history | 6–11 |
-| 08 Emergency Guide | /citizen/emergency | Reviewed checklist, contact input/fallback, confirmed SMS and dialer | 12–14 |
-| 09 Find Lawyers | /citizen/lawyers/results | Verified available list, city/local distance, profile, request, report | 15–19 |
-| 10 History & Case | /citizen/history | Requests, shared case updates, accepted contacts, external share | 10,17,18,21,24,34 |
-| 11 Admin Overview | /admin/overview | Real count-only dashboard, tabs for lawyers/reports/content | 37 |
-| 12 License Review | /admin/lawyers/:id | Queue, checklist, evidence if approved, approve/reject with reason | 27,28,38 |
-| 13 Reports & Audit | /admin/reports and /admin/content | Resolve reports, suspend, edit reviewed content/helplines, audit | 29,39,40 |
-| 14 Discover Lawyers | /citizen/lawyers | Search, categories, nearby, top lawyers without fabricated ratings | 15,30 |
-| 15 Filter Lawyers | filter modal | Experience, fee, distance, category, language, pro bono, availability; rating hidden | 31 |
-| 16 Profile & Settings | /citizen/profile | Profile edit, language, theme, text size, logout | 3,5,35 |
-| 17 Lawyer Portfolio | /citizen/lawyers/:id | Verified public profile, office directions, request/report, no phone before acceptance | 32,33 |
-| 18 Send Request | /citizen/lawyers/:id/request | Purpose, description, optional articles, phone consent, submit once | 16 |
-| 19 New Case | /lawyer/cases/new | Case details, optional accepted client, notes, fee, hearing/reminder, optional voice | 20–24 |
-| 20 Report Lawyer | /citizen/lawyers/:id/report | Reason, optional details, confirm and submit; locked while the admin has an earlier report open | 19 |
-| 21 Empty State | requests/list state | Zero items, availability/profile CTA | 36 |
-| 22 Offline Mode | rights/offline state | Approved bundled content, history, emergency; online actions disabled | 36 |
-| 23 Loading | discovery state | Progress, no fake results; error/retry if fetch fails | 36 |
-| 24 Location Off | discovery permission state | Choose city or request permission; no blocking rights | 36 |
-| 25 Request Sent | request success state | Only after committed response; view History/back to lawyers | 36 |
+| 01 Sign Up | `/auth` | Cards for Citizen, Lawyer and Admin, and "Continue with Google". Ask Rights and the Emergency Guide open from here without an account | 1 |
+| 02 Privacy & Safety | `/consent` | Three cards and one button, which saves the consent. The full text opens from a link. The switch lets the app read the location after a tap | 2 |
+| 03 Requests | `/lawyer/requests` | New, accepted and declined requests, accept or decline, availability and free cases, a line for each hearing in the next 24 hours | 17, 18, 22, 26 |
+| 04 My Cases | `/lawyer/cases` | Stage, fee, voice note, quick update for the client, upcoming hearings | 20 to 24 |
+| 05 Earnings | `/lawyer/earnings` | All time or this month: money received and due, cases by area and state. The figures come from the fees that the lawyer entered | 25 |
+| 06 Profile (lawyer) | `/lawyer/profile` | The public profile and its form, with office, hours and pin | 4, 26, 33 |
+| 07 Ask Rights | `/citizen/rights` | Type or speak a question, see the articles that fit, read or listen, browse all articles. Works offline | 6 to 9 |
+| 08 Arrest Guide | `/citizen/emergency` | Steps, SMS to the family, helplines. Works offline | 12 to 14 |
+| 09 Nearby Lawyers | `/citizen/nearby-lawyers` | The list, by distance after "Near Me", or by city. Send Request, Profile and Report on each card | 15 to 19 |
+| 10 My Cases & History | `/citizen/history` | Shared cases, requests, contact with an accepted lawyer, saved questions, dates | 10, 17, 18, 21, 24, 34 |
+| 11 Admin Overview | `/admin/overview` | Real numbers only | 37 |
+| 12 Verify Advocate | `/admin/application` | One application: details, photo of the bar card, checklist, approve or reject with a reason. The list is at `/admin/lawyer-applications` | 27, 28, 38 |
+| 13 Reports & Content | `/admin/reports`, `/admin/content` | Reports with suspend or dismiss, the log and its summary. Content changes helplines and records reviews | 29, 39, 40 |
+| 14 Find a Lawyer | `/citizen/lawyers` | Search, categories, nearby lawyers and top lawyers | 15, 30 |
+| 15 Filter By | `/citizen/lawyer-filters` | Experience, distance, fee, rating, category, language, free cases, available now, saved filters | 31 |
+| 16 My Profile | `/citizen/profile` | Name, phone, city, emergency contact, language, text size, dark mode, "Delete my history" | 3, 5, 35 |
+| 17 Advocate Profile | `/citizen/lawyers/<id>` | Everything public about a lawyer, and directions to the office | 32, 33 |
+| 18 Send Request | `/citizen/lawyers/<id>/request` | Purpose, question, articles that fit, and the switch to share the own number | 16 |
+| 19 New Case | `/lawyer/cases/new` | A private case, with a voice note and a client of an accepted request if the lawyer wants | 20 to 24 |
+| 20 Report Lawyer | `/citizen/lawyers/<id>/report` | Reason and details for the administrators | 19 |
+| 21 No requests yet | in 03 | Shown while there is no request | 36 |
+| 22 Offline | in 07 | Shown while the phone has no internet, with what works and what does not | 36 |
+| 23 Loading | in 09 and 14 | Shown while the lawyers load | 36 |
+| 24 Location is off | in 09 and 14 | Shown to a citizen without a city, or when "Near Me" may not read the location | 36 |
+| 25 Request Sent | `/citizen/request-sent` | Only after the server saved the request | 36 |
 
-## End-to-end paths
-- Auth: Google or Facebook sign-in may create a Citizen account for a person without an existing account. Restore session -> trusted role/status -> current-version consent if missing or outdated -> appropriate shell. Existing roles and application status take precedence; registration interest never assigns a role or submits an application. A consent version change requires renewed acceptance before consent-gated actions. Pending/rejected lawyers see status and resubmit; no self-approval. Suspended users get a clear restricted state. Logout clears private data. Provider cancel/error returns to auth. Confirm whether rights/emergency remain available before login.
-- Citizen rights: enter text or permission-gated speech -> editable transcript -> match reviewed local articles -> result cards -> exact source + audio -> save/reopen/delete history. No match: browse articles or seek lawyer; no fabricated answer. Optional AI separately approved; never send situation text.
-- Emergency: open from Rights banner/tab -> reviewed steps -> saved contact or manually enter -> optionally get current location in memory -> preview SMS and recipient -> OS composer; user sends. If denied, compose without location; no success claim for delivery. Verified helpline opens dialer. No automatic transmission.
-- Discovery: Lawyers tab -> Discover -> category/search/filter -> Nearby results -> Portfolio -> request. Only listed, verified, active and currently consented lawyers appear; requests require availability. City works without GPS; distance filtering is unavailable without an allowed location; preserve filters on back. No emergency required.
-- Request: choose purpose, description, optional articles, accept the current required consent, and separately choose whether to share the citizen’s phone -> submit online -> success only after server commit -> History status sent. Assigned active verified lawyer accepts/declines once and separately chooses whether to share their phone. Either number is returned only after acceptance and that owner’s explicit choice. Each owner can withdraw future in-app access; explain that a number already seen or copied cannot be recalled. Suspension cancels pending requests and notifies the citizen in-app. Declined/cancelled requests show status without numbers. Duplicate tap/retry does not duplicate a record.
-- Lawyer verification: signup -> profile and submitted license -> pending -> admin queue -> approve or reject with reason -> rejected applicant can correct profile and credentials and resubmit. Verified profile appears in discovery; suspension removes listing, cancels pending requests and blocks case changes. Reinstatement requires manual admin approval and an explicit listing decision. The client keeps read-only access to previously shared history subject to active-account and current-consent rules.
-- Case-share withdrawal: an active lawyer may withdraw during suspension or outdated consent. This privacy-only action does not open private case details. Deactivated accounts cannot act; the selected client retains the last shared snapshot and previously visible updates as read-only history.
-- Cases: lawyer opens Cases -> New Case -> optionally link an accepted request -> separately choose whether to share with that selected client -> save private record and, only if opted in and client consent is current, the limited shared projection atomically -> schedule reminder if permitted -> advance stage / post explicitly visible update -> client sees shared projection and notifications. Linking alone does not share; one accepted request may link to multiple cases. Private notes, client name, fees and reminders never reach the client. Before withdrawal, show: “Stop sharing this case? The client will keep the history and updates already shared and may have saved or copied them. No future case changes or updates will be shared.” Withdrawal freezes the client’s last shared snapshot while preserving read-only history. Progress is Filed 0%, Hearing 20%, Evidence 40%, Arguments 60%, Judgment 80%, Closed 100% and describes workflow only. Mark paid records the lawyer-entered state; no payment is processed. No voice attachment until separately approved.
-- Notices: a bell with the number of new notices on Find a lawyer, History and Requests -> list, newest first, without names or case titles -> a notice opens History, Requests or the application. Shown notices are marked read. No push notifications.
-- Hearing line: Requests shows one line for each open case with a hearing in the next 24 hours.
-- Admin: authenticated authorized role -> dashboard -> queue -> review -> decision and audit; reports -> dismiss/suspend with reason and audit; suspended lawyer -> reinstatement only after a separate manual admin review; content -> edit draft -> actual reviewer/source/date -> publish reviewed version. Never expose question text in analytics.
-- Settings: profile from History/header; lawyer settings from Profile; persist language/theme/text size, explicit history deletion confirmation, logout. External PDF/FIR share after accepted relationship; app never stores documents. Handle no installed handler.
+Pages that the design does not have: Settings (`/settings`, behind the three dots or "More settings"), Notices, blocked people, the terms, the privacy policy, the lawyer application and its state, and one page that asks a new citizen for name and city.
 
-## Shared states and navigation
-Keep tab selection and scroll where reasonable, back returns to originating screen, no protected page after logout. Every network action supports loading, success, empty, error, timeout, retry and permission denial where relevant. Never show success on queued/failed server mutation. Offline history sync is separate from online request writes. Use accessible labels, English/Urdu RTL and large text for all states. Source discrepancies in PRD section 12 require approval, not visual redesign.
+## How people move through the app
+
+- **Signing in:** Google only. Every new account is a citizen. The cards on Sign Up change nothing about the role, which comes from the server: the Lawyer card leads to the application afterwards, and the Admin card only opens the sign-in. The consent comes before everything that needs an account.
+- **A question about rights:** type or speak it, read the articles that fit, listen to the summary, open the exact text. A signed-in citizen finds the question in History later. If nothing fits, the app says so and invents no answer.
+- **An emergency:** the red banner or the tab opens the guide. "Open Pre-Filled SMS" writes a message to the saved contact, with a link to the place if the person adds it. The person sends it. A helpline opens the phone app.
+- **Finding a lawyer:** search, a category, the filters or "Near Me". Only verified and listed lawyers appear. Without location, a city works too. Ratings come from citizens whose request a lawyer accepted, once each.
+- **A request:** the lawyer sees the name, the city, the question and the articles. Each person decides alone whether the other gets the phone number, and nobody gets one before the lawyer accepts. Then the citizen can call, open WhatsApp, or share a PDF through the phone's share sheet.
+- **A case:** the lawyer keeps it for themselves, or shares it with the client of the request. The client sees the title, court, dates, stage, visible updates and the voice note, never the fee or the private notes. "Stop sharing" keeps what the client already saw. Stages: Filed 0%, Hearing 20%, Evidence 40%, Arguments 60%, Judgment 80%, Closed 100%.
+- **Becoming a lawyer:** the application asks for licence number, bar council, city, main area, education and, if wanted, a photo of the bar card. An administrator approves it, or rejects it with a reason. A rejected applicant can correct it and send it again.
+- **Administrators:** decide about applications, answer reports, suspend and reinstate lawyers and citizens, change helplines and record who reviewed an article. Every decision is in the log.
+- **Leaving:** signing out removes what the phone kept about the account. "Delete my account" is in Settings.
+
+## Rules for all screens
+
+- Loading, nothing found, no internet and errors have their own state, always with a way on. "Sent" or "Saved" appears only after the server said so.
+- Back goes to the page before. A form with entries asks first.
+- After signing out, no page of the account can be opened.
+- Everything works in English and Urdu (right to left), light and dark, and with large text. Everything that can be tapped is at least 48 dp high.
+- There are no push notifications. Notices are a list in Settings, without names or case titles.

@@ -419,7 +419,7 @@ class _ReviewState extends ConsumerState<_Review> {
                 if (!named) Text(text.adminReviewNameMissing),
                 FilledButton(
                   onPressed: busy || !named ? null : _approve,
-                  child: Text(text.adminApprove),
+                  child: HaqMainLabel(text.adminApprove),
                 ),
                 if (_unchecked)
                   Semantics(
@@ -452,7 +452,7 @@ class _ReviewState extends ConsumerState<_Review> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: p.redInk,
                     backgroundColor: p.redLight,
-                    side: BorderSide(color: p.redInk.withValues(alpha: .35)),
+                    side: BorderSide(color: p.redLine),
                   ),
                   onPressed: busy ? null : _reject,
                   child: Text(text.adminReject),

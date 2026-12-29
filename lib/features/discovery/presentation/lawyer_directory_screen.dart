@@ -116,33 +116,40 @@ class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
             onChosen: (area) => _openList(LawyerFilters(categoryId: area.id)),
           ),
         ],
-        _Heading(
-          text.discoverNearby,
-          onTap: () => _openList(const LawyerFilters()),
-        ),
-        if (nearby.isEmpty)
-          EntryCard(
-            child: Text(
-              directory.lawyers.isEmpty
-                  ? text.directoryNobody
-                  : text.directoryEmpty,
+        // The room to tap the title is the space between it and the cards.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Heading(
+              text.discoverNearby,
+              onTap: () => _openList(const LawyerFilters()),
             ),
-          )
-        else ...[
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: _NearbyCard(nearby.first)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: nearby.length > 1
-                      ? _NearbyCard(nearby[1])
-                      : const SizedBox(),
+            if (nearby.isEmpty)
+              EntryCard(
+                child: Text(
+                  directory.lawyers.isEmpty
+                      ? text.directoryNobody
+                      : text.directoryEmpty,
                 ),
-              ],
-            ),
-          ),
+              )
+            else
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: _NearbyCard(nearby.first)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: nearby.length > 1
+                          ? _NearbyCard(nearby[1])
+                          : const SizedBox(),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        if (nearby.isNotEmpty) ...[
           _Heading(text.discoverTop),
           for (final lawyer in topLawyers(directory.lawyers))
             _LawyerRow(lawyer),

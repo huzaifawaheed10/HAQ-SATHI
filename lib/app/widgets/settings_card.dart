@@ -24,9 +24,11 @@ class SettingsCard extends ConsumerWidget {
     final size = ref.read(appLargeTextProvider.notifier);
     return EntryCard(
       title: text.settingsTitle,
+      tight: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: 8),
           _Choices(text.settingsLanguage, [
             ('English', !urdu, () => language.select('en')),
             ('اردو', urdu, () => language.select('ur')),

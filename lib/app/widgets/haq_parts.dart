@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'entry_header.dart';
 
 /// The colours of a [HaqChip].
-enum HaqTone { mint, gold, red, plain, onRed }
+enum HaqTone { mint, gold, red, plain, onRed, court }
 
 /// A small label, such as "Verified" at the end of the top bar.
 class HaqChip extends StatelessWidget {
@@ -30,17 +30,22 @@ class HaqChip extends StatelessWidget {
       HaqTone.red => (p.redLight, p.redInk),
       HaqTone.plain => (p.card, p.mute),
       HaqTone.onRed => (const Color(0x33FFFFFF), Colors.white),
+      HaqTone.court => (p.bg, p.ink),
     };
+    final lined = tone == HaqTone.plain || tone == HaqTone.court;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         color: fill,
-        border: tone == HaqTone.plain ? Border.all(color: p.line) : null,
+        border: lined ? Border.all(color: p.line) : null,
         borderRadius: BorderRadius.circular(square ? 6 : 999),
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall!.copyWith(color: ink),
+        style: Theme.of(context).textTheme.labelSmall!.copyWith(
+          color: ink,
+          fontWeight: tone == HaqTone.court ? FontWeight.w500 : null,
+        ),
       ),
     );
   }
@@ -54,6 +59,7 @@ class HaqChoice extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.soft = false,
+    this.quiet = false,
     this.opensList = false,
   });
 
@@ -64,6 +70,9 @@ class HaqChoice extends StatelessWidget {
   /// Light green when it is chosen, not dark green.
   final bool soft;
 
+  /// Grey while it is not chosen, as the pages of the administrator.
+  final bool quiet;
+
   /// Whether a tap opens a list to choose from.
   final bool opensList;
 
@@ -71,7 +80,7 @@ class HaqChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
     final (fill, ink) = !selected
-        ? (p.card, p.ink)
+        ? (p.card, quiet ? p.mute : p.ink)
         : soft
         ? (p.mint, p.green)
         : (HaqPalette.accent, Colors.white);
@@ -90,7 +99,11 @@ class HaqChoice extends StatelessWidget {
       showCheckmark: false,
       labelStyle: Theme.of(context).textTheme.labelMedium!.copyWith(
         color: ink,
-        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+        fontWeight: selected
+            ? FontWeight.w700
+            : quiet
+            ? FontWeight.w400
+            : FontWeight.w600,
       ),
       color: WidgetStatePropertyAll(fill),
       side: BorderSide(color: selected ? fill : p.line),
@@ -98,6 +111,22 @@ class HaqChoice extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
     );
   }
+}
+
+/// The label of the one large button of a screen, in the font of the titles.
+class HaqMainLabel extends StatelessWidget {
+  const HaqMainLabel(this.label, {super.key});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    label,
+    textAlign: TextAlign.center,
+    style: const TextStyle(
+      fontFamily: 'PlusJakartaSans',
+      fontFamilyFallback: ['NotoNastaliqUrdu'],
+    ),
+  );
 }
 
 /// A small green button inside a card. It can be tapped in 48 dp around it.
@@ -117,6 +146,7 @@ class HaqSmallButton extends StatelessWidget {
         foregroundColor: p.green,
         minimumSize: const Size(44, 30),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         textStyle: Theme.of(context).textTheme.labelLarge!
             .copyWith(fontWeight: FontWeight.w700),
         // The other buttons are higher.
@@ -170,12 +200,22 @@ class HaqNoteBox extends StatelessWidget {
 
 /// A list with points in front. *Words* between stars are bold.
 class HaqBullets extends StatelessWidget {
-  const HaqBullets(this.items, {super.key});
+  const HaqBullets(this.items, {super.key, this.quiet = false});
   final List<String> items;
+
+  /// Small and grey, for what was done before.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium!;
+    final texts = Theme.of(context).textTheme;
+    final p = HaqPalette.of(context);
+    final style = quiet
+        ? texts.bodySmall!.copyWith(color: p.mute)
+        : texts.bodyMedium!;
+    final point = quiet
+        ? style
+        : style.copyWith(color: p.green, fontWeight: FontWeight.w700);
     return Column(
       children: [
         for (final (index, item) in items.indexed) ...[
@@ -183,9 +223,8 @@ class HaqBullets extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(width: 6),
-              ExcludeSemantics(child: Text('•', style: style)),
-              const SizedBox(width: 6),
+              ExcludeSemantics(child: Text('•', style: point)),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text.rich(
                   TextSpan(
@@ -316,6 +355,7 @@ class HaqLinkRow extends StatelessWidget {
     required this.label,
     this.detail,
     this.end,
+    this.quiet = false,
     required this.onTap,
   });
 
@@ -325,6 +365,9 @@ class HaqLinkRow extends StatelessWidget {
 
   /// Before the arrow.
   final Widget? end;
+
+  /// The [label] is small and grey, as in a [HaqFact].
+  final bool quiet;
   final VoidCallback onTap;
 
   @override
@@ -358,9 +401,11 @@ class HaqLinkRow extends StatelessWidget {
                         children: [
                           Text(
                             label,
-                            style: texts.bodyMedium!.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: quiet
+                                ? texts.bodySmall!.copyWith(color: p.mute)
+                                : texts.bodyMedium!.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                  ),
                           ),
                           if (detail case final detail?)
                             Text(
@@ -464,11 +509,17 @@ class HaqMetric extends StatelessWidget {
     required this.value,
     required this.label,
     this.labelFirst = false,
+    this.larger = 0,
+    this.corner = 16,
     this.color,
   });
 
   final String value;
   final String label;
+
+  /// How much larger the number is than on the other cards.
+  final double larger;
+  final double corner;
 
   /// The label above the number, at the start, as on Earnings.
   final bool labelFirst;
@@ -481,10 +532,9 @@ class HaqMetric extends StatelessWidget {
     final number = Text(
       value,
       textAlign: labelFirst ? TextAlign.start : TextAlign.center,
-      style: texts.titleMedium!.copyWith(
-        fontWeight: FontWeight.w800,
-        color: color ?? p.ink,
-      ),
+      style: texts.titleMedium!
+          .copyWith(fontWeight: FontWeight.w800, color: color ?? p.ink)
+          .apply(fontSizeDelta: larger),
     );
     final name = Text(
       label,
@@ -497,7 +547,7 @@ class HaqMetric extends StatelessWidget {
         decoration: BoxDecoration(
           color: p.card,
           border: Border.all(color: p.line),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(corner),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -513,9 +563,15 @@ class HaqMetric extends StatelessWidget {
 
 /// A name at the start of the row and what it is at the end.
 class HaqFact extends StatelessWidget {
-  const HaqFact(this.label, this.value, {super.key});
+  const HaqFact(this.label, this.value, {super.key, this.color, this.number});
   final String label;
   final String value;
+
+  /// Of the [label]. It is grey when there is none.
+  final Color? color;
+
+  /// The look of the [value]. It is dark and half bold when there is none.
+  final TextStyle? number;
 
   @override
   Widget build(BuildContext context) {
@@ -523,7 +579,7 @@ class HaqFact extends StatelessWidget {
     final end = Text(
       value,
       textAlign: TextAlign.end,
-      style: style.copyWith(fontWeight: FontWeight.w600),
+      style: style.copyWith(fontWeight: FontWeight.w600).merge(number),
     );
     return MergeSemantics(
       child: Row(
@@ -533,7 +589,9 @@ class HaqFact extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: style.copyWith(color: HaqPalette.of(context).mute),
+              style: style.copyWith(
+                color: color ?? HaqPalette.of(context).mute,
+              ),
             ),
           ),
           // A number leaves the rest of the row to its label.

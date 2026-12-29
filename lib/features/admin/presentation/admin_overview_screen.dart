@@ -81,6 +81,7 @@ class AdminOverviewScreen extends ConsumerWidget {
     final searched = ref.watch(searchedArticlesProvider);
     Widget tile(String label, AsyncValue<int> value, Color color) => HaqMetric(
       labelFirst: true,
+      larger: 3,
       label: label,
       value: switch (value) {
         AsyncData(:final value) => '$value',
@@ -128,19 +129,26 @@ class AdminOverviewScreen extends ConsumerWidget {
           title: ur
               ? 'شہر کے لحاظ سے تصدیق شدہ وکلا'
               : 'Verified lawyers by city',
+          plain: true,
           value: counts,
-          figure: (counts) => _Bars([
-            for (final (:city, :lawyers) in counts.lawyersByCity)
-              (
-                city != null
-                    ? cityLabel(city, urdu: ur)
-                    : (ur ? 'شہر منتخب نہیں' : 'No city set'),
-                lawyers,
-              ),
-          ]),
+          figure: (counts) => _Bars(
+            [
+              for (final (:city, :lawyers) in counts.lawyersByCity)
+                (
+                  city != null
+                      ? cityLabel(city, urdu: ur)
+                      : (ur ? 'شہر منتخب نہیں' : 'No city set'),
+                  lawyers,
+                ),
+            ],
+            track: p.mint,
+            color: p.ink,
+            number: TextStyle(color: p.mute, fontWeight: FontWeight.w400),
+          ),
         ),
         _FigureCard(
           title: text.adminSearched,
+          plain: true,
           value: searched,
           figure: (articles) => articles.isEmpty
               ? Text(text.adminSearchedNone)
@@ -153,6 +161,11 @@ class AdminOverviewScreen extends ConsumerWidget {
                             ? articleChip(number, ur: ur)
                             : text.adminArticle(number, _own(title, ur)),
                         '$searches',
+                        color: p.ink,
+                        number: TextStyle(
+                          color: p.green,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                   ],
                 ),
@@ -164,7 +177,7 @@ class AdminOverviewScreen extends ConsumerWidget {
             for (final MapEntry(key: status, value: requests)
                 in counts.requestsByStatus.entries)
               (_statusLabel(status, ur), requests),
-          ]),
+          ], track: p.line),
         ),
         _FigureCard(
           title: text.adminQuestions,
@@ -198,16 +211,21 @@ String _statusLabel(RequestStatus status, bool ur) => switch (status) {
 class _FigureCard<T> extends StatelessWidget {
   const _FigureCard({
     required this.title,
+    this.plain = false,
     required this.value,
     required this.figure,
   });
   final String title;
+
+  /// See [EntryCard.plain].
+  final bool plain;
   final AsyncValue<T> value;
   final Widget Function(T value) figure;
 
   @override
   Widget build(BuildContext context) => EntryCard(
     title: title,
+    plain: plain,
     child: value.when(
       // After a failure the next try shows progress.
       skipLoadingOnRefresh: !value.hasError,
@@ -220,8 +238,15 @@ class _FigureCard<T> extends StatelessWidget {
 
 /// Each name with its number and a bar, which is full for the largest.
 class _Bars extends StatelessWidget {
-  const _Bars(this.rows);
+  const _Bars(this.rows, {required this.track, this.color, this.number});
   final List<(String, int)> rows;
+
+  /// Behind the bars.
+  final Color track;
+
+  /// See [HaqFact].
+  final Color? color;
+  final TextStyle? number;
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +260,7 @@ class _Bars extends StatelessWidget {
           Column(
             spacing: 4,
             children: [
-              HaqFact(label, '$count'),
+              HaqFact(label, '$count', color: color, number: number),
               // The number above says the same.
               ExcludeSemantics(
                 child: LinearProgressIndicator(
@@ -243,7 +268,7 @@ class _Bars extends StatelessWidget {
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(3),
                   color: p.green,
-                  backgroundColor: p.mint,
+                  backgroundColor: track,
                 ),
               ),
             ],
