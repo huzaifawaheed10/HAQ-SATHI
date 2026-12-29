@@ -8,7 +8,7 @@ import '../core/theme/app_theme.dart';
 import '../features/auth/presentation/authentication_controller.dart';
 import '../features/auth/presentation/authentication_state.dart';
 import '../features/cases/data/phone_hearing_reminders.dart';
-import '../features/cases/presentation/reminder_row.dart';
+import '../features/cases/presentation/case_reminder.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'locale/app_locale_controller.dart';
 import 'router/app_router.dart';

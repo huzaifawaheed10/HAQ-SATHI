@@ -1,7 +1,15 @@
 enum CaseType { criminal, family, property, labour, civil }
 
-/// Payment choices allowed when a case is created. Paid is set later with Mark Paid.
-enum CasePayment { unpaid, free }
+enum CasePayment {
+  unpaid,
+
+  /// The server creates the case as unpaid. Then the payment is recorded.
+  paid,
+  free;
+
+  /// What a new case is created with.
+  CasePayment get atFirst => this == paid ? unpaid : this;
+}
 
 enum CaseField {
   title,
@@ -70,7 +78,7 @@ int? parseFeeRupees(String text) {
 }
 
 /// Returns one error per invalid field. Callers translate the codes into copy.
-/// The fee is only checked for unpaid cases: a free case always stores zero.
+/// The fee of a free case is not checked: it always stores zero.
 Map<CaseField, CaseFieldError> validateNewCase({
   required String title,
   required String clientName,
@@ -115,7 +123,7 @@ Map<CaseField, CaseFieldError> validateNewCase({
       errors[CaseField.hearingDate] = CaseFieldError.pastDate;
     }
   }
-  if (payment == CasePayment.unpaid) {
+  if (payment != CasePayment.free) {
     final fee = parseFeeRupees(feeText);
     if (feeText.trim().isEmpty) {
       errors[CaseField.fee] = CaseFieldError.required;
@@ -152,11 +160,12 @@ final class CaseSaveFailure implements Exception {
 }
 
 abstract interface class LawyerCaseRepository {
-  /// Saves [draft] as a new case for [lawyerId]. Throws [CaseSaveFailure].
-  Future<void> create(String lawyerId, NewCaseDraft draft);
+  /// Saves [draft] as a new case for [lawyerId] and gives its id. Throws
+  /// [CaseSaveFailure].
+  Future<String> create(String lawyerId, NewCaseDraft draft);
 
-  /// Whether a case with exactly these details is already saved. The form
-  /// asks after an unconfirmed save, so saving again cannot create the case
+  /// The id of a case with exactly these details that is already saved, or
+  /// null. The form asks after an unconfirmed save, so saving again cannot create the case
   /// twice. Throws [CaseSaveFailure] when it cannot tell.
-  Future<bool> isSaved(String lawyerId, NewCaseDraft draft);
+  Future<String?> findSaved(String lawyerId, NewCaseDraft draft);
 }

@@ -20,8 +20,15 @@ void main() {
   late FakeServer server;
   setUp(() => server = FakeServer());
 
-  Finder field(String label) =>
-      find.ancestor(of: find.text(label), matching: find.byType(TextField));
+  Finder field(String label) {
+    final own = find.widgetWithText(TextField, label);
+    return own.evaluate().isNotEmpty
+        ? own
+        : find.descendant(
+            of: find.widgetWithText(LabeledField, label).last,
+            matching: find.byType(TextField),
+          );
+  }
 
   Future<void> type(RunningApp app, Finder target, String text) async {
     await app.tester.ensureVisible(target);
@@ -34,11 +41,11 @@ void main() {
     await type(app, field('Client name'), 'Hamza Tariq');
     await type(app, field('Court / place'), 'District Court');
     await app.tapText('Criminal');
-    await app.tapText('Pick date');
+    await app.tapText('Choose a date');
     await app.tap(find.byTooltip('Next month'));
     await app.tapText('15');
     await app.tapText('OK');
-    await app.tapText('Pick time');
+    await app.tapText('Choose a time');
     await app.tapText('OK');
     await type(app, field('Fee (Rs.)'), '15000');
   }
@@ -145,13 +152,12 @@ void main() {
     expect(server.cases.single.draft.feePaisa, 1500000);
 
     // Work on it.
-    await app.tap(find.textContaining('Move to next stage'));
+    await app.tapText('Move to Hearing');
     await app.tap(find.byType(FilledButton).last);
     expect(server.cases.single.stage, CaseStage.hearing);
-    await app.tapText('Quick case update');
     await type(app, find.byType(TextField).last, 'Adjourned to Monday.');
     await app.tapText('Post Update');
-    await app.tapText('View updates');
+    await chooseFromMenu(tester, 'View updates');
     expect(find.textContaining('Adjourned to Monday.'), findsOneWidget);
     await app.back();
     expect(app.path, lawyerCasesPath);
@@ -159,6 +165,7 @@ void main() {
     // The fee, recorded on Earnings.
     await app.tapText('Earnings');
     expect(app.path, lawyerEarningsPath);
+    await chooseFromMenu(tester, 'Payments');
     await app.tapText('Mark Paid');
     await app.tap(find.byType(FilledButton).last);
     expect(server.cases.single.paid, isTrue);
@@ -194,20 +201,21 @@ void main() {
     await app.tapText('New case from this request');
     expect(app.path, lawyerNewCasePath);
     await fillCase(app);
-    await app.tapText('Notify client');
+    await app.tapText('Nobody');
+    await tester.pumpAndSettle();
+    await app.tap(find.textContaining('(accepted request)').last);
+    await tester.pumpAndSettle();
     await app.tapText('Save Case');
     expect(server.cases, isEmpty);
     await app.tapText('Save and share');
     expect(server.cases.single.draft.requestId, '0');
     expect(app.path, lawyerCasesPath);
-    expect(find.text('Shared with the client.'), findsOneWidget);
     for (final (text, visible) in const [
       ('For my own file.', false),
       ('The hearing went well.', true),
     ]) {
-      await app.tapText('Quick case update');
       await type(app, find.byType(TextField).last, text);
-      if (visible) await app.tapText('Visible to client');
+      if (!visible) await app.tapText('Notify client automatically');
       await app.tapText('Post Update');
     }
 
@@ -219,9 +227,9 @@ void main() {
 
     app = await openAs(verifiedLawyer);
     await app.tapText('Cases');
-    await app.tapText('Stop sharing');
+    await chooseFromMenu(tester, 'Stop sharing');
     await app.tap(find.byType(FilledButton).last);
-    expect(find.text('Stop sharing'), findsNothing);
+    expect(find.textContaining('Sharing was stopped.'), findsOneWidget);
 
     app = await openAs(eligibleCitizen);
     await app.tapText('History');

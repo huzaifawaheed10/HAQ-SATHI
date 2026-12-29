@@ -49,60 +49,15 @@ Future<void> blockPerson(
   if (context.mounted) onDone?.call();
 }
 
-class BlockButton extends ConsumerStatefulWidget {
-  const BlockButton({super.key, required this.target, this.onBlocked});
-  final SafetyTarget target;
-
-  /// Reads the page again.
-  final VoidCallback? onBlocked;
-
-  @override
-  ConsumerState<BlockButton> createState() => _BlockButtonState();
-}
-
-class _BlockButtonState extends ConsumerState<BlockButton> {
-  bool _busy = false;
-
-  Future<void> _block() => blockPerson(
-    context,
-    ref,
-    widget.target,
-    onStart: () => setState(() => _busy = true),
-    onDone: () {
-      setState(() => _busy = false);
-      widget.onBlocked?.call();
-    },
-  );
-
-  @override
-  Widget build(BuildContext context) => TextButton.icon(
-    onPressed: _busy ? null : _block,
-    icon: const Icon(Icons.block, size: 18),
-    label: Text(AppLocalizations.of(context).block),
-  );
-}
-
 /// A lawyer's report about the citizen of a request or a case.
-class ReportCitizenButton extends StatelessWidget {
-  const ReportCitizenButton({super.key, required this.target});
-  final SafetyTarget target;
-
-  @override
-  Widget build(BuildContext context) => TextButton.icon(
-    onPressed: () async {
-      final messenger = ScaffoldMessenger.of(context);
-      final sent = AppLocalizations.of(context).reportPersonSent;
-      final done = await showDialog<bool>(
-        context: context,
-        builder: (_) => _ReportDialog(target),
-      );
-      if (done == true) {
-        messenger.showSnackBar(SnackBar(content: Text(sent)));
-      }
-    },
-    icon: const Icon(Icons.flag_outlined, size: 18),
-    label: Text(AppLocalizations.of(context).reportPerson),
+Future<void> reportCitizen(BuildContext context, SafetyTarget target) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final sent = AppLocalizations.of(context).reportPersonSent;
+  final done = await showDialog<bool>(
+    context: context,
+    builder: (_) => _ReportDialog(target),
   );
+  if (done == true) messenger.showSnackBar(SnackBar(content: Text(sent)));
 }
 
 class _ReportDialog extends ConsumerStatefulWidget {

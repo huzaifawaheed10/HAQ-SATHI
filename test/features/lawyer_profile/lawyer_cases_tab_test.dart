@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
-import 'package:haqsathi/features/cases/presentation/case_actions.dart';
 import 'package:haqsathi/features/cases/domain/case_progress.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -70,18 +71,19 @@ void main() {
     expect(find.text('No cases yet.'), findsOneWidget);
   });
 
-  testWidgets('the hearing date reads in one piece in both languages', (
+  testWidgets('the hearing reads in one piece in both languages', (
     tester,
   ) async {
+    final year = DateTime.now().year + 1;
     final work = _Cases([
       LawyerWorkItem(
         id: 'c1',
         title: 'Synthetic case',
         status: 'filed',
-        hearingAt: DateTime(2026, 12, 28, 10),
+        hearingAt: DateTime(year, 12, 28, 10),
       ),
     ]);
-    for (final (locale, label) in [('en', 'Hearing: '), ('ur', 'سماعت: ')]) {
+    for (final locale in ['en', 'ur']) {
       await pumpFeature(
         tester,
         screen: const LawyerWorkScreen(cases: true),
@@ -92,16 +94,22 @@ void main() {
         ],
       );
 
-      final drawn = [
-        for (final part in ['28', 'Dec', '2026', '10:00', 'AM'])
-          drawnLeft(tester, find.textContaining(label), part),
-      ];
-      expect(drawn, [...drawn]..sort(), reason: 'left to right in $locale');
+      final chip = find.descendant(
+        of: find.byType(HaqChip),
+        matching: find.textContaining('$year'),
+      );
+      for (final parts in [
+        ['28', 'Dec', '$year'],
+        ['10:00', 'AM'],
+      ]) {
+        final drawn = [for (final part in parts) drawnLeft(tester, chip, part)];
+        expect(drawn, [...drawn]..sort(), reason: 'left to right in $locale');
+      }
       await tester.pumpWidget(const SizedBox());
     }
   });
 
-  testWidgets('case cards and the lines below them are 12 px apart', (
+  testWidgets('case cards and the lines below them are 10 px apart', (
     tester,
   ) async {
     await pumpFeature(
@@ -127,18 +135,18 @@ void main() {
     );
 
     Rect card(String title) => tester.getRect(
-      find.ancestor(of: find.text(title), matching: find.byType(EntryCard)),
+      find
+          .ancestor(of: find.text(title), matching: find.byType(EntryCard))
+          .first,
     );
     final first = card(isolated('Synthetic case one'));
     final second = card(isolated('Synthetic case two'));
     final hearings = card('Upcoming hearings');
-    final newCase = tester.getRect(
-      find.widgetWithText(FilledButton, '+ New Case'),
-    );
+    final update = card('Quick Case Update');
 
-    expect(second.top - first.bottom, moreOrLessEquals(12, epsilon: 0.01));
-    expect(hearings.top - second.bottom, moreOrLessEquals(12, epsilon: 0.01));
-    expect(newCase.top - hearings.bottom, moreOrLessEquals(12, epsilon: 0.01));
+    expect(second.top - first.bottom, moreOrLessEquals(10, epsilon: 0.01));
+    expect(update.top - second.bottom, moreOrLessEquals(10, epsilon: 0.01));
+    expect(hearings.top - update.bottom, moreOrLessEquals(10, epsilon: 0.01));
   });
 
   group('upcoming hearings', () {
@@ -196,7 +204,7 @@ void main() {
       expect(shown(tester), [
         'Upcoming hearings',
         for (final item in [sooner, later]) ...[
-          caseDateLabel(item.hearingAt!, false),
+          DateFormat('d MMM · HH:mm').format(item.hearingAt!),
           isolated(item.title),
         ],
       ]);

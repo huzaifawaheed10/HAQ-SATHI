@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
-import 'package:haqsathi/app/widgets/feedback_states.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
@@ -121,6 +121,8 @@ LawyerProfile _syntheticProfile(List<int> chosen) => LawyerProfile(
   caseHighlights: null,
 );
 
+final _long = ('Synthetic situation. ' * 20).trim();
+
 const _verifiedLawyer = AccountStatus(
   role: AccountRole.lawyer,
   isActive: true,
@@ -166,17 +168,79 @@ void main() {
     find.ancestor(of: find.text(text), matching: find.byType(EntryCard)),
   );
 
-  testWidgets(
-    'the Verified Advocate card and No requests yet are 12 px apart',
-    (tester) async {
-      await start(tester, items: const []);
+  const request = LawyerWorkItem(id: 'r1', title: 'emergency', status: 'sent');
 
-      final identity = card(tester, 'Verified Advocate');
-      final empty = tester.getRect(find.byType(HaqEmptyState));
+  testWidgets('without a request the page helps to get one', (tester) async {
+    await start(tester, items: const []);
 
-      expect(empty.top - identity.bottom, moreOrLessEquals(12, epsilon: 0.01));
-    },
-  );
+    expect(find.text('0 New'), findsOneWidget);
+    expect(find.text('Verified Advocate'), findsNothing);
+    expectReadInOrder(tester, [
+      'No requests yet',
+      'Available for new requests',
+      'Complete my profile',
+      'Get more requests',
+      'Add your office location and hours',
+    ]);
+    expect(find.text('Take free cases (pro bono)'), findsNothing);
+  });
+
+  testWidgets('a request tells who wrote, when and about what', (tester) async {
+    final now = DateTime.now();
+    await start(
+      tester,
+      items: [
+        LawyerWorkItem(
+          id: 'r1',
+          title: 'emergency',
+          status: 'sent',
+          body: _long,
+          citizenName: 'Synthetic Afridi',
+          citizenCity: 'Peshawar',
+          articles: const ['10', '14'],
+          createdAt: DateTime(now.year, now.month, now.day, 10, 15),
+        ),
+      ],
+    );
+    final card = find.ancestor(
+      of: find.text(isolated('Synthetic Afridi')),
+      matching: find.byType(EntryCard),
+    );
+    for (final words in const [
+      'Today · 10:15 AM',
+      'Emergency',
+      'Art. 10',
+      'Art. 14',
+      'Accept',
+      'Decline',
+    ]) {
+      expect(
+        find.descendant(of: card, matching: find.text(words)),
+        findsOneWidget,
+        reason: words,
+      );
+    }
+
+    // Opening it shows all of the situation.
+    await tapText(tester, isolated(_long));
+    await waitForMotion(tester);
+    final sheet = find.byType(BottomSheet);
+    expect(sheet, findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.textContaining('Peshawar')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('what the design does not show is behind the three dots', (
+    tester,
+  ) async {
+    await start(tester, items: const [request]);
+    expect(find.text('Report this person'), findsNothing);
+    await openMenu(tester);
+    expect(find.text('Report this person'), findsOneWidget);
+    expect(find.text('Block'), findsOneWidget);
+  });
 
   for (final (locale, areas) in const [
     ('en', 'Bail · Tax'),
@@ -186,7 +250,7 @@ void main() {
       tester,
     ) async {
       profile.chosen = const [2, 3];
-      await start(tester, items: const [], locale: Locale(locale));
+      await start(tester, items: const [request], locale: Locale(locale));
 
       expect(find.text('$areas · Synthetic City'), findsOneWidget);
     });
@@ -194,13 +258,13 @@ void main() {
     testWidgets('the card lists no practice area if none is chosen ($locale)', (
       tester,
     ) async {
-      await start(tester, items: const [], locale: Locale(locale));
+      await start(tester, items: const [request], locale: Locale(locale));
 
       expect(find.text('Synthetic City'), findsOneWidget);
     });
   }
 
-  testWidgets('request cards are 12 px apart', (tester) async {
+  testWidgets('request cards are 10 px apart', (tester) async {
     await start(
       tester,
       items: const [
@@ -219,16 +283,12 @@ void main() {
       ],
     );
 
-    final identity = card(tester, 'Verified Advocate');
-    final filter = tester.getRect(
-      find.byWidgetPredicate((widget) => widget is SegmentedButton),
-    );
+    final identity = card(tester, 'Synthetic Lawyer');
     final first = card(tester, isolated('Synthetic situation one'));
     final second = card(tester, isolated('Synthetic situation two'));
 
-    expect(second.top - first.bottom, moreOrLessEquals(12, epsilon: 0.01));
-    // The Verified Advocate card keeps the same gap above the filter.
-    expect(filter.top - identity.bottom, moreOrLessEquals(12, epsilon: 0.01));
+    expect(second.top - first.bottom, moreOrLessEquals(10, epsilon: 0.01));
+    expect(first.top, greaterThan(identity.bottom));
   });
 
   testWidgets('a list that cannot load offers Try again, which loads it', (
@@ -291,17 +351,17 @@ void main() {
     expect(sharing.sent, [true]);
   });
 
-  for (final (locale, list, declined, cancelled, summary) in const [
+  for (final (locale, list, declined, cancelled, labels) in const [
     (
       'en',
-      'Closed (2)',
+      'Declined (2)',
       'Declined',
       'Cancelled',
-      '1 New · 0 Accepted · 2 Closed',
+      ['New', 'Accepted', 'Declined'],
     ),
-    ('ur', 'بند (2)', 'مسترد', 'منسوخ', '1 نئی · 0 قبول · 2 بند'),
+    ('ur', 'مسترد (2)', 'مسترد', 'منسوخ', ['نئی', 'قبول', 'مسترد']),
   ]) {
-    testWidgets('Closed holds declined and cancelled requests ($locale)', (
+    testWidgets('Declined holds the cancelled requests too ($locale)', (
       tester,
     ) async {
       await start(
@@ -313,73 +373,44 @@ void main() {
           LawyerWorkItem(id: 'r3', title: 'emergency', status: 'cancelled'),
         ],
       );
-      expect(find.text(summary), findsOneWidget);
+      expect(
+        [
+          for (final tile in tester.widgetList<HaqMetric>(
+            find.byType(HaqMetric),
+          ))
+            (tile.label, tile.value),
+        ],
+        [(labels[0], '1'), (labels[1], '0'), (labels[2], '2')],
+      );
       expect(find.text(cancelled), findsNothing);
 
       await tapText(tester, list);
 
-      expect(find.text(declined), findsOneWidget);
-      expect(find.text(cancelled), findsOneWidget);
+      expect(find.widgetWithText(HaqChip, declined), findsOneWidget);
+      expect(find.widgetWithText(HaqChip, cancelled), findsOneWidget);
       expect(find.byType(EntryCard), findsNWidgets(3));
     });
   }
-
-  testWidgets('the three filter labels keep one text size on a phone screen', (
-    tester,
-  ) async {
-    const requests = [
-      LawyerWorkItem(id: 'r1', title: 'emergency', status: 'sent'),
-      LawyerWorkItem(id: 'r2', title: 'emergency', status: 'accepted'),
-    ];
-    for (final (locale, labels) in const [
-      ('en', ['New (1)', 'Accepted (1)', 'Closed (0)']),
-      ('ur', ['نیا (1)', 'قبول (1)', 'بند (0)']),
-    ]) {
-      await tester.pumpWidget(const SizedBox());
-      await start(tester, items: requests, locale: Locale(locale));
-      // The test phone: 720 x 1650 pixels at density 2, so the three
-      // segments are too narrow for their labels.
-      tester.view.physicalSize = const Size(720, 1650);
-      tester.view.devicePixelRatio = 2;
-      await tester.pump();
-
-      final segments = find.byWidgetPredicate((w) => w is SegmentedButton);
-      final heights = [
-        for (final label in labels)
-          tester
-              .getRect(
-                find.descendant(of: segments, matching: find.text(label)),
-              )
-              .height,
-      ];
-      for (final (index, height) in heights.indexed) {
-        expect(
-          height,
-          moreOrLessEquals(heights.first, epsilon: 0.01),
-          reason: '${labels[index]} in $locale',
-        );
-      }
-      expect(tester.takeException(), isNull);
-    }
-  });
 
   testWidgets('the list waits for the Verified Advocate card, so the card '
       'never pushes it down', (tester) async {
     // The list is loaded; the profile behind the card is still on its way.
     profile.hold = Completer<void>();
-    await start(tester, items: const []);
+    await start(tester, items: const [request]);
 
-    expect(find.text('No requests yet'), findsNothing);
-    expect(find.text('Verified Advocate'), findsNothing);
+    expect(find.text('New (1)'), findsNothing);
+    expect(find.text('Synthetic Lawyer'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
     profile.hold!.complete();
     await settle(tester);
 
     // Both arrive together, the card above the list.
-    final identity = card(tester, 'Verified Advocate');
-    final empty = tester.getRect(find.byType(HaqEmptyState));
-    expect(empty.top - identity.bottom, moreOrLessEquals(12, epsilon: 0.01));
+    final identity = card(tester, 'Synthetic Lawyer');
+    expect(
+      tester.getRect(find.text('New (1)')).top,
+      greaterThan(identity.bottom),
+    );
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
@@ -389,7 +420,7 @@ void main() {
     profile.error = StateError('network');
     await start(tester, items: const []);
 
-    expect(find.text('Verified Advocate'), findsNothing);
+    expect(find.text('Available for new requests'), findsNothing);
     expect(find.text('No requests yet'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
@@ -411,7 +442,7 @@ void main() {
       ],
     );
 
-    expect(find.text('Verified Advocate'), findsNothing);
+    expect(find.text('Available for new requests'), findsNothing);
     expect(find.text('No requests yet'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });

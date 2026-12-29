@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../data/case_progress_repository.dart';
 import '../data/phone_hearing_reminders.dart';
 import '../domain/hearing_reminder.dart';
@@ -40,29 +42,34 @@ Future<void> setPhoneReminders(
   } catch (_) {}
 }
 
-/// The reminder of an open case with a hearing, switched on and off here.
-class ReminderRow extends ConsumerStatefulWidget {
-  const ReminderRow({
+/// The reminder of an open case with a hearing. [builder] puts the card
+/// together with its entry for the three dots and with what there is to say.
+class CaseReminder extends ConsumerStatefulWidget {
+  const CaseReminder({
     super.key,
     required this.lawyerId,
     required this.caseId,
     required this.hearingAt,
     required this.minutesBefore,
     required this.onChanged,
+    required this.builder,
   });
   final String lawyerId;
   final String caseId;
-  final DateTime hearingAt;
+
+  /// Null when nothing is left to remind of.
+  final DateTime? hearingAt;
 
   /// What the server holds. Null is no reminder.
   final int? minutesBefore;
   final VoidCallback onChanged;
+  final Widget Function(HaqMenuItem? item, List<Widget> notices) builder;
 
   @override
-  ConsumerState<ReminderRow> createState() => _ReminderRowState();
+  ConsumerState<CaseReminder> createState() => _CaseReminderState();
 }
 
-class _ReminderRowState extends ConsumerState<ReminderRow> {
+class _CaseReminderState extends ConsumerState<CaseReminder> {
   bool _busy = false;
   bool _failed = false;
 
@@ -96,6 +103,7 @@ class _ReminderRowState extends ConsumerState<ReminderRow> {
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
+    final text = AppLocalizations.of(context);
     final on = widget.minutesBefore != null;
     final canSet =
         reminderTime(
@@ -105,36 +113,18 @@ class _ReminderRowState extends ConsumerState<ReminderRow> {
         ) !=
         null;
     // Less than a day before the hearing there is nothing left to switch.
-    if (!on && !canSet) return const SizedBox.shrink();
-    final blocked = on && ref.watch(remindersAllowedProvider).value == false;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                on
-                    ? _pick(
-                        ur,
-                        'Reminder: 1 day before the hearing',
-                        'یاد دہانی: سماعت سے ایک دن پہلے',
-                      )
-                    : _pick(ur, 'No reminder', 'کوئی یاد دہانی نہیں'),
-              ),
+    final offered = widget.hearingAt != null && (on || canSet);
+    final blocked =
+        offered && on && ref.watch(remindersAllowedProvider).value == false;
+    return widget.builder(
+      !offered || _busy
+          ? null
+          : HaqMenuItem(
+              on ? Icons.alarm_off_outlined : Icons.alarm_add_outlined,
+              on ? text.caseReminderOff : text.caseReminderOn,
+              () => _set(on ? null : caseReminderOneDayBefore),
             ),
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () => _set(on ? null : caseReminderOneDayBefore),
-              child: Text(
-                on
-                    ? _pick(ur, 'Remove reminder', 'یاد دہانی ہٹائیں')
-                    : _pick(ur, 'Remind me', 'یاد دہانی کرائیں'),
-              ),
-            ),
-          ],
-        ),
+      [
         if (_busy) const LinearProgressIndicator(),
         if (_failed)
           HaqActionNotice(

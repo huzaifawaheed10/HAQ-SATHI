@@ -18,6 +18,7 @@ void main() {
           'accepts_pro_bono': false,
           'experience_years': 3,
           'consultation_fee_paisa': 10000,
+          'cases_handled': 16,
         },
       ],
       'get_my_lawyer_application': [
@@ -64,6 +65,7 @@ void main() {
       [for (final area in profile.practiceAreas) area.english],
       ['Bail', 'Family', 'Tax'],
     );
+    expect(profile.casesHandled, 16);
   });
 
   test(

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/cases/presentation/new_case_screen.dart';
@@ -284,6 +285,15 @@ void main() {
       await open(tester, screen, account: _lawyer);
 
       expect(find.textContaining('Synthetic Person'), findsOneWidget);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(EntryCard),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      await waitForMotion(tester);
       expect(find.textContaining('Peshawar'), findsWidgets);
     });
 
@@ -293,7 +303,7 @@ void main() {
       ];
       await open(tester, screen, account: _lawyer);
 
-      expect(find.textContaining('From:'), findsNothing);
+      expect(find.text('Citizen'), findsOneWidget);
       expect(find.text('Accept'), findsOneWidget);
     });
 
@@ -306,7 +316,7 @@ void main() {
       expect(work.decisions, isEmpty);
 
       await tapText(tester, 'Decline');
-      await tester.tap(find.widgetWithText(FilledButton, 'Decline'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Decline').last);
       await settle(tester);
       expect(work.decisions, [false]);
     });

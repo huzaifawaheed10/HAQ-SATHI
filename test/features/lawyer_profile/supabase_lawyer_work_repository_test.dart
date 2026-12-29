@@ -111,6 +111,16 @@ void main() {
                       'payment_status': 'free',
                     },
                 ]
+              : request.uri.path == '/rest/v1/case_voice_notes'
+              ? const [
+                  {
+                    'case_id': 'case-2',
+                    'object_path': 'owner/case-2/a.m4a',
+                    'seconds': 24,
+                  },
+                ]
+              : request.uri.path != '/rest/v1/case_shares'
+              ? const <Object>[]
               : const [
                   {'case_id': 'case-2', 'withdrawn_at': null},
                   {
@@ -146,6 +156,10 @@ void main() {
     expect(
       [for (final item in items) item.sharing],
       [CaseSharing.private, CaseSharing.shared, CaseSharing.stopped],
+    );
+    expect(
+      [for (final item in items) item.voiceNote?.length],
+      [null, '0:24', null],
     );
   });
 }

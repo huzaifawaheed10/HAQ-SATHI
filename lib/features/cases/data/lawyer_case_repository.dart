@@ -35,12 +35,12 @@ final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
     'p_reminder_minutes': draft.reminderMinutes,
     'p_private_notes': draft.notes.isEmpty ? null : draft.notes,
     'p_fee_amount_paisa': draft.feePaisa,
-    'p_payment_status': draft.payment.name,
+    'p_payment_status': draft.payment.atFirst.name,
     'p_share_with_client': draft.share,
   };
 
   @override
-  Future<void> create(String lawyerId, NewCaseDraft draft) async {
+  Future<String> create(String lawyerId, NewCaseDraft draft) async {
     final session = _session(lawyerId);
     // Not sent, so nothing can have been saved.
     if (session == null) throw const CaseSaveFailure(CaseSaveProblem.notSaved);
@@ -68,10 +68,11 @@ final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
         client.auth.currentSession?.user.id != lawyerId) {
       throw const CaseSaveFailure(CaseSaveProblem.unconfirmed);
     }
+    return caseId;
   }
 
   @override
-  Future<bool> isSaved(String lawyerId, NewCaseDraft draft) async {
+  Future<String?> findSaved(String lawyerId, NewCaseDraft draft) async {
     final session = _session(lawyerId);
     if (session == null) {
       throw const CaseSaveFailure(CaseSaveProblem.unconfirmed);
@@ -88,7 +89,10 @@ final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
       if (client.auth.currentSession?.user.id != lawyerId) {
         throw StateError('Session changed');
       }
-      return rows.any((row) => _matches(row, draft));
+      for (final row in rows) {
+        if (_matches(row, draft)) return row['case_id'] as String;
+      }
+      return null;
     } catch (_) {
       throw const CaseSaveFailure(CaseSaveProblem.unconfirmed);
     }
@@ -106,7 +110,7 @@ final class SupabaseLawyerCaseRepository implements LawyerCaseRepository {
         hearingAt.isAtSameMomentAs(draft.hearingAt) &&
         row['reminder_minutes'] == draft.reminderMinutes &&
         row['fee_amount_paisa'] == draft.feePaisa &&
-        row['payment_status'] == draft.payment.name &&
+        row['payment_status'] == draft.payment.atFirst.name &&
         row['private_notes'] == (draft.notes.isEmpty ? null : draft.notes);
   }
 }

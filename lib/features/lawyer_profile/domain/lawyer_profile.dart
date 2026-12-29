@@ -21,6 +21,7 @@ final class LawyerProfile {
     required this.practiceAreas,
     required this.education,
     required this.caseHighlights,
+    this.casesHandled = 0,
   });
 
   final String? displayName;
@@ -55,6 +56,9 @@ final class LawyerProfile {
 
   final String? education;
   final String? caseHighlights;
+
+  /// The cases that the lawyer keeps in HaqSathi.
+  final int casesHandled;
 }
 
 final class LawyerPracticeArea {

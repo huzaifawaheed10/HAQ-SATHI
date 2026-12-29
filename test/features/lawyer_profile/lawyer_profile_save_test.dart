@@ -134,7 +134,7 @@ void main() {
 
   Future<void> start(WidgetTester tester) async {
     await pumpLawyerProfile(tester, repo: server);
-    await tapText(tester, 'Edit profile');
+    await tapText(tester, 'Edit Profile');
     await chooseCity(tester, 'Quetta');
     await tester.enterText(
       fieldWith('Language codes, separated by commas'),
@@ -148,10 +148,10 @@ void main() {
   }
 
   Future<void> save(WidgetTester tester) =>
-      tapText(tester, 'Save profile changes');
+      tapText(tester, 'Save Profile Changes');
 
   FilledButton saveButton(WidgetTester tester) =>
-      tester.widget(find.widgetWithText(FilledButton, 'Save profile changes'));
+      tester.widget(find.widgetWithText(FilledButton, 'Save Profile Changes'));
 
   void expectTypedTextKept() {
     expect(find.text('Quetta'), findsOneWidget);
@@ -175,7 +175,7 @@ void main() {
       await settle(tester);
       server.lost = lost;
       // The save button is the last thing on the screen before the tap.
-      final button = find.text('Save profile changes');
+      final button = find.text('Save Profile Changes');
       await Scrollable.ensureVisible(tester.element(button), alignment: 1);
       await settle(tester);
       await tester.tap(button);

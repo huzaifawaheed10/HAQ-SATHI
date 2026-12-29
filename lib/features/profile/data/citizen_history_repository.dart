@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_client_provider.dart';
+import '../../cases/domain/voice_note.dart';
 import '../../contacts/data/gone_contacts.dart';
 import '../../contacts/domain/contact_state.dart';
 
@@ -67,11 +68,15 @@ class SharedCase {
     this.hearingAt,
     this.updates = const [],
     this.withdrawn = false,
+    this.voiceNote,
     this.contact = ContactState.active,
   });
   final String? id;
   final String title;
   final String court;
+
+  /// What the lawyer said for this client.
+  final VoiceNote? voiceNote;
 
   /// filed, hearing, evidence, arguments, judgment or closed.
   final String stage;
@@ -119,7 +124,7 @@ class CitizenHistoryRepository {
       return result;
     }
 
-    final [requests, cases, ratings] = await Future.wait([
+    final [requests, cases, ratings, voices] = await Future.wait([
       read(
         client
             .from('consultation_requests')
@@ -144,9 +149,14 @@ class CitizenHistoryRepository {
             .select('lawyer_id,stars')
             .eq('citizen_id', owner),
       ),
+      // The server gives only those that this citizen may hear.
+      read(client.from('case_voice_notes').select(voiceNoteColumns)),
     ]);
     final stars = {
       for (final r in ratings) r['lawyer_id']: (r['stars'] as num).toInt(),
+    };
+    final voiceNotes = {
+      for (final r in voices) r['case_id']: VoiceNote.parse(r),
     };
     // The server gives a name only for a lawyer who is listed.
     final lawyerIds = {
@@ -195,6 +205,7 @@ class CitizenHistoryRepository {
               )
               .toList(growable: false),
           withdrawn: r['withdrawn_at'] != null,
+          voiceNote: voiceNotes[r['case_id']],
           contact: gone[r['case_id']] ?? ContactState.active,
         ),
       );

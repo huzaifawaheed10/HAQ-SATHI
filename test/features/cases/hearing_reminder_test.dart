@@ -129,21 +129,19 @@ void main() {
       expect(phone.asked, 0);
     });
 
-    testWidgets('it is switched on and off on the card', (tester) async {
+    testWidgets('it is switched on and off in the menu of the card', (
+      tester,
+    ) async {
       work.items = [_case('a', later, null)];
       await start(tester);
-      expect(find.text('No reminder'), findsOneWidget);
-
-      await tapText(tester, 'Remind me');
+      await chooseFromMenu(tester, 'Remind me 1 day before');
       expect(phone.asked, 1);
       expect(progress.sent, [1440]);
-      expect(find.text('Reminder: 1 day before the hearing'), findsOneWidget);
       expect(phone.set, hasLength(1));
 
-      await tapText(tester, 'Remove reminder');
+      await chooseFromMenu(tester, 'Remove the reminder');
       expect(phone.asked, 1);
       expect(progress.sent, [1440, null]);
-      expect(find.text('No reminder'), findsOneWidget);
       expect(phone.set, isEmpty);
     });
 
@@ -153,9 +151,8 @@ void main() {
       progress.fails = true;
       work.items = [_case('a', later, null)];
       await start(tester);
-      await tapText(tester, 'Remind me');
+      await chooseFromMenu(tester, 'Remind me 1 day before');
 
-      expect(find.text('No reminder'), findsOneWidget);
       expect(
         find.text('The reminder was not changed. Please try again.'),
         findsOneWidget,
@@ -179,8 +176,9 @@ void main() {
       work.items = [_case('a', soon, null)];
       await start(tester);
 
-      expect(find.text('No reminder'), findsNothing);
-      expect(find.text('Remind me'), findsNothing);
+      await openMenu(tester);
+      expect(find.text('View updates'), findsOneWidget);
+      expect(find.text('Remind me 1 day before'), findsNothing);
     });
   });
 

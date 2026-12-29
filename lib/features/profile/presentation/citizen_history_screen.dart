@@ -13,6 +13,7 @@ import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/share_file.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../cases/presentation/voice_note_row.dart';
 import '../../cases/domain/case_progress.dart' show CaseStage;
 import '../../cases/presentation/case_actions.dart' show caseStageLabel;
 import '../../contacts/presentation/contact_gone.dart';
@@ -198,29 +199,6 @@ class _MyProfile extends ConsumerWidget {
   }
 }
 
-Future<void> _showSheet(
-  BuildContext context,
-  String title,
-  List<Widget> children,
-) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  builder: (_) => SafeArea(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          ...children,
-        ],
-      ),
-    ),
-  ),
-);
-
 /// A case that a lawyer shares, with its stage and the latest update.
 class _CaseCard extends ConsumerWidget {
   const _CaseCard(this.item, {required this.onChanged});
@@ -235,12 +213,13 @@ class _CaseCard extends ConsumerWidget {
     final progress = item.progressPercent.clamp(0, 100);
     final stage = CaseStage.parse(item.stage);
     final latest = item.updates.firstOrNull;
+    final owner = ref.watch(citizenOwnerProvider);
     final menu = [
       if (latest != null)
         HaqMenuItem(
           Icons.history,
           text.historyUpdates,
-          () => _showSheet(context, text.historyUpdates, [
+          () => showHaqSheet(context, text.historyUpdates, [
             for (final update in item.updates)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,6 +279,12 @@ class _CaseCard extends ConsumerWidget {
                 ],
               ),
               style: texts.bodySmall,
+            ),
+          if ((owner, item.voiceNote) case (final owner?, final note?))
+            CaseVoiceNote(
+              userId: owner,
+              note: note,
+              label: text.voiceNoteFromLawyer,
             ),
           if (item.contact.isGone)
             ContactGoneText(item.contact, withLawyer: true)
@@ -485,7 +470,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
           HaqMenuItem(
             Icons.description_outlined,
             text.requestMine,
-            () => _showSheet(context, text.requestMine, _asked(text)),
+            () => showHaqSheet(context, text.requestMine, _asked(text)),
           ),
         if (item.wasAccepted && item.stars == null && !item.contact.isGone)
           HaqMenuItem(Icons.star_outline_rounded, text.rateLawyer, _rate),

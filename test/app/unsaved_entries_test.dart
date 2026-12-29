@@ -75,34 +75,23 @@ void main() {
     });
   }
 
-  testWidgets('a tap outside a half-written case update asks', (tester) async {
-    final app = await pumpApp(tester, account: verifiedLawyer);
-    await app.go(lawyerCasesPath);
-    await app.tapText('Quick case update');
-    await typeInto(app, find.byType(TextField).last, 'Adjourned');
+  testWidgets(
+    'a half-written case update stays when the page is loaded again',
+    (tester) async {
+      final app = await pumpApp(tester, account: verifiedLawyer);
+      await app.go(lawyerCasesPath);
+      await typeInto(app, find.byType(TextField).last, 'Adjourned');
 
-    await tester.tapAt(const Offset(500, 20));
-    await settle(tester);
-    expect(find.text(_question), findsOneWidget);
-  });
-
-  testWidgets('a half-written case update cannot be dragged away', (
-    tester,
-  ) async {
-    final app = await pumpApp(tester, account: verifiedLawyer);
-    await app.go(lawyerCasesPath);
-    await app.tapText('Quick case update');
-    await typeInto(app, find.byType(TextField).last, 'Adjourned');
-
-    await tester.fling(
-      find.text('Only you can see this. The case is not shared with a client.'),
-      const Offset(0, 900),
-      3000,
-    );
-    await settle(tester);
-    await tester.pump(const Duration(seconds: 1));
-    expect(fieldWith('Adjourned'), findsOneWidget);
-  });
+      await tester.fling(
+        find.text('Upcoming hearings'),
+        const Offset(0, 900),
+        3000,
+      );
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(fieldWith('Adjourned'), findsOneWidget);
+    },
+  );
 
   testWidgets('a tab over a half-filled form below it asks too', (
     tester,

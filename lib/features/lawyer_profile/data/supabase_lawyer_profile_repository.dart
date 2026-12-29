@@ -39,7 +39,7 @@ final class SupabaseLawyerProfileRepository implements LawyerProfileRepository {
       client
           .from('lawyer_public_profiles')
           .select(
-            'user_id,display_name,available,accepts_pro_bono,experience_years,consultation_fee_paisa,city,bio,office_address,office_hours,office_pin_shared_at,education,case_highlights',
+            'user_id,display_name,available,accepts_pro_bono,experience_years,consultation_fee_paisa,city,bio,office_address,office_hours,office_pin_shared_at,education,case_highlights,cases_handled',
           )
           .eq('user_id', owner)
           .maybeSingle(),
@@ -117,6 +117,7 @@ final class SupabaseLawyerProfileRepository implements LawyerProfileRepository {
     final pin = row['office_pin_shared_at'];
     final education = row['education'];
     final highlights = row['case_highlights'];
+    final cases = row['cases_handled'];
     if (credential['status'] != 'verified' ||
         license is! String ||
         license.trim().isEmpty ||
@@ -137,7 +138,8 @@ final class SupabaseLawyerProfileRepository implements LawyerProfileRepository {
         hours is! String? ||
         pin is! String? ||
         education is! String? ||
-        highlights is! String?) {
+        highlights is! String? ||
+        cases is! int) {
       throw const FormatException('Invalid verified profile');
     }
     return LawyerProfile(
@@ -157,6 +159,7 @@ final class SupabaseLawyerProfileRepository implements LawyerProfileRepository {
       officePinSharedAt: pin,
       education: education,
       caseHighlights: highlights,
+      casesHandled: cases,
       languages: languageRows
           .map((r) => r['language_code'] as String)
           .toList(growable: false),

@@ -251,13 +251,16 @@ void main() {
       await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit profile'));
+      await tester.tap(find.text('Edit Profile'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).at(10), '123456');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Phone'),
+        '123456',
+      );
       tester.testTextInput.hide();
-      await tester.ensureVisible(find.text('Save profile changes'));
+      await tester.ensureVisible(find.text('Save Profile Changes'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save profile changes'));
+      await tester.tap(find.text('Save Profile Changes'));
       await tester.pumpAndSettle();
       expect(repo.contactPhone, '123456');
       expect(repo.contactEmergency, '67890');
@@ -298,7 +301,7 @@ void main() {
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit profile'));
+    await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Stop sharing office pin'));
     await tester.pumpAndSettle();
@@ -357,7 +360,7 @@ void main() {
       await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit profile'));
+      await tester.tap(find.text('Edit Profile'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Share office location'));
       await tester.pumpAndSettle();
@@ -405,12 +408,12 @@ void main() {
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit profile'));
+    await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Quetta');
-    await tester.ensureVisible(find.text('Save profile changes'));
+    await tester.ensureVisible(find.text('Save Profile Changes'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save profile changes'));
+    await tester.tap(find.text('Save Profile Changes'));
     await tester.pumpAndSettle();
     expect(
       find.text('Not everything was saved. Your text is kept. Save again.'),
@@ -513,8 +516,8 @@ void main() {
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Edit profile'));
-    await tester.tap(find.text('Edit profile'));
+    await tester.ensureVisible(find.text('Edit Profile'));
+    await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Unsaved city');
     tester.testTextInput.hide();
@@ -624,7 +627,7 @@ void main() {
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit profile'));
+    await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Share office location'));
     await tester.pumpAndSettle();
@@ -676,7 +679,7 @@ void main() {
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit profile'));
+    await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Share office location'));
     await tester.pumpAndSettle();
@@ -733,7 +736,7 @@ void main() {
       await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit profile'));
+      await tester.tap(find.text('Edit Profile'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Share office location'));
       await tester.pumpAndSettle();
@@ -836,11 +839,11 @@ void main() {
     expect(find.text('TEST-1', findRichText: true), findsNothing);
     expect(find.textContaining('TEST-1'), findsOneWidget);
     expect(find.text('Synthetic Lawyer'), findsOneWidget);
-    expect(find.text('3 years'), findsOneWidget);
-    expect(find.text('Rs 100'), findsOneWidget);
-    expect(find.text('Edit profile'), findsOneWidget);
+    expect(find.text('3 yrs'), findsOneWidget);
+    expect(find.text('Rs. 100'), findsOneWidget);
+    expect(find.text('Edit Profile'), findsOneWidget);
     expect(locationRequests, 0);
-    await tester.tap(find.text('Edit profile'));
+    await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Share office location'));
     await tester.pumpAndSettle();
@@ -859,14 +862,16 @@ void main() {
     await tester.tap(find.text('Share location'));
     await tester.pumpAndSettle();
     expect(repo.pinCalls, 1);
-    final phone = find.byType(TextFormField).at(10);
+    final phone = find.widgetWithText(TextFormField, 'Phone');
     await tester.ensureVisible(phone);
     await tester.pumpAndSettle();
     await tester.enterText(phone, '123456');
-    tester.testTextInput.hide();
-    await tester.ensureVisible(find.text('Save profile changes'));
+    // A field with the cursor scrolls itself back into view.
+    FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save profile changes'));
+    await tester.ensureVisible(find.text('Save Profile Changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Profile Changes'));
     await tester.pumpAndSettle();
     expect(repo.contactPhone, '123456');
     expect(repo.contactEmergency, '67890');
@@ -877,15 +882,15 @@ void main() {
     (tester) async {
       await pumpLawyerProfile(tester, repo: FakeLawyerProfile());
       expect(find.text('License Verified'), findsOneWidget);
-      expect(find.text('Edit profile'), findsOneWidget);
-      expect(find.text('Rs 100'), findsOneWidget);
+      expect(find.text('Edit Profile'), findsOneWidget);
+      expect(find.text('Rs. 100'), findsOneWidget);
       expect(find.text('Chamber & Office Hours'), findsOneWidget);
-      expect(find.text('Not set'), findsNWidgets(2));
+      expect(find.text('Not set'), findsNWidgets(3));
       expect(find.byType(BackButton), findsNothing);
       expect(find.text('Phone'), findsNothing);
       expect(find.text('Emergency contact'), findsNothing);
       expect(find.text('Share office location'), findsNothing);
-      expect(find.text('Save profile changes'), findsNothing);
+      expect(find.text('Save Profile Changes'), findsNothing);
       expect(find.text('Reload profile'), findsNothing);
     },
   );
@@ -898,6 +903,45 @@ void main() {
     expect(find.text(isolated('Second case')), findsOneWidget);
     expect(find.text('•'), findsNWidgets(2));
     expect(find.text(isolated('Chamber 14')), findsOneWidget);
-    expect(find.text('Not set'), findsNothing);
+    // No courts and no practice areas.
+    expect(find.text('Not set'), findsOneWidget);
+    expect(find.text('Office hours'), findsNothing);
   });
+
+  testWidgets('office hours with a day in front are listed by day', (
+    tester,
+  ) async {
+    await pumpLawyerProfile(tester, repo: _HoursByDay());
+    expect(find.text('Office hours'), findsOneWidget);
+    expect(find.text(isolated('Sunday')), findsOneWidget);
+    expect(find.text(isolated('Closed')), findsOneWidget);
+    expect(find.text('41'), findsOneWidget);
+  });
+}
+
+class _HoursByDay extends FakeLawyerProfile {
+  @override
+  Future<LawyerProfile> load(String owner) async => const LawyerProfile(
+    displayName: 'Synthetic Lawyer',
+    verifiedLicense: 'TEST-1',
+    barCouncil: 'Synthetic Council',
+    available: true,
+    acceptsProBono: true,
+    experienceYears: 3,
+    consultationFeePaisa: 0,
+    city: null,
+    bio: null,
+    officeAddress: null,
+    officeHours: 'Mon to Sat: 10 am to 5 pm\nSunday: Closed',
+    phone: null,
+    emergencyPhone: null,
+    officePinSharedAt: null,
+    languages: [],
+    courts: [],
+    practiceAreaIds: [],
+    practiceAreas: [],
+    education: null,
+    caseHighlights: null,
+    casesHandled: 41,
+  );
 }

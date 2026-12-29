@@ -59,10 +59,10 @@ void main() {
 
     testWidgets('the date and the words of a request', (tester) async {
       await show(tester, 'S03');
-      final now = DateTime.now();
-      readsInOrder(tester, find.textContaining('نیا · '), [
-        '${now.day}',
-        DateFormat('MMM').format(now),
+      readsInOrder(tester, find.textContaining('آج · '), [
+        ':',
+        DateFormat('a').format(DateTime.now()),
+        'آج',
       ]);
       // Its full stop stays at the end of the sentence.
       readsInOrder(tester, find.textContaining('My landlord'), [

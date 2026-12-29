@@ -5,11 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
-import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../auth/presentation/authentication_controller.dart';
-import '../../auth/presentation/authentication_state.dart';
 import '../data/case_progress_repository.dart';
 import '../domain/case_fee.dart';
 import '../domain/case_progress.dart';
@@ -40,21 +37,6 @@ String feeStatusLabel(FeeStatus status, bool ur) => switch (status) {
   FeeStatus.free => _pick(ur, 'Free', 'مفت'),
 };
 
-/// Who can follow the case, or null for one that was never shared.
-String? caseSharingNote(CaseSharing sharing, bool ur) => switch (sharing) {
-  CaseSharing.private => null,
-  CaseSharing.shared => _pick(
-    ur,
-    'Shared with the client.',
-    'موکل کے ساتھ شیئر ہے۔',
-  ),
-  CaseSharing.stopped => _pick(
-    ur,
-    'Sharing was stopped. The client keeps what was shared before.',
-    'شیئرنگ روک دی گئی ہے۔ جو پہلے شیئر ہوا وہ موکل کے پاس رہتا ہے۔',
-  ),
-};
-
 String markPaidLabel(bool ur) => _pick(ur, 'Mark Paid', 'ادائیگی درج کریں');
 
 /// A date and time on a case. In Urdu, the isolate keeps the English date in
@@ -64,70 +46,29 @@ String caseDateLabel(DateTime value, bool ur) {
   return ur ? isolated(date) : date;
 }
 
-final unconfirmedCaseUpdatesProvider =
-    NotifierProvider<UnconfirmedCaseUpdates, Map<String, CaseUpdate>>(
-      UnconfirmedCaseUpdates.new,
-    );
-
-/// Updates that were sent and not confirmed, by case id. They outlive the
-/// sheet and the screen, so that leaving does not skip the check.
-final class UnconfirmedCaseUpdates extends Notifier<Map<String, CaseUpdate>> {
-  /// Whose updates these are.
-  String? _lawyerId;
-
-  @override
-  Map<String, CaseUpdate> build() {
-    ref.listen(authenticationControllerProvider, (_, auth) {
-      final ended = switch (auth) {
-        AuthenticationUnauthenticated() => true,
-        AuthenticationAuthenticated(:final identity) =>
-          identity.userId != _lawyerId,
-        // A weak connection can interrupt the session for a moment. That is
-        // also when an update goes unconfirmed, so they are kept.
-        _ => false,
-      };
-      if (ended) state = const {};
-    });
-    return const {};
-  }
-
-  void add(String lawyerId, CaseUpdate update) {
-    _lawyerId = lawyerId;
-    state = {...state, update.caseId: update};
-  }
-
-  void remove(String caseId) => state = {...state}..remove(caseId);
-}
-
-/// The fee of a case, and what a lawyer can do on its card: move it to the
-/// next stage, add an update, read the saved ones, mark the fee as paid and
-/// stop sharing it. [onChanged] runs when the list of cases may no longer show what the
-/// server holds.
-class CaseActions extends ConsumerWidget {
+/// What a lawyer can do with a saved case: move it to the next stage, read the
+/// updates and stop sharing it. [onChanged] runs when the list of cases may no
+/// longer show what the server holds.
+final class CaseActions {
   const CaseActions({
-    super.key,
+    required this.ref,
     required this.lawyerId,
     required this.caseId,
     required this.title,
     required this.stage,
-    required this.feePaisa,
-    required this.feeStatus,
     required this.sharing,
     required this.onChanged,
   });
 
+  final WidgetRef ref;
   final String lawyerId;
   final String caseId;
   final String title;
   final CaseStage stage;
   final CaseSharing sharing;
-  final int feePaisa;
-
-  /// Null when the app does not know the status; the fee is then left out.
-  final FeeStatus? feeStatus;
   final VoidCallback onChanged;
 
-  void _askToMove(BuildContext context, WidgetRef ref, CaseStage next) {
+  void askToMove(BuildContext context, CaseStage next) {
     final repository = ref.read(caseProgressRepositoryProvider);
     final ur = isUrduContext(context);
     final closes = next == CaseStage.closed;
@@ -182,7 +123,7 @@ class CaseActions extends ConsumerWidget {
             'Could not confirm. The case may have moved. Check it before you try again.',
             'تصدیق نہیں ہو سکی۔ ممکن ہے مقدمہ اگلے مرحلے میں جا چکا ہو۔ دوبارہ کوشش سے پہلے مقدمہ چیک کریں۔',
           ),
-          ActionStep.checkFailed => _checkFailedText(ur),
+          ActionStep.checkFailed => caseCheckFailedText(ur),
           ActionStep.checkedNotDone => _pick(
             ur,
             'Not done. The case is still at $from, so you can try again.',
@@ -207,7 +148,7 @@ class CaseActions extends ConsumerWidget {
     );
   }
 
-  void _askToStopSharing(BuildContext context, WidgetRef ref) {
+  void askToStopSharing(BuildContext context) {
     final repository = ref.read(caseProgressRepositoryProvider);
     final ur = isUrduContext(context);
     showDialog<void>(
@@ -241,7 +182,7 @@ class CaseActions extends ConsumerWidget {
             'Could not confirm. Sharing may have stopped. Check the case before you try again.',
             'تصدیق نہیں ہو سکی۔ ممکن ہے شیئرنگ رک چکی ہو۔ دوبارہ کوشش سے پہلے مقدمہ چیک کریں۔',
           ),
-          ActionStep.checkFailed => _checkFailedText(ur),
+          ActionStep.checkFailed => caseCheckFailedText(ur),
           ActionStep.checkedNotDone => _pick(
             ur,
             'Not done. The case is still shared, so you can try again.',
@@ -257,24 +198,7 @@ class CaseActions extends ConsumerWidget {
     );
   }
 
-  void _writeUpdate(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      // A drag closes a sheet without asking, and the text would be lost.
-      enableDrag: false,
-      builder: (_) => _CaseUpdateSheet(
-        lawyerId: lawyerId,
-        caseId: caseId,
-        title: title,
-        sharing: sharing,
-        onChanged: onChanged,
-      ),
-    );
-  }
-
-  void _showUpdates(BuildContext context) {
+  void showUpdates(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -285,74 +209,11 @@ class CaseActions extends ConsumerWidget {
           _SavedUpdatesSheet(lawyerId: lawyerId, caseId: caseId, title: title),
     );
   }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ur = isUrduContext(context);
-    final next = stage.next;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (feeStatus case final status?)
-          _FeeLine(paisa: feePaisa, status: status),
-        if (next == null)
-          Text(
-            _pick(
-              ur,
-              'This case is closed, so no more updates can be added.',
-              'یہ مقدمہ بند ہے، اس لیے مزید اپڈیٹ شامل نہیں کی جا سکتی۔',
-            ),
-          ),
-        Wrap(
-          spacing: 8,
-          children: [
-            if (next != null) ...[
-              FilledButton.tonal(
-                onPressed: () => _askToMove(context, ref, next),
-                child: Text(
-                  _pick(
-                    ur,
-                    'Move to next stage: ${caseStageLabel(next, ur)}',
-                    'اگلے مرحلے میں لے جائیں: ${caseStageLabel(next, ur)}',
-                  ),
-                ),
-              ),
-              OutlinedButton(
-                onPressed: () => _writeUpdate(context),
-                child: Text(_pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ')),
-              ),
-            ],
-            OutlinedButton(
-              onPressed: () => _showUpdates(context),
-              child: Text(_pick(ur, 'View updates', 'اپڈیٹس دیکھیں')),
-            ),
-            if (feeStatus == FeeStatus.unpaid)
-              OutlinedButton(
-                onPressed: () => showMarkPaidDialog(
-                  context,
-                  ref,
-                  lawyerId: lawyerId,
-                  caseId: caseId,
-                  title: title,
-                  feePaisa: feePaisa,
-                  onChanged: onChanged,
-                ),
-                child: Text(markPaidLabel(ur)),
-              ),
-            if (sharing == CaseSharing.shared)
-              OutlinedButton(
-                onPressed: () => _askToStopSharing(context, ref),
-                child: Text(_pick(ur, 'Stop sharing', 'شیئرنگ روکیں')),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
 }
 
-class _FeeLine extends StatelessWidget {
-  const _FeeLine({required this.paisa, required this.status});
+/// The fee of a case and whether it is paid.
+class CaseFeeLine extends StatelessWidget {
+  const CaseFeeLine({super.key, required this.paisa, required this.status});
   final int paisa;
   final FeeStatus status;
 
@@ -360,6 +221,8 @@ class _FeeLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
     return Text.rich(
+      style: Theme.of(context).textTheme.bodySmall!
+          .copyWith(color: HaqPalette.of(context).mute),
       TextSpan(
         text: _pick(ur, 'Fee: ', 'فیس: '),
         children: [
@@ -421,7 +284,7 @@ void showMarkPaidDialog(
           'Could not confirm. The payment may have been recorded. Check the case before you try again.',
           'تصدیق نہیں ہو سکی۔ ممکن ہے ادائیگی درج ہو چکی ہو۔ دوبارہ کوشش سے پہلے مقدمہ چیک کریں۔',
         ),
-        ActionStep.checkFailed => _checkFailedText(ur),
+        ActionStep.checkFailed => caseCheckFailedText(ur),
         ActionStep.checkedNotDone => _pick(
           ur,
           'Not done. The fee is still unpaid, so you can try again.',
@@ -443,7 +306,7 @@ void showMarkPaidDialog(
 }
 
 /// Where an action stands after it failed with [error].
-ActionStep _stepAfter(Object error) => switch (error) {
+ActionStep stepAfterCaseAction(Object error) => switch (error) {
   CaseActionFailure(
     problem: CaseActionProblem.notDone || CaseActionProblem.blocked,
   ) =>
@@ -455,8 +318,9 @@ ActionStep _stepAfter(Object error) => switch (error) {
 
 /// [message] for the current step, with the check that an unconfirmed action
 /// needs before another try.
-class _CaseNotice extends StatelessWidget {
-  const _CaseNotice({
+class CaseNotice extends StatelessWidget {
+  const CaseNotice({
+    super.key,
     required this.message,
     required this.step,
     required this.onCheck,
@@ -478,7 +342,7 @@ class _CaseNotice extends StatelessWidget {
   }
 }
 
-String _checkFailedText(bool ur) => _pick(
+String caseCheckFailedText(bool ur) => _pick(
   ur,
   'Still could not confirm. Check your connection, then check the case again.',
   'اب بھی تصدیق نہیں ہو سکی۔ کنکشن دیکھیں، پھر مقدمہ دوبارہ چیک کریں۔',
@@ -534,7 +398,7 @@ class _ConfirmActionDialogState extends State<_ConfirmActionDialog> {
       await widget.send();
       if (mounted) _finish();
     } catch (error) {
-      if (mounted) _stop(_stepAfter(error));
+      if (mounted) _stop(stepAfterCaseAction(error));
     }
   }
 
@@ -586,7 +450,7 @@ class _ConfirmActionDialogState extends State<_ConfirmActionDialog> {
           for (final effect in widget.effects) Text(effect),
           if (_step.isWaiting) const LinearProgressIndicator(),
           if (widget.message(_step) case final message?)
-            _CaseNotice(message: message, step: _step, onCheck: _check),
+            CaseNotice(message: message, step: _step, onCheck: _check),
         ],
       ),
       actions: [
@@ -606,273 +470,6 @@ class _ConfirmActionDialogState extends State<_ConfirmActionDialog> {
       ],
     ),
   );
-}
-
-/// Writes one update. It closes with a success message only when the server
-/// has confirmed it, and opens with the last one while that is unconfirmed.
-class _CaseUpdateSheet extends ConsumerStatefulWidget {
-  const _CaseUpdateSheet({
-    required this.lawyerId,
-    required this.caseId,
-    required this.title,
-    required this.sharing,
-    required this.onChanged,
-  });
-  final String lawyerId;
-  final String caseId;
-  final String title;
-  final CaseSharing sharing;
-  final VoidCallback onChanged;
-
-  @override
-  ConsumerState<_CaseUpdateSheet> createState() => _CaseUpdateSheetState();
-}
-
-class _CaseUpdateSheetState extends ConsumerState<_CaseUpdateSheet> {
-  late final TextEditingController _text;
-  ActionStep _step = ActionStep.ready;
-
-  /// The update last sent, which a check looks for.
-  CaseUpdate? _sent;
-
-  /// Off at first, so that nothing reaches the client by mistake.
-  bool _visible = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _sent = ref.read(unconfirmedCaseUpdatesProvider)[widget.caseId];
-    if (_sent != null) _step = ActionStep.unconfirmed;
-    _visible = _sent?.visible ?? false;
-    _text = TextEditingController(text: _sent?.body);
-  }
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  bool get _canPost => _step.isOpen && isValidCaseUpdate(_text.text);
-
-  Future<void> _post() async {
-    if (!_canPost) return;
-    // Puts the keyboard away, so that the answer can be seen.
-    FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _step = ActionStep.sending);
-    final repository = ref.read(caseProgressRepositoryProvider);
-    final unconfirmed = ref.read(unconfirmedCaseUpdatesProvider.notifier);
-    final CaseUpdate update;
-    try {
-      update = await repository.prepareUpdate(
-        widget.lawyerId,
-        widget.caseId,
-        _text.text,
-        visible: _visible,
-      );
-    } catch (_) {
-      // Nothing was sent.
-      if (mounted) setState(() => _step = ActionStep.notDone);
-      return;
-    }
-    if (!mounted) return;
-    _sent = update;
-    // Kept until the server has answered, however this sheet is left.
-    unconfirmed.add(widget.lawyerId, update);
-    try {
-      await repository.postUpdate(widget.lawyerId, update);
-      unconfirmed.remove(update.caseId);
-      if (mounted) _finish();
-    } catch (error) {
-      final step = _stepAfter(error);
-      _blocked =
-          error is CaseActionFailure &&
-          error.problem == CaseActionProblem.blocked;
-      if (step != ActionStep.unconfirmed) unconfirmed.remove(update.caseId);
-      if (!mounted) return;
-      setState(() => _step = step);
-      if (step == ActionStep.overtaken) widget.onChanged();
-    }
-  }
-
-  /// Looks for the update after an unconfirmed post, before another try.
-  Future<void> _check() async {
-    final update = _sent;
-    if (update == null || !_step.mustCheck) return;
-    setState(() => _step = ActionStep.checking);
-    final unconfirmed = ref.read(unconfirmedCaseUpdatesProvider.notifier);
-    bool? posted;
-    try {
-      posted = await ref
-          .read(caseProgressRepositoryProvider)
-          .isPosted(widget.lawyerId, update);
-      unconfirmed.remove(update.caseId);
-    } catch (_) {
-      // No answer: posting stays blocked.
-    }
-    if (!mounted) return;
-    switch (posted) {
-      case true:
-        _finish();
-      case false:
-        setState(() => _step = ActionStep.checkedNotDone);
-      case null:
-        setState(() => _step = ActionStep.checkFailed);
-    }
-  }
-
-  void _finish() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _pick(isUrduContext(context), 'Update saved.', 'اپڈیٹ محفوظ ہو گئی۔'),
-        ),
-      ),
-    );
-    widget.onChanged();
-    Navigator.pop(context);
-  }
-
-  /// Whether the last refusal was because of a block.
-  bool _blocked = false;
-
-  String? _message(bool ur) => switch (_step) {
-    ActionStep.ready || ActionStep.sending => null,
-    ActionStep.notDone when _blocked => AppLocalizations.of(
-      context,
-    ).refusedBlocked,
-    ActionStep.notDone => _pick(
-      ur,
-      'Not done. The update was not saved, and your text is kept. Try again.',
-      'کارروائی نہیں ہوئی۔ اپڈیٹ محفوظ نہیں ہوئی اور آپ کا متن موجود ہے۔ دوبارہ کوشش کریں۔',
-    ),
-    ActionStep.unconfirmed || ActionStep.checking => _pick(
-      ur,
-      'Could not confirm. The update may have been saved. Check the case before you post it again.',
-      'تصدیق نہیں ہو سکی۔ ممکن ہے اپڈیٹ محفوظ ہو چکی ہو۔ دوبارہ شامل کرنے سے پہلے مقدمہ چیک کریں۔',
-    ),
-    ActionStep.checkFailed => _checkFailedText(ur),
-    ActionStep.checkedNotDone => _pick(
-      ur,
-      'Not done. The update was not saved, so you can post it again.',
-      'کارروائی نہیں ہوئی۔ اپڈیٹ محفوظ نہیں ہوئی، اس لیے آپ اسے دوبارہ شامل کر سکتے ہیں۔',
-    ),
-    ActionStep.overtaken => _pick(
-      ur,
-      'Not done. This case is closed now, so no update can be added.',
-      'کارروائی نہیں ہوئی۔ یہ مقدمہ اب بند ہے، اس لیے اپڈیٹ شامل نہیں ہو سکتی۔',
-    ),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final ur = isUrduContext(context);
-    final theme = Theme.of(context);
-    final tooLong = _text.text.trim().runes.length > caseUpdateMaxLength;
-    return UnsavedEntries(
-      // A text that was sent is kept until the server has answered.
-      hasEntries: () => _step.isOpen && _text.text.trim().isNotEmpty,
-      busy: _step.isWaiting,
-      child: SafeArea(
-        child: SingleChildScrollView(
-          // Room for the keyboard, so the button can be scrolled above it.
-          padding: EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            20 + MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              Text(
-                _pick(ur, 'Quick case update', 'فوری مقدمہ اپڈیٹ'),
-                style: theme.textTheme.titleMedium,
-              ),
-              Text(isolated(widget.title)),
-              if (widget.sharing == CaseSharing.shared)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    _pick(ur, 'Visible to client', 'موکل کو دکھائی دے گی'),
-                  ),
-                  value: _visible,
-                  onChanged: _step.isOpen
-                      ? (value) => setState(() => _visible = value)
-                      : null,
-                ),
-              Text(
-                _visible
-                    ? _pick(
-                        ur,
-                        'The client sees this update in their History. It cannot be taken back.',
-                        'موکل یہ اپڈیٹ اپنی تاریخ میں دیکھے گا۔ یہ واپس نہیں لی جا سکتی۔',
-                      )
-                    : widget.sharing == CaseSharing.private
-                    ? _pick(
-                        ur,
-                        'Only you can see this. The case is not shared with a client.',
-                        'یہ صرف آپ دیکھ سکتے ہیں۔ یہ مقدمہ کسی موکل کے ساتھ شیئر نہیں ہے۔',
-                      )
-                    : _pick(
-                        ur,
-                        'Only you can see this update.',
-                        'یہ اپڈیٹ صرف آپ دیکھ سکتے ہیں۔',
-                      ),
-                style: theme.textTheme.bodySmall,
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: TextField(
-                  enableIMEPersonalizedLearning: false,
-                  controller: _text,
-                  readOnly: !_step.isOpen,
-                  minLines: 3,
-                  maxLines: 6,
-                  maxLength: caseUpdateMaxLength,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: _pick(ur, 'Update', 'اپڈیٹ'),
-                    errorText: tooLong
-                        ? _pick(
-                            ur,
-                            'Keep the update within $caseUpdateMaxLength characters.',
-                            'اپڈیٹ $caseUpdateMaxLength حروف کے اندر رکھیں۔',
-                          )
-                        : null,
-                  ),
-                ),
-              ),
-              if (_step.isWaiting) const LinearProgressIndicator(),
-              if (_message(ur) case final message?)
-                _CaseNotice(message: message, step: _step, onCheck: _check),
-              if (_step == ActionStep.overtaken)
-                OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(_backToCases(ur)),
-                )
-              else
-                FilledButton(
-                  onPressed: _canPost ? _post : null,
-                  child: Text(_pick(ur, 'Post Update', 'اپڈیٹ شامل کریں')),
-                ),
-              if (_step != ActionStep.overtaken)
-                TextButton(
-                  onPressed: _step.isWaiting
-                      ? null
-                      : () => LeaveScope.back(context),
-                  child: Text(
-                    MaterialLocalizations.of(context).closeButtonLabel,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// The saved updates of a case. They are read each time the sheet opens, so it

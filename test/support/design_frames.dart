@@ -14,6 +14,7 @@ import 'package:haqsathi/app/widgets/haq_parts.dart' show HaqMenu;
 import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/core/platform/speech_input.dart';
+import 'package:haqsathi/core/platform/voice.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_screen.dart';
@@ -99,12 +100,15 @@ import 'fake_notices.dart';
 import 'fake_oauth_attempt_store.dart';
 import 'fake_phone.dart';
 import 'fake_phone_sharing.dart';
+import 'fake_voice.dart';
 import 'fake_questions.dart';
 import 'memory_preferences.dart';
 import 'feature_test_harness.dart';
 import 'profile_fakes.dart';
 
 import 'package:haqsathi/features/admin/data/citizen_moderation_repository.dart';
+import 'package:haqsathi/features/cases/data/voice_note_repository.dart';
+import 'package:haqsathi/features/cases/domain/voice_note.dart';
 import 'package:haqsathi/features/settings/presentation/settings_screen.dart';
 
 /// One frame of the design file and the screen of the app that stands for it,
@@ -245,6 +249,7 @@ final designFrames = <DesignFrame>[
     overrides: () => [
       lawyerWorkRepositoryProvider.overrideWithValue(_Work(_cases)),
       caseProgressRepositoryProvider.overrideWithValue(_Progress()),
+      ..._voice(),
     ],
   ),
   DesignFrame(
@@ -345,10 +350,11 @@ final designFrames = <DesignFrame>[
       consultationRepositoryProvider.overrideWithValue(_Consultation()),
     ],
   ),
-  const DesignFrame(
+  DesignFrame(
     'S19 New Case',
-    NewCaseScreen(now: longestDate),
+    const NewCaseScreen(requestId: 'r1', now: longestDate),
     account: verifiedLawyer,
+    overrides: _voice,
   ),
   DesignFrame(
     'S20 Report Lawyer',
@@ -431,7 +437,7 @@ final otherViews = <DesignFrame>[
       ),
       lawyerProfileRepositoryProvider.overrideWithValue(_LawyerProfile()),
     ],
-    open: _press(r'Closed \(', r'بند \('),
+    open: _press(r'Declined \(', r'مسترد \('),
   ),
   DesignFrame(
     'S03 person who is gone',
@@ -532,43 +538,62 @@ final otherViews = <DesignFrame>[
     _press('Share my phone number', 'میرا فون نمبر شیئر کریں'),
   ], dialog: true),
   _over('S04', 'stage move, not confirmed', [
-    _press('Move to next stage', 'اگلے مرحلے میں'),
+    _press('Move to', 'کے مرحلے میں لے جائیں'),
     _pressLast(FilledButton),
   ]),
   _over('S04', 'quick update, not confirmed', [
-    _press('Quick case update', 'فوری مقدمہ اپڈیٹ'),
     _type('Bring a copy of the FIR'),
-    _pressLast(FilledButton),
+    _press('Post Update', 'اپڈیٹ شامل کریں'),
   ]),
-  _over('S04', 'update for the client', [
-    _tap(
-      () => find
-          .textContaining(RegExp('Quick case update|فوری مقدمہ اپڈیٹ'))
-          .last,
-    ),
-    _press('Visible to client', 'موکل کو دکھائی'),
+  _over('S04', 'update that stays private', [
+    _press('Notify client', 'موکل کو خود بخود'),
+  ]),
+  _over('S04', 'voice note', [
+    _menuOf(1),
+    _press('Add a voice note', 'صوتی پیغام شامل کریں'),
   ]),
   _over('S04', 'stop sharing', [
+    _menuOf(0),
     _press('Stop sharing', 'شیئرنگ روکیں'),
   ], dialog: true),
   _over('S10', 'end request', [
     _menuOf(1),
     _press('End request', 'درخواست ختم کریں'),
   ], dialog: true),
+  const DesignFrame(
+    'S19 without a request',
+    NewCaseScreen(now: longestDate),
+    account: verifiedLawyer,
+  ),
+  DesignFrame(
+    'S19 with a voice note',
+    const NewCaseScreen(requestId: 'r1', now: longestDate),
+    account: verifiedLawyer,
+    overrides: _voice,
+    open: (tester) async {
+      for (final icon in [Icons.mic_none_rounded, Icons.stop_rounded]) {
+        await _pressIcon(icon)(tester);
+        await settle(tester);
+      }
+    },
+  ),
   DesignFrame(
     'S19 share',
     NewCaseScreen(requestId: 'r1', now: longestDate),
     account: verifiedLawyer,
     open: _fillAndShare,
   ),
-  _over('S04', 'saved updates', [_press('View updates', 'اپڈیٹس دیکھیں')]),
+  _over('S04', 'saved updates', [
+    _menuOf(0),
+    _press('View updates', 'اپڈیٹس دیکھیں'),
+  ]),
   _over('S04', 'mark paid, not confirmed', [
     _press('Mark Paid', 'ادائیگی درج کریں'),
     _pressLast(FilledButton),
   ]),
-  _over('S06', 'edit form', [_press('Edit profile', 'پروفائل میں ترمیم')]),
+  _over('S06', 'edit form', [_press('Edit Profile', 'پروفائل میں ترمیم')]),
   _over('S06', 'stop sharing the office pin', [
-    _press('Edit profile', 'پروفائل میں ترمیم'),
+    _press('Edit Profile', 'پروفائل میں ترمیم'),
     _press('Stop sharing office pin', 'دفتر کا مقام شیئر کرنا بند کریں'),
   ]),
   _over('S07', 'article', [_press('Synthetic title about arrest')]),
@@ -634,7 +659,10 @@ final otherViews = <DesignFrame>[
     _type('99'),
     _pressLast(TextButton),
   ], fromMaterial: true),
-  _over('S19', 'discard', [_type('99'), _pressLast(TextButton)]),
+  _over('S19', 'discard', [
+    _type('99'),
+    (tester) async => tester.binding.handlePopRoute(),
+  ], dialog: true),
   _over('S20', 'send', [
     _pressLast(RadioListTile<int>),
     _pressLast(FilledButton),
@@ -809,7 +837,10 @@ Future<void> _fillAndShare(WidgetTester tester) async {
     await press(find.byType(TextButton).last);
   }
   await press(find.textContaining(RegExp(r'^(Free|مفت)$')));
-  await press(find.byType(Switch));
+  await press(find.textContaining(RegExp(r'^(Nobody|کسی کو نہیں)$')));
+  await press(
+    find.textContaining(RegExp('The client of this|اس درخواست کا موکل')).last,
+  );
   await press(find.textContaining(RegExp('Save Case|مقدمہ محفوظ کریں')));
   expect(find.byType(AlertDialog), findsOneWidget);
 }
@@ -845,8 +876,8 @@ Future<void> _nearMe(WidgetTester tester) async {
   await settle(tester);
 }
 
-final _pickDate = _press('Pick date', 'تاریخ منتخب کریں');
-final _pickTime = _press('Pick time', 'وقت منتخب کریں');
+final _pickDate = _press('Choose a date', 'تاریخ چنیں');
+final _pickTime = _press('Choose a time', 'وقت چنیں');
 
 const _lawyerName = 'Adv. Synthetic Mahmood Khan';
 const _situation =
@@ -889,6 +920,8 @@ final _requests = [
     body: _situation,
     createdAt: _now,
     articles: const ['10', '14'],
+    citizenName: 'Synthetic Afridi',
+    citizenCity: 'Peshawar',
   ),
   LawyerWorkItem(
     id: 'r2',
@@ -896,6 +929,7 @@ final _requests = [
     status: 'sent',
     body: 'My landlord has kept the deposit.',
     createdAt: _now.subtract(const Duration(days: 1)),
+    citizenName: 'Synthetic Gul',
   ),
 ];
 
@@ -906,7 +940,9 @@ final _cases = [
     status: 'hearing',
     clientName: 'Synthetic Afridi',
     court: 'District Court Peshawar',
-    hearingAt: _now.add(const Duration(days: 5)),
+    hearingAt: _now.add(const Duration(hours: 2)),
+    sharing: CaseSharing.shared,
+    voiceNote: const VoiceNote('l1/c1/a.m4a', 24),
     feePaisa: 500000,
     feeStatus: FeeStatus.unpaid,
   ),
@@ -941,6 +977,11 @@ final _soon = LawyerWorkItem(
   hearingAt: _now.add(const Duration(hours: 2, minutes: 30)),
   feeStatus: FeeStatus.free,
 );
+
+List<Override> _voice() => [
+  phoneVoiceProvider.overrideWithValue(FakeVoice()),
+  voiceNoteRepositoryProvider.overrideWithValue(FakeVoiceNotes()),
+];
 
 /// One notice of each of [kinds]. The first three are new.
 Override _notices(List<NoticeKind?> kinds) =>
@@ -1078,7 +1119,7 @@ class _LawyerProfile implements LawyerProfileRepository {
     city: 'Peshawar',
     bio: 'Criminal defence and family law. Synthetic text for a layout check.',
     officeAddress: '4-B, Synthetic Plaza, University Road',
-    officeHours: 'Mon-Fri, 10 AM to 5 PM',
+    officeHours: 'Mon to Sat: 10 am to 5 pm\nSunday: Closed',
     phone: '0300-0000000',
     emergencyPhone: '0300-0000001',
     officePinSharedAt: '2026-12-01T09:00:00Z',
@@ -1090,7 +1131,9 @@ class _LawyerProfile implements LawyerProfileRepository {
       LawyerPracticeArea(2, 'Family law', 'خاندانی قانون'),
     ],
     education: 'LLB, Synthetic University',
-    caseHighlights: 'Synthetic highlight for a layout check.',
+    caseHighlights:
+        'Synthetic highlight for a layout check\nA second synthetic highlight',
+    casesHandled: 16,
   );
 
   @override
@@ -1451,6 +1494,7 @@ FakeHistory _sharedCase([ContactState lawyer = ContactState.active]) =>
               postedAt: _now.subtract(const Duration(days: 2)),
             ),
           ],
+          voiceNote: const VoiceNote('l1/k1/a.m4a', 24),
           contact: lawyer,
         ),
       ],

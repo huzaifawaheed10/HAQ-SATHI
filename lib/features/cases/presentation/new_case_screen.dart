@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/router/route_access.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
@@ -15,10 +16,15 @@ import '../../../core/text/bidi_isolate.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
+import '../../../core/platform/voice.dart';
+import '../data/case_progress_repository.dart';
 import '../data/lawyer_case_repository.dart';
 import '../data/phone_hearing_reminders.dart';
+import '../data/voice_note_repository.dart';
+import '../domain/case_fee.dart';
 import '../domain/lawyer_case_draft.dart';
-import 'case_actions.dart' show caseTypeLabel;
+import 'case_actions.dart' show caseTypeLabel, feeStatusLabel;
+import 'voice_note_row.dart';
 import '../../lawyer_profile/data/lawyer_work_repository.dart';
 import '../../lawyer_profile/presentation/lawyer_work_screen.dart'
     show lawyerWorkProvider;
@@ -66,8 +72,8 @@ String _errorText(CaseFieldError error, CaseField field, bool ur) {
       ur ? 'فیس صرف ہندسوں میں لکھیں۔' : 'Enter the fee as whole rupees.',
     CaseFieldError.feeMustBePositive =>
       ur
-          ? 'غیر ادا شدہ مقدمے کی فیس صفر سے زیادہ ہونی چاہیے۔'
-          : 'An unpaid case needs a fee above zero.',
+          ? 'صفر سے زیادہ فیس لکھیں، یا مفت چنیں۔'
+          : 'Enter a fee above zero, or choose Free.',
   };
 }
 
@@ -98,7 +104,12 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
   TimeOfDay? _hearingTime;
   int? _reminderMinutes;
   CasePayment _payment = CasePayment.unpaid;
-  bool _share = false;
+  VoiceRecording? _voice;
+
+  /// The accepted request whose citizen follows the case. Null for a case that
+  /// only the lawyer sees.
+  String? _notify;
+  bool _voiceNeedsClient = false;
   Map<CaseField, CaseFieldError> _errors = const {};
   bool _busy = false;
   String? _saveMessage;
@@ -111,22 +122,44 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
   /// would lose.
   String? _filledName;
 
-  void _fillClientName() {
-    final requestId = widget.requestId;
-    if (requestId == null || _filledName != null) return;
+  /// The accepted requests whose citizen is still there.
+  List<LawyerWorkItem> _acceptedRequests() {
     final owner = ref.watch(lawyerOwnerProvider);
-    if (owner == null) return;
+    if (owner == null) return const [];
     final requests = ref
         .watch(lawyerWorkProvider((owner: owner, cases: false)))
         .value;
-    for (final request in requests ?? const <LawyerWorkItem>[]) {
+    return [
+      for (final request in requests ?? const <LawyerWorkItem>[])
+        if (request.status == 'accepted' && !request.contact.isGone) request,
+    ];
+  }
+
+  void _fillClientName(List<LawyerWorkItem> requests) {
+    if (widget.requestId == null || _filledName != null) return;
+    for (final request in requests) {
       final name = request.citizenName;
-      if (request.id != requestId || name == null) continue;
+      if (request.id != widget.requestId || name == null) continue;
       _filledName = name;
       // A field cannot change while the page is being built.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _clientName.text.isEmpty) _clientName.text = name;
       });
+    }
+  }
+
+  void _setNotify(String? requestId, List<LawyerWorkItem> requests) {
+    setState(() {
+      _notify = requestId;
+      _voiceNeedsClient = false;
+    });
+    final name = requests
+        .where((request) => request.id == requestId)
+        .firstOrNull
+        ?.citizenName;
+    if (name != null && _clientName.text.trim().isEmpty) {
+      _clientName.text = name;
+      _clearError(CaseField.clientName);
     }
   }
 
@@ -204,7 +237,8 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       _hearingTime != null ||
       _reminderMinutes != null ||
       _payment != CasePayment.unpaid ||
-      _share;
+      _voice != null ||
+      _notify != null;
 
   /// Back to Cases after a save. Cases opened this screen and is told that a
   /// case was saved. With nothing under this screen, Cases is opened instead.
@@ -265,8 +299,9 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     setState(() {
       _errors = errors;
       _saveMessage = null;
+      _voiceNeedsClient = _voice != null && _notify == null;
     });
-    if (errors.isNotEmpty) return;
+    if (errors.isNotEmpty || _voiceNeedsClient) return;
 
     final auth = ref.read(authenticationControllerProvider);
     if (auth is! AuthenticationAuthenticated) return;
@@ -282,10 +317,10 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
           : parseFeeRupees(_fee.text)! * 100,
       payment: _payment,
       notes: _notes.text.trim(),
-      requestId: widget.requestId,
-      share: _share,
+      requestId: _notify ?? widget.requestId,
+      share: _notify != null,
     );
-    if (_share && !await _confirmSharing(ur, draft.clientName)) return;
+    if (draft.share && !await _confirmSharing(ur, draft.clientName)) return;
     if (!mounted) return;
     setState(() => _busy = true);
     if (draft.reminderMinutes != null) {
@@ -301,9 +336,12 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     try {
       // After an unconfirmed save the case may already exist; it is looked
       // for first, so saving again never creates it twice.
-      final alreadySaved =
-          _saveUnconfirmed && await repository.isSaved(lawyerId, draft);
-      if (!alreadySaved) await repository.create(lawyerId, draft);
+      final saved = _saveUnconfirmed
+          ? await repository.findSaved(lawyerId, draft)
+          : null;
+      final caseId = saved ?? await repository.create(lawyerId, draft);
+      if (!mounted) return;
+      await _addToCase(lawyerId, caseId);
       if (!mounted) return;
       _returnToCases();
     } catch (error) {
@@ -331,241 +369,301 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     }
   }
 
+  /// The payment and the voice note go on the case once it is there. The case
+  /// is saved whatever becomes of them, so they are said on Cases.
+  Future<void> _addToCase(String lawyerId, String caseId) async {
+    final text = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    void say(String words) =>
+        messenger.showSnackBar(SnackBar(content: Text(words)));
+    if (_payment == CasePayment.paid) {
+      try {
+        await ref
+            .read(caseProgressRepositoryProvider)
+            .markPaid(lawyerId, caseId);
+      } catch (_) {
+        say(text.casePaidNotSaved);
+      }
+    }
+    if (_voice case final voice? when mounted) {
+      try {
+        await ref
+            .read(voiceNoteRepositoryProvider)
+            .save(lawyerId, caseId, voice);
+      } catch (_) {
+        say(text.voiceNoteNotSaved);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    _fillClientName();
+    final requests = _acceptedRequests();
+    _fillClientName(requests);
     final ur = isUrduContext(context);
-    final theme = Theme.of(context);
+    final text = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final dateText = _hearingDate == null
-        ? (ur ? 'تاریخ چنیں' : 'Choose a date')
-        : DateFormat.yMMMd(locale).format(_hearingDate!);
-    final timeText = _hearingTime == null
-        ? (ur ? 'وقت چنیں' : 'Choose a time')
-        // In one piece: in Urdu, "PM" would stand in front of the numbers.
-        : isolated(_hearingTime!.format(context));
-
     String? err(CaseField field) =>
         _errors[field] == null ? null : _errorText(_errors[field]!, field, ur);
 
-    final title = ur ? 'نیا مقدمہ' : 'New Case';
+    Widget field(
+      CaseField which,
+      String label,
+      TextEditingController controller, {
+      bool digits = false,
+      int lines = 1,
+    }) => LabeledField(
+      label: label,
+      child: TextField(
+        enableIMEPersonalizedLearning: false,
+        controller: controller,
+        keyboardType: digits ? TextInputType.number : null,
+        inputFormatters: [if (digits) FilteringTextInputFormatter.digitsOnly],
+        minLines: lines,
+        maxLines: lines == 1 ? 1 : lines + 3,
+        decoration: InputDecoration(errorText: err(which), errorMaxLines: 3),
+        onChanged: (_) => _clearError(which),
+      ),
+    );
+
+    // Whoever could be notified: the citizen of the request the form was opened
+    // from is there even while the requests are not loaded.
+    final people = {
+      for (final request in requests)
+        request.id: text.caseNotifyPerson(
+          isolated(request.citizenName ?? text.requestCitizen),
+        ),
+    };
+    if (widget.requestId case final id?) {
+      people.putIfAbsent(id, () => text.caseNotifyClient);
+    }
+    final typeError = err(CaseField.caseType);
+    final client = _clientName.text.trim();
+
     return UnsavedEntries(
       hasEntries: () => _hasEntries,
       busy: _busy,
       question: ur ? 'یہ مقدمہ ترک کریں؟' : 'Discard this case?',
       child: EntryPage(
-        title: title,
+        title: ur ? 'نیا مقدمہ' : 'New Case',
+        gap: 10,
         chip: HaqChip(ur ? 'وکیل' : 'Lawyer'),
         bottomNavigationBar: LawyerNavigation(selectedIndex: 1, ur: ur),
         children: [
-          TextField(
-            enableIMEPersonalizedLearning: false,
-            controller: _title,
-            maxLength: caseTitleMaxLength,
-            decoration: InputDecoration(
-              labelText: ur ? 'مقدمے کا عنوان' : 'Case title',
-              errorText: err(CaseField.title),
+          field(CaseField.title, text.caseTitle, _title),
+          field(CaseField.clientName, text.caseClientName, _clientName),
+          field(CaseField.court, text.caseCourt, _court),
+          LabeledField(
+            label: text.caseType,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final type in CaseType.values)
+                      HaqChoice(
+                        label: caseTypeLabel(type, ur),
+                        soft: true,
+                        selected: _type == type,
+                        onSelected: (_) => setState(() {
+                          _type = type;
+                          _errors = Map.of(_errors)..remove(CaseField.caseType);
+                        }),
+                      ),
+                  ],
+                ),
+                if (typeError != null)
+                  Text(
+                    typeError,
+                    style: Theme.of(context).textTheme.bodySmall!
+                        .copyWith(color: Theme.of(context).colorScheme.error),
+                  ),
+              ],
             ),
-            onChanged: (_) => _clearError(CaseField.title),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            enableIMEPersonalizedLearning: false,
-            controller: _clientName,
-            maxLength: caseClientNameMaxLength,
-            decoration: InputDecoration(
-              labelText: ur ? 'موکل کا نام' : 'Client name',
-              errorText: err(CaseField.clientName),
-            ),
-            onChanged: (_) => _clearError(CaseField.clientName),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            enableIMEPersonalizedLearning: false,
-            controller: _court,
-            maxLength: caseCourtMaxLength,
-            decoration: InputDecoration(
-              labelText: ur ? 'عدالت / مقام' : 'Court / place',
-              errorText: err(CaseField.court),
-            ),
-            onChanged: (_) => _clearError(CaseField.court),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            ur ? 'مقدمے کی قسم' : 'Case type',
-            style: theme.textTheme.labelLarge,
-          ),
-          const SizedBox(height: 6),
-          Wrap(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
-            runSpacing: 8,
             children: [
-              for (final type in CaseType.values)
-                ChoiceChip(
-                  label: Text(caseTypeLabel(type, ur)),
-                  selected: _type == type,
-                  onSelected: (_) => setState(() {
-                    _type = type;
-                    _errors = Map.of(_errors)..remove(CaseField.caseType);
-                  }),
+              Expanded(
+                child: _PickerField(
+                  label: text.caseDate,
+                  value: switch (_hearingDate) {
+                    final date? => DateFormat.yMMMd(locale).format(date),
+                    null => null,
+                  },
+                  hint: text.caseDateChoose,
+                  error: err(CaseField.hearingDate),
+                  onTap: _pickDate,
                 ),
+              ),
+              Expanded(
+                child: _PickerField(
+                  label: text.caseTime,
+                  // In one piece: in Urdu, "PM" would stand in front of the
+                  // numbers.
+                  value: switch (_hearingTime) {
+                    final time? => isolated(time.format(context)),
+                    null => null,
+                  },
+                  hint: text.caseTimeChoose,
+                  error: err(CaseField.hearingTime),
+                  onTap: _pickTime,
+                ),
+              ),
             ],
           ),
-          if (err(CaseField.caseType) != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                err(CaseField.caseType)!,
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
-            ),
-          const SizedBox(height: 12),
-          InputDecorator(
-            decoration: InputDecoration(
-              labelText: ur ? 'اگلی سماعت کی تاریخ' : 'Next hearing date',
-              errorText: err(CaseField.hearingDate),
-            ),
-            child: Row(
-              children: [
-                Expanded(child: Text(dateText)),
-                TextButton(
-                  onPressed: _pickDate,
-                  child: Text(ur ? 'تاریخ منتخب کریں' : 'Pick date'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          InputDecorator(
-            decoration: InputDecoration(
-              labelText: ur ? 'سماعت کا وقت' : 'Hearing time',
-              errorText: err(CaseField.hearingTime),
-            ),
-            child: Row(
-              children: [
-                Expanded(child: Text(timeText)),
-                TextButton(
-                  onPressed: _pickTime,
-                  child: Text(ur ? 'وقت منتخب کریں' : 'Pick time'),
+          LabeledField(
+            label: text.caseRemind,
+            child: DropdownButtonFormField<int?>(
+              initialValue: _reminderMinutes,
+              style: Theme.of(context).textTheme.bodyMedium,
+              items: [
+                DropdownMenuItem(child: Text(text.caseRemindNone)),
+                DropdownMenuItem(
+                  value: caseReminderOneDayBefore,
+                  child: Text(text.caseRemindDay),
                 ),
               ],
+              onChanged: (value) => setState(() => _reminderMinutes = value),
             ),
           ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<int?>(
-            initialValue: _reminderMinutes,
-            style: Theme.of(context).textTheme.bodyLarge,
-            decoration: InputDecoration(
-              labelText: ur ? 'یاد دہانی' : 'Remind me',
-            ),
-            items: [
-              DropdownMenuItem<int?>(
-                value: null,
-                child: Text(ur ? 'کوئی نہیں' : 'None'),
-              ),
-              DropdownMenuItem<int?>(
-                value: caseReminderOneDayBefore,
-                child: Text(ur ? 'ایک دن پہلے' : '1 day before'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              if (_payment != CasePayment.free)
+                Expanded(
+                  child: field(CaseField.fee, text.caseFee, _fee, digits: true),
+                ),
+              Expanded(
+                child: LabeledField(
+                  label: text.casePayment,
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (payment, label) in [
+                        (
+                          CasePayment.unpaid,
+                          feeStatusLabel(FeeStatus.unpaid, ur),
+                        ),
+                        (CasePayment.paid, feeStatusLabel(FeeStatus.paid, ur)),
+                        (CasePayment.free, feeStatusLabel(FeeStatus.free, ur)),
+                      ])
+                        HaqChoice(
+                          label: label,
+                          soft: true,
+                          selected: _payment == payment,
+                          onSelected: (_) => setState(() {
+                            _payment = payment;
+                            _errors = Map.of(_errors)..remove(CaseField.fee);
+                          }),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ],
-            onChanged: (value) => setState(() => _reminderMinutes = value),
           ),
-          const SizedBox(height: 12),
-          Text(ur ? 'ادائیگی' : 'Payment', style: theme.textTheme.labelLarge),
-          const SizedBox(height: 6),
-          SegmentedButton<CasePayment>(
-            segments: [
-              ButtonSegment(
-                value: CasePayment.unpaid,
-                label: Text(ur ? 'غیر ادا شدہ' : 'Unpaid'),
+          field(CaseField.notes, text.casePrivateNotes, _notes, lines: 2),
+          if (people.isNotEmpty) ...[
+            VoiceRecorderRow(
+              recording: _voice,
+              enabled: !_busy,
+              onChanged: (recording) => setState(() {
+                _voice = recording;
+                _voiceNeedsClient = false;
+              }),
+            ),
+            LabeledField(
+              label: text.caseNotify,
+              child: DropdownButtonFormField<String?>(
+                initialValue: _notify,
+                isExpanded: true,
+                style: Theme.of(context).textTheme.bodyMedium,
+                decoration: InputDecoration(
+                  errorText: _voiceNeedsClient ? text.caseNotifyVoice : null,
+                  errorMaxLines: 3,
+                ),
+                items: [
+                  DropdownMenuItem(child: Text(text.caseNotifyNobody)),
+                  for (final MapEntry(key: id, value: name) in people.entries)
+                    DropdownMenuItem(
+                      value: id,
+                      child: Text(name, softWrap: false),
+                    ),
+                ],
+                onChanged: _busy ? null : (id) => _setNotify(id, requests),
               ),
-              ButtonSegment(
-                value: CasePayment.free,
-                label: Text(ur ? 'مفت' : 'Free'),
-              ),
-            ],
-            selected: {_payment},
-            onSelectionChanged: (selection) => setState(() {
-              _payment = selection.first;
-              _errors = Map.of(_errors)..remove(CaseField.fee);
-            }),
-          ),
-          if (_payment == CasePayment.unpaid) ...[
-            const SizedBox(height: 12),
-            TextField(
-              enableIMEPersonalizedLearning: false,
-              controller: _fee,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                labelText: ur ? 'فیس (روپے)' : 'Fee (Rs.)',
-                errorText: err(CaseField.fee),
-              ),
-              onChanged: (_) => _clearError(CaseField.fee),
             ),
           ],
-          const SizedBox(height: 12),
-          TextField(
-            enableIMEPersonalizedLearning: false,
-            controller: _notes,
-            minLines: 3,
-            maxLines: 6,
-            maxLength: caseNotesMaxLength,
-            decoration: InputDecoration(
-              label: FieldLabel(
-                ur
-                    ? 'نجی نوٹس (صرف آپ دیکھ سکتے ہیں)'
-                    : 'Private notes (only you can see)',
-              ),
-              errorText: err(CaseField.notes),
-            ),
+          HaqNote(
+            people.isEmpty
+                ? text.caseNotifyNoRequest
+                : _notify == null
+                ? text.caseOnlyYou
+                : text.caseClientSees(
+                    client.isEmpty ? text.requestCitizen : isolated(client),
+                  ),
           ),
-          const SizedBox(height: 12),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(ur ? 'موکل کو اطلاع دیں' : 'Notify client'),
-            value: _share,
-            onChanged: widget.requestId == null || _busy
-                ? null
-                : (value) => setState(() => _share = value),
-          ),
-          Text(
-            widget.requestId == null
-                ? (ur
-                      ? 'صرف وہ مقدمہ شیئر ہو سکتا ہے جو قبول شدہ درخواست سے بنایا جائے۔'
-                      : 'Only a case made from an accepted request can be shared.')
-                : (ur
-                      ? 'صرف مطلع کیا گیا موکل عنوان، تاریخ، عدالت، مرحلہ اور شیئر شدہ اپڈیٹس دیکھ سکے گا۔ نجی نوٹس اور فیس آپ کے پاس رہتے ہیں۔ یہ انتخاب صرف ابھی ہو سکتا ہے، بعد میں نہیں۔'
-                      : 'Only the notified client will see the title, date, court, stage and shared updates. Private notes and fees stay with you. You can only choose this now, not later.'),
-            style: theme.textTheme.bodySmall,
-          ),
-          if (_saveMessage != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              _saveMessage!,
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-          ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy ? null : _save,
-            child: Text(ur ? 'مقدمہ محفوظ کریں' : 'Save Case'),
-          ),
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: _busy ? null : () => LeaveScope.back(context),
-            child: Text(ur ? 'منسوخ' : 'Cancel'),
-          ),
-          if (_busy) const LinearProgressIndicator(),
-          if (_errors.isNotEmpty && _saveMessage == null)
-            HaqEmptyState(
-              icon: Icons.edit_note,
-              title: ur ? 'فارم میں غلطیاں ہیں' : 'Fix the highlighted fields',
-              body: ur
+          if (_saveMessage case final message?)
+            HaqActionNotice(message: message)
+          else if (_errors.isNotEmpty)
+            HaqActionNotice(
+              message: ur
                   ? 'نشان زدہ خانے درست کریں، پھر محفوظ کریں۔'
                   : 'Correct the highlighted fields, then save again.',
             ),
+          if (_busy) const LinearProgressIndicator(),
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: Text(text.caseSave),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// A box that opens a picker, with what was chosen in it.
+class _PickerField extends StatelessWidget {
+  const _PickerField({
+    required this.label,
+    required this.value,
+    required this.hint,
+    required this.error,
+    required this.onTap,
+  });
+  final String label;
+  final String? value;
+  final String hint;
+  final String? error;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyMedium!;
+    return LabeledField(
+      label: label,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: InputDecorator(
+              decoration: InputDecoration(errorText: error, errorMaxLines: 3),
+              child: Text(
+                value ?? hint,
+                style: value == null
+                    ? style.copyWith(color: HaqPalette.of(context).mute)
+                    : style,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

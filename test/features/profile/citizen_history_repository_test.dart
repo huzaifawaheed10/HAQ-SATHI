@@ -34,6 +34,8 @@ void main() {
               'court': 'Synthetic Court',
               'stage': 'filed',
             },
+          if (table == 'case_voice_notes')
+            {'case_id': 'k1', 'object_path': 'l2/k1/a.m4a', 'seconds': 64},
           if (table == 'lawyer_public_profiles')
             {'user_id': 'l1', 'display_name': ' Synthetic Lawyer '},
           if (table == 'lawyer_ratings') {'lawyer_id': 'l1', 'stars': 4},
@@ -66,5 +68,6 @@ void main() {
     expect((request.wasAccepted, request.stars), (true, 4));
     // The server gave no name for this one: the lawyer is not listed.
     expect(history.cases.single.lawyerName, isNull);
+    expect(history.cases.single.voiceNote?.length, '1:04');
   });
 }
