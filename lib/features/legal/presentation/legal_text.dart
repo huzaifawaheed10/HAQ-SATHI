@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/haq_parts.dart';
+import '../../../app/widgets/open_page.dart';
+
 /// Texts that come with the app, in English and Urdu.
 const privacyPolicyAsset = 'assets/content/privacy_policy.json';
 const termsAsset = 'assets/content/terms.json';
@@ -46,12 +49,30 @@ class LegalText extends ConsumerWidget {
           Text(part.title, style: theme.textTheme.titleMedium),
           const SizedBox(height: 6),
           for (final paragraph in part.paragraphs) ...[
-            Text(paragraph),
+            _Paragraph(paragraph),
             const SizedBox(height: 8),
           ],
           const SizedBox(height: 8),
         ],
       ],
+    );
+  }
+}
+
+/// A paragraph, which can hold one link: [words](address).
+class _Paragraph extends ConsumerWidget {
+  const _Paragraph(this.text);
+  final String text;
+  static final _link = RegExp(r'\[([^\]]+)\]\((https://[^)]+)\)');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final link = _link.firstMatch(text);
+    if (link == null) return Text(text);
+    return LinkedText(
+      text.replaceFirst(_link, '[${link[1]}]'),
+      style: Theme.of(context).textTheme.bodyMedium,
+      onTap: [() => openPage(context, ref, Uri.parse(link[2]!))],
     );
   }
 }

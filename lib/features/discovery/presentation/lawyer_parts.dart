@@ -14,6 +14,20 @@ import '../../lawyer_profile/presentation/free_consultation.dart';
 import '../domain/lawyer_directory.dart';
 import '../domain/lawyer_search.dart';
 
+/// The areas that the design names, by their English names.
+const popularAreas = ['criminal', 'family', 'property', 'labour'];
+
+/// [areas] with the popular ones in front.
+List<PracticeCategory> popularFirst(List<PracticeCategory> areas) {
+  bool popular(PracticeCategory area) =>
+      popularAreas.contains(area.nameEn.toLowerCase());
+  return [
+    for (final name in popularAreas)
+      ...areas.where((area) => area.nameEn.toLowerCase() == name),
+    ...areas.where((area) => !popular(area)),
+  ];
+}
+
 /// The page of a lawyer.
 String lawyerPath(String id) =>
     '$lawyerDirectoryPath/${Uri.encodeComponent(id)}';

@@ -490,7 +490,10 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
                 child: _PickerField(
                   label: text.caseDate,
                   value: switch (_hearingDate) {
-                    final date? => DateFormat.yMMMd(locale).format(date),
+                    final date? => DateFormat(
+                      'd MMM yyyy',
+                      locale,
+                    ).format(date),
                     null => null,
                   },
                   hint: text.caseDateChoose,
@@ -571,6 +574,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             VoiceRecorderRow(
               recording: _voice,
               enabled: !_busy,
+              onPage: true,
               onChanged: (recording) => setState(() {
                 _voice = recording;
                 _voiceNeedsClient = false;

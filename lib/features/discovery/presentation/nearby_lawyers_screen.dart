@@ -27,7 +27,6 @@ class NearbyLawyersScreen extends ConsumerStatefulWidget {
 
 class _NearbyLawyersScreenState extends ConsumerState<NearbyLawyersScreen> {
   static const _page = 20;
-  static const _popular = ['criminal', 'family', 'property', 'labour'];
   int _shown = _page;
 
   Future<void> _chooseCity(String current) async {
@@ -157,7 +156,7 @@ class _NearbyLawyersScreenState extends ConsumerState<NearbyLawyersScreen> {
           child: Wrap(
             spacing: 6,
             children: [
-              for (final name in _popular)
+              for (final name in popularAreas)
                 for (final area in directory.categories)
                   if (area.nameEn.toLowerCase() == name)
                     HaqChoice(

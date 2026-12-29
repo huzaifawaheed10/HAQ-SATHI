@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/entry_header.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
@@ -20,6 +21,7 @@ import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/cases/domain/lawyer_case_draft.dart';
 import 'package:haqsathi/features/cases/presentation/new_case_screen.dart';
 import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
@@ -277,6 +279,38 @@ void main() {
     expect(find.text('Remind me'), findsOneWidget);
     expect(find.text('Save Case'), findsOneWidget);
     expect(find.text('Stage'), findsNothing);
+  });
+
+  testWidgets('the chosen date stands as in the design, the day first', (
+    tester,
+  ) async {
+    await start(tester);
+    await pickNextMonthDate(tester);
+
+    final today = DateTime.now();
+    final chosen = DateTime(today.year, today.month + 1, 15);
+    expect(find.text(DateFormat('d MMM yyyy').format(chosen)), findsOneWidget);
+  });
+
+  testWidgets('the voice note is a white card on the page', (tester) async {
+    await start(tester, requestId: 'r1');
+
+    final row = find.ancestor(
+      of: find.byTooltip('Start recording'),
+      matching: find.byType(Container),
+    );
+    await tester.scrollUntilVisible(
+      find.byTooltip('Start recording'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final colors = tester
+        .widgetList<Container>(row)
+        .map((box) => (box.decoration as BoxDecoration?)?.color);
+    expect(
+      colors.nonNulls.first,
+      HaqPalette.of(tester.element(row.first)).card,
+    );
   });
 
   testWidgets('a case without a request cannot be shared', (tester) async {

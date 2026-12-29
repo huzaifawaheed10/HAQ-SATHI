@@ -58,11 +58,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get portfolioExperienceLabel => 'تجربہ';
 
   @override
-  String portfolioYearsValue(int years) {
-    return '$years سال';
-  }
-
-  @override
   String get portfolioConsultationLabel => 'مشاورت';
 
   @override
@@ -136,9 +131,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'دفتر کا مقام کسی نقشے کی ایپ میں نہیں کھل سکا۔';
 
   @override
-  String get portfolioNoPin => 'دفتر کا مقام شیئر نہیں کیا گیا۔';
-
-  @override
   String get portfolioPhonePrivacy =>
       'فون نمبر تب نظر آئے گا جب وکیل آپ کی درخواست قبول کر کے اسے شیئر کریں گے۔';
 
@@ -147,19 +139,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get directorySearch => 'وکیل کا نام لکھیں';
-
-  @override
-  String get directoryCity => 'شہر (اختیاری)';
-
-  @override
-  String get directoryMaximumFee => 'زیادہ سے زیادہ مشاورتی فیس (روپے)';
-
-  @override
-  String get directoryInvalidFee =>
-      'روپوں میں صفر یا اس سے زیادہ پوری رقم درج کریں۔';
-
-  @override
-  String get directoryApply => 'تلاش کریں';
 
   @override
   String get directoryReset => 'صاف کریں';
@@ -176,41 +155,13 @@ class AppLocalizationsUr extends AppLocalizations {
       'وکلاء لوڈ نہیں ہو سکے۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
 
   @override
-  String get directoryCategories => 'شعبے';
-
-  @override
-  String get directoryAll => 'تمام شعبے';
-
-  @override
-  String get directoryAvailable => 'دستیاب وکلاء';
-
-  @override
   String get directoryEmpty => 'کوئی وکیل نہیں ملا۔ فلٹر یا شہر بدلیں۔';
-
-  @override
-  String get directoryPrevious => 'پچھلا صفحہ';
-
-  @override
-  String get directoryNext => 'اگلا صفحہ';
 
   @override
   String get directoryUnnamed => 'نام فراہم نہیں کیا گیا';
 
   @override
-  String directoryExperience(int years) {
-    return 'تجربہ: $years سال';
-  }
-
-  @override
-  String directoryFee(String amount) {
-    return 'مشاورتی فیس: $amount روپے';
-  }
-
-  @override
   String get directoryProBono => 'مفت مقدمات لیتے ہیں';
-
-  @override
-  String get directoryLanguages => 'زبانیں';
 
   @override
   String get directoryEnglish => 'انگریزی';
@@ -246,31 +197,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get adminReviewSubmitted => 'جمع کرائی گئی';
 
   @override
-  String get adminReviewCity => 'شہر';
-
-  @override
-  String get adminReviewApprove => 'منظور کریں اور پروفائل شائع کریں';
-
-  @override
-  String get adminReviewReject => 'وجہ کے ساتھ مسترد کریں';
-
-  @override
-  String get adminReviewReason => 'مسترد کرنے کی وجہ';
-
-  @override
   String get adminReviewConfirm =>
       'تصدیق کریں کہ آپ نے جمع کرائے گئے لائسنس کی آزادانہ جانچ کی ہے۔ منظوری سے پروفائل شائع ہو جائے گا۔';
-
-  @override
-  String adminApplicationsPending(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count درخواستیں زیرِ جائزہ',
-      one: '1 درخواست زیرِ جائزہ',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get lawyerApplicationTitle => 'وکیل کی درخواست';
@@ -334,34 +262,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get myProfile => 'میرا پروفائل';
 
   @override
-  String get profileTitle => 'پروفائل اور ترتیبات';
-
-  @override
   String get profileSignedInGoogle => 'گوگل کے ذریعے سائن ان';
 
   @override
   String get profileSignedInFacebook => 'فیس بک کے ذریعے سائن ان';
-
-  @override
-  String get profileFamilyAlert => 'فیملی الرٹ';
-
-  @override
-  String get profilePhoneHelper =>
-      'وکیل اسے درخواست قبول کرنے کے بعد بھی صرف تب دیکھ سکتا ہے جب آپ اسے شیئر کریں۔';
-
-  @override
-  String get profileStorageNote =>
-      'محفوظ: آپ کی پروفائل، درخواستیں اور شکایات۔ محفوظ نہیں: آپ کے سوالات اور آپ کا مقام۔';
-
-  @override
-  String get profileArticleCountNote =>
-      'ہم گنتے ہیں کہ کوئی آرٹیکل کتنی بار کھولا گیا، آپ کے نام اور آپ کے سوال کے بغیر۔';
-
-  @override
-  String get profileGoogle => 'گوگل اکاؤنٹ';
-
-  @override
-  String get profileFacebook => 'فیس بک اکاؤنٹ';
 
   @override
   String get profileName => 'نام';
@@ -375,14 +279,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get profileEmergency => 'ہنگامی رابطہ (فیملی الرٹ کے لیے)';
-
-  @override
-  String get profilePrivacy =>
-      'وکیل صرف آپ کی درخواست قبول کرنے کے بعد اور آپ کی اجازت سے آپ کا موجودہ فون نمبر دیکھ سکتا ہے۔ نمبر تبدیل کرنے پر نیا نمبر نظر آئے گا۔ ہنگامی رابطہ نمبر نجی رہتا ہے۔';
-
-  @override
-  String get profileOptional =>
-      'تمام خانے اختیاری ہیں۔ معلومات ہٹانے کے لیے متعلقہ خانہ خالی کر دیں۔';
 
   @override
   String get profileTextError => 'ایک سطر میں زیادہ سے زیادہ 120 حروف لکھیں۔';
@@ -470,31 +366,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get authUnexpectedFailure => 'عمل جاری نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
 
   @override
-  String get getStarted => 'سائن ان کریں یا اکاؤنٹ بنائیں';
-
-  @override
-  String get signInTitle => 'حق ساتھی میں خوش آمدید';
-
-  @override
   String get signInDescription =>
       'گوگل کے ساتھ جاری رکھیں۔ وکیل کی درخواست منظور ہونے تک نیا اکاؤنٹ شہری اکاؤنٹ ہوتا ہے۔';
-
-  @override
-  String get chooseRegistration => 'شامل ہونے کا طریقہ منتخب کریں';
 
   @override
   String get citizenChoice => 'شہری';
 
   @override
   String get lawyerChoice => 'وکیل';
-
-  @override
-  String get citizenChoiceHelp =>
-      'قانونی معلومات حاصل کریں اور وکلا سے رابطہ کریں۔';
-
-  @override
-  String get lawyerChoiceHelp =>
-      'بطور وکیل فہرست میں شامل ہونے کی درخواست دیں۔';
 
   @override
   String get serverCitizen => 'موجودہ اکاؤنٹ: شہری';
@@ -545,30 +424,11 @@ class AppLocalizationsUr extends AppLocalizations {
       'ایپ کا یہ ورژن رازداری کا موجودہ متن نہیں دکھا سکتا۔ ایپ اپ ڈیٹ کر کے دوبارہ کوشش کریں۔';
 
   @override
-  String get consentAccept => 'قبول کریں اور جاری رکھیں';
-
-  @override
-  String get consentDecline => 'قبول نہ کریں';
-
-  @override
-  String get consentDeclined =>
-      'اپنا اکاؤنٹ استعمال کرنے کے لیے رازداری کا متن قبول کریں۔ آپ اسے کسی بھی وقت دوبارہ پڑھ سکتے ہیں۔';
-
-  @override
-  String get consentReview => 'رازداری کا متن پڑھیں';
-
-  @override
   String get consentFailure =>
       'آپ کا جواب محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
 
   @override
   String get consentSaving => 'آپ کا جواب محفوظ کیا جا رہا ہے…';
-
-  @override
-  String get alreadyRegistered => 'پہلے سے رجسٹرڈ ہیں؟ سائن ان کریں';
-
-  @override
-  String get newHere => 'نئے ہیں؟ اکاؤنٹ بنائیں';
 
   @override
   String get askRights => 'حقوق جانیں';
@@ -641,28 +501,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get privacyPolicy => 'رازداری کی پالیسی';
 
   @override
-  String get policyDraft => 'قانونی جائزے کے لیے مسودہ۔ یہ حتمی نہیں ہے۔';
-
-  @override
   String get emergencyFamilyMessage =>
       'حق ساتھی الرٹ: پولیس نے مجھے روکا یا گرفتار کیا ہے۔ براہ کرم میری خبر لیں اور وکیل تک پہنچنے میں میری مدد کریں۔';
-
-  @override
-  String get accountAge =>
-      'اکاؤنٹ 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے ہے۔ حقوق کے سوال اور ہنگامی رہنمائی ہر کوئی پڑھ سکتا ہے۔';
 
   @override
   String get termsTitle => 'استعمال کی شرائط';
 
   @override
   String get termsDraft => 'مسودہ۔ ابھی کسی وکیل نے اس کا جائزہ نہیں لیا۔';
-
-  @override
-  String get termsAccept => 'استعمال کی شرائط قبول کریں';
-
-  @override
-  String get consentAlsoTerms =>
-      '”قبول کریں اور جاری رکھیں“ دبانے سے آپ نیچے دی گئی استعمال کی شرائط بھی قبول کرتے ہیں۔';
 
   @override
   String get block => 'بلاک کریں';
@@ -2339,4 +2185,7 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get deleteAccountFiles =>
       'کوئی صوتی پیغام یا بار کارڈ کی تصویر حذف نہیں ہو سکی، اس لیے آپ کا اکاؤنٹ حذف نہیں ہوا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get proBono => 'مفت مقدمات';
 }

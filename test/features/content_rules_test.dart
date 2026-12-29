@@ -67,7 +67,7 @@ void main() {
     final (app, _) = await start(tester, '/auth');
     await app.tapLink('privacy policy');
     expect(app.path, privacyPolicyPath);
-    expect(find.textContaining('Draft for legal review'), findsOneWidget);
+    expect(find.textContaining('Not yet reviewed by a lawyer'), findsOneWidget);
     expect(find.text('What HaqSathi is'), findsOneWidget);
 
     await app.back();

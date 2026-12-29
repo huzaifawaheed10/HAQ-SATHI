@@ -97,6 +97,34 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a switch that is off looks like the design: a white knob on a '
+      'light track', (tester) async {
+    for (final (value, dark) in [
+      (false, false),
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      await show(
+        tester,
+        HaqSwitchRow(label: 'Dark mode', value: value, onChanged: (_) {}),
+        dark: dark,
+      );
+      await tester.pumpAndSettle();
+      final toggle = tester.widget<Switch>(find.byType(Switch));
+      final states = {if (value) WidgetState.selected};
+      expect(
+        toggle.trackColor!.resolve(states),
+        value ? palette.green : palette.line,
+      );
+      if (!dark) expect(toggle.thumbColor!.resolve(states), Colors.white);
+      // Its edge can be told from a white card.
+      if (!value) {
+        expect(toggle.trackOutlineColor!.resolve(states), palette.mute);
+      }
+    }
+  });
+
   testWidgets('a switch that cannot be used does not react', (tester) async {
     await show(
       tester,

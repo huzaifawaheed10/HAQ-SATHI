@@ -25,6 +25,7 @@ class _Box extends StatelessWidget {
     required this.onPressed,
     required this.label,
     this.busy = false,
+    this.onPage = false,
     this.end,
     this.problem,
   });
@@ -33,6 +34,9 @@ class _Box extends StatelessWidget {
   final VoidCallback? onPressed;
   final String label;
   final bool busy;
+
+  /// A card of its own on a page, not a box in a card.
+  final bool onPage;
   final Widget? end;
   final String? problem;
 
@@ -44,11 +48,13 @@ class _Box extends StatelessWidget {
       spacing: 8,
       children: [
         Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(4, 1, 12, 1),
+          padding: onPage
+              ? const EdgeInsetsDirectional.fromSTEB(6, 6, 14, 6)
+              : const EdgeInsetsDirectional.fromSTEB(4, 1, 12, 1),
           decoration: BoxDecoration(
-            color: p.bg,
+            color: onPage ? p.card : p.bg,
             border: Border.all(color: p.line),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(onPage ? 16 : 12),
           ),
           child: Row(
             children: [
@@ -99,11 +105,13 @@ class _Player extends ConsumerStatefulWidget {
     required this.label,
     required this.seconds,
     required this.sound,
+    this.onPage = false,
     this.end,
   });
   final String label;
   final int seconds;
   final Future<Uint8List> Function() sound;
+  final bool onPage;
   final Widget? end;
 
   @override
@@ -161,6 +169,7 @@ class _PlayerState extends ConsumerState<_Player> {
           : _play,
       busy: _loading,
       label: _withLength(context, widget.label, widget.seconds),
+      onPage: widget.onPage,
       end: widget.end,
       problem: _failed ? text.voiceNoteNoSound : null,
     );
@@ -200,10 +209,14 @@ class VoiceRecorderRow extends ConsumerStatefulWidget {
     required this.recording,
     required this.onChanged,
     this.enabled = true,
+    this.onPage = false,
   });
   final VoiceRecording? recording;
   final ValueChanged<VoiceRecording?> onChanged;
   final bool enabled;
+
+  /// It stands on a page and not in a card.
+  final bool onPage;
 
   @override
   ConsumerState<VoiceRecorderRow> createState() => _VoiceRecorderRowState();
@@ -288,6 +301,7 @@ class _VoiceRecorderRowState extends ConsumerState<VoiceRecorderRow> {
         label: text.voiceNoteForClient,
         seconds: recording.seconds,
         sound: () async => recording.bytes,
+        onPage: widget.onPage,
         end: TextButton(
           onPressed: widget.enabled ? () => widget.onChanged(null) : null,
           child: Text(text.voiceNoteRemove),
@@ -305,6 +319,7 @@ class _VoiceRecorderRowState extends ConsumerState<VoiceRecorderRow> {
       label: _recording
           ? _withLength(context, text.voiceNoteRecording, _seconds)
           : text.voiceNoteAdd,
+      onPage: widget.onPage,
       problem: _problem,
     );
   }

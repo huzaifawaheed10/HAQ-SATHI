@@ -179,19 +179,17 @@ class _MyProfile extends ConsumerWidget {
       message: text.myProfile,
       excludeFromSemantics: name == null,
       child: TextButton(
+        style: TextButton.styleFrom(
+          // Up to the margin of the page.
+          padding: const EdgeInsetsDirectional.only(start: 8, end: 16),
+        ),
         onPressed: () => context.push(citizenProfilePath),
-        child: Padding(
-          // The number stands beside the name, not at the edge of the phone.
-          padding: EdgeInsetsDirectional.only(
-            end: newNotices(ref, owner) > 0 ? 9 : 0,
-          ),
-          child: NoticesBadge(
-            owner: owner,
-            child: Text(
-              name == null ? text.myProfile : isolated(name),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+        child: NoticesBadge(
+          owner: owner,
+          child: Text(
+            name == null ? text.myProfile : isolated(name),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ),

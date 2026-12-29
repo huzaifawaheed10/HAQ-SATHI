@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
@@ -83,6 +84,14 @@ void main() {
     expect(link, findsOneWidget);
     expect(tester.getSize(link).width, greaterThanOrEqualTo(48));
     expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
+    // The name ends where the cards below end.
+    expect(
+      tester.getRect(find.text(isolated('Test C.'))).right,
+      moreOrLessEquals(
+        tester.getRect(find.byType(EntryCard).first).right,
+        epsilon: 0.5,
+      ),
+    );
     // Profile is pushed over History, so the visible screen is checked
     // rather than the router's base location.
     await tester.tap(link);

@@ -913,6 +913,7 @@ void main() {
   ) async {
     await pumpLawyerProfile(tester, repo: _HoursByDay());
     expect(find.text('Office hours'), findsOneWidget);
+    expect(find.text('Pro Bono'), findsOneWidget);
     expect(find.text(isolated('Sunday')), findsOneWidget);
     expect(find.text(isolated('Closed')), findsOneWidget);
     expect(find.text('41'), findsOneWidget);

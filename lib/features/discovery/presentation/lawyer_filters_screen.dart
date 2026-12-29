@@ -216,7 +216,7 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
         ]),
         if (categories.isNotEmpty)
           choices(text.filterCategory, [
-            for (final area in categories)
+            for (final area in popularFirst(categories))
               HaqChoice(
                 label: area.label(language),
                 selected: _filters.categoryId == area.id,

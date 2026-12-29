@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/platform/external_app.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'entry_page.dart';
+import 'open_page.dart';
 
 /// The official text of the Constitution, the same file as the app's source
 /// (content/sources).
@@ -38,18 +38,6 @@ final _helplineSources = [
 class NotGovernmentNotice extends ConsumerWidget {
   const NotGovernmentNotice({super.key});
 
-  Future<void> _open(BuildContext context, WidgetRef ref, Uri uri) async {
-    final messenger = ScaffoldMessenger.of(context);
-    var opened = false;
-    try {
-      opened = await ref.read(externalAppProvider)(uri);
-    } catch (_) {}
-    // The address can then be typed into a browser.
-    if (!opened) {
-      messenger.showSnackBar(SnackBar(content: Text(uri.toString())));
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
@@ -63,7 +51,7 @@ class NotGovernmentNotice extends ConsumerWidget {
             spacing: 8,
             children: [
               TextButton(
-                onPressed: () => _open(context, ref, officialConstitution),
+                onPressed: () => openPage(context, ref, officialConstitution),
                 child: Text(text.officialConstitution),
               ),
               TextButton(
@@ -83,7 +71,7 @@ class NotGovernmentNotice extends ConsumerWidget {
                           ),
                           for (final (en, urdu, uri) in _helplineSources)
                             TextButton(
-                              onPressed: () => _open(context, ref, uri),
+                              onPressed: () => openPage(context, ref, uri),
                               child: Text(ur ? urdu : en),
                             ),
                         ],

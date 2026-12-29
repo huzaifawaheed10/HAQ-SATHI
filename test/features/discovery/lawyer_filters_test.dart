@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/features/discovery/data/saved_filters.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
@@ -108,6 +109,20 @@ void main() {
       expect(choice(label), findsOneWidget, reason: label);
     }
     expect(choice('Any'), findsNWidgets(2));
+    // The categories of the design come first.
+    final areas = [
+      for (final chip in tester.widgetList<HaqChoice>(find.byType(HaqChoice)))
+        chip.label,
+    ];
+    expect(areas.sublist(areas.indexOf('Criminal')).take(7), [
+      'Criminal',
+      'Family',
+      'Property',
+      'Labour',
+      'Constitutional and human rights',
+      'Cybercrime',
+      'Tax',
+    ]);
     expect(find.text('Reset'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
