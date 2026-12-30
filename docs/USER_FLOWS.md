@@ -1,6 +1,6 @@
 # HaqSathi: screens and navigation
 
-The 25 screens of [the design](../design/haqsathi_design_reference_final.html), where they are in the app, and what they do. Where a screen looks different, [decisions.md](decisions.md#job-13-the-design-decides-28-december-2026) says why. The FR numbers are from [PRD.md](PRD.md).
+The 25 screens of [the design](../design/haqsathi-3d-design.html), where they are in the app, and what they do. Where a screen looks different, [decisions.md](decisions.md#job-13-the-design-decides-28-december-2026) says why. The FR numbers are from [PRD.md](PRD.md).
 
 ## The 25 screens
 

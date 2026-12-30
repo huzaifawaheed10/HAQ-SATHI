@@ -1,6 +1,6 @@
 # HaqSathi: how it is built
 
-[PRD.md](PRD.md) says what the app must do, [the design](../design/haqsathi_design_reference_final.html) how it looks, [SUPABASE.md](SUPABASE.md) how the database works, and [decisions.md](decisions.md) what the owner decided.
+[PRD.md](PRD.md) says what the app must do, [the design](../design/haqsathi-3d-design.html) how it looks, [SUPABASE.md](SUPABASE.md) how the database works, and [decisions.md](decisions.md) what the owner decided.
 
 ## Parts
 
