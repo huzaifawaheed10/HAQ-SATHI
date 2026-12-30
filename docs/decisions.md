@@ -265,3 +265,7 @@ Where a screen still differs from the design, and why:
 | 13 | The tabs stay, so that the page can be left. "3 of 25 reviewed" in place of "Verified", because the app only knows whose review was recorded and when. A review counts only for the text that was reviewed. The log names no lawyers, because its rows hold none. "Suspend Lawyer" and "Dismiss" ask for a reason first. A closed report opens with its reason. Reports about citizens stay at the end of the page |
 | Content | The design has the tab but no page for it. The administrator adds, changes and removes helplines, and records who reviewed an article and when |
 | 20 | "Repeated reports about a lawyer are flagged." The design says "Serious or repeated", but nothing in the app knows which report is serious |
+
+## Job 14: the 3D design (30 December 2026)
+
+[The 3D design](../design/haqsathi-3d-design.html) decides the look of the whole app. It is built on the branch `feature/3d-design`; `feature/authentication` stays as it was for the teacher. Every page is a sheet of paper on a lawyer's desk, with one object on its edge. What can be pressed is thick, what is only read is flat. The objects are pictures, not a 3D engine.

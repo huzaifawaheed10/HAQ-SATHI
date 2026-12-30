@@ -8,7 +8,7 @@ Build a fresh Flutter/Dart application with Supabase/PostgreSQL. Do not reuse or
 - docs/SUPABASE.md: proposed backend schema, policies, deployment and tests.
 - docs/USER_FLOWS.md: navigation and screen behaviour.
 - docs/decisions.md: what the owner decided, the newest at the end.
-- design/haqsathi_design_reference_final.html: only visual source of truth. Read relevant actual frames; do not redesign or copy fake phone chrome. Old Firebase labels/sample content are not implementation requirements.
+- design/haqsathi-3d-design.html: only visual source of truth, with the rules for the look in the notes at its start. Read the frames of the page in question; do not redesign or copy the drawn phone. Its sample content is not a requirement. design/haqsathi_design_reference_final.html is the design before it.
 - content/articles_draft_UNREVIEWED.json: draft fixture only, never production legal content.
 
 Latest explicit owner decisions override earlier documents; product PRD defines functionality, approved architecture/backend defines implementation. Resolve contradictions before affected work. Do not silently change scope, design, stack, cost or data/privacy rules.

@@ -3,7 +3,7 @@
 **Version:** 2.1 (30 December 2026). Where [decisions.md](decisions.md) says something newer, that counts.
 **Project:** App Development semester project
 **Team:** Huzaifa Waheed (24PWBCS1262, team lead), Kaleem Ullah (24PWBCS1181), Inayat Ullah (24PWBCS1303)
-**Design source of truth:** `design/haqsathi_design_reference_final.html` (25 screens in six flows)
+**Design source of truth:** `design/haqsathi-3d-design.html` (25 screens in six flows)
 
 ---
 

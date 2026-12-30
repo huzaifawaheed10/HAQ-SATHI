@@ -18,7 +18,7 @@ HaqSathi is not a government app. It gives legal information, not legal advice. 
 
 ## Screens
 
-The design has 25 screens. Open [the design file](design/haqsathi_design_reference_final.html) in a browser to see them.
+The design has 25 screens in a 3D look. Open [the design file](design/haqsathi-3d-design.html) in a browser to see them, in light and dark, or as one phone to try. The pictures of the objects are in `assets/images/`. [The first design](design/haqsathi_design_reference_final.html) is what the app looked like before.
 
 | For | Screens |
 |---|---|
