@@ -263,7 +263,7 @@ void main() {
     });
   }
 
-  testWidgets('request cards are 10 px apart', (tester) async {
+  testWidgets('a thin line stands between two requests', (tester) async {
     await start(
       tester,
       items: const [
@@ -286,7 +286,8 @@ void main() {
     final first = card(tester, isolated('Synthetic situation one'));
     final second = card(tester, isolated('Synthetic situation two'));
 
-    expect(second.top - first.bottom, moreOrLessEquals(10, epsilon: 0.01));
+    // 22 dp above and below it.
+    expect(second.top - first.bottom, moreOrLessEquals(45, epsilon: 0.01));
     expect(first.top, greaterThan(identity.bottom));
   });
 

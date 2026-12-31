@@ -60,9 +60,9 @@ void main() {
   Finder choice(String label) => find.widgetWithText(HaqChoice, label);
   void matches(int count) => expect(
     find.text(switch (count) {
-      0 => 'No lawyers match these filters.',
-      1 => '1 lawyer matches these filters.',
-      _ => '$count lawyers match these filters.',
+      0 => 'No lawyer matches',
+      1 => '1 lawyer matches',
+      _ => '$count lawyers match',
     }),
     findsOneWidget,
   );
@@ -77,12 +77,11 @@ void main() {
     var last = double.negativeInfinity;
     for (final part in [
       find.text('Filter By'),
+      find.text('6 lawyers match'),
       find.text('Work experience'),
       find.text('Under 1 year'),
       find.text('1 to 5 years'),
       find.text('5 to 10 years'),
-      find.text('10 to 15 years'),
-      find.text('15 to 20 years'),
       find.text('Distance'),
       choice('5 km'),
       find.text('Consultation fee'),
@@ -96,7 +95,6 @@ void main() {
       choice('Pashto'),
       find.text('Free cases only'),
       find.text('Available now'),
-      find.text('6 lawyers match these filters.'),
       find.text('Saved filters'),
       find.text('Apply Filters'),
     ]) {
@@ -104,6 +102,18 @@ void main() {
       final top = tester.getTopLeft(part).dy;
       expect(top, greaterThan(last), reason: '$part');
       last = top;
+    }
+    // The years stand in two columns.
+    for (final (left, right) in [
+      ('Under 1 year', '10 to 15 years'),
+      ('1 to 5 years', '15 to 20 years'),
+      ('5 to 10 years', '20 years or more'),
+    ]) {
+      expect(
+        tester.getTopLeft(find.text(right)).dx,
+        greaterThan(tester.getTopRight(find.text(left)).dx),
+        reason: right,
+      );
     }
     expect(find.text('Any fee'), findsOneWidget);
     for (final label in ['10 km', '25 km', '4.5+', 'Family', 'Urdu']) {
@@ -280,12 +290,8 @@ void main() {
         matching: find.byType(HaqChoice),
       );
       expect(
-        [
-          for (final chip in tester.widgetList<HaqChoice>(saved))
-            ((chip.label as Text).data),
-        ],
+        [for (final chip in tester.widgetList<HaqChoice>(saved)) chip.label],
         ['Free cases', 'Criminal · 10 km', 'Family'],
-        skip: false,
       );
     });
 

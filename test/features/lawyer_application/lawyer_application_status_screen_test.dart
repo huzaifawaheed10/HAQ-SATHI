@@ -225,12 +225,7 @@ void main() {
       await tester.scrollUntilVisible(
         find.text('اپنی معلومات درست کریں'),
         150,
-        scrollable: find
-            .descendant(
-              of: find.byType(ListView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
+        scrollable: find.byType(Scrollable).first,
       );
       expect(tester.takeException(), isNull);
     },

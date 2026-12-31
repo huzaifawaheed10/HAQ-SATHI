@@ -1,6 +1,6 @@
 {
-  "version": "draft-4",
-  "updated": "2026-12-30",
+  "version": "draft-5",
+  "updated": "2026-12-31",
   "en": [
     {
       "title": "What HaqSathi is",
@@ -12,7 +12,8 @@
     {
       "title": "What we store when you sign in",
       "paragraphs": [
-        "You sign in with Google. The sign-in service keeps your name, your email address, the link to your Google picture and the times you signed in. We never see your Google password.",
+        "You sign in with Google, with Facebook or with your phone number. With Google or Facebook, the sign-in service keeps your name, your email address, the link to your picture there and the times you signed in. We never see your password.",
+        "With a phone number, the sign-in service keeps the number and the times you signed in. To check the number it sends a code by SMS. A number for which somebody asked for a code stays there also when the code was never typed. Nobody else in the app sees this number: only the phone number in your profile can be shared with a lawyer. The name you type at sign-up goes into your profile once you have accepted the privacy text.",
         "We store your profile: your name, city, language, phone number and the number of your emergency contact, and the versions of the privacy text and of the terms of use you accepted and when.",
         "While you are signed in, we also save the questions you ask in Ask Rights, with the articles they led to and the time. The app shows them only to you, in History, and you can delete them there. Without an account no question is saved."
       ]
@@ -63,7 +64,7 @@
     {
       "title": "Who receives your data",
       "paragraphs": [
-        "Supabase hosts our database, the voice notes, the photos and the sign-in. Google provides the sign-in. We do not sell your data and we do not give it to advertisers."
+        "Supabase hosts our database, the voice notes, the photos and the sign-in. If you sign in with Google or Facebook, that company learns that you use HaqSathi. If you sign in with a phone number, an SMS company gets your number to send you the code. We do not sell your data and we do not give it to advertisers."
       ]
     },
     {
@@ -72,8 +73,8 @@
         "We keep your data while your account exists. You can delete your account in Profile, under Settings.",
         "Deleting removes your profile, phone numbers, requests, saved questions, ratings, notices, consent records, accepted terms of use, blocks and an application as a lawyer. For a lawyer it also removes the public profile, licence details, the photo of the bar card, voice notes, private cases, notes and fees. A lawyer keeps their own record of a case you were in, without a link to your account. Clients keep the updates a lawyer shared with them, but not the voice notes.",
         "Reports and administrators' decisions are kept for 2 years without your name. If a lawyer was suspended, the licence number and the reason are kept for 2 years too.",
-        "If a suspended citizen deletes the account, or if somebody had blocked the deleted account, we keep a code of the Google sign-in for 2 years. It is made from the number Google gives your account, not from your email address, with a secret key that exists only in our database. The code holds no name and no email address. With it we keep the reason and the date of the suspension, and who had blocked you and when.",
-        "We use the code only to recognise the same Google account if it signs up again. An account that was suspended then starts as suspended: you can read the reason, and an administrator can reinstate it. Blocks are put back. After 2 years a daily task erases the code and what is kept with it."
+        "If a suspended citizen deletes the account, or if somebody had blocked the deleted account, we keep a mark made from the sign-in for 2 years. It is made from the number that Google or Facebook gives your account, or from the phone number you signed in with, never from your email address, and with a secret key that exists only in our database. The mark holds no name and no email address, and the phone number cannot be read from it. With it we keep the reason and the date of the suspension, and who had blocked you and when.",
+        "We use the mark only to recognise the same Google or Facebook account or the same phone number if it signs up again. An account that was suspended then starts as suspended: you can read the reason, and an administrator can reinstate it, for example if the phone number belongs to somebody else by now. Blocks are put back. After 2 years a daily task erases the mark and what is kept with it."
       ]
     },
     {
@@ -100,7 +101,8 @@
     {
       "title": "سائن ان کرنے پر ہم کیا محفوظ کرتے ہیں",
       "paragraphs": [
-        "آپ گوگل سے سائن ان کرتے ہیں۔ سائن ان سروس آپ کا نام، ای میل پتا، گوگل تصویر کا لنک اور سائن ان کے اوقات رکھتی ہے۔ ہم آپ کا گوگل پاس ورڈ کبھی نہیں دیکھتے۔",
+        "آپ گوگل، فیس بک یا اپنے فون نمبر سے سائن ان کرتے ہیں۔ گوگل یا فیس بک کے ساتھ سائن ان سروس آپ کا نام، ای میل پتا، وہاں کی تصویر کا لنک اور سائن ان کے اوقات رکھتی ہے۔ ہم آپ کا پاس ورڈ کبھی نہیں دیکھتے۔",
+        "فون نمبر کے ساتھ سائن ان سروس نمبر اور سائن ان کے اوقات رکھتی ہے۔ نمبر کی تصدیق کے لیے وہ ایس ایم ایس سے ایک کوڈ بھیجتی ہے۔ جس نمبر کے لیے کوڈ مانگا گیا وہ تب بھی وہاں رہتا ہے جب کوڈ کبھی نہ لکھا گیا ہو۔ ایپ میں یہ نمبر کسی اور کو نظر نہیں آتا: وکیل کے ساتھ صرف وہ فون نمبر شیئر ہو سکتا ہے جو آپ کی پروفائل میں ہے۔ سائن اپ پر لکھا ہوا نام رازداری کی عبارت منظور کرنے کے بعد آپ کی پروفائل میں جاتا ہے۔",
         "ہم آپ کی پروفائل محفوظ کرتے ہیں: نام، شہر، زبان، فون نمبر اور ہنگامی رابطے کا نمبر، اور یہ کہ آپ نے رازداری کی عبارت اور استعمال کی شرائط کا کون سا نسخہ کب منظور کیا۔",
         "سائن ان ہونے کی حالت میں ہم حقوق کے سوال میں پوچھے گئے سوال بھی محفوظ کرتے ہیں، ان سے ملنے والے آرٹیکلز اور وقت کے ساتھ۔ ایپ یہ صرف آپ کو تاریخچہ میں دکھاتی ہے۔ انہیں وہاں حذف کیا جا سکتا ہے۔ بغیر اکاؤنٹ کے کوئی سوال محفوظ نہیں ہوتا۔"
       ]
@@ -151,7 +153,7 @@
     {
       "title": "آپ کا ڈیٹا کس کو ملتا ہے",
       "paragraphs": [
-        "Supabase ہمارا ڈیٹا بیس، صوتی پیغامات، تصویریں اور سائن ان چلاتا ہے۔ سائن ان گوگل فراہم کرتا ہے۔ ہم آپ کا ڈیٹا نہیں بیچتے اور اشتہار دینے والوں کو نہیں دیتے۔"
+        "Supabase ہمارا ڈیٹا بیس، صوتی پیغامات، تصویریں اور سائن ان چلاتا ہے۔ اگر آپ گوگل یا فیس بک سے سائن ان کریں تو اس کمپنی کو معلوم ہو جاتا ہے کہ آپ حق ساتھی استعمال کرتے ہیں۔ اگر آپ فون نمبر سے سائن ان کریں تو کوڈ بھیجنے کے لیے آپ کا نمبر ایک ایس ایم ایس کمپنی کو ملتا ہے۔ ہم آپ کا ڈیٹا نہیں بیچتے اور اشتہار دینے والوں کو نہیں دیتے۔"
       ]
     },
     {
@@ -160,8 +162,8 @@
         "جب تک آپ کا اکاؤنٹ موجود ہے ہم آپ کا ڈیٹا رکھتے ہیں۔ آپ پروفائل میں ترتیبات کے تحت اپنا اکاؤنٹ حذف کر سکتے ہیں۔",
         "حذف کرنے سے آپ کی پروفائل، فون نمبر، درخواستیں، محفوظ سوال، ریٹنگز، نوٹسز، منظوری کا ریکارڈ، قبول کی ہوئی استعمال کی شرائط، بلاک اور وکیل کی درخواست ختم ہو جاتے ہیں۔ وکیل کے لیے عوامی پروفائل، لائسنس کی تفصیلات، بار کارڈ کی تصویر، صوتی پیغامات، نجی مقدمات، نوٹس اور فیس بھی۔ جس مقدمے میں آپ مؤکل تھے، وکیل اس کا اپنا ریکارڈ رکھتا ہے، لیکن آپ کے اکاؤنٹ سے تعلق کے بغیر۔ وکیل کی شیئر کی ہوئی اپڈیٹس مؤکلوں کے پاس رہتی ہیں، لیکن صوتی پیغامات نہیں۔",
         "رپورٹیں اور ایڈمن کے فیصلے آپ کے نام کے بغیر 2 سال تک رکھے جاتے ہیں۔ اگر وکیل معطل تھا تو لائسنس نمبر اور وجہ بھی 2 سال تک رکھے جاتے ہیں۔",
-        "اگر کوئی معطل شہری اپنا اکاؤنٹ حذف کرے، یا حذف ہونے والے اکاؤنٹ کو کسی نے بلاک کر رکھا ہو، تو ہم گوگل سائن ان کا ایک کوڈ 2 سال تک رکھتے ہیں۔ یہ اس نمبر سے بنتا ہے جو گوگل آپ کے اکاؤنٹ کو دیتا ہے، آپ کے ای میل پتے سے نہیں، اور ایک خفیہ کلید سے جو صرف ہمارے ڈیٹا بیس میں ہے۔ اس کوڈ میں نہ نام ہوتا ہے نہ ای میل پتا۔ اس کے ساتھ ہم معطلی کی وجہ اور تاریخ رکھتے ہیں، اور یہ کہ آپ کو کس نے اور کب بلاک کیا تھا۔",
-        "ہم یہ کوڈ صرف اس لیے استعمال کرتے ہیں کہ وہی گوگل اکاؤنٹ دوبارہ سائن اپ کرے تو اسے پہچان سکیں۔ جو اکاؤنٹ معطل تھا وہ پھر معطل ہی شروع ہوتا ہے: آپ وجہ پڑھ سکتے ہیں، اور ایڈمن اسے بحال کر سکتا ہے۔ بلاک دوبارہ لگ جاتے ہیں۔ 2 سال بعد روزانہ چلنے والا ایک کام یہ کوڈ اور اس کے ساتھ رکھی گئی باتیں مٹا دیتا ہے۔"
+        "اگر کوئی معطل شہری اپنا اکاؤنٹ حذف کرے، یا حذف ہونے والے اکاؤنٹ کو کسی نے بلاک کر رکھا ہو، تو ہم سائن ان سے بنا ایک نشان 2 سال تک رکھتے ہیں۔ یہ اس نمبر سے بنتا ہے جو گوگل یا فیس بک آپ کے اکاؤنٹ کو دیتا ہے، یا اس فون نمبر سے جس سے آپ نے سائن ان کیا، آپ کے ای میل پتے سے کبھی نہیں، اور ایک خفیہ کلید سے جو صرف ہمارے ڈیٹا بیس میں ہے۔ اس نشان میں نہ نام ہوتا ہے نہ ای میل پتا، اور اس سے فون نمبر نہیں پڑھا جا سکتا۔ اس کے ساتھ ہم معطلی کی وجہ اور تاریخ رکھتے ہیں، اور یہ کہ آپ کو کس نے اور کب بلاک کیا تھا۔",
+        "ہم یہ نشان صرف اس لیے استعمال کرتے ہیں کہ وہی گوگل یا فیس بک اکاؤنٹ یا وہی فون نمبر دوبارہ سائن اپ کرے تو اسے پہچان سکیں۔ جو اکاؤنٹ معطل تھا وہ پھر معطل ہی شروع ہوتا ہے: آپ وجہ پڑھ سکتے ہیں، اور ایڈمن اسے بحال کر سکتا ہے، مثلاً جب فون نمبر اب کسی اور کا ہو۔ بلاک دوبارہ لگ جاتے ہیں۔ 2 سال بعد روزانہ چلنے والا ایک کام یہ نشان اور اس کے ساتھ رکھی گئی باتیں مٹا دیتا ہے۔"
       ]
     },
     {

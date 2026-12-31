@@ -878,13 +878,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountCitizen.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your account, your profile, your phone numbers, your requests and notices, your saved questions and ratings, an application as a lawyer with its photo, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Lawyers who accepted your requests are told that your account is not active. Reports you made stay for 2 years without your name. If your account is suspended or someone has blocked you, a code made from your Google sign-in stays for 2 years, with the reason for the suspension. It is used only to recognise you if you sign up again.'**
+  /// **'This deletes your account, your profile, your phone numbers, your requests and notices, your saved questions and ratings, an application as a lawyer with its photo, and your record of accepting the privacy text. A lawyer keeps their own record of a case, without a link to your account. Lawyers who accepted your requests are told that your account is not active. Reports you made stay for 2 years without your name. If your account is suspended or someone has blocked you, a mark made from your sign-in stays for 2 years, with the reason for the suspension. It is used only to recognise you if you sign up again.'**
   String get deleteAccountCitizen;
 
   /// No description provided for @deleteAccountLawyer.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your account, your public profile with its ratings, your licence details, the photo of your bar card, your voice notes, and your private cases, notes and fees. Clients keep the updates you shared with them, but not the voice notes. People whose requests you accepted are told that you are not available. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too. If someone has blocked you, a code made from your Google sign-in stays for 2 years. It is used only to recognise you if you sign up again.'**
+  /// **'This deletes your account, your public profile with its ratings, your licence details, the photo of your bar card, your voice notes, and your private cases, notes and fees. Clients keep the updates you shared with them, but not the voice notes. People whose requests you accepted are told that you are not available. Reports and admin actions stay for 2 years without your name. If you are suspended, your licence number and the reason stay for 2 years too. If someone has blocked you, a mark made from your sign-in stays for 2 years. It is used only to recognise you if you sign up again.'**
   String get deleteAccountLawyer;
 
   /// No description provided for @deleteAccountAdmin.

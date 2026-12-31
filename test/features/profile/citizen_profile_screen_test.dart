@@ -10,6 +10,7 @@ import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
+import 'package:haqsathi/features/auth/presentation/authentication_screen.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
@@ -79,6 +80,12 @@ void main() {
     if (settle) await tester.pumpAndSettle();
   }
 
+  /// The head of the page scrolls away with it.
+  Future<void> toTop(WidgetTester tester) async {
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
+    await tester.pumpAndSettle();
+  }
+
   Finder field(String label) => find.descendant(
     of: find.widgetWithText(LabeledField, label),
     matching: find.byType(TextFormField),
@@ -108,7 +115,6 @@ void main() {
       expect(profiles.loads, isEmpty);
       await tap(tester, 'My Profile');
       expect(profiles.loads, ['first']);
-      expect(find.text('TC'), findsOneWidget);
       expect(find.text('Signed in with Google'), findsOneWidget);
       expect(find.text(isolated('Test Citizen')), findsOneWidget);
       expect(field(_name), findsNothing);
@@ -116,13 +122,14 @@ void main() {
       expect(value(tester, _city), 'City One');
       expect(value(tester, _emergency), '000-222');
       await phoneBack(tester);
-      expect(find.text('You are signed in.'), findsOneWidget);
+      expect(find.byType(CitizenProfileScreen), findsNothing);
+      expect(find.text('Ask Rights'), findsOneWidget);
       expect(find.text('000-111'), findsNothing);
       await tap(tester, 'My Profile');
       expect(profiles.loads, ['first', 'first']);
       await signOut(tester);
       expect(auth.signOuts, 1);
-      expect(find.text('Google'), findsOneWidget);
+      expect(find.byType(AuthenticationScreen), findsOneWidget);
       expect(find.byType(TextFormField), findsNothing);
       expect(find.text('000-222', skipOffstage: false), findsNothing);
     },
@@ -206,8 +213,9 @@ void main() {
       profiles.pendingContacts!.complete();
       await tester.pumpAndSettle();
       expect(find.text('Profile saved.'), findsOneWidget);
-      expect(find.text('UN'), findsOneWidget);
       expect(value(tester, _name), 'Updated Name');
+      await toTop(tester);
+      expect(find.text(isolated('Updated Name')), findsOneWidget);
       await edit(tester, _emergency, '000-444');
       expect(find.text('Profile saved.'), findsNothing);
       await tap(tester, 'Save Profile');
@@ -250,7 +258,7 @@ void main() {
     profiles.pendingDetails!.complete();
     await tester.pumpAndSettle();
     expect(profiles.contacts, isEmpty);
-    expect(find.text('Google'), findsOneWidget);
+    expect(find.byType(AuthenticationScreen), findsOneWidget);
     expect(find.byType(TextFormField, skipOffstage: false), findsNothing);
   });
 
@@ -288,8 +296,9 @@ void main() {
       if (find.byType(CitizenProfileScreen).evaluate().isEmpty) {
         await tap(tester, 'My Profile');
       }
-      expect(find.text(isolated('Second')), findsOneWidget);
       expect(value(tester, _phone), isEmpty);
+      await toTop(tester);
+      expect(find.text(isolated('Second')), findsOneWidget);
       expect(profiles.contacts, isEmpty);
     },
   );
@@ -400,7 +409,7 @@ void main() {
   );
 
   testWidgets('has the parts of the design, in their order', (tester) async {
-    tester.view.physicalSize = const Size(400, 1200);
+    tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await start(tester);
@@ -429,9 +438,11 @@ void main() {
       above = top;
     }
     expect(find.widgetWithText(HaqChip, 'Citizen'), findsOneWidget);
+    // It belongs to no tab.
+    final bar = find.byType(NavigationBar);
     expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      3,
+      NavigationBarTheme.of(tester.element(bar)).indicatorColor,
+      Colors.transparent,
     );
   });
 
@@ -492,28 +503,22 @@ void main() {
   testWidgets(
     'the Urdu account header leaves room for Nastaliq letters; English keeps its heights',
     (tester) async {
-      // No name, so the header shows the role, as on the phone.
-      profiles.first = const CitizenProfile(
-        linkedProvider: AuthenticationProvider.google,
-      );
       await start(tester);
       await tap(tester, 'My Profile');
       final styles = Theme.of(tester.element(find.byType(CitizenProfileScreen)))
           .textTheme;
-      final title = styles.titleMedium!;
-      final subtitle = styles.bodySmall!;
-      // Not the chip in the bar, which says the same.
-      final role = find.descendant(
-        of: find.byType(ListView),
-        matching: find.text('Citizen'),
-      );
+      final title = styles.titleLarge!;
+      // Half a point more than a small text.
+      final small = styles.bodySmall!;
+      final subtitle = small.fontSize! + .5;
+      final person = find.text(isolated('Test Citizen'));
       expect(
-        tester.getSize(role).height,
+        tester.getSize(person).height,
         moreOrLessEquals(title.fontSize! * title.height!, epsilon: 0.5),
       );
       expect(
         tester.getSize(find.text('Signed in with Google')).height,
-        moreOrLessEquals(subtitle.fontSize! * subtitle.height!, epsilon: 0.5),
+        moreOrLessEquals(subtitle * small.height!, epsilon: 0.5),
       );
 
       container.read(appLocaleProvider.notifier).select('ur');
@@ -521,18 +526,13 @@ void main() {
       // Each line is at least as tall as the font's letters can reach, so the
       // name cannot run into the sign-in line under it.
       final extent = _nastaliqExtent();
-      final name = tester.getRect(
-        find.descendant(of: find.byType(ListView), matching: find.text('شہری')),
-      );
+      final name = tester.getRect(person);
       final signedIn = tester.getRect(find.text('گوگل کے ذریعے سائن ان'));
       expect(
         name.height,
         greaterThanOrEqualTo(extent * title.fontSize! - 0.01),
       );
-      expect(
-        signedIn.height,
-        greaterThanOrEqualTo(extent * subtitle.fontSize! - 0.01),
-      );
+      expect(signedIn.height, greaterThanOrEqualTo(extent * subtitle - 0.01));
       expect(signedIn.top, greaterThanOrEqualTo(name.bottom - 0.01));
     },
   );

@@ -121,7 +121,7 @@ void main() {
     expect(find.text('Rs. 12,000'), findsWidgets);
     // Completed means paid or free: one paid and one free of three cases.
     expect(find.text('2 / 3'), findsOneWidget);
-    expect(find.text('Free cases'), findsOneWidget);
+    expect(find.text('Free cases taken so far'), findsOneWidget);
     // Completed includes the free case.
     expect(find.text('2 cases'), findsOneWidget);
     expect(find.text('1 case'), findsNWidgets(2));

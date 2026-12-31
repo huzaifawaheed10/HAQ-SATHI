@@ -94,8 +94,9 @@ void main() {
       find.text('Adv. One'),
       find.text('Criminal · Peshawar'),
       find.text('Available'),
-      find.text('8 yrs'),
       find.text('Experience'),
+      find.text('Cases handled'),
+      find.text('Consultation'),
       find.text('About'),
       find.text('Synthetic biography'),
       find.text('Practice areas'),
@@ -121,10 +122,9 @@ void main() {
     for (final beside in [
       'Verified',
       'Takes free cases',
+      '8 yrs',
       '31',
-      'Cases handled',
       'Rs. 1,000',
-      'Consultation',
       'Tax',
       'High Court',
       'Urdu',
@@ -151,7 +151,8 @@ void main() {
     await app.go(nearbyLawyersPath);
     await app.tapText('Near Me (GPS)');
     await app.tapText('Profile');
-    expect(find.text('Criminal · Peshawar · 1.1 km'), findsOneWidget);
+    expect(find.text('Criminal · Peshawar'), findsOneWidget);
+    expect(find.text('1.1 km'), findsOneWidget);
   });
 
   testWidgets('a lawyer who takes no requests gets none', (tester) async {

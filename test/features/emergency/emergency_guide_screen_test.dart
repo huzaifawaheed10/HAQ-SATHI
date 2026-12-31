@@ -5,10 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/settings/preference_store.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/app/widgets/not_government_notice.dart';
 import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
+import 'package:haqsathi/core/theme/haq_key.dart';
 import 'package:haqsathi/features/emergency/data/helpline_repository.dart';
 import 'package:haqsathi/features/emergency/domain/helpline.dart';
 import 'package:haqsathi/features/emergency/presentation/emergency_guide_screen.dart';
@@ -103,17 +105,26 @@ void main() {
   String body() =>
       Uri.decodeComponent(opened.single.query.substring('body='.length));
 
+  /// The saved contact, as a row that is only read.
+  Finder contactRow(String number) => find.byWidgetPredicate(
+    (widget) =>
+        widget is HaqFact &&
+        widget.label == 'Emergency Contact' &&
+        widget.value == number,
+  );
+
   testWidgets('has the parts of the design in its order', (tester) async {
     await start(tester);
+    expect(contactRow('000-222'), findsOneWidget);
     var last = double.negativeInfinity;
     for (final text in [
-      'Immediate Steps (Stay Calm)',
+      'Immediate Steps\n(Stay Calm)',
       "Ask for the officer's name, rank and police station.",
       'Ask what the specific charge or warrant is.',
       'Do not sign blank or unread papers (Art. 13).',
       'Insist on calling a family member or lawyer.',
       'Family Location SMS Alert',
-      'Emergency Contact: 000-222',
+      '000-222',
       'Open Pre-Filled SMS + GPS Pin',
       'Verified Legal Aid Helplines',
       'Ministry of Human Rights',
@@ -134,8 +145,8 @@ void main() {
       ('Police emergency', 'Call 15'),
     ]) {
       expect(
-        tester.getTopLeft(find.text(call)).dx,
-        greaterThan(tester.getTopRight(find.text(name)).dx),
+        tester.getBottomLeft(find.text(call)).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.text(name)).dy),
       );
     }
     // Only in the menu: the design does not have them.
@@ -265,10 +276,15 @@ void main() {
 
     testWidgets('has the red button of the design', (tester) async {
       await start(tester);
-      final button = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Open Pre-Filled SMS + GPS Pin'),
+      final button = find.widgetWithText(
+        FilledButton,
+        'Open Pre-Filled SMS + GPS Pin',
       );
-      expect(button.style?.backgroundColor?.resolve({}), HaqPalette.urgentRed);
+      final style = tester.widget<FilledButton>(button).style!;
+      expect(
+        (style.shape!.resolve({})! as KeyShape).look,
+        KeyLook.of(HaqPalette.of(tester.element(button)), KeyKind.danger),
+      );
     });
   });
 
@@ -327,7 +343,7 @@ void main() {
         find.text('Your emergency contact could not be loaded. Try again.'),
         findsOneWidget,
       );
-      expect(find.text('Immediate Steps (Stay Calm)'), findsOneWidget);
+      expect(find.text('Immediate Steps\n(Stay Calm)'), findsOneWidget);
       expect(find.text('Call 1099'), findsOneWidget);
       expect(find.text('Call 15'), findsOneWidget);
       expect(find.text('Keep a record'), findsOneWidget);
@@ -346,7 +362,7 @@ void main() {
       profiles.loadError = null;
       await tapText(tester, 'Try again');
       expect(profiles.loads.length, failed + 1);
-      expect(find.text('Emergency Contact: 000-222'), findsOneWidget);
+      expect(contactRow('000-222'), findsOneWidget);
       expect(find.textContaining('could not be loaded'), findsNothing);
       expect(find.text('Try again'), findsNothing);
     });

@@ -84,6 +84,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await openAccountHome(tester);
+    await tester.ensureVisible(find.text('Lawyer application'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lawyer application'));
     await tester.pumpAndSettle();
   }
@@ -111,12 +113,8 @@ void main() {
   ) async {
     await start(tester);
     const note = 'You cannot change this name during review or after approval.';
-    final name = find.widgetWithText(TextFormField, 'Synthetic Applicant');
-    expect(name, findsOneWidget);
-    expect(
-      find.descendant(of: name, matching: find.text('Full name')),
-      findsOneWidget,
-    );
+    final name = applicationField('Full name');
+    expect(_typedIn(tester, 'Full name'), 'Synthetic Applicant');
     expect(
       find.descendant(of: name, matching: find.text(note)),
       findsOneWidget,
@@ -591,12 +589,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('درخواست جمع کریں'),
       150,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(tester.takeException(), isNull);
   });

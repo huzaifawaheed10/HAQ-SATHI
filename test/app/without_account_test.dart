@@ -268,14 +268,16 @@ void main() {
     testWidgets('the saved emergency contact still works', (tester) async {
       final app = await start(tester);
       await app.go(citizenEmergencyPath);
-      expect(find.text('Emergency Contact: 000-222'), findsOneWidget);
+      expect(find.text('Emergency Contact'), findsOneWidget);
+      expect(find.text('000-222'), findsOneWidget);
       expect(contacts.value?.phone, '000-222');
 
       profiles.loadError = ProfileFailure.offline;
       network.turn(false);
       await app.go(citizenRightsPath);
       await app.go(citizenEmergencyPath);
-      expect(find.text('Emergency Contact: 000-222'), findsOneWidget);
+      expect(find.text('Emergency Contact'), findsOneWidget);
+      expect(find.text('000-222'), findsOneWidget);
     });
 
     testWidgets('a contact of another account is not shown', (tester) async {

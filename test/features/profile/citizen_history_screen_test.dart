@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/core/platform/share_file.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/discovery/data/request_follow_up_repository.dart';
@@ -8,7 +10,6 @@ import 'package:haqsathi/features/notices/domain/notice.dart';
 import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
-import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:haqsathi/features/profile/presentation/citizen_history_screen.dart';
 import 'package:haqsathi/features/rights/data/question_repository.dart';
 import 'package:haqsathi/features/rights/domain/asked_question.dart';
@@ -115,19 +116,13 @@ void main() {
       await open(tester);
 
       expect(find.text(iso('Synthetic case')), findsOneWidget);
-      expect(find.text('Hearing · 20%'), findsOneWidget);
+      expect(find.widgetWithText(HaqChip, 'Hearing'), findsOneWidget);
+      final bar = tester.widget<HaqBar>(find.byType(HaqBar));
+      expect((bar.value, bar.part), ('20%', .2));
       // The lawyer of the case cannot be found in the list any more.
       expect(
         find.text('Lawyer not listed now · ${iso('Synthetic Court')}'),
         findsOneWidget,
-      );
-      expect(
-        tester
-            .widget<LinearProgressIndicator>(
-              find.byType(LinearProgressIndicator),
-            )
-            .value,
-        0.2,
       );
       expect(
         find.text('Latest update: ${iso('“Synthetic newer update”')}'),
@@ -359,7 +354,8 @@ void main() {
     await open(tester);
 
     expect(find.text('Upcoming dates'), findsOneWidget);
-    expect(find.text('Hearing · ${iso('Synthetic case')}'), findsOneWidget);
+    // Every date in the list, the next one also at the top of the page.
+    expect(find.text('Hearing · ${iso('Synthetic case')}'), findsWidgets);
     expect(
       find.text(
         'Send documents to your lawyer through WhatsApp or email. '
@@ -385,30 +381,23 @@ void main() {
     expect(find.text('STUB /citizen/rights'), findsOneWidget);
   });
 
-  group('the name in the bar', () {
-    testWidgets('is short and opens My Profile', (tester) async {
-      await open(tester);
-      await tester.tap(find.text(isolated('Test C.')));
-      await waitForMotion(tester);
-      expect(find.text('STUB /citizen/profile'), findsOneWidget);
-    });
-
-    testWidgets('gives way to "My Profile" without a name', (tester) async {
-      profiles.first = const CitizenProfile();
-      await open(tester);
-      expect(find.text('My Profile'), findsOneWidget);
-    });
-
-    testWidgets('has the number of new notices', (tester) async {
-      notices.notices = [
-        newNotice('n1', NoticeKind.requestAnswered),
-        newNotice('n2', NoticeKind.caseShared),
-      ];
-      await open(tester);
-      final badge = tester.widget<Badge>(find.byType(Badge));
-      expect(badge.isLabelVisible, isTrue);
-      expect(find.text('2'), findsOneWidget);
-    });
+  testWidgets('the profile button opens My Profile and has the number of new '
+      'notices', (tester) async {
+    notices.notices = [
+      newNotice('n1', NoticeKind.requestAnswered),
+      newNotice('n2', NoticeKind.caseShared),
+    ];
+    await open(tester);
+    // The design has no name in the bar any more.
+    expect(find.text(isolated('Test C.')), findsNothing);
+    final button = find.byType(ProfileButton);
+    expect(
+      find.descendant(of: button, matching: find.text('2')),
+      findsOneWidget,
+    );
+    await tester.tap(button);
+    await waitForMotion(tester);
+    expect(find.text('STUB /citizen/profile'), findsOneWidget);
   });
 
   testWidgets('Urdu history fits a narrow screen with large text', (
@@ -422,7 +411,8 @@ void main() {
     await settle(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('سماعت · 20%'), findsOneWidget);
+    expect(find.widgetWithText(HaqChip, 'سماعت'), findsOneWidget);
+    expect(find.textContaining('20%'), findsOneWidget);
     expect(find.text('قبول شدہ'), findsOneWidget);
     expect(find.text('وکیل کو کال کریں'), findsOneWidget);
   });

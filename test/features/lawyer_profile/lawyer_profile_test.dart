@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
@@ -252,6 +253,8 @@ void main() {
       await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Edit Profile'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Edit Profile'));
       await tester.pumpAndSettle();
       await tester.enterText(fieldNamed('Phone'), '123456');
@@ -298,6 +301,8 @@ void main() {
     await tester.pumpAndSettle();
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
@@ -358,6 +363,8 @@ void main() {
       await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Edit Profile'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Edit Profile'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Share office location'));
@@ -405,6 +412,8 @@ void main() {
     await tester.pumpAndSettle();
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
@@ -516,6 +525,8 @@ void main() {
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Edit Profile'));
+    await tester.ensureVisible(find.text('Edit Profile'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Unsaved city');
@@ -628,6 +639,8 @@ void main() {
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Edit Profile'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Share office location'));
@@ -679,6 +692,8 @@ void main() {
     await tester.pumpAndSettle();
     await openAccountHome(tester);
     await tester.tap(find.text('My Profile'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
@@ -736,6 +751,8 @@ void main() {
       await tester.pumpAndSettle();
       await openAccountHome(tester);
       await tester.tap(find.text('My Profile'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Edit Profile'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Edit Profile'));
       await tester.pumpAndSettle();
@@ -844,6 +861,8 @@ void main() {
     expect(find.text('Rs. 100'), findsOneWidget);
     expect(find.text('Edit Profile'), findsOneWidget);
     expect(locationRequests, 0);
+    await tester.ensureVisible(find.text('Edit Profile'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Share office location'));
@@ -902,21 +921,32 @@ void main() {
     await pumpLawyerProfile(tester, repo: HighlightedLawyerProfile());
     expect(find.text(isolated('First case')), findsOneWidget);
     expect(find.text(isolated('Second case')), findsOneWidget);
-    expect(find.text('•'), findsNWidgets(2));
+    expect(tester.widget<HaqBullets>(find.byType(HaqBullets)).items, [
+      isolated('First case'),
+      isolated('Second case'),
+    ]);
     expect(find.text(isolated('Chamber 14')), findsOneWidget);
     // No courts and no practice areas.
     expect(find.text('Not set'), findsOneWidget);
-    expect(find.text('Office hours'), findsNothing);
+    expect(find.byType(HaqFact), findsNothing);
   });
 
   testWidgets('office hours with a day in front are listed by day', (
     tester,
   ) async {
     await pumpLawyerProfile(tester, repo: _HoursByDay());
-    expect(find.text('Office hours'), findsOneWidget);
+    expect(find.text('Chamber & Office Hours'), findsOneWidget);
     expect(find.text('Pro Bono'), findsOneWidget);
-    expect(find.text(isolated('Sunday')), findsOneWidget);
-    expect(find.text(isolated('Closed')), findsOneWidget);
+    expect(
+      [
+        for (final row in tester.widgetList<HaqFact>(find.byType(HaqFact)))
+          (row.label, row.value),
+      ],
+      [
+        (isolated('Mon to Sat'), isolated('10 am to 5 pm')),
+        (isolated('Sunday'), isolated('Closed')),
+      ],
+    );
     expect(find.text('41'), findsOneWidget);
   });
 }

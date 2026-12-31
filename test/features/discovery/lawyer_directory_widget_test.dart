@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/haq_controls.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/haq_picture.dart';
+import 'package:haqsathi/app/widgets/haq_plate.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
+import 'package:haqsathi/features/discovery/presentation/categories.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,6 +64,13 @@ void main() {
   Finder field() => find.byType(TextField);
   Finder top(String name) => find.text('Adv. $name');
 
+  /// The names on the two plates, from left to right. The line below says that
+  /// they are advocates.
+  List<String?> plates(WidgetTester tester) => [
+    for (final plate in tester.widgetList<HaqPlate>(find.byType(HaqPlate)))
+      plate.name,
+  ];
+
   testWidgets('has the parts of the design in its order', (tester) async {
     final app = await open(tester);
     expect(app.path, lawyerDirectoryPath);
@@ -68,11 +78,12 @@ void main() {
     for (final part in [
       find.text('Find a Lawyer'),
       field(),
+      find.text('Property'),
       find.textContaining('No emergency?'),
-      find.text('Top categories'),
-      find.text('Property').first,
       find.text('Nearby lawyers'),
-      find.text('Family · Peshawar'),
+      find.text('Advocate, Family'),
+      find.text('No ratings yet').first,
+      find.text('Send Request').first,
       find.text('Top lawyers'),
       find.text('Criminal · 8 yrs'),
       find.text('Property · 1 yr'),
@@ -85,7 +96,7 @@ void main() {
     }
     // A title that can be tapped is 48 dp high. That is space enough.
     for (final (title, card) in [
-      ('Nearby lawyers', 'Family · Peshawar'),
+      ('Nearby lawyers', 'Advocate, Family'),
       ('Top lawyers', 'Criminal · 8 yrs'),
     ]) {
       final cards = find.ancestor(
@@ -99,17 +110,18 @@ void main() {
         reason: title,
       );
     }
-    expect(find.text('Peshawar'), findsOneWidget);
+    expect(find.bySemanticsLabel('City: Peshawar. Change'), findsOneWidget);
     expect(find.byTooltip('Filter By'), findsOneWidget);
     expect(find.byType(BackButton), findsNothing);
     expect(location.reads, 0);
   });
 
-  testWidgets('has a tile with a picture for six categories', (tester) async {
+  testWidgets('has a picture for every category, the known ones first', (
+    tester,
+  ) async {
     final app = await open(tester);
-    final row = find
-        .ancestor(of: find.text('Labour'), matching: find.byType(Row))
-        .first;
+    final row = find.byType(Categories);
+    expect(find.bySemanticsLabel('Top categories'), findsOneWidget);
     expect(
       [
         for (final label in tester.widgetList<Text>(
@@ -117,17 +129,25 @@ void main() {
         ))
           label.data,
       ],
-      ['Property', 'Criminal', 'Family', 'Labour', 'Rights', 'Tax'],
+      [
+        'Property',
+        'Criminal',
+        'Family',
+        'Labour',
+        'Rights',
+        'Tax',
+        'Cybercrime',
+      ],
     );
     expect(
-      find.descendant(of: row, matching: find.byType(Icon)),
-      findsNWidgets(6),
+      find.descendant(of: row, matching: find.byType(HaqPicture)),
+      findsNWidgets(7),
     );
 
     await app.tapText('Labour');
     expect(app.path, nearbyLawyersPath);
     expect(find.textContaining('No lawyers match'), findsOneWidget);
-    expect(find.widgetWithText(HaqChoice, 'Labour'), findsNWidgets(2));
+    expect(find.widgetWithText(HaqChoice, 'Labour'), findsOneWidget);
     await app.back();
     await app.tap(find.text('Property').first);
     expect(top('Office'), findsOneWidget);
@@ -150,16 +170,17 @@ void main() {
   testWidgets('the two cards are the first two of that list', (tester) async {
     final app = await open(tester);
     // Of the city, by experience.
-    expect(find.text('Family · Peshawar'), findsOneWidget);
-    expect(find.text('Property · Peshawar'), findsOneWidget);
+    expect(plates(tester), ['City', 'Office']);
+    expect(find.text('Peshawar'), findsNWidgets(3));
 
     await app.tapText('Nearby lawyers');
     await app.tapText('Near Me (GPS)');
     await app.back();
-    expect(find.text('Property · 1.1 km'), findsOneWidget);
-    expect(find.text('Family · about 1 km'), findsOneWidget);
+    expect(plates(tester), ['City', 'Office']);
+    expect(find.text('1.1 km'), findsOneWidget);
+    expect(find.text('about 1 km'), findsOneWidget);
 
-    await app.tapText('Property · 1.1 km');
+    await app.tapText('Advocate, Property');
     expect(app.path, '$lawyerDirectoryPath/Office');
   });
 
@@ -222,7 +243,7 @@ void main() {
       final app = await open(tester);
       await tester.enterText(field(), 'off');
       await app.wait(const Duration(milliseconds: 500));
-      expect(find.text('Top categories'), findsNothing);
+      expect(find.byType(Categories), findsNothing);
       expect(top('Office'), findsOneWidget);
       expect(top('Office Two'), findsOneWidget);
       expect(top('City'), findsNothing);
@@ -240,7 +261,7 @@ void main() {
       expect(find.text('No lawyer has this name.'), findsOneWidget);
       await tester.enterText(field(), '');
       await app.wait(const Duration(milliseconds: 500));
-      expect(find.text('Top categories'), findsOneWidget);
+      expect(find.byType(Categories), findsOneWidget);
     });
   });
 

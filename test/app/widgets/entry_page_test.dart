@@ -76,10 +76,11 @@ void main() {
     final title = tester.getRect(find.text('Settings'));
     final chip = tester.getRect(find.byType(HaqChip));
     expect(title.left, 20);
-    expect(title.center.dy, closeTo(38, 1));
+    // 16 below the status bar, in a row of 40.
+    expect(title.center.dy, closeTo(36, 1));
     expect(chip.right, 370);
     expect(chip.height, 32);
-    expect(chip.center.dy, closeTo(38, 1));
+    expect(chip.center.dy, closeTo(36, 1));
     // The sheet starts at 96, its first part 26 below that.
     expect(tester.getTopLeft(find.text('Content')), const Offset(20, 122));
     expect(find.byType(EntryLanguagePill), findsNothing);

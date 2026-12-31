@@ -15,6 +15,7 @@ import 'package:haqsathi/features/lawyer_application/data/supabase_lawyer_applic
 import 'package:haqsathi/features/lawyer_application/domain/lawyer_application.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
+import 'package:haqsathi/features/settings/presentation/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
@@ -108,9 +109,11 @@ void main() {
       findsOneWidget,
     );
     // Back returns to Settings, the screen the link is on.
+    expect(find.byType(SettingsScreen), findsNothing);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.text('Lawyer application').hitTestable(), findsOneWidget);
     expect(apps.submissions, 0);
   });
 
