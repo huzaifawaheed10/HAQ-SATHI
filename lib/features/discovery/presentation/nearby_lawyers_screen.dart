@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
@@ -12,6 +11,7 @@ import '../../../core/platform/phone_location.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/lawyer_directory.dart';
 import '../domain/lawyer_search.dart';
+import 'categories.dart';
 import 'lawyer_parts.dart';
 import 'lawyer_search_controller.dart';
 import 'lawyers_page.dart';
@@ -45,8 +45,60 @@ class _NearbyLawyersScreenState extends ConsumerState<NearbyLawyersScreen> {
   @override
   Widget build(BuildContext context) => LawyersPage(
     title: AppLocalizations.of(context).nearbyTitle,
+    head: _head,
+    gap: 11,
+    first: 20,
     builder: _content,
   );
+
+  /// By distance or by city, beside the pin.
+  PageHead _head(BuildContext context, LawyerDirectory directory, String city) {
+    final text = AppLocalizations.of(context);
+    final search = ref.watch(lawyerSearchProvider);
+    final near = search.place != null;
+    final filterText = filtersLabel(
+      context,
+      search.filters,
+      directory.categories,
+    );
+    return PageHead(
+      titleSize: 23,
+      sheetAt: 182,
+      object: const HeadObject('pin', size: 148, top: 65.2, end: 12),
+      keys: true,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          HaqChoice(
+            label: search.locating ? text.nearbyLocating : text.nearbyMe,
+            selected: near,
+            onSelected: search.locating
+                ? null
+                : (_) => ref.read(lawyerSearchProvider.notifier).nearMe(),
+          ),
+          HaqChoice(
+            label: text.nearbyCity(
+              city.isEmpty
+                  ? text.nearbyAllCities
+                  : cityLabel(city, urdu: isUrduContext(context)),
+            ),
+            selected: !near,
+            opensList: true,
+            onSelected: (_) => _chooseCity(city),
+          ),
+          // Not in the design: without it nobody would see that a filter is
+          // on.
+          if (filterText.isNotEmpty)
+            HaqChoice(
+              label: filterText,
+              selected: true,
+              onSelected: (_) => _filters(),
+            ),
+        ],
+      ),
+    );
+  }
 
   List<Widget> _content(
     BuildContext context,
@@ -56,7 +108,6 @@ class _NearbyLawyersScreenState extends ConsumerState<NearbyLawyersScreen> {
     final text = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
     final p = HaqPalette.of(context);
-    final ur = isUrduContext(context);
     final search = ref.watch(lawyerSearchProvider);
     final controller = ref.read(lawyerSearchProvider.notifier);
     final near = search.place != null;
@@ -72,109 +123,67 @@ class _NearbyLawyersScreenState extends ConsumerState<NearbyLawyersScreen> {
     final others = near || city.isEmpty
         ? -1
         : shown.indexWhere((one) => !sameCity(one.lawyer.city, city));
-    final filterText = filtersLabel(context, filters, directory.categories);
 
     return [
-      EntryCard(
-        tight: true,
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: 8,
-          children: [
-            HaqChoice(
-              label: search.locating ? text.nearbyLocating : text.nearbyMe,
-              selected: near,
-              soft: true,
-              onSelected: search.locating ? null : (_) => controller.nearMe(),
-            ),
-            HaqChoice(
-              label: text.nearbyCity(
-                city.isEmpty ? text.nearbyAllCities : cityLabel(city, urdu: ur),
-              ),
-              selected: !near,
-              soft: true,
-              opensList: true,
-              onSelected: (_) => _chooseCity(city),
-            ),
-            // Not in the design: without it nobody would see that a filter
-            // is on.
-            if (filterText.isNotEmpty)
-              HaqChoice(
-                label: filterText,
-                selected: true,
-                soft: true,
-                onSelected: (_) => _filters(),
-              ),
-          ],
-        ),
-      ),
       if (search.problem == LocationProblem.notFound && !search.locating)
         Text(
           text.nearbyNoPlace,
-          style: texts.bodySmall!.copyWith(color: p.redInk),
+          style: texts.bodySmall!.copyWith(color: p.redText),
         ),
       if (all.isEmpty)
-        EntryCard(
-          child: Text(
-            directory.lawyers.isEmpty
-                ? text.directoryNobody
-                : text.directoryEmpty,
-          ),
+        Text(
+          directory.lawyers.isEmpty
+              ? text.directoryNobody
+              : text.directoryEmpty,
         ),
       for (final (index, found) in shown.indexed) ...[
         if (index == others)
-          Text(
-            text.nearbyOtherCities,
-            style: texts.labelMedium!.copyWith(color: p.mute),
-          ),
+          Text(text.nearbyOtherCities, style: texts.titleMedium),
         LawyerCard(
           found,
           key: ValueKey(found.lawyer.id),
           categoryId: filters.categoryId,
         ),
+        if (index < shown.length - 1) const HaqLine(),
       ],
       if (all.length > shown.length)
         OutlinedButton(
           onPressed: () => setState(() => _shown += _page),
           child: Text(text.nearbyMore),
         ),
-      HaqNoteBox(
-        child: LinkedText(
+      HaqNote.of(
+        LinkedText(
           text.nearbyNote,
           onTap: [_filters],
-          style: HaqNoteBox.style(context),
+          style: HaqNote.style(context),
         ),
       ),
+      if (directory.categories.isNotEmpty)
+        HaqSection(
+          title: text.nearbyPopular,
+          gap: 9,
+          child: CategoryChoice(
+            [
+              for (final name in popularAreas)
+                for (final area in directory.categories)
+                  if (area.nameEn.toLowerCase() == name) area,
+            ],
+            chosen: filters.categoryId,
+            onChosen: (area) {
+              controller.apply(
+                filters.copyWith(
+                  categoryId: () =>
+                      filters.categoryId == area.id ? null : area.id,
+                ),
+              );
+              setState(() => _shown = _page);
+            },
+          ),
+        ),
       OutlinedButton(
         onPressed: () => context.go(lawyerDirectoryPath),
         child: Text(text.nearbyBrowse, textAlign: TextAlign.center),
       ),
-      if (directory.categories.isNotEmpty)
-        EntryCard(
-          title: text.nearbyPopular,
-          tight: true,
-          child: Wrap(
-            spacing: 6,
-            children: [
-              for (final name in popularAreas)
-                for (final area in directory.categories)
-                  if (area.nameEn.toLowerCase() == name)
-                    HaqChoice(
-                      label: area.label(ur ? 'ur' : 'en'),
-                      selected: filters.categoryId == area.id,
-                      onSelected: (_) {
-                        controller.apply(
-                          filters.copyWith(
-                            categoryId: () =>
-                                filters.categoryId == area.id ? null : area.id,
-                          ),
-                        );
-                        setState(() => _shown = _page);
-                      },
-                    ),
-            ],
-          ),
-        ),
     ];
   }
 }

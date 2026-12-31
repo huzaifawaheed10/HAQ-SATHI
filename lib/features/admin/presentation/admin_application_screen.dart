@@ -8,10 +8,12 @@ import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lawyer_application/domain/lawyer_application.dart';
 import '../data/former_suspensions_repository.dart';
@@ -51,21 +53,38 @@ class AdminApplicationScreen extends ConsumerWidget {
         items.where((item) => item.id == id).firstOrNull,
       _ => null,
     };
+    final name = item?.name?.trim() ?? '';
     return EntryPage(
       title: text.adminVerifyTitle,
-      gap: 10,
-      showBackButton: false,
+      head: PageHead(
+        titleSize: 20,
+        sheetAt: 177,
+        object: const HeadObject('bar_card', size: 151, top: 58),
+        bigSize: 23,
+        big: item == null
+            ? null
+            : name.isEmpty
+            ? text.adminReviewUnnamed
+            : name,
+        small: item?.license,
+      ),
+      long: true,
       leading: TextButton.icon(
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          padding: const EdgeInsetsDirectional.only(start: 8, end: 12),
+          textStyle: Theme.of(context).textTheme.bodyMedium!
+              .copyWith(fontWeight: FontWeight.w600)
+              .apply(fontSizeDelta: -.5),
+        ),
         onPressed: () => context.canPop()
             ? LeaveScope.back(context)
             : context.go(adminReviewPath),
-        icon: const Icon(Icons.arrow_back, size: 16),
+        icon: const Icon(HaqIcons.back, size: 20),
         label: Text(text.adminQueue),
       ),
-      chip: item == null
-          ? null
-          : HaqChip(text.adminPending, tone: HaqTone.gold),
-      bottomNavigationBar: const AdminFooter(),
+      chip: item == null ? null : HaqChip(text.adminPending),
+      bottomNavigationBar: const AdminNavigation(AdminTab.lawyers),
       children: [
         ...switch (state) {
           AdminReviewLoading() => [
@@ -83,7 +102,7 @@ class AdminApplicationScreen extends ConsumerWidget {
             ),
           ],
           AdminReviewReady() when item == null => [
-            EntryCard(child: Text(text.adminApplicationGone)),
+            Text(text.adminApplicationGone),
           ],
           final AdminReviewReady ready => [
             if (ready.busy) const LinearProgressIndicator(),
@@ -116,100 +135,58 @@ class _Details extends ConsumerWidget {
         .join(' · ');
     String date(DateTime at) =>
         own(DateFormat('d MMM yyyy').format(at.toLocal()));
-    Widget fact(String label, String value) => MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: texts.bodySmall!.copyWith(color: p.mute)),
-          Text(
-            value.isEmpty ? text.adminNotGiven : value,
-            style: texts.bodySmall!.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ],
-      ),
-    );
+    Widget fact(String label, String value) =>
+        HaqFact(label, value.isEmpty ? text.adminNotGiven : value);
     final city = item.city?.trim() ?? '';
     final former = ref.watch(_formerSuspensionsProvider).value?[item.id];
-    return EntryCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Text(
-            item.name?.trim().isNotEmpty == true
-                ? item.name!
-                : text.adminReviewUnnamed,
-            style: texts.titleMedium,
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Expanded(child: fact(text.adminLicenseNo, own(item.license))),
-              Expanded(
-                child: fact(
-                  text.adminCitySpecialty,
-                  joined([
-                    if (city.isNotEmpty) cityLabel(city, urdu: ur),
-                    item.areas(ur: ur).firstOrNull,
-                  ]),
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 11,
+      children: [
+        HaqRows([
+          fact(text.adminLicenseNo, own(item.license)),
+          fact(
+            text.adminCitySpecialty,
+            joined([
+              if (city.isNotEmpty) cityLabel(city, urdu: ur),
+              item.areas(ur: ur).firstOrNull,
+            ]),
           ),
           fact(text.adminEducation, joined([item.education, item.council])),
-          Text(
-            '${text.adminReviewSubmitted}: ${date(item.submittedAt)}',
-            style: texts.bodySmall!.copyWith(color: p.mute),
-          ),
-          if (item.barCardPath case final path?)
-            Material(
-              color: p.mint,
-              borderRadius: BorderRadius.circular(12),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => showDialog<void>(
+          fact(text.adminReviewSubmitted, date(item.submittedAt)),
+        ]),
+        Row(
+          spacing: 12,
+          children: [
+            Icon(HaqIcons.card, size: 26, color: p.green),
+            Expanded(
+              child: Text(
+                item.barCardPath == null
+                    ? text.adminBarCardNone
+                    : text.adminBarCard,
+                style: texts.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (item.barCardPath case final path?)
+              HaqSmallButton(
+                text.adminView,
+                onPressed: () => showDialog<void>(
                   context: context,
                   builder: (_) => _BarCard(path: path),
                 ),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          text.adminBarCard,
-                          style: texts.labelMedium!.copyWith(color: p.green),
-                        ),
-                      ),
-                      Text(
-                        text.adminView,
-                        style: texts.labelMedium!.copyWith(color: p.green),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.arrow_forward, size: 16, color: p.green),
-                    ],
-                  ),
-                ),
               ),
-            )
-          else
-            Text(
-              text.adminBarCardNone,
-              style: texts.bodySmall!.copyWith(color: p.mute),
+          ],
+        ),
+        if (former != null)
+          Text(
+            text.formerSuspension(
+              date(former.suspendedAt),
+              own(former.council),
+              own(former.reason),
             ),
-          if (former != null)
-            Text(
-              text.formerSuspension(
-                date(former.suspendedAt),
-                own(former.council),
-                own(former.reason),
-              ),
-              style: TextStyle(color: p.redInk),
-            ),
-        ],
-      ),
+            style: TextStyle(color: p.redText),
+          ),
+      ],
     );
   }
 }
@@ -233,7 +210,9 @@ class _BarCardState extends ConsumerState<_BarCard> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return AlertDialog(
+    return HaqDialog(
+      // The picture is made larger and moved with two fingers.
+      scrollable: false,
       title: Text(text.adminBarCard),
       content: SizedBox(
         width: double.maxFinite,
@@ -253,7 +232,7 @@ class _BarCardState extends ConsumerState<_BarCard> {
         ),
       ),
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: () => Navigator.pop(context),
           child: Text(MaterialLocalizations.of(context).closeButtonLabel),
         ),
@@ -326,11 +305,11 @@ class _ReviewState extends ConsumerState<_Review> {
     final text = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) => HaqDialog(
         title: Text(text.adminApprove),
         content: Text(text.adminReviewConfirm),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialog, false),
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),
@@ -361,122 +340,115 @@ class _ReviewState extends ConsumerState<_Review> {
     final named = validFullName(item.name ?? '');
     Widget known(String label, bool done) => Semantics(
       checked: done,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          Icon(
-            done ? Icons.check_rounded : Icons.close_rounded,
-            size: 18,
-            color: done ? p.green : p.redInk,
-          ),
-          Expanded(child: Text(label)),
-        ],
+      child: ConstrainedBox(
+        // As high as the rows that can be tapped.
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          spacing: 12,
+          children: [
+            if (done)
+              const HaqCheck(value: true)
+            else
+              Icon(HaqIcons.close, size: 28, color: p.redText),
+            Expanded(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodyLarge!
+                    .copyWith(fontWeight: FontWeight.w400),
+              ),
+            ),
+          ],
+        ),
       ),
     );
-    // The box stands where the other lines have their sign.
-    Widget tick(String label, bool value, ValueChanged<bool> onChanged) {
-      void change(bool? value) => setState(() {
-        onChanged(value ?? false);
-        _unchecked = false;
-      });
-      return MergeSemantics(
-        child: InkWell(
-          onTap: busy ? null : () => change(!value),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Row(
-              spacing: 8,
-              children: [
-                SizedBox.square(
-                  dimension: 18,
-                  child: Checkbox(
-                    value: value,
-                    onChanged: busy ? null : change,
-                  ),
-                ),
-                Expanded(child: Text(label)),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+    Widget tick(String label, bool value, ValueChanged<bool> onChanged) =>
+        HaqCheckRow(
+          label: label,
+          value: value,
+          onChanged: busy
+              ? null
+              : (value) => setState(() {
+                  onChanged(value);
+                  _unchecked = false;
+                }),
+        );
 
     return UnsavedEntries(
       hasEntries: () => _reason.text.trim().isNotEmpty,
       busy: busy,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: 13,
         children: [
-          EntryCard(
+          HaqSection(
+            title: text.adminChecklist,
+            gap: 4,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                known(text.adminCheckLicense, item.license.trim().isNotEmpty),
+                tick(text.adminCheckCouncil, _council, (on) => _council = on),
+                tick(text.adminCheckCity, _city, (on) => _city = on),
+                known(
+                  text.adminCheckEducation,
+                  item.education?.trim().isNotEmpty ?? false,
+                ),
+              ],
+            ),
+          ),
+          HaqSection(
             title: text.adminDecision,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
+              spacing: 13,
               children: [
                 if (!named) Text(text.adminReviewNameMissing),
-                FilledButton(
-                  onPressed: busy || !named ? null : _approve,
-                  child: HaqMainLabel(text.adminApprove),
-                ),
                 if (_unchecked)
                   Semantics(
                     liveRegion: true,
                     child: Text(
                       text.adminCheckFirst,
-                      style: TextStyle(color: p.redInk),
+                      style: TextStyle(color: p.redText),
                     ),
                   ),
-                const Divider(),
-                TextField(
-                  controller: _reason,
-                  readOnly: busy,
-                  maxLength: 1000,
-                  minLines: 1,
-                  maxLines: 4,
-                  enableIMEPersonalizedLearning: false,
-                  onChanged: (_) {
-                    if (_reasonMissing) setState(() => _reasonMissing = false);
-                  },
-                  decoration: InputDecoration(
-                    hintText: text.adminRejectHint,
-                    hintMaxLines: 2,
-                    counterText: '',
-                    errorText: _reasonMissing ? text.adminRejectMissing : null,
-                    errorMaxLines: 3,
+                FilledButton.icon(
+                  style: haqKey(
+                    context,
+                    kind: KeyKind.main,
+                    size: KeySize.large,
+                  ),
+                  onPressed: busy || !named ? null : _approve,
+                  icon: const Icon(HaqIcons.check),
+                  label: Text(text.adminApprove, textAlign: TextAlign.center),
+                ),
+                LabeledField(
+                  label: text.adminRejectLabel,
+                  child: TextField(
+                    controller: _reason,
+                    readOnly: busy,
+                    maxLength: 1000,
+                    minLines: 1,
+                    maxLines: 4,
+                    enableIMEPersonalizedLearning: false,
+                    onChanged: (_) {
+                      if (!_reasonMissing) return;
+                      setState(() => _reasonMissing = false);
+                    },
+                    decoration: InputDecoration(
+                      hintText: text.adminRejectHint,
+                      counterText: '',
+                      errorText: _reasonMissing
+                          ? text.adminRejectMissing
+                          : null,
+                    ),
                   ),
                 ),
                 OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: p.redInk,
-                    backgroundColor: p.redLight,
-                    side: BorderSide(color: p.redLine),
-                  ),
+                  style: haqKey(context, kind: KeyKind.quietDanger),
                   onPressed: busy ? null : _reject,
                   child: Text(text.adminReject),
                 ),
               ],
-            ),
-          ),
-          EntryCard(
-            title: text.adminChecklist,
-            // The boxes draw their ripple on it.
-            child: Material(
-              type: MaterialType.transparency,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  known(text.adminCheckLicense, item.license.trim().isNotEmpty),
-                  tick(text.adminCheckCouncil, _council, (on) => _council = on),
-                  tick(text.adminCheckCity, _city, (on) => _city = on),
-                  known(
-                    text.adminCheckEducation,
-                    item.education?.trim().isNotEmpty ?? false,
-                  ),
-                ],
-              ),
             ),
           ),
         ],
@@ -497,8 +469,9 @@ class _Decisions extends ConsumerWidget {
         ref.invalidate(_decisionsProvider);
       }
     });
-    return EntryCard(
+    return HaqSection(
       title: text.adminDecisions,
+      gap: 2,
       child: ref
           .watch(_decisionsProvider)
           .when(
@@ -506,20 +479,17 @@ class _Decisions extends ConsumerWidget {
             error: (_, _) => Text(text.notLoaded),
             data: (decisions) => decisions.isEmpty
                 ? Text(text.adminDecisionsNone)
-                : Column(
-                    spacing: 6,
-                    children: [
-                      for (final decision in decisions)
-                        HaqFact(
-                          isolated(decision.name ?? text.adminReviewUnnamed),
-                          decision.approved
-                              ? text.adminApproved
-                              : text.adminRejectedBecause(
-                                  isolated(decision.reason ?? ''),
-                                ),
-                        ),
-                    ],
-                  ),
+                : HaqRows([
+                    for (final decision in decisions)
+                      HaqFact(
+                        isolated(decision.name ?? text.adminReviewUnnamed),
+                        decision.approved
+                            ? text.adminApproved
+                            : text.adminRejectedBecause(
+                                isolated(decision.reason ?? ''),
+                              ),
+                      ),
+                  ]),
           ),
     );
   }

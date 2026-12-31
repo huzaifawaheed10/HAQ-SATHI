@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,7 +67,7 @@ final appForms = <AppForm>[
     'the citizen profile',
     open: (app) async {
       await app.go(citizenHistoryPath);
-      await app.tap(find.byTooltip('My Profile'));
+      await app.tap(find.byType(ProfileButton));
       await app.tap(find.byTooltip('Change my name'));
     },
     fill: (app) => typeInto(app, find.byType(TextField).first, 'New Name'),
@@ -151,7 +152,7 @@ final typingPlaces = [
     account: verifiedLawyer,
     open: (app) async {
       await app.go(lawyerCasesPath);
-      await app.tapText('+ New Case');
+      await app.tapText('New Case');
     },
     fill: (app) => typeInto(app, find.byType(TextField).first, 'Rent dispute'),
     typed: () => fieldWith('Rent dispute'),

@@ -11,8 +11,9 @@ import '../../support/fake_questions.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
+const _title = 'You are offline';
 const _banner =
-    'You are offline. Rights and the Emergency guide still work. '
+    'Rights and the Emergency guide still work. '
     'Lawyer search needs internet.';
 const _sync = 'Your history and requests sync when you are back online.';
 
@@ -48,7 +49,9 @@ void main() {
   testWidgets('has the parts of the design in its order', (tester) async {
     await start(tester);
     final parts = [
+      find.text(_title),
       find.text(_banner),
+      find.byType(TextField),
       find.text('Article 10 · Safeguards on arrest and detention'),
       find.text('Works offline · not reviewed yet'),
       find.text('Find a lawyer (needs internet)'),
@@ -84,6 +87,7 @@ void main() {
   testWidgets('online none of it is there', (tester) async {
     await start(tester, online: true);
     for (final text in [
+      _title,
       _banner,
       'Stored',
       'Find a lawyer (needs internet)',
@@ -143,7 +147,8 @@ void main() {
   testWidgets('all of it is there in Urdu', (tester) async {
     await start(tester, locale: const Locale('ur'));
     for (final text in [
-      'آپ آف لائن ہیں۔ حقوق اور ایمرجنسی گائیڈ پھر بھی کام کرتے ہیں۔ '
+      'آپ آف لائن ہیں',
+      'حقوق اور ایمرجنسی گائیڈ پھر بھی کام کرتے ہیں۔ '
           'وکیل کی تلاش کے لیے انٹرنیٹ چاہیے۔',
       'محفوظ',
       'وکیل تلاش کریں (انٹرنیٹ چاہیے)',

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
+import '../../../app/widgets/haq_spine.dart';
+import '../../../app/widgets/leave_scope.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -75,27 +77,28 @@ class AdminOverviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final ur = isUrduContext(context);
-    final p = HaqPalette.of(context);
     final pending = ref.watch(pendingLawyerCountProvider);
     final counts = ref.watch(overviewCountsProvider);
     final searched = ref.watch(searchedArticlesProvider);
-    Widget tile(String label, AsyncValue<int> value, Color color) => HaqMetric(
-      labelFirst: true,
-      larger: 3,
-      label: label,
-      value: switch (value) {
-        AsyncData(:final value) => '$value',
-        AsyncError() => '–',
-        _ => '…',
-      },
-      color: color,
-    );
-    AsyncValue<int> count(int Function(AdminOverviewCounts counts) of) =>
-        counts.whenData(of);
+    HaqMetric tile(String label, int Function(AdminOverviewCounts) of) =>
+        HaqMetric(label: label, value: _shown(counts.whenData(of)));
 
     return AdminPage(
       tab: AdminTab.overview,
       onRefresh: () => _refresh(ref),
+      head: PageHead(
+        sheetAt: 175,
+        object: const HeadObject('stamp', size: 145, top: 62.6, end: 2),
+        big: switch (pending) {
+          AsyncData(:final value) => text.adminToReview(value),
+          _ => _shown(pending),
+        },
+        child: HaqSmallButton(
+          text.adminOpenQueue,
+          onPressed: () =>
+              unawaited(LeaveScope.openTab(context, AdminTab.lawyers.path)),
+        ),
+      ),
       children: [
         if (_failed(pending) || _failed(counts) || _failed(searched))
           HaqActionNotice(
@@ -105,95 +108,71 @@ class AdminOverviewScreen extends ConsumerWidget {
             actionLabel: text.retry,
             onAction: () => _refresh(ref),
           ),
-        HaqRow([
+        HaqNumbers([
           tile(
             ur ? 'تصدیق شدہ وکلا' : 'Verified lawyers',
-            count((counts) => counts.verifiedLawyers),
-            p.green,
+            (counts) => counts.verifiedLawyers,
           ),
-          tile(text.adminPendingReview, pending, p.goldInk),
+          tile(ur ? 'کھلی رپورٹس' : 'Open reports', (c) => c.openReports),
+          tile(text.adminQuestions, (counts) => counts.questionsAsked),
         ]),
-        HaqRow([
-          tile(
-            ur ? 'کھلی رپورٹس' : 'Open reports',
-            count((counts) => counts.openReports),
-            p.redInk,
-          ),
-          tile(
-            text.adminQuestions,
-            count((counts) => counts.questionsAsked),
-            p.ink,
-          ),
-        ]),
-        _FigureCard(
+        const HaqLine(),
+        _Figures(
           title: ur
               ? 'شہر کے لحاظ سے تصدیق شدہ وکلا'
               : 'Verified lawyers by city',
-          plain: true,
           value: counts,
-          figure: (counts) => _Bars(
-            [
-              for (final (:city, :lawyers) in counts.lawyersByCity)
-                (
-                  city != null
-                      ? cityLabel(city, urdu: ur)
-                      : (ur ? 'شہر منتخب نہیں' : 'No city set'),
-                  lawyers,
-                ),
-            ],
-            track: p.mint,
-            color: p.ink,
-            number: TextStyle(color: p.mute, fontWeight: FontWeight.w400),
-          ),
+          figure: (counts) => _Bars([
+            for (final (:city, :lawyers) in counts.lawyersByCity)
+              (
+                city != null
+                    ? cityLabel(city, urdu: ur)
+                    : (ur ? 'شہر منتخب نہیں' : 'No city set'),
+                lawyers,
+              ),
+          ]),
         ),
-        _FigureCard(
+        _Figures(
           title: text.adminSearched,
-          plain: true,
           value: searched,
           figure: (articles) => articles.isEmpty
               ? Text(text.adminSearchedNone)
               : Column(
-                  spacing: 6,
+                  spacing: 8,
                   children: [
                     for (final (:number, :title, :searches) in articles)
-                      HaqFact(
-                        title == null
-                            ? articleChip(number, ur: ur)
-                            : text.adminArticle(number, _own(title, ur)),
-                        '$searches',
-                        color: p.ink,
-                        number: TextStyle(
-                          color: p.green,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      _Searched(number, title, searches),
                   ],
                 ),
         ),
-        _FigureCard(
+        _Figures(
           title: ur ? 'درخواستیں بذریعہ حیثیت' : 'Requests by status',
           value: counts,
           figure: (counts) => _Bars([
             for (final MapEntry(key: status, value: requests)
                 in counts.requestsByStatus.entries)
               (_statusLabel(status, ur), requests),
-          ], track: p.line),
+          ]),
         ),
-        _FigureCard(
+        _Figures(
           title: text.adminQuestions,
           value: counts,
-          figure: (counts) => Column(
-            spacing: 6,
-            children: [
-              HaqFact(text.adminQuestionsTotal, '${counts.questionsAsked}'),
-              HaqFact(text.adminQuestionsWeek, '${counts.questionsThisWeek}'),
-            ],
-          ),
+          gap: 2,
+          figure: (counts) => HaqRows([
+            HaqFact(text.adminQuestionsTotal, '${counts.questionsAsked}'),
+            HaqFact(text.adminQuestionsWeek, '${counts.questionsThisWeek}'),
+          ]),
         ),
       ],
     );
   }
 }
+
+String _shown(AsyncValue<int> count) => switch (count) {
+  AsyncData(:final value) => '$value',
+  AsyncError() => '–',
+  _ => '…',
+};
 
 String _own(String value, bool ur) => ur ? isolated(value) : value;
 
@@ -208,24 +187,22 @@ String _statusLabel(RequestStatus status, bool ur) => switch (status) {
 };
 
 /// Figures under their title.
-class _FigureCard<T> extends StatelessWidget {
-  const _FigureCard({
+class _Figures<T> extends StatelessWidget {
+  const _Figures({
     required this.title,
-    this.plain = false,
     required this.value,
+    this.gap = 9,
     required this.figure,
   });
   final String title;
-
-  /// See [EntryCard.plain].
-  final bool plain;
   final AsyncValue<T> value;
+  final double gap;
   final Widget Function(T value) figure;
 
   @override
-  Widget build(BuildContext context) => EntryCard(
+  Widget build(BuildContext context) => HaqSection(
     title: title,
-    plain: plain,
+    gap: gap,
     child: value.when(
       // After a failure the next try shows progress.
       skipLoadingOnRefresh: !value.hasError,
@@ -238,42 +215,55 @@ class _FigureCard<T> extends StatelessWidget {
 
 /// Each name with its number and a bar, which is full for the largest.
 class _Bars extends StatelessWidget {
-  const _Bars(this.rows, {required this.track, this.color, this.number});
+  const _Bars(this.rows);
   final List<(String, int)> rows;
-
-  /// Behind the bars.
-  final Color track;
-
-  /// See [HaqFact].
-  final Color? color;
-  final TextStyle? number;
 
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) return const Text('0');
-    final p = HaqPalette.of(context);
     final most = math.max(1, rows.map((row) => row.$2).reduce(math.max));
     return Column(
-      spacing: 8,
+      spacing: 9,
       children: [
         for (final (label, count) in rows)
-          Column(
-            spacing: 4,
-            children: [
-              HaqFact(label, '$count', color: color, number: number),
-              // The number above says the same.
-              ExcludeSemantics(
-                child: LinearProgressIndicator(
-                  value: count / most,
-                  minHeight: 6,
-                  borderRadius: BorderRadius.circular(3),
-                  color: p.green,
-                  backgroundColor: track,
-                ),
-              ),
-            ],
-          ),
+          HaqBar(label: label, value: '$count', part: count / most),
       ],
+    );
+  }
+}
+
+/// An article as a book, with how often people looked for it.
+class _Searched extends StatelessWidget {
+  const _Searched(this.number, this.title, this.searches);
+  final String number;
+  final String? title;
+  final int searches;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final ur = isUrduContext(context);
+    final texts = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: Row(
+        spacing: 14,
+        children: [
+          ExcludeSemantics(child: HaqSpine.short(number)),
+          Expanded(
+            child: Text(
+              title == null
+                  ? articleChip(number, ur: ur)
+                  : text.adminArticle(number, _own(title!, ur)),
+            ),
+          ),
+          Text(
+            '$searches',
+            style: texts.titleMedium!.copyWith(
+              color: HaqPalette.of(context).green,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

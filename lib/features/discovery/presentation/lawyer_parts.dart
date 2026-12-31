@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lawyer_profile/presentation/free_consultation.dart';
 import '../domain/lawyer_directory.dart';
@@ -44,6 +44,14 @@ String lawyerName(BuildContext context, DirectoryLawyer lawyer) {
   final name = lawyer.name?.trim() ?? '';
   return name.isEmpty ? AppLocalizations.of(context).directoryUnnamed : name;
 }
+
+final _title = RegExp(
+  r'^(adv\.?|advocate|ایڈووکیٹ)\s+(?=\S)',
+  caseSensitive: false,
+);
+
+/// "Tariq Mahmood" for "Adv. Tariq Mahmood".
+String withoutTitle(String name) => name.replaceFirst(_title, '');
 
 /// "Rs. 1,500", in whole rupees.
 String rupees(BuildContext context, int paisa) => AppLocalizations.of(context)
@@ -127,7 +135,7 @@ String experienceLabel(AppLocalizations text, ExperienceRange range) =>
       ExperienceRange.twentyPlus => text.directoryExperienceTwentyPlus,
     };
 
-/// Five stars, the average and the number of ratings, or that there are none.
+/// A star, the average and the number of ratings, or that there are none.
 class RatingLine extends StatelessWidget {
   const RatingLine(this.lawyer, {super.key});
   final DirectoryLawyer lawyer;
@@ -135,7 +143,8 @@ class RatingLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final style = Theme.of(context).textTheme.bodySmall!;
+    final style = Theme.of(context).textTheme.bodySmall!
+        .apply(fontSizeDelta: -.5);
     final p = HaqPalette.of(context);
     final average = lawyer.ratingAverage;
     if (average == null) {
@@ -145,29 +154,15 @@ class RatingLine extends StatelessWidget {
     return Semantics(
       label: text.ratingSpoken(number, lawyer.ratingCount),
       child: ExcludeSemantics(
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           spacing: 4,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var star = 1; star <= 5; star++)
-                  Icon(
-                    average >= star - .25
-                        ? Icons.star_rounded
-                        : average >= star - .75
-                        ? Icons.star_half_rounded
-                        : Icons.star_outline_rounded,
-                    size: 13,
-                    color: HaqPalette.gold,
-                  ),
-              ],
-            ),
+            Icon(HaqIcons.star, size: 17, color: p.star),
             Text.rich(
               TextSpan(
                 text: number,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: FontWeight.w700, color: p.ink),
                 children: [
                   TextSpan(
                     text: ' (${lawyer.ratingCount})',
@@ -203,117 +198,101 @@ class LawyerCard extends ConsumerWidget {
     final p = HaqPalette.of(context);
     final ur = isUrduContext(context);
     final lawyer = found.lawyer;
-    final small = texts.bodySmall!.copyWith(color: p.mute);
     final distance = distanceLabel(text, found);
+    final years = text.yearsExperience(lawyer.experienceYears);
     final where = [
       areasLabel(context, lawyer, first: categoryId),
       if (lawyer.city?.trim().isNotEmpty ?? false)
         cityLabel(lawyer.city!, urdu: ur),
-      if (distance != null) text.distanceAway(distance),
     ].where((part) => part.isNotEmpty).join(' · ');
-    return EntryCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(lawyerName(context, lawyer), style: texts.titleSmall),
-                    if (where.isNotEmpty) Text(where, style: small),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                flex: 0,
-                child: lawyer.available
-                    ? HaqChip(
-                        feeLabel(context, lawyer),
-                        tone: lawyer.proBono || lawyer.feePaisa == 0
-                            ? HaqTone.mint
-                            : HaqTone.gold,
-                      )
-                    : HaqChip(text.portfolioNotAvailable, tone: HaqTone.plain),
-              ),
-            ],
+    final more = [
+      if (distance != null) years,
+      if (lawyer.languages.isNotEmpty)
+        lawyer.languages
+            .map((code) => languageLabel(text, code))
+            .join(ur ? '، ' : ', '),
+      ...lawyer.courts,
+    ].join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HaqPlate(
+          name: lawyerName(context, lawyer),
+          line: where.isEmpty ? null : where,
+        ),
+        const SizedBox(height: 9),
+        BesideOrBelow(
+          start: Text(
+            distance == null ? years : text.distanceAway(distance),
+            style: texts.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 4),
-          Text(
-            [
-              text.yearsExperience(lawyer.experienceYears),
-              if (lawyer.languages.isNotEmpty)
-                lawyer.languages
-                    .map((code) => languageLabel(text, code))
-                    .join(ur ? '، ' : ', '),
-              ...lawyer.courts,
-            ].join(' · '),
-            style: small,
+          end: lawyer.available
+              ? HaqChip(
+                  feeLabel(context, lawyer),
+                  tone: lawyer.proBono || lawyer.feePaisa == 0
+                      ? HaqTone.mint
+                      : HaqTone.gold,
+                )
+              : HaqChip(text.portfolioNotAvailable, tone: HaqTone.plain),
+        ),
+        if (more.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(more, style: texts.bodyMedium!.copyWith(color: p.mute)),
           ),
-          const SizedBox(height: 6),
-          LayoutBuilder(
-            builder: (context, box) {
-              final send = FilledButton(
-                onPressed: lawyer.available
-                    ? () => context.push(lawyerRequestPath(lawyer))
-                    : null,
-                child: Text(
-                  text.lawyerSendRequest,
-                  textAlign: TextAlign.center,
-                ),
-              );
-              final profile = FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: p.mint,
-                  foregroundColor: p.green,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
-                onPressed: () => context.push(lawyerPath(lawyer.id)),
-                child: Text(text.portfolioOpen),
-              );
-              final report = OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: p.mute,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  textStyle: texts.labelLarge!.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                onPressed: () =>
-                    context.push('${lawyerPath(lawyer.id)}/report'),
-                child: Text(text.lawyerReport),
-              );
-              // Large text needs a second row.
-              if (box.maxWidth < MediaQuery.textScalerOf(context).scale(250)) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    send,
-                    Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(child: profile),
-                        Expanded(child: report),
-                      ],
-                    ),
-                  ],
+        const SizedBox(height: 9),
+        LayoutBuilder(
+          builder: (context, box) {
+            ButtonStyle beside([Color? ink]) =>
+                haqKey(
+                  context,
+                  kind: KeyKind.quiet,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                ).copyWith(
+                  foregroundColor: ink == null
+                      ? null
+                      : WidgetStatePropertyAll(ink),
                 );
-              }
-              return Row(
-                spacing: 8,
+            final send = FilledButton(
+              onPressed: lawyer.available
+                  ? () => context.push(lawyerRequestPath(lawyer))
+                  : null,
+              child: Text(text.lawyerSendRequest, textAlign: TextAlign.center),
+            );
+            final profile = OutlinedButton(
+              style: beside(),
+              onPressed: () => context.push(lawyerPath(lawyer.id)),
+              child: Text(text.portfolioOpen),
+            );
+            final report = OutlinedButton(
+              style: beside(p.mute),
+              onPressed: () => context.push('${lawyerPath(lawyer.id)}/report'),
+              child: Text(text.lawyerReport),
+            );
+            // Large text needs a second row.
+            if (box.maxWidth < MediaQuery.textScalerOf(context).scale(290)) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
                 children: [
-                  Expanded(child: send),
-                  profile,
-                  report,
+                  send,
+                  EqualColumns(below: 12, children: [profile, report]),
                 ],
               );
-            },
-          ),
-        ],
-      ),
+            }
+            return Row(
+              spacing: 10,
+              children: [
+                Expanded(child: send),
+                profile,
+                report,
+              ],
+            );
+          },
+        ),
+        // The thickness of the buttons.
+        const SizedBox(height: 5),
+      ],
     );
   }
 }
@@ -357,7 +336,7 @@ Future<String?> chooseCityFrom(
                       title: Text(label),
                       selected: stored == current,
                       trailing: stored == current
-                          ? Icon(Icons.check_rounded, color: p.green)
+                          ? Icon(HaqIcons.tick, size: 20, color: p.green)
                           : null,
                       onTap: () => Navigator.of(sheet).pop(stored),
                     ),

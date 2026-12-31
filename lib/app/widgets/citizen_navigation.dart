@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/haq_icons.dart';
 import '../../features/account/domain/account_status.dart';
 import '../../features/account/presentation/account_resolution_controller.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -44,61 +45,56 @@ class CitizenNavigation extends ConsumerWidget {
       },
       destinations: [
         NavigationDestination(
-          icon: const Icon(Icons.chat_bubble_outline),
+          icon: const Icon(HaqIcons.chat),
           label: text.citizenNavRights,
         ),
         NavigationDestination(
-          icon: const Icon(Icons.warning_amber_outlined),
+          icon: const Icon(HaqIcons.warning),
           label: text.citizenNavEmergency,
         ),
         NavigationDestination(
-          icon: const Icon(Icons.balance),
+          icon: const Icon(HaqIcons.scales),
           label: text.citizenNavLawyers,
         ),
         NavigationDestination(
-          icon: const Icon(Icons.person_outline),
+          icon: const Icon(HaqIcons.clock),
           label: text.citizenNavHistory,
         ),
       ],
     );
-    // The guide's tab is red while it is open, as its bar.
-    if (selectedIndex == 1) {
-      final p = HaqPalette.of(context);
-      final theme = NavigationBarTheme.of(context);
-      return BottomBar(
-        child: NavigationBarTheme(
-          data: theme.copyWith(
-            indicatorColor: p.redLight,
-            iconTheme: WidgetStateProperty.resolveWith((states) {
-              final icon = theme.iconTheme!.resolve(states)!;
-              return states.contains(WidgetState.selected)
-                  ? icon.copyWith(color: p.redInk)
-                  : icon;
-            }),
-            labelTextStyle: WidgetStateProperty.resolveWith((states) {
-              final label = theme.labelTextStyle!.resolve(states)!;
-              return states.contains(WidgetState.selected)
-                  ? label.copyWith(color: p.redInk)
-                  : label;
-            }),
-          ),
-          child: bar,
-        ),
-      );
-    }
-    if (selectedIndex != null) {
+    if (selectedIndex != null && selectedIndex != 1) {
       return BottomBar(child: bar);
     }
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final p = HaqPalette.of(context);
+    final theme = NavigationBarTheme.of(context);
+    final icons = theme.iconTheme!;
+    final labels = theme.labelTextStyle!;
     return BottomBar(
       child: NavigationBarTheme(
-        data: NavigationBarThemeData(
-          indicatorColor: Colors.transparent,
-          iconTheme: WidgetStatePropertyAll(IconThemeData(color: muted)),
-          labelTextStyle: WidgetStatePropertyAll(
-            TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: muted),
-          ),
-        ),
+        data: selectedIndex == null
+            // No tab looks chosen.
+            ? theme.copyWith(
+                indicatorColor: Colors.transparent,
+                indicatorShape: const StadiumBorder(),
+                iconTheme: WidgetStatePropertyAll(icons.resolve(const {})),
+                labelTextStyle: WidgetStatePropertyAll(
+                  labels.resolve(const {}),
+                ),
+              )
+            // The guide's tab is red while it is open, as its page.
+            : theme.copyWith(
+                indicatorColor: p.redBack,
+                iconTheme: WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.selected)
+                      ? icons.resolve(states)!.copyWith(color: p.redText)
+                      : icons.resolve(states),
+                ),
+                labelTextStyle: WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.selected)
+                      ? labels.resolve(states)!.copyWith(color: p.redText)
+                      : labels.resolve(states),
+                ),
+              ),
         child: bar,
       ),
     );

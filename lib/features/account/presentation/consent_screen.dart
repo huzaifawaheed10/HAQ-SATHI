@@ -7,6 +7,7 @@ import '../../../app/settings/location_choice.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/haq_parts.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../domain/account_status.dart';
@@ -17,7 +18,7 @@ import 'delete_account.dart';
 import 'suspension_reason.dart';
 
 /// The second and last step of joining. The button accepts the full privacy
-/// text and the terms of use, which open from the links above it.
+/// text and the terms of use, which open from the links below it.
 class ConsentScreen extends ConsumerWidget {
   const ConsentScreen({super.key});
 
@@ -42,37 +43,65 @@ class ConsentScreen extends ConsumerWidget {
     void openTerms() => context.push(termsPath);
     return EntryPage(
       title: text.consentTitle,
+      head: PageHead(
+        sheetAt: 262,
+        big: text.consentBefore,
+        bigSize: 28,
+        object: const HeadObject('cat_rights', size: 236, top: 63.6, end: 2),
+      ),
+      first: versionKnown ? 16 : null,
       chip: HaqChip(text.consentStep),
       action: HaqMenu([
         HaqMenuItem(
-          Icons.chat_bubble_outline,
+          HaqIcons.chat,
           text.askRights,
           () => context.push(citizenRightsPath),
         ),
         HaqMenuItem(
-          Icons.warning_amber_outlined,
+          HaqIcons.warning,
           text.emergencyGuide,
           () => context.push(citizenEmergencyPath),
         ),
         HaqMenuItem(
-          Icons.logout,
+          HaqIcons.leave,
           text.signOut,
           () => ref.read(authenticationControllerProvider.notifier).signOut(),
         ),
         HaqMenuItem(
-          Icons.delete_outline,
+          HaqIcons.bin,
           text.deleteAccount,
           () => deleteMyAccount(context, ref),
           danger: true,
         ),
       ]),
-      under: const _Progress(),
-      gap: 10,
+      last: [
+        if (versionKnown) ...[
+          FilledButton.icon(
+            style: haqKey(context, kind: KeyKind.main, size: KeySize.large),
+            onPressed: submitting
+                ? null
+                : ref.read(consentControllerProvider.notifier).accept,
+            icon: const Icon(HaqIcons.check),
+            label: Text(text.consentEnter, textAlign: TextAlign.center),
+          ),
+          // Neither is missing for the moment before this page closes.
+          if (needsPrivacy || needsTerms)
+            LinkedText(
+              needsPrivacy && needsTerms
+                  ? text.consentReadBoth
+                  : needsPrivacy
+                  ? text.consentReadPrivacy
+                  : text.consentReadTerms,
+              textAlign: TextAlign.center,
+              onTap: [if (needsPrivacy) openPrivacy, if (needsTerms) openTerms],
+            ),
+        ],
+      ],
       children: [
         if (account is AccountReady &&
             account.account.role == AccountRole.lawyer &&
             account.account.lawyerStatus == LawyerApplicationStatus.suspended)
-          EntryCard(
+          HaqSection(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [Text(text.lawyerSuspended), const SuspensionReason()],
@@ -86,120 +115,106 @@ class ConsentScreen extends ConsumerWidget {
             child: Text(text.retry),
           ),
         ] else ...[
-          _Point(
-            icon: Icons.article_outlined,
-            title: text.consentInfoTitle,
-            body: text.consentInfoBody,
-          ),
-          _Point(
-            icon: Icons.verified_user_outlined,
-            gold: true,
-            title: text.consentLawyersTitle,
-            body: text.consentLawyersBody,
-          ),
-          EntryCard(
-            child: HaqSwitchRow(
-              leading: const HaqIconBox(Icons.location_on_outlined),
-              label: text.consentLocationTitle,
-              detail: text.consentLocationBody,
+          HaqRows(closed: true, [
+            _Point(
+              icon: HaqIcons.book,
+              title: text.consentInfoTitle,
+              body: text.consentInfoBody,
+              end: const HaqCoin.check(),
+            ),
+            _Point(
+              icon: HaqIcons.shield,
+              title: text.consentLawyersTitle,
+              body: text.consentLawyersBody,
+              end: const HaqCoin.check(),
+            ),
+            _LocationPoint(
               value: ref.watch(useLocationProvider),
               onChanged: ref.read(useLocationProvider.notifier).select,
             ),
-          ),
+          ]),
           if (action == ConsentAction.failure)
             Text(
               text.consentFailure,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           if (submitting) Text(text.consentSaving),
-          // Neither is missing for the moment before this page closes.
-          if (needsPrivacy || needsTerms)
-            LinkedText(
-              needsPrivacy && needsTerms
-                  ? text.consentReadBoth
-                  : needsPrivacy
-                  ? text.consentReadPrivacy
-                  : text.consentReadTerms,
-              onTap: [if (needsPrivacy) openPrivacy, if (needsTerms) openTerms],
-            ),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            onPressed: submitting
-                ? null
-                : ref.read(consentControllerProvider.notifier).accept,
-            icon: const Icon(Icons.check_rounded, size: 18),
-            label: HaqMainLabel(text.consentEnter),
-          ),
         ],
       ],
     );
   }
 }
 
-/// The bar under the title: both steps are reached.
-class _Progress extends StatelessWidget {
-  const _Progress();
-
-  @override
-  Widget build(BuildContext context) => const ExcludeSemantics(
-    child: Padding(
-      padding: EdgeInsets.fromLTRB(16, 2, 16, 10),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: HaqPalette.accent,
-          borderRadius: BorderRadius.all(Radius.circular(999)),
-        ),
-        child: SizedBox(height: 6, width: double.infinity),
-      ),
-    ),
-  );
-}
-
+/// What the app promises, with something at the end of the row.
 class _Point extends StatelessWidget {
   const _Point({
     required this.icon,
     required this.title,
     required this.body,
-    this.gold = false,
+    required this.end,
   });
   final IconData icon;
   final String title;
   final String body;
-  final bool gold;
+  final Widget end;
 
   @override
   Widget build(BuildContext context) {
     final texts = Theme.of(context).textTheme;
-    return EntryCard(
+    final p = HaqPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 18),
       child: Row(
         children: [
-          HaqIconBox(icon, gold: gold),
-          const SizedBox(width: 12),
+          Icon(icon, size: 28, color: p.green),
+          const SizedBox(width: 14),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: texts.titleSmall),
-                Text(
-                  body,
-                  style: texts.bodySmall!.copyWith(
-                    color: HaqPalette.of(context).mute,
-                  ),
-                ),
-              ],
+            child: BesideOrBelow(
+              gap: 14,
+              below: 8,
+              atEnd: true,
+              start: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: texts.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(body, style: texts.bodySmall!.copyWith(color: p.mute)),
+                ],
+              ),
+              end: end,
             ),
           ),
-          const SizedBox(width: 8),
-          const CircleAvatar(
-            radius: 10,
-            backgroundColor: HaqPalette.accent,
-            child: Icon(Icons.check, size: 13, color: Colors.white),
-          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Whether the app may use the place of the phone. The whole row is the switch.
+class _LocationPoint extends StatelessWidget {
+  const _LocationPoint({required this.value, required this.onChanged});
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return MergeSemantics(
+      child: Semantics(
+        toggled: value,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => onChanged(!value),
+            child: _Point(
+              icon: HaqIcons.pin,
+              title: text.consentLocationTitle,
+              body: text.consentLocationBody,
+              end: HaqSwitch(value: value),
+            ),
+          ),
+        ),
       ),
     );
   }

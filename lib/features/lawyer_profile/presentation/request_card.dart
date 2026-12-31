@@ -4,12 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../core/text/day_label.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../contacts/presentation/contact_gone.dart';
 import '../../phone_sharing/presentation/request_contact.dart';
@@ -81,7 +82,7 @@ class _RequestCardState extends ConsumerState<RequestCard> {
     final ur = isUrduContext(context);
     return await showDialog<bool>(
           context: context,
-          builder: (dialog) => AlertDialog(
+          builder: (dialog) => HaqDialog(
             title: Text(
               _pick(ur, 'Decline this request?', 'اس درخواست سے انکار کریں؟'),
             ),
@@ -93,7 +94,7 @@ class _RequestCardState extends ConsumerState<RequestCard> {
               ),
             ),
             actions: [
-              TextButton(
+              OutlinedButton(
                 onPressed: () => Navigator.pop(dialog, false),
                 child: Text(_pick(ur, 'Keep it', 'رہنے دیں')),
               ),
@@ -169,7 +170,7 @@ class _RequestCardState extends ConsumerState<RequestCard> {
         onEnded: widget.onChanged,
         builder: (context, menu, contact) => _card(menu, [
           contact,
-          FilledButton.tonal(
+          OutlinedButton(
             onPressed: () => _makeCase(this.context),
             child: Text(
               _pick(
@@ -177,6 +178,7 @@ class _RequestCardState extends ConsumerState<RequestCard> {
                 'New case from this request',
                 'اس درخواست سے نیا مقدمہ',
               ),
+              textAlign: TextAlign.center,
             ),
           ),
         ]),
@@ -197,12 +199,13 @@ class _RequestCardState extends ConsumerState<RequestCard> {
   Widget _card(List<HaqMenuItem> contact, List<Widget> children) {
     final item = widget.item;
     final ur = isUrduContext(context);
+    final large = MediaQuery.textScalerOf(context).scale(16) > 21;
     final text = AppLocalizations.of(context);
     final p = HaqPalette.of(context);
     final muted = Theme.of(context).textTheme.bodySmall!
         .copyWith(color: p.mute);
     final closed = item.status != 'sent' && item.status != 'accepted';
-    return EntryCard(
+    return HaqSection(
       title: _name(text),
       end: closed
           ? HaqChip(_requestStatusLabel(ur, item.status), tone: HaqTone.plain)
@@ -213,13 +216,13 @@ class _RequestCardState extends ConsumerState<RequestCard> {
       menu: HaqMenu([
         ...contact,
         HaqMenuItem(
-          Icons.flag_outlined,
+          HaqIcons.flag,
           text.reportPerson,
           () => reportCitizen(context, RequestTarget(item.id)),
           danger: true,
         ),
         HaqMenuItem(
-          Icons.block,
+          HaqIcons.block,
           text.block,
           () => blockPerson(
             context,
@@ -251,8 +254,11 @@ class _RequestCardState extends ConsumerState<RequestCard> {
                       if (_situation case final words?)
                         Text(
                           isolatedLines(words),
-                          maxLines: 5,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: large ? null : 5,
+                          // Without a number of lines it would leave only one.
+                          overflow: large ? null : TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodyMedium!
+                              .copyWith(color: p.inkSoft),
                         ),
                       _Chips(item),
                     ],
@@ -275,22 +281,19 @@ class _RequestCardState extends ConsumerState<RequestCard> {
               child: Text(_pick(ur, 'Reload', 'دوبارہ لوڈ کریں')),
             ),
           ] else if (item.status == 'sent')
-            Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: FilledButton(
-                    onPressed: busy ? null : () => _decide(true),
-                    child: Text(_pick(ur, 'Accept', 'قبول کریں')),
-                  ),
+            Padding(
+              // The thickness of the buttons.
+              padding: const EdgeInsets.only(top: 2, bottom: 5),
+              child: HaqKeyPair(
+                FilledButton(
+                  onPressed: busy ? null : () => _decide(true),
+                  child: Text(_pick(ur, 'Accept', 'قبول کریں')),
                 ),
-                Expanded(
-                  child: FilledButton.tonal(
-                    onPressed: busy ? null : () => _decide(false),
-                    child: Text(_pick(ur, 'Decline', 'انکار کریں')),
-                  ),
+                OutlinedButton(
+                  onPressed: busy ? null : () => _decide(false),
+                  child: Text(_pick(ur, 'Decline', 'انکار کریں')),
                 ),
-              ],
+              ),
             ),
           ...children,
         ],
@@ -315,11 +318,10 @@ class _Chips extends StatelessWidget {
         if (urgent)
           HaqChip(
             _purposeLabel(ur, item.title),
-            square: true,
             tone: item.title == 'emergency' ? HaqTone.red : HaqTone.plain,
           ),
         for (final article in item.articles)
-          HaqChip(articleChip(article, ur: ur), square: true),
+          HaqChip(articleChip(article, ur: ur)),
       ],
     );
   }

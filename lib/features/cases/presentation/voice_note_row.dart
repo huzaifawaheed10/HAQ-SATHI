@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/voice.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/voice_note_repository.dart';
 import '../domain/voice_note.dart';
@@ -17,7 +19,7 @@ String _withLength(BuildContext context, String words, int seconds) {
   return '$words · ${isUrduContext(context) ? isolated(length) : length}';
 }
 
-/// The box of a voice note: a round button, a text and what is at its end.
+/// A voice note: a round button, a text and what is at its end.
 class _Box extends StatelessWidget {
   const _Box({
     required this.icon,
@@ -25,7 +27,6 @@ class _Box extends StatelessWidget {
     required this.onPressed,
     required this.label,
     this.busy = false,
-    this.onPage = false,
     this.end,
     this.problem,
   });
@@ -34,63 +35,57 @@ class _Box extends StatelessWidget {
   final VoidCallback? onPressed;
   final String label;
   final bool busy;
-
-  /// A card of its own on a page, not a box in a card.
-  final bool onPage;
   final Widget? end;
   final String? problem;
 
   @override
   Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
+    final note = Row(
+      spacing: 12,
+      children: [
+        Tooltip(
+          message: tooltip,
+          child: FilledButton(
+            style:
+                haqKey(
+                  context,
+                  kind: KeyKind.main,
+                  size: KeySize.medium,
+                  corner: 23,
+                  padding: EdgeInsets.zero,
+                ).copyWith(
+                  fixedSize: const WidgetStatePropertyAll(Size(46, 44)),
+                  minimumSize: const WidgetStatePropertyAll(Size(46, 44)),
+                ),
+            onPressed: onPressed,
+            child: busy
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(icon),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium!
+                .copyWith(fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        Container(
-          padding: onPage
-              ? const EdgeInsetsDirectional.fromSTEB(6, 6, 14, 6)
-              : const EdgeInsetsDirectional.fromSTEB(4, 1, 12, 1),
-          decoration: BoxDecoration(
-            color: onPage ? p.card : p.bg,
-            border: Border.all(color: p.line),
-            borderRadius: BorderRadius.circular(onPage ? 16 : 12),
-          ),
-          child: Row(
-            children: [
-              IconButton(
-                tooltip: tooltip,
-                onPressed: onPressed,
-                icon: Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: HaqPalette.accent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: busy
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Icon(icon, size: 20, color: Colors.white),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-              if (end case final end?) ...[const SizedBox(width: 8), end],
-            ],
-          ),
+        Padding(
+          // The thickness of the button.
+          padding: const EdgeInsets.only(bottom: 3),
+          child: switch (end) {
+            final end? => BesideOrBelow(start: note, end: end, atEnd: true),
+            null => note,
+          },
         ),
         if (problem case final problem?) HaqActionNotice(message: problem),
       ],
@@ -105,13 +100,11 @@ class _Player extends ConsumerStatefulWidget {
     required this.label,
     required this.seconds,
     required this.sound,
-    this.onPage = false,
     this.end,
   });
   final String label;
   final int seconds;
   final Future<Uint8List> Function() sound;
-  final bool onPage;
   final Widget? end;
 
   @override
@@ -160,7 +153,7 @@ class _PlayerState extends ConsumerState<_Player> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     return _Box(
-      icon: _playing ? Icons.stop_rounded : Icons.play_arrow_rounded,
+      icon: _playing ? HaqIcons.stop : HaqIcons.play,
       tooltip: _playing ? text.voiceNoteStopPlaying : text.voiceNotePlay,
       onPressed: _loading
           ? null
@@ -169,7 +162,6 @@ class _PlayerState extends ConsumerState<_Player> {
           : _play,
       busy: _loading,
       label: _withLength(context, widget.label, widget.seconds),
-      onPage: widget.onPage,
       end: widget.end,
       problem: _failed ? text.voiceNoteNoSound : null,
     );
@@ -209,14 +201,10 @@ class VoiceRecorderRow extends ConsumerStatefulWidget {
     required this.recording,
     required this.onChanged,
     this.enabled = true,
-    this.onPage = false,
   });
   final VoiceRecording? recording;
   final ValueChanged<VoiceRecording?> onChanged;
   final bool enabled;
-
-  /// It stands on a page and not in a card.
-  final bool onPage;
 
   @override
   ConsumerState<VoiceRecorderRow> createState() => _VoiceRecorderRowState();
@@ -301,15 +289,20 @@ class _VoiceRecorderRowState extends ConsumerState<VoiceRecorderRow> {
         label: text.voiceNoteForClient,
         seconds: recording.seconds,
         sound: () async => recording.bytes,
-        onPage: widget.onPage,
         end: TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: HaqPalette.of(context).redText,
+            textStyle: Theme.of(context).textTheme.bodyMedium!
+                .copyWith(fontWeight: FontWeight.w600)
+                .apply(fontSizeDelta: -.5),
+          ),
           onPressed: widget.enabled ? () => widget.onChanged(null) : null,
           child: Text(text.voiceNoteRemove),
         ),
       );
     }
     return _Box(
-      icon: _recording ? Icons.stop_rounded : Icons.mic_none_rounded,
+      icon: _recording ? HaqIcons.stop : HaqIcons.mic,
       tooltip: _recording ? text.voiceNoteStop : text.voiceNoteRecord,
       onPressed: _busy || !widget.enabled
           ? null
@@ -319,7 +312,6 @@ class _VoiceRecorderRowState extends ConsumerState<VoiceRecorderRow> {
       label: _recording
           ? _withLength(context, text.voiceNoteRecording, _seconds)
           : text.voiceNoteAdd,
-      onPage: widget.onPage,
       problem: _problem,
     );
   }

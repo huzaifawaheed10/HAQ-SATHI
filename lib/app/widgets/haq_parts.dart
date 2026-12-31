@@ -1,204 +1,292 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/text/text_size.dart';
+import '../../core/theme/haq_brass.dart';
+import '../../core/theme/haq_icons.dart';
+import 'beside_or_below.dart';
 import 'entry_header.dart';
+import 'haq_controls.dart';
+
+export 'beside_or_below.dart';
+export 'haq_controls.dart';
+export 'haq_dropdown.dart';
+export 'haq_picture.dart';
+export 'haq_plate.dart';
 
 /// The colours of a [HaqChip].
-enum HaqTone { mint, gold, red, plain, onRed, court }
+enum HaqTone { mint, gold, red, plain }
 
-/// A small label, such as "Verified" at the end of the top bar.
+/// A flat label, such as "Verified". In the coloured field at the top of a
+/// page it is a little higher and takes the colour of the field.
 class HaqChip extends StatelessWidget {
-  const HaqChip(
-    this.label, {
-    super.key,
-    this.tone = HaqTone.mint,
-    this.square = false,
-  });
+  const HaqChip(this.label, {super.key, this.tone = HaqTone.mint});
 
   final String label;
   final HaqTone tone;
 
-  /// Less round, as for the number of an article.
-  final bool square;
-
   @override
   Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
-    final (fill, ink) = switch (tone) {
-      HaqTone.mint => (p.mint, p.green),
-      HaqTone.gold => (p.goldLight, p.goldInk),
-      HaqTone.red => (p.redLight, p.redInk),
-      HaqTone.plain => (p.card, p.mute),
-      HaqTone.onRed => (const Color(0x33FFFFFF), Colors.white),
-      HaqTone.court => (p.bg, p.ink),
+    final field = tone == HaqTone.red ? null : OnField.of(context);
+    final (fill, ink) = switch (field) {
+      null => switch (tone) {
+        HaqTone.mint => (p.pill, p.green),
+        HaqTone.gold => (p.goldBack, p.goldInk),
+        HaqTone.red => (p.redBack, p.redInk),
+        HaqTone.plain => (p.track, p.mute),
+      },
+      final field when field.isDark => (const Color(0x2BFFFFFF), Colors.white),
+      // White on mint, by day and by night.
+      _ => (Colors.white, const Color(0xFF134E3A)),
     };
-    final lined = tone == HaqTone.plain || tone == HaqTone.court;
+    final style = Theme.of(context).textTheme.labelSmall!;
+    // Urdu lines are higher than their letters.
+    final urdu = Localizations.localeOf(context).languageCode == 'ur';
+    final high = urdu ? 0.0 : 5.0;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      padding: EdgeInsets.symmetric(
+        horizontal: field == null ? 10 : 12,
+        vertical: field == null ? high : high + 2,
+      ),
       decoration: BoxDecoration(
         color: fill,
-        border: lined ? Border.all(color: p.line) : null,
-        borderRadius: BorderRadius.circular(square ? 6 : 999),
+        borderRadius: BorderRadius.circular(field == null ? 9 : 11),
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall!.copyWith(
+        style: style.copyWith(
           color: ink,
-          fontWeight: tone == HaqTone.court ? FontWeight.w500 : null,
+          fontSize: field == null ? null : style.fontSize! + .5,
+          height: field == null ? null : style.height! * .964,
         ),
       ),
     );
   }
 }
 
-/// One of several answers, or a filter. The chosen one is filled.
-class HaqChoice extends StatelessWidget {
-  const HaqChoice({
+/// A part of a page, with its title. It stands on the paper without a box.
+class HaqSection extends StatelessWidget {
+  const HaqSection({
     super.key,
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-    this.soft = false,
-    this.quiet = false,
-    this.opensList = false,
+    this.title,
+    this.end,
+    this.menu,
+    this.gap = 10,
+    required this.child,
   });
+  final String? title;
 
-  final String label;
-  final bool selected;
-  final ValueChanged<bool>? onSelected;
+  /// At the end of the row of the [title].
+  final Widget? end;
 
-  /// Light green when it is chosen, not dark green.
-  final bool soft;
+  /// After [end].
+  final HaqMenu? menu;
 
-  /// Grey while it is not chosen, as the pages of the administrator.
-  final bool quiet;
-
-  /// Whether a tap opens a list to choose from.
-  final bool opensList;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    final (fill, ink) = !selected
-        ? (p.card, quiet ? p.mute : p.ink)
-        : soft
-        ? (p.mint, p.green)
-        : (HaqPalette.accent, Colors.white);
-    return ChoiceChip(
-      label: opensList
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: Text(label)),
-                Icon(Icons.arrow_drop_down_rounded, size: 18, color: ink),
-              ],
-            )
-          : Text(label),
-      selected: selected,
-      onSelected: onSelected,
-      showCheckmark: false,
-      labelStyle: Theme.of(context).textTheme.labelMedium!.copyWith(
-        color: ink,
-        fontWeight: selected
-            ? FontWeight.w700
-            : quiet
-            ? FontWeight.w400
-            : FontWeight.w600,
-      ),
-      color: WidgetStatePropertyAll(fill),
-      side: BorderSide(color: selected ? fill : p.line),
-      shape: const StadiumBorder(),
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-    );
-  }
-}
-
-/// The label of the one large button of a screen, in the font of the titles.
-class HaqMainLabel extends StatelessWidget {
-  const HaqMainLabel(this.label, {super.key});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    label,
-    textAlign: TextAlign.center,
-    style: const TextStyle(
-      fontFamily: 'PlusJakartaSans',
-      fontFamilyFallback: ['NotoNastaliqUrdu'],
-    ),
-  );
-}
-
-/// A small green button inside a card. It can be tapped in 48 dp around it.
-class HaqSmallButton extends StatelessWidget {
-  const HaqSmallButton(this.label, {super.key, this.icon, this.onPressed});
-  final String label;
-  final IconData? icon;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    return FilledButton(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: p.mint,
-        foregroundColor: p.green,
-        minimumSize: const Size(44, 30),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        textStyle: Theme.of(context).textTheme.labelLarge!
-            .copyWith(fontWeight: FontWeight.w700),
-        // The other buttons are higher.
-        foregroundBuilder: (_, _, child) => child!,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
-          Flexible(child: Text(label, textAlign: TextAlign.center)),
-        ],
-      ),
-    );
-  }
-}
-
-/// A short remark in a green box.
-class HaqNote extends StatelessWidget {
-  const HaqNote(this.text, {super.key});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) =>
-      HaqNoteBox(child: Text(text, style: HaqNoteBox.style(context)));
-}
-
-/// The green box of a [HaqNote], for a remark with a link in it.
-class HaqNoteBox extends StatelessWidget {
-  const HaqNoteBox({super.key, required this.child});
+  /// From the [title] to the [child].
+  final double gap;
   final Widget child;
 
-  static TextStyle style(BuildContext context) => Theme.of(context)
-      .textTheme
-      .bodySmall!
-      .copyWith(
-        color: HaqPalette.of(context).green,
-        fontWeight: FontWeight.w500,
-      );
+  @override
+  Widget build(BuildContext context) {
+    if (title == null && end == null) return child;
+    final style = Theme.of(context).textTheme.titleMedium!;
+    final part = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(end: menu == null ? 0 : 34),
+          child: switch (end) {
+            final end? => BesideOrBelow(
+              start: Text(title ?? '', style: style),
+              end: end,
+            ),
+            null => Text(title ?? '', style: style),
+          },
+        ),
+        SizedBox(height: gap),
+        child,
+      ],
+    );
+    if (menu == null) return part;
+    // The three dots stand beside the first line. The area to tap them in is
+    // larger, but takes no room from the text.
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return Stack(
+      children: [
+        part,
+        PositionedDirectional(
+          top: math.max(0, (line - 24) / 2),
+          end: 0,
+          child: menu!,
+        ),
+      ],
+    );
+  }
+}
+
+/// A thin line between two parts of a page.
+class HaqLine extends StatelessWidget {
+  const HaqLine({super.key});
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-    decoration: BoxDecoration(
-      color: HaqPalette.of(context).mint,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: child,
+  Widget build(BuildContext context) => const Divider();
+}
+
+/// [parts] with a [HaqLine] between each two of them.
+List<Widget> withLines(List<Widget> parts) => [
+  for (final (index, part) in parts.indexed) ...[
+    if (index > 0) const HaqLine(),
+    part,
+  ],
+];
+
+/// A small brass coin with the "i" of a note, or the number of a step.
+class HaqCoin extends StatelessWidget {
+  const HaqCoin({super.key, this.number}) : _check = false;
+
+  /// With a tick, for what is true.
+  const HaqCoin.check({super.key}) : number = null, _check = true;
+
+  final int? number;
+  final bool _check;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = _check
+        ? 32.0
+        : number == null
+        ? 24.0
+        : 28.0;
+    return ExcludeSemantics(
+      child: CustomPaint(
+        size: Size.square(size),
+        painter: _CoinPainter(info: number == null && !_check),
+        child: switch (number) {
+          final number? => SizedBox.square(
+            dimension: size,
+            child: Center(
+              child: Text(
+                '$number',
+                textScaler: TextScaler.noScaling,
+                style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 15,
+                  height: 1.2,
+                  fontWeight: FontWeight.w800,
+                  color: HaqPalette.onBrass,
+                ),
+              ),
+            ),
+          ),
+          null when _check => const SizedBox.square(
+            dimension: 32,
+            child: Icon(HaqIcons.tick, size: 18, color: HaqPalette.onBrass),
+          ),
+          null => null,
+        },
+      ),
+    );
+  }
+}
+
+class _CoinPainter extends CustomPainter {
+  const _CoinPainter({required this.info});
+  final bool info;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    paintBall(canvas, center, size.width / 2, HaqBrass.coin);
+    if (!info) return;
+    // The letter i with its feet: no font of the app has one.
+    final ink = Paint()..color = HaqPalette.onBrass;
+    canvas
+      ..drawCircle(center.translate(-.1, -4.9), 1.45, ink)
+      ..drawRect(
+        Rect.fromLTRB(
+          center.dx - 1.2,
+          center.dy - 2,
+          center.dx + 1.2,
+          center.dy + 5,
+        ),
+        ink,
+      )
+      ..drawRect(
+        Rect.fromLTRB(
+          center.dx - 2.7,
+          center.dy - 2,
+          center.dx + 1.2,
+          center.dy - .9,
+        ),
+        ink,
+      )
+      ..drawRect(
+        Rect.fromLTRB(
+          center.dx - 2.9,
+          center.dy + 3.9,
+          center.dx + 2.9,
+          center.dy + 5,
+        ),
+        ink,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_CoinPainter old) => old.info != info;
+}
+
+/// Something small in front of a text, in the middle of its first line.
+class _Marked extends StatelessWidget {
+  const _Marked({required this.mark, required this.style, required this.child});
+  final Widget mark;
+  final TextStyle style;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight:
+              MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+              style.height!,
+        ),
+        child: Center(widthFactor: 1, heightFactor: 1, child: mark),
+      ),
+      const SizedBox(width: 11),
+      Expanded(child: child),
+    ],
   );
 }
 
-/// A list with points in front. *Words* between stars are bold.
+/// A short remark: a brass coin and green words.
+class HaqNote extends StatelessWidget {
+  const HaqNote(String this.text, {super.key}) : child = null;
+
+  /// A remark with a link in it. Its text takes the [style].
+  const HaqNote.of(Widget this.child, {super.key}) : text = null;
+
+  final String? text;
+  final Widget? child;
+
+  static TextStyle style(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall!
+          .copyWith(color: HaqPalette.of(context).green);
+
+  @override
+  Widget build(BuildContext context) => _Marked(
+    mark: const HaqCoin(),
+    style: style(context),
+    child: child ?? Text(text!, style: style(context)),
+  );
+}
+
+/// A list with brass points in front. *Words* between stars are bold.
 class HaqBullets extends StatelessWidget {
   const HaqBullets(this.items, {super.key, this.quiet = false});
   final List<String> items;
@@ -209,39 +297,30 @@ class HaqBullets extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Theme.of(context).textTheme;
-    final p = HaqPalette.of(context);
     final style = quiet
-        ? texts.bodySmall!.copyWith(color: p.mute)
+        ? texts.bodySmall!.copyWith(color: HaqPalette.of(context).mute)
         : texts.bodyMedium!;
-    final point = quiet
-        ? style
-        : style.copyWith(color: p.green, fontWeight: FontWeight.w700);
     return Column(
       children: [
         for (final (index, item) in items.indexed) ...[
-          if (index > 0) const SizedBox(height: 4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ExcludeSemantics(child: Text('•', style: point)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      for (final (part, words) in item.split('*').indexed)
-                        TextSpan(
-                          text: words,
-                          style: part.isOdd
-                              ? const TextStyle(fontWeight: FontWeight.w700)
-                              : null,
-                        ),
-                    ],
-                  ),
-                  style: style,
-                ),
+          if (index > 0) SizedBox(height: quiet ? 6 : 9),
+          _Marked(
+            mark: const HaqPoint(),
+            style: style,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  for (final (part, words) in item.split('*').indexed)
+                    TextSpan(
+                      text: words,
+                      style: part.isOdd
+                          ? const TextStyle(fontWeight: FontWeight.w700)
+                          : null,
+                    ),
+                ],
               ),
-            ],
+              style: style,
+            ),
           ),
         ],
       ],
@@ -249,316 +328,213 @@ class HaqBullets extends StatelessWidget {
   }
 }
 
-/// A label with a small switch at its end. The whole row can be tapped.
-class HaqSwitchRow extends StatelessWidget {
-  const HaqSwitchRow({
-    super.key,
-    required this.label,
-    this.detail,
-    this.leading,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final String? detail;
-  final Widget? leading;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
+/// Steps one after the other, with their numbers on brass coins.
+class HaqSteps extends StatelessWidget {
+  const HaqSteps(this.steps, {super.key});
+  final List<String> steps;
 
   @override
   Widget build(BuildContext context) {
-    final texts = Theme.of(context).textTheme;
+    final style = Theme.of(context).textTheme.bodyMedium!;
+    return Column(
+      spacing: 9,
+      children: [
+        for (final (index, step) in steps.indexed)
+          _Marked(
+            mark: HaqCoin(number: index + 1),
+            style: style,
+            child: Padding(
+              // The coin is a little higher than a line.
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(step, style: style),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One line of a list with a brass point in front, for a text that is made
+/// elsewhere.
+class HaqBullet extends StatelessWidget {
+  const HaqBullet(this.child, {super.key, required this.style});
+  final Widget child;
+
+  /// Of the first line of the [child].
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) =>
+      _Marked(mark: const HaqPoint(), style: style, child: child);
+}
+
+/// The place of a lawyer in a list that is loading: a plate without a name and
+/// two grey lines.
+class HaqBlankRow extends StatelessWidget {
+  const HaqBlankRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
-    final change = onChanged;
-    return MergeSemantics(
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: change == null ? null : () => change(!value),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Row(
-              children: [
-                if (leading case final leading?) ...[
-                  leading,
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: leading == null
-                            ? texts.bodyMedium!.copyWith(
-                                fontWeight: FontWeight.w500,
-                              )
-                            : texts.titleSmall,
-                      ),
-                      if (detail case final detail?)
-                        Text(
-                          detail,
-                          style: texts.bodySmall!.copyWith(color: p.mute),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                // Material's switch is half as big again as the design's.
-                SizedBox(
-                  height: 26,
-                  child: FittedBox(
-                    child: Opacity(
-                      opacity: change == null ? 0.5 : 1,
-                      child: Switch(
-                        value: value,
-                        onChanged: change,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        // An icon, also an empty one, makes the knob of a
-                        // switch that is off as big as the other.
-                        thumbIcon: const WidgetStatePropertyAll(Icon(null)),
-                        thumbColor: WidgetStatePropertyAll(
-                          value
-                              ? Theme.of(context).colorScheme.onPrimary
-                              : Theme.of(context).brightness == Brightness.dark
-                              ? p.mute
-                              : Colors.white,
-                        ),
-                        trackColor: WidgetStatePropertyAll(
-                          value ? p.green : p.line,
-                        ),
-                        trackOutlineColor: WidgetStatePropertyAll(
-                          value ? Colors.transparent : p.mute,
-                        ),
-                        trackOutlineWidth: const WidgetStatePropertyAll(1),
-                      ),
-                    ),
-                  ),
+    Widget line(double part, double height, Color color) =>
+        FractionallySizedBox(
+          widthFactor: part,
+          child: Container(
+            height: height,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(height / 2),
+            ),
+          ),
+        );
+    return ExcludeSemantics(
+      child: Row(
+        spacing: 14,
+        children: [
+          Container(
+            width: 104,
+            height: 66,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: p.bone3, width: 4),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [p.bone1, p.bone2],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: p.shade.withValues(alpha: .12),
+                  offset: const Offset(0, 3),
+                  blurRadius: 5,
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A row of a card that opens another page.
-class HaqLinkRow extends StatelessWidget {
-  const HaqLinkRow({
-    super.key,
-    this.icon,
-    required this.label,
-    this.detail,
-    this.end,
-    this.quiet = false,
-    required this.onTap,
-  });
-
-  final IconData? icon;
-  final String label;
-  final String? detail;
-
-  /// Before the arrow.
-  final Widget? end;
-
-  /// The [label] is small and grey, as in a [HaqFact].
-  final bool quiet;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Theme.of(context).textTheme;
-    final p = HaqPalette.of(context);
-    // One button for screen readers, with only its own text.
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Row(
-                children: [
-                  if (icon case final icon?) ...[
-                    Icon(icon, size: 20, color: p.green),
-                    const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    child: Padding(
-                      // Room above and below a text of several lines.
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            label,
-                            style: quiet
-                                ? texts.bodySmall!.copyWith(color: p.mute)
-                                : texts.bodyMedium!.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                          ),
-                          if (detail case final detail?)
-                            Text(
-                              detail,
-                              style: texts.bodySmall!.copyWith(color: p.mute),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (end case final end?) ...[const SizedBox(width: 8), end],
-                  Icon(Icons.chevron_right, size: 20, color: p.mute),
-                ],
-              ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 10,
+              children: [line(.88, 13, p.bone1), line(.58, 11, p.bone3)],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-/// A field with its label above it.
-class LabeledField extends StatelessWidget {
-  const LabeledField({super.key, required this.label, required this.child});
-  final String label;
-  final Widget child;
+/// The brass point of a list.
+class HaqPoint extends StatelessWidget {
+  const HaqPoint({super.key});
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ExcludeSemantics(
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall!.copyWith(
-            color: HaqPalette.of(context).mute,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      const SizedBox(height: 4),
-      Semantics(label: label, child: child),
-    ],
-  );
-}
-
-/// The first letters of a name in a green box.
-class HaqInitials extends StatelessWidget {
-  const HaqInitials(this.name, {super.key, this.size = 48});
-  final String? name;
-  final double size;
-
-  /// "Adv. Tariq Mahmood" gives TM: the title is not part of the name.
-  static String of(String? name) {
-    final words = (name ?? '')
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((word) => word.isNotEmpty)
-        .toList();
-    if (words.length > 1 && words.first.toLowerCase().startsWith('adv')) {
-      words.removeAt(0);
-    }
-    final letters = words
-        .take(2)
-        .map((word) => String.fromCharCode(word.runes.first).toUpperCase())
-        .join();
-    return letters.isEmpty ? '?' : letters;
-  }
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
+  Widget build(BuildContext context) => const SizedBox.square(
+    dimension: 8,
+    child: DecoratedBox(
       decoration: BoxDecoration(
-        color: HaqPalette.accent,
-        borderRadius: BorderRadius.circular(size / 3),
-      ),
-      child: Text(
-        of(name),
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          fontFamily: 'PlusJakartaSans',
-          fontFamilyFallback: const ['NotoNastaliqUrdu'],
-          fontSize: size / 3,
-          height: 1.2,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
-        ),
+        shape: BoxShape.circle,
+        gradient: HaqBrass.point,
       ),
     ),
   );
 }
 
-/// A number over what it counts, in a small card.
+/// A number over what it counts, for [HaqNumbers].
 class HaqMetric extends StatelessWidget {
   const HaqMetric({
     super.key,
     required this.value,
     required this.label,
-    this.labelFirst = false,
-    this.larger = 0,
-    this.corner = 16,
     this.color,
   });
 
   final String value;
   final String label;
-
-  /// How much larger the number is than on the other cards.
-  final double larger;
-  final double corner;
-
-  /// The label above the number, at the start, as on Earnings.
-  final bool labelFirst;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
     final texts = Theme.of(context).textTheme;
-    final number = Text(
-      value,
-      textAlign: labelFirst ? TextAlign.start : TextAlign.center,
-      style: texts.titleMedium!
-          .copyWith(fontWeight: FontWeight.w800, color: color ?? p.ink)
-          .apply(fontSizeDelta: larger),
-    );
-    final name = Text(
-      label,
-      textAlign: labelFirst ? TextAlign.start : TextAlign.center,
-      style: texts.bodySmall!.copyWith(color: p.mute),
-    );
     return MergeSemantics(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(
-          color: p.card,
-          border: Border.all(color: p.line),
-          borderRadius: BorderRadius.circular(corner),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: labelFirst
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.stretch,
-          children: labelFirst ? [name, number] : [number, name],
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                // One line, also where Flutter measures an Urdu one twice.
+                softWrap: false,
+                textAlign: TextAlign.left,
+                style: texts.titleLarge!.copyWith(
+                  fontSize: 21,
+                  height: 27 / 21,
+                  letterSpacing: -.42,
+                  color: color ?? p.ink,
+                ),
+              ),
+            ),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: labelStyle(context),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  static TextStyle labelStyle(BuildContext context) => Theme.of(context)
+      .textTheme
+      .labelSmall!
+      .copyWith(
+        color: HaqPalette.of(context).mute,
+        fontWeight: FontWeight.w500,
+      );
+}
+
+/// Numbers side by side with thin lines between them. With large letters, or a
+/// long word, they stand under each other.
+class HaqNumbers extends StatelessWidget {
+  const HaqNumbers(this.numbers, {super.key});
+  final List<HaqMetric> numbers;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final room = box.maxWidth / numbers.length - 5;
+      final style = HaqMetric.labelStyle(context);
+      if (MediaQuery.textScalerOf(context).scale(16) > 21 ||
+          numbers.any(
+            (one) => textSize(context, one.label, style).word > room,
+          )) {
+        return HaqRows([
+          for (final number in numbers)
+            HaqFact(
+              number.label,
+              number.value,
+              number: TextStyle(color: number.color),
+            ),
+        ]);
+      }
+      final line = HaqPalette.of(context).line;
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, number) in numbers.indexed) ...[
+              if (index > 0) SizedBox(width: 1, child: ColoredBox(color: line)),
+              Expanded(child: number),
+            ],
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// A name at the start of the row and what it is at the end.
@@ -575,110 +551,132 @@ class HaqFact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall!;
-    final end = Text(
-      value,
-      textAlign: TextAlign.end,
-      style: style.copyWith(fontWeight: FontWeight.w600).merge(number),
-    );
+    final style = Theme.of(context).textTheme.bodyMedium!;
     return MergeSemantics(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
-        children: [
-          Expanded(
-            child: Text(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: LongPage.of(context) ? 33 : 42),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: BesideOrBelow(
+            gap: 14,
+            below: 0,
+            shares: true,
+            atEnd: true,
+            start: Text(
               label,
               style: style.copyWith(
                 color: color ?? HaqPalette.of(context).mute,
               ),
             ),
+            end: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: style.copyWith(fontWeight: FontWeight.w600).merge(number),
+            ),
           ),
-          // A number leaves the rest of the row to its label.
-          if (value.length > 8) Expanded(child: end) else end,
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Small cards next to each other, all as high as the highest.
-class HaqRow extends StatelessWidget {
-  const HaqRow(this.children, {super.key});
-  final List<Widget> children;
+/// Rows with a thin line between each two of them.
+class HaqRows extends StatelessWidget {
+  const HaqRows(this.rows, {super.key, this.closed = false});
+  final List<Widget> rows;
+
+  /// Whether there is a line under the last one too.
+  final bool closed;
 
   @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
+  Widget build(BuildContext context) {
+    final line = BorderSide(color: HaqPalette.of(context).line);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, child) in children.indexed) ...[
-          if (index > 0) const SizedBox(width: 8),
-          Expanded(child: child),
-        ],
+        for (final (index, row) in rows.indexed)
+          if (index == rows.length - 1 && !closed)
+            row
+          else
+            DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(border: Border(bottom: line)),
+              child: row,
+            ),
       ],
-    ),
-  );
+    );
+  }
 }
 
-/// A line with a check mark before it.
-class HaqCheckLine extends StatelessWidget {
-  const HaqCheckLine(this.text, {super.key, this.icon = Icons.check_rounded});
-  final String text;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Icon(icon, size: 16, color: HaqPalette.of(context).green),
-      const SizedBox(width: 8),
-      Expanded(child: Text(text)),
-    ],
-  );
-}
-
-/// An icon in a small coloured box, as on the cards of the first screens.
-class HaqIconBox extends StatelessWidget {
-  const HaqIconBox(
-    this.icon, {
+/// How much of something there is: its name, the number and a pressed-in bar.
+class HaqBar extends StatelessWidget {
+  const HaqBar({
     super.key,
-    this.gold = false,
-    this.size = 40,
-    this.onGreen = false,
+    required this.label,
+    required this.value,
+    required this.part,
   });
-  final IconData icon;
-  final bool gold;
-  final double size;
+  final String label;
+  final String value;
 
-  /// On a card that is filled green.
-  final bool onGreen;
+  /// From 0 to 1.
+  final double part;
+
+  static const track = Key('track of a bar');
 
   @override
   Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: onGreen
-            ? const Color(0x26FFFFFF)
-            : gold
-            ? p.goldLight
-            : p.mint,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(
-        icon,
-        size: size * .55,
-        color: onGreen
-            ? Colors.white
-            : gold
-            ? p.goldInk
-            : p.green,
+    final style = Theme.of(context).textTheme.bodyMedium!;
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BesideOrBelow(
+            below: 0,
+            atEnd: true,
+            start: Text(
+              label,
+              style: style.copyWith(fontWeight: FontWeight.w500),
+            ),
+            end: Text(
+              value,
+              style: style.copyWith(
+                fontWeight: FontWeight.w600,
+                color: p.green,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          CustomPaint(
+            key: track,
+            size: const Size(double.infinity, 13),
+            painter: _BarPainter(p, part, Directionality.of(context)),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _BarPainter extends CustomPainter {
+  const _BarPainter(this.palette, this.part, this.direction);
+  final HaqPalette palette;
+  final double part;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) => paintBar(
+    canvas,
+    Offset.zero & size,
+    part,
+    palette: palette,
+    direction: direction,
+  );
+
+  @override
+  bool shouldRepaint(_BarPainter old) =>
+      old.palette != palette || old.part != part || old.direction != direction;
 }
 
 /// The number of an article, in a list or under a question.
@@ -753,7 +751,12 @@ class _LinkedTextState extends State<LinkedText> {
         ..add(
           TextSpan(
             text: part.substring(0, end),
-            style: TextStyle(color: p.green, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              color: p.green,
+              fontWeight: FontWeight.w600,
+              decoration: TextDecoration.underline,
+              decorationColor: p.green,
+            ),
             recognizer: tap,
           ),
         )
@@ -770,61 +773,6 @@ class _LinkedTextState extends State<LinkedText> {
   }
 }
 
-/// What a screen can do besides what the design shows, behind three dots.
-class HaqMenu extends StatelessWidget {
-  const HaqMenu(this.items, {super.key, this.compact = false, this.color});
-  final List<HaqMenuItem> items;
-
-  /// Of the dots, where they do not stand on the page's own colours.
-  final Color? color;
-
-  /// On a card, where the dots stand at the end of its first row.
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    return PopupMenuButton<HaqMenuItem>(
-      tooltip: Localizations.localeOf(context).languageCode == 'ur'
-          ? 'مزید'
-          : 'More',
-      icon: Icon(Icons.more_vert, size: 20, color: color ?? p.mute),
-      onSelected: (item) => item.onTap(),
-      itemBuilder: (_) => [
-        for (final item in items)
-          PopupMenuItem(
-            value: item,
-            child: Row(
-              children: [
-                Icon(
-                  item.icon,
-                  size: 20,
-                  color: item.danger ? p.redInk : p.green,
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Text(
-                    item.label,
-                    style: Theme.of(context).textTheme.bodyMedium!
-                        .copyWith(color: item.danger ? p.redInk : p.ink),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-final class HaqMenuItem {
-  const HaqMenuItem(this.icon, this.label, this.onTap, {this.danger = false});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool danger;
-}
-
 /// Opens [children] from below, under [title].
 Future<void> showHaqSheet(
   BuildContext context,
@@ -836,11 +784,11 @@ Future<void> showHaqSheet(
   useSafeArea: true,
   builder: (_) => SafeArea(
     child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: 13,
         children: [
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           ...children,
@@ -849,24 +797,3 @@ Future<void> showHaqSheet(
     ),
   ),
 );
-
-/// The small dark green button in the top bar.
-class HaqBarButton extends StatelessWidget {
-  const HaqBarButton(this.label, {super.key, required this.onPressed});
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => FilledButton(
-    onPressed: onPressed,
-    style: FilledButton.styleFrom(
-      minimumSize: const Size(44, 32),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      textStyle: Theme.of(context).textTheme.labelLarge!
-          .copyWith(fontWeight: FontWeight.w700),
-      // The other buttons are higher.
-      foregroundBuilder: (_, _, child) => child!,
-    ),
-    child: Text(label, maxLines: 1),
-  );
-}

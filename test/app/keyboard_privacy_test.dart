@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/app_forms.dart';
 import '../support/app_harness.dart';
+import '../support/feature_test_harness.dart';
 
 /// What is typed here is public, or names a lawyer of the public list.
 const _public = {'the name of a lawyer', 'the lawyer profile'};
@@ -42,7 +43,7 @@ void main() {
 
     for (final label in ['Phone', 'Emergency contact']) {
       final field = find.descendant(
-        of: find.widgetWithText(TextField, label),
+        of: fieldNamed(label),
         matching: find.byType(EditableText),
       );
       expect(field, findsOneWidget);

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/admin/domain/admin_review.dart';
 import 'package:haqsathi/features/admin/domain/report_moderation.dart';
@@ -20,15 +21,7 @@ void main() {
   late FakeServer server;
   setUp(() => server = FakeServer());
 
-  Finder field(String label) {
-    final own = find.widgetWithText(TextField, label);
-    return own.evaluate().isNotEmpty
-        ? own
-        : find.descendant(
-            of: find.widgetWithText(LabeledField, label).last,
-            matching: find.byType(TextField),
-          );
-  }
+  Finder field(String label) => fieldNamed(label).last;
 
   Future<void> type(RunningApp app, Finder target, String text) async {
     await app.tester.ensureVisible(target);
@@ -104,7 +97,7 @@ void main() {
     await app.tap(find.text('Rights').last);
     await type(app, find.byType(TextField), 'arrest');
     await app.tapText('Find my rights');
-    await app.tapText('Synthetic title about arrest and detention');
+    await app.tapText('Full article');
     expect(
       find.text('Synthetic summary for a layout check. It is not legal text.'),
       findsWidgets,
@@ -116,7 +109,7 @@ void main() {
 
     // The profile, then out.
     await app.tapText('History');
-    await app.tap(find.byTooltip('My Profile'));
+    await app.tap(find.byType(ProfileButton));
     await app.tap(find.byTooltip('Change my name'));
     await type(app, find.byType(TextField).first, 'New Name');
     await app.tapText('Save Profile');
@@ -144,7 +137,7 @@ void main() {
     // A new case.
     await app.tapText('Cases');
     expect(find.text('No cases yet.'), findsOneWidget);
-    await app.tapText('+ New Case');
+    await app.tapText('New Case');
     await fillCase(app);
     await app.tapText('Save Case');
     expect(app.path, lawyerCasesPath);
@@ -317,14 +310,7 @@ void main() {
       overrides: server.overrides,
     );
     expect(app.path, adminOverviewPath);
-    String? pending() => tester
-        .widget<HaqMetric>(
-          find.byWidgetPredicate(
-            (w) => w is HaqMetric && w.label == 'Pending review',
-          ),
-        )
-        .value;
-    expect(pending(), '1');
+    expect(find.text('1 lawyer to review'), findsOneWidget);
     await app.tapText('Lawyers');
     await app.tapText(server.applications.single.name!);
     await app.tapText('Bar council listing found');
@@ -339,7 +325,7 @@ void main() {
     // The overview is up to date after going back.
     await app.back();
     expect(app.path, adminOverviewPath);
-    expect(pending(), '0');
+    expect(find.text('No lawyer is waiting'), findsOneWidget);
 
     await app.tapText('Reports');
     await app.tapText('Dismiss');

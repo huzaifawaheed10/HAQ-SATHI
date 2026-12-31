@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/haq_icons.dart';
 import '../../features/notices/presentation/notices_badge.dart';
 import '../router/route_access.dart';
 import '../router/signed_in_user.dart';
 import 'leave_scope.dart';
 
-/// The design's bottom bar has a thin line on top of it.
+/// The design's bottom bar has a thin line on top of it. On a narrow phone its
+/// letters grow less, so that "Emergency" stays one word.
 class BottomBar extends StatelessWidget {
   const BottomBar({super.key, required this.child});
   final Widget child;
@@ -21,7 +23,10 @@ class BottomBar extends StatelessWidget {
         top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
     ),
-    child: child,
+    child: MediaQuery.withClampedTextScaling(
+      maxScaleFactor: MediaQuery.sizeOf(context).width < 350 ? 1.1 : 1.3,
+      child: child,
+    ),
   );
 }
 
@@ -51,15 +56,15 @@ class LawyerNavigation extends ConsumerWidget {
       },
       destinations: [
         NavigationDestination(
-          icon: const Icon(Icons.inbox_outlined),
+          icon: const Icon(HaqIcons.inbox),
           label: ur ? 'درخواستیں' : 'Requests',
         ),
         NavigationDestination(
-          icon: const Icon(Icons.work_outline),
+          icon: const Icon(HaqIcons.briefcase),
           label: ur ? 'مقدمات' : 'Cases',
         ),
         NavigationDestination(
-          icon: const Icon(Icons.bar_chart),
+          icon: const Icon(HaqIcons.bars),
           label: ur ? 'آمدنی' : 'Earnings',
         ),
         NavigationDestination(
@@ -67,9 +72,9 @@ class LawyerNavigation extends ConsumerWidget {
           icon: switch (ref.watch(lawyerOwnerProvider)) {
             final owner? => NoticesBadge(
               owner: owner,
-              child: const Icon(Icons.person_outline),
+              child: const Icon(HaqIcons.person),
             ),
-            null => const Icon(Icons.person_outline),
+            null => const Icon(HaqIcons.person),
           },
           label: ur ? 'پروفائل' : 'Profile',
         ),

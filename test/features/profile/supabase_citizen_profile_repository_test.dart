@@ -21,7 +21,7 @@ void main() {
     'message': 'No row',
   };
 
-  Future<void> restore(String id) async {
+  Future<void> restore(String id, {String way = 'google'}) async {
     await client.auth.recoverSession(
       jsonEncode({
         'access_token': 'synthetic-$id',
@@ -29,7 +29,7 @@ void main() {
         'user': {
           'id': id,
           'identities': [
-            {'id': 'synthetic', 'user_id': id, 'provider': 'google'},
+            {'id': 'synthetic', 'user_id': id, 'provider': way},
           ],
         },
       }),
@@ -71,6 +71,17 @@ void main() {
     await restore('first');
     repository = SupabaseCitizenProfileRepository(client);
   });
+
+  for (final way in AuthenticationProvider.values) {
+    test('knows somebody who came by ${way.name}', () async {
+      await restore('first', way: way.name);
+      replies.addAll([
+        (200, [profile]),
+        (200, {'phone': null, 'emergency_phone': null}),
+      ]);
+      expect((await repository.load('first')).linkedProvider, way);
+    });
+  }
 
   test(
     'loads only the owner projection and reads nullable numbers by RPC',

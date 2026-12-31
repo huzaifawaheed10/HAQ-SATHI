@@ -9,6 +9,7 @@ import '../../features/account/presentation/account_resolution_controller.dart';
 import '../../features/auth/presentation/authentication_controller.dart';
 import '../router/route_access.dart';
 import '../router/visited_screens.dart';
+import 'haq_dialog.dart';
 
 /// The forms now open, also those under another screen.
 final _openFormsProvider = Provider((ref) => <_UnsavedEntriesState>{});
@@ -169,7 +170,7 @@ class _UnsavedEntriesState extends ConsumerState<UnsavedEntries> {
     _asking = true;
     final discard = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => HaqDialog(
         title: Text(
           widget.question ??
               (ur
@@ -177,7 +178,7 @@ class _UnsavedEntriesState extends ConsumerState<UnsavedEntries> {
                   : 'Discard what you entered?'),
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(ur ? 'ترمیم جاری رکھیں' : 'Keep editing'),
           ),

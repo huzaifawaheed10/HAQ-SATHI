@@ -6,7 +6,6 @@ import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
@@ -56,15 +55,31 @@ class AdminReportsScreen extends ConsumerWidget {
     final open = [
       for (final report in reports.value ?? const <ModerationReport>[])
         if (report.status == ReportStatus.open) report,
-    ];
+    ]..sort((a, b) => a.reportedAt.compareTo(b.reportedAt));
     final closed = [
       for (final report in reports.value ?? const <ModerationReport>[])
         if (report.status != ReportStatus.open) report,
     ];
 
+    // The one that waits longest stands at the top of the page.
+    final first = open.firstOrNull;
     return AdminPage(
       tab: AdminTab.reports,
       title: ur ? 'رپورٹس اور مواد' : 'Reports & Content',
+      head: PageHead(
+        // There are red things on it.
+        tone: FieldTone.pill,
+        titleSize: 24,
+        sheetAt: 169,
+        object: const HeadObject('flag', size: 141, top: 58.8, end: 6),
+        bigSize: 23,
+        big: !reports.hasValue
+            ? null
+            : first == null
+            ? (ur ? 'کوئی کھلی رپورٹ نہیں' : 'No open reports')
+            : _reportedName(context, first),
+        small: first == null ? null : _own(first.reason, ur),
+      ),
       chip: reports.hasValue
           ? HaqChip(
               text.adminOpenCount(open.length),
@@ -79,7 +94,6 @@ class AdminReportsScreen extends ConsumerWidget {
           loading: () => const [LinearProgressIndicator()],
           error: (_, _) => [
             HaqEmptyState(
-              icon: Icons.error_outline,
               title: ur
                   ? 'رپورٹس لوڈ نہیں ہو سکیں'
                   : 'Reports could not be loaded',
@@ -89,40 +103,36 @@ class AdminReportsScreen extends ConsumerWidget {
             ),
           ],
           data: (_) => [
-            if (open.isEmpty)
-              EntryCard(
-                child: Text(ur ? 'کوئی کھلی رپورٹ نہیں۔' : 'No open reports.'),
-              ),
-            for (final report in open) _ReportCard(report: report, ur: ur),
+            for (final report in open) ...[
+              _ReportCard(report: report, titled: report != first, ur: ur),
+              const HaqLine(),
+            ],
           ],
         ),
         const _SummaryAudit(),
         const AdminActivityLog(),
-        EntryCard(
+        HaqSection(
           title: text.adminRules,
           child: HaqBullets([text.adminRuleFlag, text.adminRuleLog]),
         ),
         if (reports.hasValue)
-          EntryCard(
+          HaqSection(
             title: text.adminClosed,
-            tight: closed.isNotEmpty,
+            gap: 2,
             child: closed.isEmpty
                 ? Text(ur ? 'ابھی کوئی بند رپورٹ نہیں۔' : 'No closed reports.')
-                : Column(
-                    children: [
-                      for (final report in closed)
-                        HaqLinkRow(
-                          label: _own(_reportedName(context, report), ur),
-                          quiet: true,
-                          end: Text(
-                            _statusLabel(report.status, ur),
-                            style: Theme.of(context).textTheme.bodySmall!
-                                .copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          onTap: () => _openReport(context, report, null),
+                : HaqRows([
+                    for (final report in closed)
+                      HaqLinkRow(
+                        label: _own(_reportedName(context, report), ur),
+                        end: Text(
+                          _statusLabel(report.status, ur),
+                          style: Theme.of(context).textTheme.bodyMedium!
+                              .copyWith(fontWeight: FontWeight.w600),
                         ),
-                    ],
-                  ),
+                        onTap: () => _openReport(context, report, null),
+                      ),
+                  ]),
           ),
         const _LogSummaryCard(),
         const CitizenReportsSection(),
@@ -165,25 +175,22 @@ class _SummaryAudit extends ConsumerWidget {
         if (review != null && review.textHash == articleTextHash(article))
           review,
     ];
-    final p = HaqPalette.of(context);
-    final small = Theme.of(context).textTheme.bodySmall!;
-    return EntryCard(
+    final style = Theme.of(context).textTheme.bodyMedium!
+        .copyWith(color: HaqPalette.of(context).inkSoft);
+    return HaqSection(
       title: text.adminSummaryAudit,
-      tight: true,
+      gap: 8,
       end: content == null
           ? null
           : HaqChip(
               text.adminSummaryCount(done.length, content.length),
               tone: done.isEmpty ? HaqTone.gold : HaqTone.mint,
-              square: true,
             ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          const SizedBox.shrink(),
-          if (done.isEmpty)
-            Text(text.adminSummaryNone, style: small.copyWith(color: p.mute)),
+          if (done.isEmpty) Text(text.adminSummaryNone, style: style),
           for (final review in done)
             Text(
               text.adminSummaryBy(
@@ -191,7 +198,7 @@ class _SummaryAudit extends ConsumerWidget {
                 isolated(review.reviewer),
                 _date(review.reviewedOn, ur),
               ),
-              style: small.copyWith(color: p.mute),
+              style: style,
             ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -219,24 +226,19 @@ class _LogSummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
-    return EntryCard(
+    return HaqSection(
       title: text.adminLogSummary,
+      gap: 2,
       child: ref
           .watch(_logSummaryProvider)
           .when(
             loading: () => const LinearProgressIndicator(),
             error: (_, _) => Text(text.notLoaded),
-            data: (log) => Column(
-              spacing: 6,
-              children: [
-                HaqFact(text.adminApprovalsToday, '${log.approvalsToday}'),
-                HaqFact(text.adminRejectionsToday, '${log.rejectionsToday}'),
-                HaqFact(
-                  text.adminSuspensionsWeek,
-                  '${log.suspensionsThisWeek}',
-                ),
-              ],
-            ),
+            data: (log) => HaqRows([
+              HaqFact(text.adminApprovalsToday, '${log.approvalsToday}'),
+              HaqFact(text.adminRejectionsToday, '${log.rejectionsToday}'),
+              HaqFact(text.adminSuspensionsWeek, '${log.suspensionsThisWeek}'),
+            ]),
           ),
     );
   }
@@ -249,8 +251,15 @@ String _reportTitle(BuildContext context, ModerationReport report, bool ur) {
 }
 
 class _ReportCard extends StatelessWidget {
-  const _ReportCard({required this.report, required this.ur});
+  const _ReportCard({
+    required this.report,
+    required this.titled,
+    required this.ur,
+  });
   final ModerationReport report;
+
+  /// Not for the report whose name stands at the top of the page.
+  final bool titled;
   final bool ur;
 
   @override
@@ -259,62 +268,68 @@ class _ReportCard extends StatelessWidget {
     final texts = Theme.of(context).textTheme;
     final p = HaqPalette.of(context);
     final date = _date(report.reportedAt.toLocal(), ur);
-    return EntryCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 9,
+      children: [
+        if (titled)
           // The reason stands at the end of the row, or under a long name.
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
+            spacing: 12,
             runSpacing: 4,
             children: [
-              Text(_reportTitle(context, report, ur), style: texts.titleSmall),
-              HaqChip(_own(report.reason, ur), tone: HaqTone.red, square: true),
+              Text(_reportTitle(context, report, ur), style: texts.titleMedium),
+              HaqChip(_own(report.reason, ur), tone: HaqTone.red),
             ],
           ),
-          if (report.reporters > 0)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: HaqChip(
-                text.adminFlagged(report.reporters),
-                tone: HaqTone.red,
-                square: true,
-              ),
+        if (report.reporters > 0)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: HaqChip(
+              text.adminFlagged(report.reporters),
+              tone: HaqTone.red,
             ),
-          if (report.details case final details?)
-            Text('“${isolatedLines(details)}”'),
-          Text(
-            '${text.adminReportedByCitizen} · $date',
-            style: texts.bodySmall!.copyWith(color: p.mute),
           ),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: FilledButton(
-                  style: suspendStyle,
-                  onPressed: () =>
-                      _openReport(context, report, ReportDecision.suspend),
-                  child: Text(
-                    ur ? 'وکیل معطل کریں' : 'Suspend Lawyer',
-                    textAlign: TextAlign.center,
-                  ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
+          children: [
+            if (report.details case final details?)
+              Text(
+                isolatedLines('“$details”'),
+                style: texts.bodyLarge!.copyWith(
+                  fontSize: ur ? null : 16.5,
+                  height: ur ? null : 24 / 16.5,
                 ),
               ),
-              Expanded(
-                child: FilledButton.tonal(
-                  onPressed: () =>
-                      _openReport(context, report, ReportDecision.dismiss),
-                  child: Text(ur ? 'خارج کریں' : 'Dismiss'),
-                ),
-              ),
-            ],
+            Text(
+              '${text.adminReportedByCitizen} · $date',
+              style: texts.bodySmall!.copyWith(color: p.mute),
+            ),
+          ],
+        ),
+        HaqKeyPair(
+          FilledButton(
+            style: haqKey(context, kind: KeyKind.danger),
+            onPressed: () =>
+                _openReport(context, report, ReportDecision.suspend),
+            child: Text(
+              ur ? 'وکیل معطل کریں' : 'Suspend Lawyer',
+              textAlign: TextAlign.center,
+            ),
           ),
-        ],
-      ),
+          OutlinedButton(
+            onPressed: () =>
+                _openReport(context, report, ReportDecision.dismiss),
+            child: Text(
+              ur ? 'خارج کریں' : 'Dismiss',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -558,23 +573,23 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                 ],
                 const SizedBox(height: 16),
                 if (_open)
-                  TextField(
-                    enableIMEPersonalizedLearning: false,
-                    controller: _reason,
-                    enabled: _step.isOpen,
-                    minLines: 2,
-                    maxLines: 4,
-                    maxLength: reportResolutionReasonMaxLength,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: ur
-                          ? 'اس کارروائی کی وجہ'
-                          : 'Reason for this action',
-                      errorText: tooLong
-                          ? (ur
-                                ? 'وجہ $reportResolutionReasonMaxLength حروف کے اندر رکھیں۔'
-                                : 'Keep the reason within $reportResolutionReasonMaxLength characters.')
-                          : null,
+                  LabeledField(
+                    label: ur ? 'اس کارروائی کی وجہ' : 'Reason for this action',
+                    child: TextField(
+                      enableIMEPersonalizedLearning: false,
+                      controller: _reason,
+                      enabled: _step.isOpen,
+                      minLines: 2,
+                      maxLines: 4,
+                      maxLength: reportResolutionReasonMaxLength,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        errorText: tooLong
+                            ? (ur
+                                  ? 'وجہ $reportResolutionReasonMaxLength حروف کے اندر رکھیں۔'
+                                  : 'Keep the reason within $reportResolutionReasonMaxLength characters.')
+                            : null,
+                      ),
                     ),
                   ),
                 if (_step.isWaiting) ...[
@@ -589,7 +604,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                   const SizedBox(height: 8),
                   FilledButton(
                     style: widget.decision == ReportDecision.suspend
-                        ? suspendStyle
+                        ? haqKey(context, kind: KeyKind.danger)
                         : null,
                     onPressed: _canAct ? () => _act(widget.decision!) : null,
                     child: Text(

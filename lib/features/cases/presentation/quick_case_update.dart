@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
@@ -240,6 +240,23 @@ class _QuickCaseUpdateState extends ConsumerState<QuickCaseUpdate>
     ),
   };
 
+  /// Sends the text, or starts again after the case was closed.
+  Widget _key(bool ur) => _step == ActionStep.overtaken
+      ? HaqSmallButton(
+          MaterialLocalizations.of(context).closeButtonLabel,
+          onPressed: _startAgain,
+        )
+      : FilledButton(
+          style: haqKey(
+            context,
+            kind: KeyKind.main,
+            size: KeySize.medium,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+          ),
+          onPressed: _canPost ? _post : null,
+          child: Text(_pick(ur, 'Post Update', 'اپڈیٹ شامل کریں')),
+        );
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -258,48 +275,40 @@ class _QuickCaseUpdateState extends ConsumerState<QuickCaseUpdate>
       // A text that was sent is kept until the server has answered.
       hasEntries: () => _step.isOpen && _text.text.trim().isNotEmpty,
       busy: _step.isWaiting,
-      child: EntryCard(
+      child: HaqSection(
         title: text.caseUpdateTitle,
-        plain: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
           children: [
             if (chosen != null && widget.cases.length > 1)
-              DropdownButtonFormField<String>(
-                key: ValueKey(chosen.id),
-                initialValue: chosen.id,
-                isExpanded: true,
-                style: texts.bodyMedium,
-                decoration: InputDecoration(labelText: text.caseUpdateFor),
-                items: [
-                  for (final item in widget.cases)
-                    DropdownMenuItem(
-                      value: item.id,
-                      child: Text(
-                        isolated(item.title),
-                        maxLines: 1,
-                        overflow: TextOverflow.fade,
-                        softWrap: false,
-                      ),
-                    ),
-                ],
-                onChanged: _step.isOpen
-                    ? (id) => setState(() => _caseId = id)
-                    : null,
+              LabeledField(
+                label: text.caseUpdateFor,
+                child: HaqDropdown<String>(
+                  fieldKey: ValueKey(chosen.id),
+                  value: chosen.id,
+                  items: [
+                    for (final item in widget.cases)
+                      (item.id, isolated(item.title)),
+                  ],
+                  onChanged: _step.isOpen
+                      ? (id) => setState(() => _caseId = id)
+                      : null,
+                ),
               ),
-            Semantics(
-              label: text.caseUpdateTitle,
+            LabeledField(
+              label: text.caseUpdateWrite,
               child: TextField(
                 enableIMEPersonalizedLearning: false,
                 controller: _text,
                 readOnly: !_step.isOpen,
                 minLines: 1,
                 maxLines: 5,
+                // The button below stays above the keyboard.
+                scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: text.caseUpdateHint,
-                  hintMaxLines: 2,
                   errorText: tooLong
                       ? _pick(
                           ur,
@@ -310,34 +319,21 @@ class _QuickCaseUpdateState extends ConsumerState<QuickCaseUpdate>
                 ),
               ),
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: shared
-                      ? _Tick(
-                          text.caseUpdateNotify,
-                          value: _notify,
-                          onChanged: _step.isOpen
-                              ? (value) => setState(() => _notify = value)
-                              : null,
-                        )
-                      : const SizedBox.shrink(),
+            if (shared)
+              BesideOrBelow(
+                gap: 8,
+                atEnd: true,
+                start: HaqCheckRow(
+                  label: text.caseUpdateNotify,
+                  value: _notify,
+                  onChanged: _step.isOpen
+                      ? (value) => setState(() => _notify = value)
+                      : null,
                 ),
-                const SizedBox(width: 8),
-                if (_step == ActionStep.overtaken)
-                  OutlinedButton(
-                    onPressed: _startAgain,
-                    child: Text(
-                      MaterialLocalizations.of(context).closeButtonLabel,
-                    ),
-                  )
-                else
-                  FilledButton(
-                    onPressed: _canPost ? _post : null,
-                    child: Text(_pick(ur, 'Post Update', 'اپڈیٹ شامل کریں')),
-                  ),
-              ],
-            ),
+                end: _key(ur),
+              )
+            else
+              Align(alignment: AlignmentDirectional.centerEnd, child: _key(ur)),
             Text(
               visible
                   ? _pick(
@@ -362,56 +358,6 @@ class _QuickCaseUpdateState extends ConsumerState<QuickCaseUpdate>
             if (_message(ur) case final message?)
               CaseNotice(message: message, step: _step, onCheck: _check),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A check mark with its words. All of it can be tapped.
-class _Tick extends StatelessWidget {
-  const _Tick(this.label, {required this.value, required this.onChanged});
-  final String label;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    final change = onChanged;
-    return MergeSemantics(
-      child: Semantics(
-        checked: value,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: change == null ? null : () => change(!value),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Row(
-                spacing: 6,
-                children: [
-                  Icon(
-                    value
-                        ? Icons.check_box_outlined
-                        : Icons.check_box_outline_blank_rounded,
-                    size: 20,
-                    color: value ? p.green : p.mute,
-                  ),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                        color: value ? p.green : p.mute,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ),
       ),
     );

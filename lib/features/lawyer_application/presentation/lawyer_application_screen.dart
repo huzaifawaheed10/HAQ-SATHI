@@ -11,6 +11,7 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/platform/photo_picker.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../lawyer_profile/domain/lawyer_profile.dart';
@@ -44,14 +45,11 @@ class _LawyerApplicationScreenState
           const LinearProgressIndicator(),
           Text(text.applicationLoading),
         ] else if (state is ApplicationError) ...[
-          EntryCard(
-            child: Text(
-              state.uncertain
-                  ? text.applicationUncertain
-                  : text.applicationFailed,
-            ),
+          Text(
+            state.uncertain
+                ? text.applicationUncertain
+                : text.applicationFailed,
           ),
-          const SizedBox(height: 8),
           OutlinedButton(
             onPressed: ref
                 .read(lawyerApplicationControllerProvider.notifier)
@@ -64,7 +62,6 @@ class _LawyerApplicationScreenState
                 ? text.serverCitizen
                 : text.applicationIntro,
           ),
-          const SizedBox(height: 16),
           // The same status card as the status screen, so the date the
           // server recorded shows as soon as an application is pending.
           if (state.application?.status == ApplicationStatus.pending)
@@ -76,7 +73,6 @@ class _LawyerApplicationScreenState
               onSend: (entries) => _sent = entries,
             ),
         ],
-        const SizedBox(height: 16),
         TextButton(
           onPressed: state is ApplicationReady && state.submitting
               ? null
@@ -234,21 +230,23 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       bool Function(String value) valid, {
       String? note,
       String? wrong,
-    }) => TextFormField(
-      controller: controller,
-      onChanged: (_) => hasValidated = true,
-      enabled: !ready.submitting,
-      decoration: InputDecoration(
-        labelText: label,
-        helperText: note,
-        helperMaxLines: 8,
-        errorMaxLines: 8,
+    }) => LabeledField(
+      label: label,
+      child: TextFormField(
+        controller: controller,
+        onChanged: (_) => hasValidated = true,
+        enabled: !ready.submitting,
+        decoration: InputDecoration(
+          helperText: note,
+          helperMaxLines: 8,
+          errorMaxLines: 8,
+        ),
+        validator: (value) =>
+            valid(value ?? '') ? null : wrong ?? text.applicationRequired,
+        autocorrect: false,
+        enableSuggestions: false,
+        enableIMEPersonalizedLearning: false,
       ),
-      validator: (value) =>
-          valid(value ?? '') ? null : wrong ?? text.applicationRequired,
-      autocorrect: false,
-      enableSuggestions: false,
-      enableIMEPersonalizedLearning: false,
     );
     return UnsavedEntries(
       hasEntries: () => _changed,
@@ -260,30 +258,22 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            if (rejected)
-              EntryCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(text.applicationStatusRejected),
-                    const SizedBox(height: 8),
-                    Text(
-                      text.applicationReason,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    Text(
-                      _before!.rejectionReason!,
-                      textDirection:
-                          Bidi.detectRtlDirectionality(
-                            _before!.rejectionReason!,
-                          )
-                          ? TextDirection.rtl
-                          : TextDirection.ltr,
-                      textAlign: TextAlign.start,
-                    ),
-                  ],
+            if (rejected) ...[
+              Text(text.applicationStatusRejected),
+              HaqSection(
+                title: text.applicationReason,
+                gap: 4,
+                child: Text(
+                  _before!.rejectionReason!,
+                  textDirection:
+                      Bidi.detectRtlDirectionality(_before!.rejectionReason!)
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  textAlign: TextAlign.start,
                 ),
               ),
+              const HaqLine(),
+            ],
             field(
               fullName,
               text.applicationName,
@@ -311,31 +301,24 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                   : text.applicationRequired,
               onChanged: () => hasValidated = true,
             ),
-            DropdownButtonFormField<int>(
-              initialValue: area,
-              style: Theme.of(context).textTheme.bodyLarge,
-              isExpanded: true,
-              menuMaxHeight: 400,
-              hint: Text(ur ? 'منتخب کریں' : 'Choose'),
-              decoration: InputDecoration(
-                label: FieldLabel(text.applicationArea),
-                errorMaxLines: 8,
+            LabeledField(
+              label: text.applicationArea,
+              child: HaqDropdown<int>(
+                value: area,
+                hint: ur ? 'منتخب کریں' : 'Choose',
+                items: [
+                  for (final area in _areas)
+                    (area.id, ur ? area.urdu : area.english),
+                ],
+                validator: (value) =>
+                    value == null ? text.applicationChoose : null,
+                onChanged: ready.submitting
+                    ? null
+                    : (value) => setState(() {
+                        hasValidated = true;
+                        area = value;
+                      }),
               ),
-              items: [
-                for (final area in _areas)
-                  DropdownMenuItem(
-                    value: area.id,
-                    child: Text(ur ? area.urdu : area.english),
-                  ),
-              ],
-              validator: (value) =>
-                  value == null ? text.applicationChoose : null,
-              onChanged: ready.submitting
-                  ? null
-                  : (value) => setState(() {
-                      hasValidated = true;
-                      area = value;
-                    }),
             ),
             field(
               education,
@@ -359,13 +342,14 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                       photoBefore = null;
                     }),
             ),
-            Text(
+            HaqNote(
               ur
                   ? 'منظوری کے بعد یہ اکاؤنٹ وکیل کا اکاؤنٹ بن جائے گا۔ وکیلوں کو بھیجی گئی آپ کی وہ درخواستیں ختم ہو جائیں گی جن کا کوئی مقدمہ نہیں۔'
                   : 'After approval, this account becomes a lawyer account. Your own requests to lawyers that have no case will end.',
             ),
             if (ready.submitting) const LinearProgressIndicator(),
             FilledButton(
+              style: haqKey(context, size: KeySize.large),
               onPressed: ready.submitting ? null : _send,
               child: Text(
                 ready.submitting
@@ -405,13 +389,17 @@ class _BarCardPhoto extends StatelessWidget {
     final small = Theme.of(context).textTheme.bodySmall!;
     final p = HaqPalette.of(context);
     final added = photo != null || before;
+    final large = MediaQuery.textScalerOf(context).scale(16) > 21;
+    final words = Text(
+      photo == null ? text.applicationPhotoBefore : text.applicationPhotoAdded,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
         Text(
           text.applicationPhoto,
-          style: Theme.of(context).textTheme.titleSmall,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
         if (added)
           Row(
@@ -419,7 +407,7 @@ class _BarCardPhoto extends StatelessWidget {
             children: [
               if (photo case final photo?)
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                   child: Image.memory(
                     photo,
                     width: 56,
@@ -427,29 +415,24 @@ class _BarCardPhoto extends StatelessWidget {
                     fit: BoxFit.cover,
                     excludeFromSemantics: true,
                     errorBuilder: (_, _, _) =>
-                        const HaqIconBox(Icons.badge_outlined, size: 56),
+                        const HaqPicture('bar_card', size: 56),
                   ),
                 )
               else
-                const HaqIconBox(Icons.badge_outlined, size: 56),
-              Expanded(
-                child: Text(
-                  photo == null
-                      ? text.applicationPhotoBefore
-                      : text.applicationPhotoAdded,
-                ),
-              ),
+                const HaqPicture('bar_card', size: 56),
+              Expanded(child: large ? const SizedBox() : words),
               IconButton(
                 onPressed: onRemove,
                 tooltip: text.applicationPhotoRemove,
-                icon: const Icon(Icons.close),
+                icon: const Icon(HaqIcons.close),
               ),
             ],
           ),
+        if (added && large) words,
         if (problem case final problem?) HaqActionNotice(message: problem),
         OutlinedButton.icon(
           onPressed: onChoose,
-          icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+          icon: const Icon(HaqIcons.camera, size: 18),
           label: Text(
             added ? text.applicationPhotoChange : text.applicationPhotoAdd,
           ),

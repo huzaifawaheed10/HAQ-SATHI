@@ -1,11 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/widgets/entry_header.dart';
-
-final suspendStyle = FilledButton.styleFrom(
-  backgroundColor: HaqPalette.urgentRed,
-  foregroundColor: Colors.white,
-);
+import '../../../app/widgets/haq_dialog.dart';
+import '../../../core/theme/haq_key.dart';
 
 String suspensionTitle(String? name, bool ur) => name == null
     ? (ur ? 'وکیل معطل کریں؟' : 'Suspend this lawyer?')
@@ -67,8 +63,7 @@ class ConfirmActionDialog extends StatelessWidget {
   final bool suspends;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    scrollable: true,
+  Widget build(BuildContext context) => HaqDialog(
     title: Text(title),
     content: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,12 +72,14 @@ class ConfirmActionDialog extends StatelessWidget {
       children: [for (final line in lines) Text(line)],
     ),
     actions: [
-      TextButton(
+      OutlinedButton(
         onPressed: () => Navigator.pop(context, false),
         child: Text(ur ? 'منسوخ' : 'Cancel'),
       ),
       FilledButton(
-        style: suspends ? suspendStyle : null,
+        style: suspends
+            ? haqKey(context, kind: KeyKind.danger, size: KeySize.medium)
+            : null,
         onPressed: () => Navigator.pop(context, true),
         child: Text(confirm),
       ),

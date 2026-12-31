@@ -122,7 +122,7 @@ void main() {
       expect(profiles.loads, ['first', 'first']);
       await signOut(tester);
       expect(auth.signOuts, 1);
-      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(find.text('Google'), findsOneWidget);
       expect(find.byType(TextFormField), findsNothing);
       expect(find.text('000-222', skipOffstage: false), findsNothing);
     },
@@ -250,7 +250,7 @@ void main() {
     profiles.pendingDetails!.complete();
     await tester.pumpAndSettle();
     expect(profiles.contacts, isEmpty);
-    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Google'), findsOneWidget);
     expect(find.byType(TextFormField, skipOffstage: false), findsNothing);
   });
 

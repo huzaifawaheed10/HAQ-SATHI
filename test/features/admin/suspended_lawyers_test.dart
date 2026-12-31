@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_controls.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/admin/data/supabase_suspended_lawyers_repository.dart';
 import 'package:haqsathi/features/admin/domain/suspended_lawyer.dart';
@@ -98,7 +99,7 @@ void main() {
         find.textContaining('Cancelled requests do not come back'),
         findsOneWidget,
       );
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(tester.widget<HaqSwitch>(find.byType(HaqSwitch)).value, isFalse);
       expect(confirm(tester).onPressed, isNull);
       await tapText(tester, 'Cancel');
 

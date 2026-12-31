@@ -10,6 +10,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
@@ -254,8 +255,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
   Future<bool> _confirmSharing(bool ur, String client) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        scrollable: true,
+      builder: (dialog) => HaqDialog(
         title: Text(
           ur
               ? 'یہ مقدمہ ${isolated(client)} کے ساتھ شیئر کریں؟'
@@ -267,7 +267,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
               : 'It goes to the citizen whose request you accepted. They will see the title, date, court, stage and the updates you choose to show. Private notes and the fee stay with you.',
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialog, false),
             child: Text(ur ? 'منسوخ' : 'Cancel'),
           ),
@@ -422,9 +422,24 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
         minLines: lines,
         maxLines: lines == 1 ? 1 : lines + 3,
         decoration: InputDecoration(errorText: err(which), errorMaxLines: 3),
-        onChanged: (_) => _clearError(which),
+        onChanged: (_) {
+          _clearError(which);
+          // It stands at the top of the page, too.
+          if (which == CaseField.title) setState(() {});
+        },
       ),
     );
+    final date = switch (_hearingDate) {
+      final date? => DateFormat('d MMM yyyy', locale).format(date),
+      null => null,
+    };
+    // In one piece: in Urdu, "PM" would stand in front of the numbers.
+    final time = switch (_hearingTime) {
+      final time? => isolated(time.format(context)),
+      null => null,
+    };
+    // "State vs Khan" of "State vs Khan, Bail Hearing".
+    final name = _title.text.split(RegExp('[,،]')).first.trim();
 
     // Whoever could be notified: the citizen of the request the form was opened
     // from is there even while the requests are not loaded.
@@ -439,6 +454,17 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     }
     final typeError = err(CaseField.caseType);
     final client = _clientName.text.trim();
+    final remind = LabeledField(
+      label: text.caseRemind,
+      child: HaqDropdown<int?>(
+        value: _reminderMinutes,
+        items: [
+          (null, text.caseRemindNone),
+          (caseReminderOneDayBefore, text.caseRemindDay),
+        ],
+        onChanged: (value) => setState(() => _reminderMinutes = value),
+      ),
+    );
 
     return UnsavedEntries(
       hasEntries: () => _hasEntries,
@@ -446,7 +472,18 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       question: ur ? 'یہ مقدمہ ترک کریں؟' : 'Discard this case?',
       child: EntryPage(
         title: ur ? 'نیا مقدمہ' : 'New Case',
-        gap: 10,
+        head: PageHead(
+          sheetAt: 163,
+          object: const HeadObject('cat_tax', size: 133, top: 60.6, end: 8),
+          big: name.isEmpty ? null : isolated(name),
+          bigSize: 23,
+          small: switch ((date, time)) {
+            (null, null) => null,
+            (final date?, final time?) => ur ? '$date، $time' : '$date, $time',
+            _ => date ?? time,
+          },
+        ),
+        long: true,
         chip: HaqChip(ur ? 'وکیل' : 'Lawyer'),
         bottomNavigationBar: LawyerNavigation(selectedIndex: 1, ur: ur),
         children: [
@@ -460,11 +497,11 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
               children: [
                 Wrap(
                   spacing: 8,
+                  runSpacing: 6,
                   children: [
                     for (final type in CaseType.values)
                       HaqChoice(
                         label: caseTypeLabel(type, ur),
-                        soft: true,
                         selected: _type == type,
                         onSelected: (_) => setState(() {
                           _type = type;
@@ -482,99 +519,60 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
               ],
             ),
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Expanded(
-                child: _PickerField(
-                  label: text.caseDate,
-                  value: switch (_hearingDate) {
-                    final date? => DateFormat(
-                      'd MMM yyyy',
-                      locale,
-                    ).format(date),
-                    null => null,
-                  },
-                  hint: text.caseDateChoose,
-                  error: err(CaseField.hearingDate),
-                  onTap: _pickDate,
-                ),
-              ),
-              Expanded(
-                child: _PickerField(
-                  label: text.caseTime,
-                  // In one piece: in Urdu, "PM" would stand in front of the
-                  // numbers.
-                  value: switch (_hearingTime) {
-                    final time? => isolated(time.format(context)),
-                    null => null,
-                  },
-                  hint: text.caseTimeChoose,
-                  error: err(CaseField.hearingTime),
-                  onTap: _pickTime,
-                ),
-              ),
-            ],
-          ),
-          LabeledField(
-            label: text.caseRemind,
-            child: DropdownButtonFormField<int?>(
-              initialValue: _reminderMinutes,
-              style: Theme.of(context).textTheme.bodyMedium,
-              items: [
-                DropdownMenuItem(child: Text(text.caseRemindNone)),
-                DropdownMenuItem(
-                  value: caseReminderOneDayBefore,
-                  child: Text(text.caseRemindDay),
-                ),
-              ],
-              onChanged: (value) => setState(() => _reminderMinutes = value),
+          HaqKeyPair(
+            _PickerField(
+              label: text.caseDate,
+              value: date,
+              hint: text.caseDateChoose,
+              error: err(CaseField.hearingDate),
+              onTap: _pickDate,
             ),
+            _PickerField(
+              label: text.caseTime,
+              value: time,
+              hint: text.caseTimeChoose,
+              error: err(CaseField.hearingTime),
+              onTap: _pickTime,
+            ),
+            gap: 12,
+            from: 360,
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              if (_payment != CasePayment.free)
-                Expanded(
-                  child: field(CaseField.fee, text.caseFee, _fee, digits: true),
-                ),
-              Expanded(
-                child: LabeledField(
-                  label: text.casePayment,
-                  child: Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final (payment, label) in [
-                        (
-                          CasePayment.unpaid,
-                          feeStatusLabel(FeeStatus.unpaid, ur),
-                        ),
-                        (CasePayment.paid, feeStatusLabel(FeeStatus.paid, ur)),
-                        (CasePayment.free, feeStatusLabel(FeeStatus.free, ur)),
-                      ])
-                        HaqChoice(
-                          label: label,
-                          soft: true,
-                          selected: _payment == payment,
-                          onSelected: (_) => setState(() {
-                            _payment = payment;
-                            _errors = Map.of(_errors)..remove(CaseField.fee);
-                          }),
-                        ),
-                    ],
+          if (_payment == CasePayment.free)
+            remind
+          else
+            HaqKeyPair(
+              remind,
+              field(CaseField.fee, text.caseFee, _fee, digits: true),
+              gap: 12,
+              from: 360,
+            ),
+          LabeledField(
+            label: text.casePayment,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final (payment, label) in [
+                  (CasePayment.unpaid, feeStatusLabel(FeeStatus.unpaid, ur)),
+                  (CasePayment.paid, feeStatusLabel(FeeStatus.paid, ur)),
+                  (CasePayment.free, feeStatusLabel(FeeStatus.free, ur)),
+                ])
+                  HaqChoice(
+                    label: label,
+                    selected: _payment == payment,
+                    onSelected: (_) => setState(() {
+                      _payment = payment;
+                      _errors = Map.of(_errors)..remove(CaseField.fee);
+                    }),
                   ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
           field(CaseField.notes, text.casePrivateNotes, _notes, lines: 2),
           if (people.isNotEmpty) ...[
             VoiceRecorderRow(
               recording: _voice,
               enabled: !_busy,
-              onPage: true,
               onChanged: (recording) => setState(() {
                 _voice = recording;
                 _voiceNeedsClient = false;
@@ -582,21 +580,13 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             ),
             LabeledField(
               label: text.caseNotify,
-              child: DropdownButtonFormField<String?>(
-                initialValue: _notify,
-                isExpanded: true,
-                style: Theme.of(context).textTheme.bodyMedium,
-                decoration: InputDecoration(
-                  errorText: _voiceNeedsClient ? text.caseNotifyVoice : null,
-                  errorMaxLines: 3,
-                ),
+              child: HaqDropdown<String?>(
+                value: _notify,
+                errorText: _voiceNeedsClient ? text.caseNotifyVoice : null,
                 items: [
-                  DropdownMenuItem(child: Text(text.caseNotifyNobody)),
+                  (null, text.caseNotifyNobody),
                   for (final MapEntry(key: id, value: name) in people.entries)
-                    DropdownMenuItem(
-                      value: id,
-                      child: Text(name, softWrap: false),
-                    ),
+                    (id, name),
                 ],
                 onChanged: _busy ? null : (id) => _setNotify(id, requests),
               ),
@@ -621,6 +611,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
             ),
           if (_busy) const LinearProgressIndicator(),
           FilledButton(
+            style: haqKey(context, size: KeySize.large),
             onPressed: _busy ? null : _save,
             child: Text(text.caseSave),
           ),
@@ -647,13 +638,13 @@ class _PickerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium!;
+    final style = Theme.of(context).textTheme.bodyLarge!;
     return LabeledField(
       label: label,
       child: Semantics(
         button: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(15),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),

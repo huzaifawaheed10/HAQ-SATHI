@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/city_field.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_controls.dart';
 import '../../../core/places/cities.dart';
 import '../../auth/data/supabase_authentication_repository.dart';
 import '../../auth/domain/oauth_attempt.dart';
@@ -16,7 +17,8 @@ import '../data/supabase_citizen_profile_repository.dart';
 import '../domain/citizen_profile.dart';
 
 /// Shown to a citizen right after sign-in. It asks for a name and a city once,
-/// and only when no name is saved. The Lawyer card goes on to the
+/// and only when no name is saved. A name that was typed for a sign-in by phone
+/// is saved without asking again. Whoever chose Lawyer goes on to the
 /// application instead.
 class AboutYouScreen extends ConsumerStatefulWidget {
   const AboutYouScreen({super.key});
@@ -52,9 +54,10 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
     if (!mounted) return;
     final auth = ref.read(authenticationControllerProvider);
     if (auth is! AuthenticationAuthenticated) return;
-    if (auth.attempt?.intent == RegistrationIntent.lawyer) {
-      return _finish(lawyerApplicationPath);
-    }
+    final lawyer = auth.attempt?.intent == RegistrationIntent.lawyer;
+    final typed = auth.attempt?.name;
+    if (lawyer && typed == null) return _finish(lawyerApplicationPath);
+    final next = lawyer ? lawyerApplicationPath : '/';
     CitizenProfile? profile;
     try {
       profile = await ref
@@ -64,10 +67,15 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
       // The form still works, and "Skip for now" always does.
     }
     if (!mounted || _userId != auth.identity.userId) return;
-    if (profile?.displayName?.trim().isNotEmpty ?? false) {
-      return _finish('/');
+    if (profile?.displayName?.trim().isNotEmpty ?? false) return _finish(next);
+    if (typed != null && profile != null) {
+      final saved = await _keep(auth.identity.userId, typed, profile.city);
+      if (!mounted || _userId != auth.identity.userId) return;
+      if (saved) return _finish(next);
     }
-    _name.text = ref.read(suggestedNameProvider) ?? '';
+    // The application asks for the name itself.
+    if (lawyer) return _finish(lawyerApplicationPath);
+    _name.text = typed ?? ref.read(suggestedNameProvider) ?? '';
     _city.text = profile?.city ?? '';
     setState(() => _ready = true);
   }
@@ -92,24 +100,24 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
       _failed = false;
     });
     final city = cityToStore(_city.text).trim();
+    final saved = await _keep(userId, name, city.isEmpty ? null : city);
+    if (!mounted) return;
+    if (saved) return _finish('/');
+    setState(() {
+      _busy = false;
+      _failed = true;
+    });
+  }
+
+  Future<bool> _keep(String userId, String name, String? city) async {
     try {
       await ref
           .read(citizenProfileRepositoryProvider)
-          .updateDetails(
-            userId,
-            displayName: name,
-            city: city.isEmpty ? null : city,
-          );
+          .updateDetails(userId, displayName: name, city: city);
+      return true;
     } catch (_) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _failed = true;
-        });
-      }
-      return;
+      return false;
     }
-    if (mounted) await _finish('/');
   }
 
   @override
@@ -129,25 +137,24 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
               'درخواست بھیجنے پر وکیل آپ کا نام اور شہر دیکھتا ہے۔',
             ),
           ),
-          const SizedBox(height: 16),
-          TextField(
-            enableIMEPersonalizedLearning: false,
-            controller: _name,
-            enabled: !_busy,
-            maxLength: 120,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: t('Your name', 'آپ کا نام')),
-            onChanged: (_) => setState(() {}),
+          LabeledField(
+            label: t('Your name', 'آپ کا نام'),
+            child: TextField(
+              enableIMEPersonalizedLearning: false,
+              controller: _name,
+              enabled: !_busy,
+              maxLength: 120,
+              textCapitalization: TextCapitalization.words,
+              onChanged: (_) => setState(() {}),
+            ),
           ),
-          const SizedBox(height: 8),
           CityField(
             controller: _city,
             label: t('City', 'شہر'),
             enabled: !_busy,
             maxLength: 120,
           ),
-          const SizedBox(height: 16),
-          if (_failed) ...[
+          if (_failed)
             Text(
               t(
                 'Could not save. Check your connection and try again.',
@@ -155,21 +162,24 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
               ),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
-            const SizedBox(height: 12),
-          ],
           if (_busy) const LinearProgressIndicator(),
-          FilledButton(
-            onPressed: _busy || _name.text.trim().isEmpty ? null : _save,
-            child: Text(t('Save and continue', 'محفوظ کریں اور آگے بڑھیں')),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: _busy ? null : () => _finish('/'),
-            child: Text(t('Skip for now', 'ابھی چھوڑیں')),
-          ),
-          TextButton(
-            onPressed: _busy ? null : () => _finish(lawyerApplicationPath),
-            child: Text(t('I am a lawyer', 'میں وکیل ہوں')),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              FilledButton(
+                onPressed: _busy || _name.text.trim().isEmpty ? null : _save,
+                child: Text(t('Save and continue', 'محفوظ کریں اور آگے بڑھیں')),
+              ),
+              OutlinedButton(
+                onPressed: _busy ? null : () => _finish('/'),
+                child: Text(t('Skip for now', 'ابھی چھوڑیں')),
+              ),
+              TextButton(
+                onPressed: _busy ? null : () => _finish(lawyerApplicationPath),
+                child: Text(t('I am a lawyer', 'میں وکیل ہوں')),
+              ),
+            ],
           ),
         ],
       ],

@@ -6,8 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/phone_location.dart';
+import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/lawyer_directory.dart';
 import '../domain/lawyer_search.dart';
@@ -84,25 +87,41 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
     final saved = ref.watch(savedFiltersProvider);
     final fee = _filters.maximumFeePaisa;
 
-    Widget label(String text) =>
-        Text(text, style: texts.labelMedium!.copyWith(color: p.mute));
-    Widget choices(String title, List<Widget> children) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        label(title),
-        Wrap(spacing: 8, children: children),
-      ],
+    Widget choices(String title, List<Widget> children) => HaqSection(
+      title: title,
+      gap: 6,
+      child: Wrap(spacing: 8, runSpacing: 6, children: children),
     );
+    final small = texts.bodySmall!.copyWith(color: p.mute);
 
     return EntryPage(
       title: text.directoryFilterTitle,
-      showBackButton: false,
+      head: directory == null
+          ? const PageHead()
+          : PageHead(
+              sheetAt: 153,
+              object: const HeadObject(
+                'sliders',
+                size: 133,
+                top: 50.6,
+                end: 10,
+              ),
+              bigSize: 22,
+              big: text.filterMatches(
+                searchLawyers(
+                  directory.lawyers,
+                  _filters,
+                  from: search.place,
+                ).length,
+              ),
+              live: true,
+            ),
+      long: true,
       action: IconButton(
         onPressed: _close,
         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-        icon: Icon(Icons.close_rounded, color: p.mute),
+        icon: const Icon(HaqIcons.close),
       ),
-      gap: 8,
       footer: _Footer(
         onReset: () => setState(() {
           _filters = const LawyerFilters();
@@ -111,65 +130,54 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
         onApply: _apply,
       ),
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            label(text.directoryExperienceFilter),
+        HaqSection(
+          title: text.directoryExperienceFilter,
+          gap: 2,
+          child: _InColumns([
             for (final range in ExperienceRange.values)
-              _Check(
-                experienceLabel(text, range),
-                checked: _filters.experienceMask & range.bit != 0,
-                onTap: () => _set(
+              HaqCheckRow(
+                label: experienceLabel(text, range),
+                value: _filters.experienceMask & range.bit != 0,
+                onChanged: (_) => _set(
                   _filters.copyWith(
                     experienceMask: _filters.experienceMask ^ range.bit,
                   ),
                 ),
               ),
-          ],
+          ]),
         ),
         choices(text.filterDistance, [
           for (final km in [...distanceChoices, null])
             HaqChoice(
               label: km == null ? text.filterAny : text.distanceKm('$km'),
               selected: _filters.maximumKm == km,
-              soft: true,
               onSelected: search.locating ? null : (_) => _chooseDistance(km),
             ),
         ]),
         if (search.locating)
-          Text(
-            text.nearbyLocating,
-            style: texts.bodySmall!.copyWith(color: p.mute),
-          )
+          Text(text.nearbyLocating, style: small)
         else if (_noPlace != null)
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
             children: [
-              Expanded(
-                child: Text(
-                  _noPlace == LocationProblem.notFound
-                      ? text.nearbyNoPlace
-                      : text.placeOffTitle,
-                  style: texts.bodySmall!.copyWith(color: p.redInk),
-                ),
+              Text(
+                _noPlace == LocationProblem.notFound
+                    ? text.nearbyNoPlace
+                    : text.placeOffTitle.replaceAll('\n', ' '),
+                style: small.copyWith(color: p.redText),
               ),
-              if (_noPlace != LocationProblem.notFound) ...[
-                const SizedBox(width: 8),
+              if (_noPlace != LocationProblem.notFound)
                 HaqSmallButton(text.placeOffTurnOn, onPressed: _turnOn),
-              ],
             ],
           ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            label(text.filterFee),
-            SliderTheme(
-              data: SliderThemeData(
-                trackHeight: 6,
-                inactiveTrackColor: p.line,
-                tickMarkShape: SliderTickMarkShape.noTickMark,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-              child: Slider(
+        HaqSection(
+          title: text.filterFee,
+          gap: 2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Slider(
                 value: fee == null
                     ? _anyFee.toDouble()
                     : (fee / _feeStep).clamp(0, _anyFee - 1).toDouble(),
@@ -185,31 +193,31 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
                   ),
                 ),
               ),
-            ),
-            Row(
-              children: [
-                Text(
-                  text.portfolioFeeValue('0'),
-                  style: texts.bodySmall!.copyWith(color: p.mute),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _feeText(text, fee == null ? _anyFee : fee ~/ _feeStep),
-                    textAlign: TextAlign.end,
-                    style: texts.bodySmall!.copyWith(color: p.mute),
+              Row(
+                spacing: 8,
+                children: [
+                  Text(text.portfolioFeeValue('0'), style: small),
+                  Expanded(
+                    child: Text(
+                      _feeText(text, fee == null ? _anyFee : fee ~/ _feeStep),
+                      textAlign: TextAlign.end,
+                      style: small,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
         choices(text.filterRating, [
           for (final rating in [null, ...ratingChoices])
             HaqChoice(
-              label: rating == null ? text.filterAny : '$rating+',
+              label: switch (rating) {
+                null => text.filterAny,
+                _ when isUrduContext(context) => isolated('$rating+'),
+                _ => '$rating+',
+              },
               selected: _filters.minimumRating == rating,
-              soft: true,
               onSelected: (_) =>
                   _set(_filters.copyWith(minimumRating: () => rating)),
             ),
@@ -220,7 +228,6 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
               HaqChoice(
                 label: area.label(language),
                 selected: _filters.categoryId == area.id,
-                soft: true,
                 onSelected: (_) => _set(
                   _filters.copyWith(
                     categoryId: () =>
@@ -238,7 +245,6 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
             HaqChoice(
               label: languageLabel(text, one.code),
               selected: _filters.languageMask & one.bit != 0,
-              soft: true,
               onSelected: (_) => _set(
                 _filters.copyWith(
                   languageMask: _filters.languageMask ^ one.bit,
@@ -260,40 +266,21 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
             ),
           ],
         ),
-        if (directory != null)
-          Semantics(
-            liveRegion: true,
-            child: HaqNote(
-              text.filterMatches(
-                searchLawyers(
-                  directory.lawyers,
-                  _filters,
-                  from: search.place,
-                ).length,
+        if (saved.isEmpty)
+          HaqSection(
+            title: text.filterSaved,
+            gap: 6,
+            child: Text(text.filterSavedNone, style: small),
+          )
+        else
+          choices(text.filterSaved, [
+            for (final one in saved)
+              HaqChoice(
+                label: filtersLabel(context, one, categories),
+                selected: one == _filters,
+                onSelected: (_) => _use(one),
               ),
-            ),
-          ),
-        EntryCard(
-          title: text.filterSaved,
-          tight: saved.isNotEmpty,
-          child: saved.isEmpty
-              ? Text(
-                  text.filterSavedNone,
-                  style: texts.bodySmall!.copyWith(color: p.mute),
-                )
-              : Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final one in saved)
-                      HaqChoice(
-                        label: filtersLabel(context, one, categories),
-                        selected: one == _filters,
-                        soft: true,
-                        onSelected: (_) => _use(one),
-                      ),
-                  ],
-                ),
-        ),
+          ]),
       ],
     );
   }
@@ -311,44 +298,25 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
         );
 }
 
-class _Check extends StatelessWidget {
-  const _Check(this.label, {required this.checked, required this.onTap});
-  final String label;
-  final bool checked;
-  final VoidCallback onTap;
+/// Rows in two columns, or in one on a narrow phone and with large letters.
+class _InColumns extends StatelessWidget {
+  const _InColumns(this.rows);
+  final List<Widget> rows;
 
   @override
   Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    return MergeSemantics(
-      child: Semantics(
-        checked: checked,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Row(
-              spacing: 10,
-              children: [
-                Icon(
-                  checked
-                      ? Icons.check_box_rounded
-                      : Icons.check_box_outline_blank_rounded,
-                  size: 22,
-                  color: checked ? p.green : p.mute,
-                ),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final media = MediaQuery.of(context);
+    if (media.size.width < 360 || media.textScaler.scale(16) > 18) {
+      return Column(children: rows);
+    }
+    final half = (rows.length / 2).ceil();
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Expanded(child: Column(children: rows.sublist(0, half))),
+        Expanded(child: Column(children: rows.sublist(half))),
+      ],
     );
   }
 }
@@ -364,27 +332,28 @@ class _Footer extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final p = HaqPalette.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: EdgeInsets.fromLTRB(
+        pageMargin(context),
+        13,
+        pageMargin(context),
+        19,
+      ),
       decoration: BoxDecoration(
-        color: p.card,
+        color: p.sheet,
         border: Border(top: BorderSide(color: p.line)),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: onReset,
-              child: Text(text.directoryReset),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: FilledButton(
-              onPressed: onApply,
-              child: Text(text.directoryFilterApply),
-            ),
-          ),
-        ],
+      child: HaqKeyPair(
+        OutlinedButton(
+          style: haqKey(context, kind: KeyKind.quiet, size: KeySize.large),
+          onPressed: onReset,
+          child: Text(text.directoryReset, textAlign: TextAlign.center),
+        ),
+        FilledButton(
+          style: haqKey(context, kind: KeyKind.main, size: KeySize.large),
+          onPressed: onApply,
+          child: Text(text.directoryFilterApply, textAlign: TextAlign.center),
+        ),
+        gap: 12,
       ),
     );
   }

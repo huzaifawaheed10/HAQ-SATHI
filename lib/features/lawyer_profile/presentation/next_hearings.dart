@@ -3,9 +3,10 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../cases/domain/case_progress.dart';
 import '../data/lawyer_work_repository.dart';
 
@@ -20,15 +21,6 @@ List<({DateTime at, LawyerWorkItem item})> hearingsToCome(
             CaseStage.parse(item.status) != CaseStage.closed)
       (at: at, item: item),
 ]..sort((a, b) => a.at.compareTo(b.at));
-
-/// Whether [NextHearings] has something to say.
-bool hasNextHearing(List<LawyerWorkItem> cases) {
-  final now = DateTime.now();
-  return hearingsToCome(
-    cases,
-    now,
-  ).any((hearing) => timeToHearing(hearing.at, now, ur: false) != null);
-}
 
 /// The time until a hearing of the next 24 hours: full hours, and minutes in
 /// the last one. Null for any other hearing.
@@ -45,23 +37,30 @@ String? timeToHearing(DateTime hearingAt, DateTime now, {required bool ur}) {
   return minutes == 1 ? '1 minute' : '$minutes minutes';
 }
 
-/// The reminder on top of design frame S03: one for each hearing of the next
-/// 24 hours. The time left is told anew every minute.
-class NextHearings extends StatefulWidget {
-  const NextHearings({super.key, required this.cases});
-  final List<LawyerWorkItem> cases;
-
-  @override
-  State<NextHearings> createState() => _NextHearingsState();
+/// The hearing of the next 24 hours in large letters, for the top of design
+/// frame S03.
+String? nextHearingLabel(DateTime hearingAt, DateTime now, {required bool ur}) {
+  final left = timeToHearing(hearingAt, now, ur: ur);
+  if (left == null) return null;
+  return ur ? '$left میں\nسماعت' : 'Hearing in\n$left';
 }
 
-class _NextHearingsState extends State<NextHearings> {
-  late final Timer _everyMinute;
+/// Case and court of a hearing.
+List<String> hearingPlace(LawyerWorkItem item, {required bool ur}) => [
+  for (final part in [item.title, ?item.court]) ur ? isolated(part) : part,
+];
 
-  /// Cream in both themes, as the other notices are, so its letters are dark
-  /// in both.
-  static const _cream = Color(0xFFFBF3DC);
-  static const _ink = Color(0xFF5D4307);
+/// Builds its page anew every minute, for the time that is left.
+class EveryMinute extends StatefulWidget {
+  const EveryMinute({super.key, required this.builder});
+  final Widget Function(BuildContext context, DateTime now) builder;
+
+  @override
+  State<EveryMinute> createState() => _EveryMinuteState();
+}
+
+class _EveryMinuteState extends State<EveryMinute> {
+  late final Timer _everyMinute;
 
   @override
   void initState() {
@@ -79,52 +78,45 @@ class _NextHearingsState extends State<NextHearings> {
   }
 
   @override
+  Widget build(BuildContext context) => widget.builder(context, DateTime.now());
+}
+
+/// The other hearings of the next 24 hours. The first one stands in large
+/// letters at the top of the page.
+class NextHearings extends StatelessWidget {
+  const NextHearings(this.hearings, {super.key, required this.now});
+  final List<({DateTime at, LawyerWorkItem item})> hearings;
+  final DateTime now;
+
+  @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
-    final text = Theme.of(context).textTheme;
-    final now = DateTime.now();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        for (final (:at, :item) in hearingsToCome(widget.cases, now))
-          if (timeToHearing(at, now, ur: ur) case final left?)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: const BoxDecoration(
-                  color: _cream,
-                  border: BorderDirectional(
-                    start: BorderSide(color: AppTheme.antiqueGold, width: 4),
+    final texts = Theme.of(context).textTheme;
+    return HaqRows([
+      for (final (:at, :item) in hearings)
+        if (timeToHearing(at, now, ur: ur) case final left?)
+          MergeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    ur
+                        ? 'یاد دہانی: $left میں سماعت'
+                        : 'Reminder: Hearing in $left',
+                    style: texts.titleSmall,
                   ),
-                ),
-                child: MergeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        ur
-                            ? 'یاد دہانی: $left میں سماعت'
-                            : 'Reminder: Hearing in $left',
-                        style: text.bodyMedium?.copyWith(
-                          color: _ink,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        [
-                          item.title,
-                          ?item.court,
-                        ].map((part) => ur ? isolated(part) : part).join(' · '),
-                        style: text.bodySmall?.copyWith(color: _ink),
-                      ),
-                    ],
+                  Text(
+                    hearingPlace(item, ur: ur).join(' · '),
+                    style: texts.bodySmall!.copyWith(
+                      color: HaqPalette.of(context).mute,
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
-      ],
-    );
+          ),
+    ]);
   }
 }

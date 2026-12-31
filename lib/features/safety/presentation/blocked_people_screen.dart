@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -57,11 +58,11 @@ class BlockedPeopleScreen extends ConsumerWidget {
             ),
           ],
           data: (list) => [
-            if (list.isEmpty) EntryCard(child: Text(text.blockedNobody)),
+            if (list.isEmpty) HaqSection(child: Text(text.blockedNobody)),
             for (final person in list)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: EntryCard(
+                child: HaqSection(
                   child: Row(
                     children: [
                       Expanded(

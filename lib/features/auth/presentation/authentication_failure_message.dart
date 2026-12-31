@@ -11,5 +11,8 @@ String authenticationFailureMessage(
   AuthenticationFailureKind.rateLimited => text.authRateLimited,
   AuthenticationFailureKind.sessionExpired => text.authSessionExpired,
   AuthenticationFailureKind.providerUnavailable => text.authProviderUnavailable,
+  AuthenticationFailureKind.notSetUp => text.authNotSetUp,
+  AuthenticationFailureKind.smsNotSent => text.authSmsNotSent,
+  AuthenticationFailureKind.wrongCode => text.authWrongCode,
   AuthenticationFailureKind.unexpected => text.authUnexpectedFailure,
 };

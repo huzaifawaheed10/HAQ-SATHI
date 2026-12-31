@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_controls.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/presentation/consultation_request_screen.dart';
@@ -100,11 +102,11 @@ void main() {
     await open(tester);
     var last = double.negativeInfinity;
     for (final part in [
-      find.widgetWithText(HaqTopBar, 'Send Request'),
-      find.text('Synthetic Advocate'),
+      find.widgetWithText(FieldRow, 'Send Request'),
+      find.text('To ${isolated('Synthetic Advocate')}'),
       find.text('Family · Free cases'),
       find.text('Purpose'),
-      find.widgetWithText(ChoiceChip, 'Emergency'),
+      find.widgetWithText(HaqChoice, 'Emergency'),
       find.text('Describe your question'),
       find.byType(TextField),
       find.text('Share my phone number if the lawyer accepts'),
@@ -123,7 +125,7 @@ void main() {
     }
     expect(find.text('Step 1 of 1'), findsOneWidget);
     for (final purpose in ['Legal issue', 'Just a consultation']) {
-      expect(find.widgetWithText(ChoiceChip, purpose), findsOneWidget);
+      expect(find.widgetWithText(HaqChoice, purpose), findsOneWidget);
     }
     expect(find.text('Back'), findsNothing);
   });
@@ -134,7 +136,7 @@ void main() {
       phone: '0300-0000000',
       emergencyPhone: '0300-0000001',
     );
-    Finder sharing() => find.byType(Switch);
+    Finder sharing() => find.byType(HaqSwitch);
     Finder number() => find.descendant(
       of: find.widgetWithText(LabeledField, 'Your phone number'),
       matching: find.byType(TextField),
@@ -143,7 +145,7 @@ void main() {
     testWidgets('is hidden, unless the person switches it on', (tester) async {
       server.tries.addAll([RequestOutcome.sent, RequestOutcome.sent]);
       await open(tester, profiles: FakeProfiles()..first = withPhone);
-      expect(tester.widget<Switch>(sharing()).value, isFalse);
+      expect(tester.widget<HaqSwitch>(sharing()).value, isFalse);
       expect(
         find.textContaining('stays hidden unless you share it later'),
         findsOneWidget,
@@ -244,9 +246,9 @@ void main() {
       );
     }
 
-    Finder chip(String no) => find.widgetWithText(ChoiceChip, 'Art. $no');
+    Finder chip(String no) => find.widgetWithText(HaqChoice, 'Art. $no');
     bool chosen(WidgetTester tester, String no) =>
-        tester.widget<ChoiceChip>(chip(no)).selected;
+        tester.widget<HaqChoice>(chip(no)).selected;
 
     Future<void> describe(WidgetTester tester, String text) async {
       await tapText(tester, 'Legal issue');

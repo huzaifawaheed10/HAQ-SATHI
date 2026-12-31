@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
@@ -49,7 +48,7 @@ String _actionLabel(String action, bool ur) => switch (action) {
   _ => action.replaceAll('_', ' '),
 };
 
-/// The log as a card of short lines, the newest first. Empty and error states
+/// The log as rows, the newest first: what was done, and when at the end. Empty and error states
 /// are shown as they are; no rows are invented.
 class AdminActivityLog extends ConsumerWidget {
   const AdminActivityLog({super.key});
@@ -59,11 +58,14 @@ class AdminActivityLog extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     final ur = isUrduContext(context);
     final activity = ref.watch(recentActivityProvider);
-    String line(AuditEvent event) {
+    Widget row(AuditEvent event) {
       final (:day, :hour) = dayAndHour(event.occurredAt, text);
       final reason = event.reason?.trim() ?? '';
-      return '${_actionLabel(event.action, ur)}'
-          '${reason.isEmpty ? '' : ': ${isolated(reason)}'} ($day $hour)';
+      return HaqFact(
+        '${_actionLabel(event.action, ur)}'
+            '${reason.isEmpty ? '' : ': ${isolated(reason)}'}',
+        '$day $hour',
+      );
     }
 
     return activity.when(
@@ -77,14 +79,12 @@ class AdminActivityLog extends ConsumerWidget {
         actionLabel: text.retry,
         onAction: () => ref.invalidate(recentActivityProvider),
       ),
-      data: (events) => EntryCard(
+      data: (events) => HaqSection(
         title: text.adminActivityLog,
-        plain: true,
+        gap: 2,
         child: events.isEmpty
             ? Text(ur ? 'ابھی کوئی سرگرمی نہیں۔' : 'No recent activity.')
-            : HaqBullets([
-                for (final event in events) line(event),
-              ], quiet: true),
+            : HaqRows([for (final event in events) row(event)]),
       ),
     );
   }

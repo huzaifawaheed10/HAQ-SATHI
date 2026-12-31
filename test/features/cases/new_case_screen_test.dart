@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haqsathi/app/widgets/entry_header.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
+import 'package:haqsathi/core/theme/haq_key.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/cases/data/lawyer_case_repository.dart';
 import 'package:haqsathi/features/cases/data/phone_hearing_reminders.dart';
@@ -289,28 +289,34 @@ void main() {
 
     final today = DateTime.now();
     final chosen = DateTime(today.year, today.month + 1, 15);
-    expect(find.text(DateFormat('d MMM yyyy').format(chosen)), findsOneWidget);
+    // On its button and at the top of the page.
+    expect(
+      find.text(DateFormat('d MMM yyyy').format(chosen)),
+      findsNWidgets(2),
+    );
   });
 
-  testWidgets('the voice note is a white card on the page', (tester) async {
+  testWidgets('the voice note begins with a round, thick button', (
+    tester,
+  ) async {
     await start(tester, requestId: 'r1');
 
-    final row = find.ancestor(
-      of: find.byTooltip('Start recording'),
-      matching: find.byType(Container),
-    );
+    final record = find.byTooltip('Start recording');
     await tester.scrollUntilVisible(
-      find.byTooltip('Start recording'),
+      record,
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    final colors = tester
-        .widgetList<Container>(row)
-        .map((box) => (box.decoration as BoxDecoration?)?.color);
-    expect(
-      colors.nonNulls.first,
-      HaqPalette.of(tester.element(row.first)).card,
+    final button = find.descendant(
+      of: record,
+      matching: find.byType(FilledButton),
     );
+    final key = tester.widget<Material>(
+      find.descendant(of: button, matching: find.byType(Material)),
+    );
+    final KeyShape(:look, :corner) = key.shape! as KeyShape;
+    expect(look.depth, greaterThan(0));
+    expect(corner, greaterThanOrEqualTo(tester.getSize(button).height / 2 - 1));
   });
 
   testWidgets('a case without a request cannot be shared', (tester) async {
@@ -352,7 +358,7 @@ void main() {
       findsOneWidget,
     );
     expect(repo.created, isEmpty);
-    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(repo.created, isEmpty);
 
@@ -794,7 +800,7 @@ void main() {
       // one for Cases.
       expect(list.loads, 2);
 
-      await tapText(tester, '+ New Case');
+      await tapText(tester, 'New Case');
       await tester.pumpAndSettle();
 
       expect(location(), lawyerNewCasePath);
@@ -890,8 +896,9 @@ void main() {
       expect(find.text('Discard this case?'), findsNothing);
       expect(list.loads, 3);
       expect(platformCalls, isNot(contains('SystemNavigator.pop')));
-      // The reloaded list shows the new case's card and its hearing.
-      expect(find.text(isolated('State vs Khan')), findsNWidgets(2));
+      // The reloaded list shows the new case's card and its hearing, which is
+      // also the next one, at the top of the page.
+      expect(find.text(isolated('State vs Khan')), findsNWidgets(3));
       expect(
         find.text(
           'Client: ${isolated('Hamza Tariq')} · '

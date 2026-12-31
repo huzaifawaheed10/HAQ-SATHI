@@ -8,18 +8,20 @@ import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/lawyer_navigation.dart' show BottomBar;
 import '../../../app/widgets/leave_scope.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../settings/presentation/settings_screen.dart' show SettingsButton;
 
 /// The four pages of the administrator, in the order of the design.
 enum AdminTab {
-  overview(adminOverviewPath),
-  lawyers(adminReviewPath),
-  reports(adminReportsPath),
-  content(adminContentPath);
+  overview(adminOverviewPath, HaqIcons.grid),
+  lawyers(adminReviewPath, HaqIcons.shield),
+  reports(adminReportsPath, HaqIcons.flag),
+  content(adminContentPath, HaqIcons.book);
 
-  const AdminTab(this.path);
+  const AdminTab(this.path, this.icon);
   final String path;
+  final IconData icon;
 
   String label(AppLocalizations text) => switch (this) {
     overview => text.adminTabOverview,
@@ -29,12 +31,13 @@ enum AdminTab {
   };
 }
 
-/// One of the pages, with the tabs to the others in its bar.
+/// One of the pages, with the tabs to the others at its bottom.
 class AdminPage extends StatelessWidget {
   const AdminPage({
     super.key,
     required this.tab,
     this.title,
+    this.head = const PageHead(),
     this.chip,
     this.onRefresh,
     required this.children,
@@ -43,6 +46,7 @@ class AdminPage extends StatelessWidget {
 
   /// "Admin Console" when there is none.
   final String? title;
+  final PageHead head;
   final Widget? chip;
   final Future<void> Function()? onRefresh;
   final List<Widget> children;
@@ -52,71 +56,91 @@ class AdminPage extends StatelessWidget {
     final text = AppLocalizations.of(context);
     return EntryPage(
       title: title ?? text.adminConsole,
-      gap: 10,
-      chip: chip ?? HaqChip(text.adminSuper, tone: HaqTone.gold),
+      head: head,
+      long: true,
+      chip: chip ?? HaqChip(text.adminSuper),
       action: const SettingsButton(),
-      under: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-        child: Wrap(
-          spacing: 4,
-          children: [
-            for (final other in AdminTab.values)
-              HaqChoice(
-                label: other.label(text),
-                selected: other == tab,
-                quiet: true,
-                onSelected: (_) =>
-                    unawaited(LeaveScope.openTab(context, other.path)),
-              ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: const AdminFooter(),
+      bottomNavigationBar: AdminNavigation(tab),
       onRefresh: onRefresh,
-      children: children,
+      children: [...children, const AdminFooter()],
     );
   }
 }
 
-/// The bar at the bottom of the administrator's pages. It has no buttons in
-/// the design either.
+/// What the pages of the administrator are for, at their end.
 class AdminFooter extends StatelessWidget {
   const AdminFooter({super.key});
 
-  Widget _pill(BuildContext context) {
-    final p = HaqPalette.of(context);
-    return Flexible(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
-        decoration: BoxDecoration(
-          color: p.mint,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          AppLocalizations.of(context).adminFooter,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.labelSmall!
-              .copyWith(color: p.green)
-              .apply(fontSizeDelta: 1),
-        ),
-      ),
-    );
-  }
+  @override
+  Widget build(BuildContext context) => Text(
+    AppLocalizations.of(context).adminFooter,
+    textAlign: TextAlign.center,
+    style: Theme.of(context).textTheme.labelSmall!
+        .copyWith(color: HaqPalette.of(context).mute),
+  );
+}
+
+/// The tabs of the administrator.
+class AdminNavigation extends StatelessWidget {
+  const AdminNavigation(this.tab, {super.key});
+  final AdminTab tab;
 
   @override
   Widget build(BuildContext context) => BottomBar(
-    child: Material(
-      color: Theme.of(context).colorScheme.surface,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [_pill(context)],
+    child: NavigationBar(
+      selectedIndex: tab.index,
+      onDestinationSelected: (index) =>
+          unawaited(LeaveScope.openTab(context, AdminTab.values[index].path)),
+      destinations: [
+        for (final tab in AdminTab.values)
+          NavigationDestination(
+            icon: Icon(tab.icon),
+            label: tab.label(AppLocalizations.of(context)),
           ),
-        ),
-      ),
+      ],
     ),
   );
+}
+
+/// A person in a list, with what can be done at the end of the row, or under
+/// the text when the letters are large.
+class AdminPerson extends StatelessWidget {
+  const AdminPerson({
+    super.key,
+    required this.name,
+    required this.lines,
+    required this.action,
+  });
+  final String name;
+  final List<String> lines;
+  final Widget action;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Theme.of(context).textTheme;
+    final quiet = texts.bodySmall!.copyWith(color: HaqPalette.of(context).mute);
+    final what = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: texts.titleSmall),
+        for (final line in lines) Text(line, style: quiet),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: MediaQuery.textScalerOf(context).scale(16) > 21
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [what, action],
+            )
+          : Row(
+              spacing: 12,
+              children: [
+                Expanded(child: what),
+                action,
+              ],
+            ),
+    );
+  }
 }

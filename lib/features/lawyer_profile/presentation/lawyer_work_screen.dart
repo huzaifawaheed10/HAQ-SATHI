@@ -14,6 +14,8 @@ import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/day_label.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cases/data/phone_hearing_reminders.dart';
 import '../../cases/domain/case_progress.dart';
@@ -165,77 +167,151 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
 
     final text = AppLocalizations.of(context);
     final none = !widget.cases && loaded && items.isEmpty;
-    return EntryPage(
-      title: widget.cases
-          ? text.casesTitle
-          : _pick(ur, 'Requests', 'درخواستیں'),
-      gap: 10,
-      wordmark: !widget.cases && !none,
-      chip: widget.cases
-          ? HaqBarButton(
-              text.casesNew,
-              // Opened over Cases, so Back returns here instead of closing the
-              // app. A saved case comes back as true and the list is reloaded.
-              onPressed: () async {
-                final saved = await context.push<bool>(lawyerNewCasePath);
-                if (saved == true && mounted) _reload(provider);
-              },
-            )
-          : HaqChip(none ? text.requestsNewCount(0) : text.verifiedAdvocate),
-      onRefresh: () => _refresh(owner),
-      bottomNavigationBar: LawyerNavigation(
-        selectedIndex: widget.cases ? 1 : 0,
-        ur: ur,
-      ),
-      children: [
-        if (!widget.cases) ...[
-          if (cases.hasValue && (_quiet || !cases.hasError))
-            if (hasNextHearing(cases.requireValue))
-              NextHearings(cases: cases.requireValue),
-          if (loaded && !none && profile is LawyerProfileReady)
-            _IdentityCard(profile),
-        ],
-        if (waiting) const LinearProgressIndicator(),
-        if (!waiting && state.hasError && !state.isLoading) ...[
-          Text(
-            _pick(
-              ur,
-              'Unable to load. Please try again.',
-              'فہرست لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
-            ),
+    final known = cases.hasValue && (_quiet || !cases.hasError)
+        ? cases.requireValue
+        : null;
+    return EveryMinute(
+      builder: (context, now) {
+        final coming = known == null
+            ? const <({DateTime at, LawyerWorkItem item})>[]
+            : hearingsToCome(known, now);
+        // Requests names the hearings of the next day, Cases also later ones.
+        final near = [
+          for (final hearing in coming)
+            if (timeToHearing(hearing.at, now, ur: ur) != null) hearing,
+        ];
+        return EntryPage(
+          title: widget.cases
+              ? text.casesTitle
+              : _pick(ur, 'Requests', 'درخواستیں'),
+          wordmark: !widget.cases && !none,
+          head: widget.cases
+              ? _casesHead(context, waiting ? null : coming)
+              : none
+              ? const PageHead(
+                  sheetAt: 262,
+                  object: HeadObject.centered('tray', size: 236, top: 67.6),
+                )
+              : _requestsHead(context, waiting ? null : near, now),
+          long: widget.cases,
+          chip: widget.cases
+              ? HaqSmallButton(
+                  text.casesNew,
+                  icon: HaqIcons.plus,
+                  // Opened over Cases, so Back returns here instead of closing
+                  // the app. A saved case comes back as true and the list is
+                  // reloaded.
+                  onPressed: () async {
+                    final saved = await context.push<bool>(lawyerNewCasePath);
+                    if (saved == true && mounted) _reload(provider);
+                  },
+                )
+              : HaqChip(
+                  none ? text.requestsNewCount(0) : text.verifiedAdvocate,
+                ),
+          onRefresh: () => _refresh(owner),
+          bottomNavigationBar: LawyerNavigation(
+            selectedIndex: widget.cases ? 1 : 0,
+            ur: ur,
           ),
-          OutlinedButton(
-            onPressed: () {
-              _reload(provider);
-              if (cases.hasError) ref.invalidate(casesProvider);
-            },
-            child: Text(text.retry),
-          ),
-        ] else if (!waiting && cases.hasError && !cases.isLoading) ...[
-          Text(
-            _pick(
-              ur,
-              'Your next hearings could not be loaded.',
-              'آپ کی آنے والی سماعتیں لوڈ نہیں ہو سکیں۔',
-            ),
-          ),
-          OutlinedButton(
-            onPressed: () => _reload(casesProvider),
-            child: Text(text.retry),
-          ),
-        ],
-        if (loaded)
-          if (widget.cases)
-            ..._caseSection(items, owner, text, () {
-              if (mounted) _reload(provider);
-            })
-          else if (none)
-            ..._noRequests(text, ur, profile!)
-          else
-            ..._requestSection(items, owner, text, () {
-              if (mounted) _reload(provider);
-            }),
-      ],
+          children: [
+            if (!widget.cases) ...[
+              if (!waiting && near.length > (none ? 0 : 1)) ...[
+                NextHearings(near.skip(none ? 0 : 1).toList(), now: now),
+                const HaqLine(),
+              ],
+              if (loaded && !none && profile is LawyerProfileReady) ...[
+                _IdentityCard(profile),
+                const HaqLine(),
+              ],
+            ],
+            if (waiting) const LinearProgressIndicator(),
+            if (!waiting && state.hasError && !state.isLoading) ...[
+              Text(
+                _pick(
+                  ur,
+                  'Unable to load. Please try again.',
+                  'فہرست لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
+                ),
+              ),
+              OutlinedButton(
+                onPressed: () {
+                  _reload(provider);
+                  if (cases.hasError) ref.invalidate(casesProvider);
+                },
+                child: Text(text.retry),
+              ),
+            ] else if (!waiting && cases.hasError && !cases.isLoading) ...[
+              Text(
+                _pick(
+                  ur,
+                  'Your next hearings could not be loaded.',
+                  'آپ کی آنے والی سماعتیں لوڈ نہیں ہو سکیں۔',
+                ),
+              ),
+              OutlinedButton(
+                onPressed: () => _reload(casesProvider),
+                child: Text(text.retry),
+              ),
+            ],
+            if (loaded)
+              if (widget.cases)
+                ..._caseSection(items, coming, owner, text, () {
+                  if (mounted) _reload(provider);
+                })
+              else if (none)
+                ..._noRequests(text, ur, profile!)
+              else
+                ..._requestSection(items, owner, text, () {
+                  if (mounted) _reload(provider);
+                }),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The hearing of the next 24 hours. [near] is null while the list loads.
+  PageHead _requestsHead(
+    BuildContext context,
+    List<({DateTime at, LawyerWorkItem item})>? near,
+    DateTime now,
+  ) {
+    final ur = isUrduContext(context);
+    final next = near?.firstOrNull;
+    return PageHead(
+      sheetAt: 212,
+      object: const HeadObject('clock', size: 164, top: 78.4, end: 10),
+      big: near == null
+          ? null
+          : next == null
+          ? AppLocalizations.of(context).requestsYours
+          : nextHearingLabel(next.at, now, ur: ur),
+      small: next == null ? null : hearingPlace(next.item, ur: ur).join('\n'),
+    );
+  }
+
+  /// The next hearing of all. [coming] is null while the list loads.
+  PageHead _casesHead(
+    BuildContext context,
+    List<({DateTime at, LawyerWorkItem item})>? coming,
+  ) {
+    final text = AppLocalizations.of(context);
+    final next = coming?.firstOrNull;
+    String at(DateTime time) {
+      final (:day, :hour) = dayAndHour(time, text);
+      return isUrduContext(context) ? '$day،\n$hour' : '$day,\n$hour';
+    }
+
+    return PageHead(
+      sheetAt: 183,
+      object: const HeadObject('case_file', size: 153, top: 62.2),
+      big: coming == null
+          ? null
+          : next == null
+          ? text.casesNoHearing
+          : at(next.at),
+      small: next == null ? null : isolated(next.item.title),
     );
   }
 
@@ -254,6 +330,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     return [
       Wrap(
         spacing: 8,
+        runSpacing: 6,
         children: [
           for (final filter in _RequestFilter.values)
             HaqChoice(
@@ -279,19 +356,21 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
             'اس فہرست میں کوئی درخواست نہیں۔',
           ),
         ),
-      for (final item in shown)
+      for (final item in shown) ...[
         RequestCard(
           key: ValueKey((owner, item.id)),
           owner: owner,
           item: item,
           onChanged: onChanged,
         ),
+        const HaqLine(),
+      ],
       _tiles(text, [for (final filter in _RequestFilter.values) count(filter)]),
       HaqNote(text.requestsOpenNote),
     ];
   }
 
-  Widget _tiles(AppLocalizations text, List<int> counts) => HaqRow([
+  Widget _tiles(AppLocalizations text, List<int> counts) => HaqNumbers([
     for (final (index, label) in [
       text.requestsNew,
       text.requestsAccepted,
@@ -306,24 +385,25 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     bool ur,
     LawyerProfileState profile,
   ) => [
-    _NothingYet(
-      title: _pick(ur, 'No requests yet', 'ابھی کوئی درخواست نہیں'),
-      body: _pick(
-        ur,
-        'When a citizen sends you a request, it appears here. Keep your availability on to receive them.',
-        'جب کوئی شہری آپ کو درخواست بھیجے گا تو وہ یہاں دکھائی دے گی۔ درخواستیں وصول کرنے کے لیے اپنی دستیابی آن رکھیں۔',
+    Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: HaqEmptyState(
+        title: _pick(ur, 'No requests yet', 'ابھی کوئی درخواست نہیں'),
+        body: _pick(
+          ur,
+          'When a citizen sends you a request, it appears here. Keep your availability on to receive them.',
+          'جب کوئی شہری آپ کو درخواست بھیجے گا تو وہ یہاں دکھائی دے گی۔ درخواستیں وصول کرنے کے لیے اپنی دستیابی آن رکھیں۔',
+        ),
       ),
     ),
+    const HaqLine(),
     if (profile is LawyerProfileReady)
-      EntryCard(
-        tight: true,
-        child: _Availability(state: profile, proBono: false),
-      ),
+      _Availability(state: profile, proBono: false),
     OutlinedButton(
       onPressed: () => context.go(lawyerProfilePath),
       child: Text(_pick(ur, 'Complete my profile', 'میری پروفائل مکمل کریں')),
     ),
-    EntryCard(
+    HaqSection(
       title: text.requestsGetMore,
       child: HaqBullets([
         _pick(
@@ -343,11 +423,13 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
         ),
       ]),
     ),
+    const HaqLine(),
     _tiles(text, const [0, 0, 0]),
   ];
 
   List<Widget> _caseSection(
     List<LawyerWorkItem> items,
+    List<({DateTime at, LawyerWorkItem item})> coming,
     String owner,
     AppLocalizations text,
     VoidCallback onChanged,
@@ -356,13 +438,17 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
       Text(
         _pick(isUrduContext(context), 'No cases yet.', 'ابھی کوئی مقدمہ نہیں۔'),
       ),
-    for (final item in items)
+    for (final item in items) ...[
       CaseCard(
         key: ValueKey((owner, item.id)),
         item: item,
+        // The next hearing of all stands at the top of the page.
+        showsHearing: item.id != coming.firstOrNull?.item.id,
         owner: owner,
         onChanged: onChanged,
       ),
+      const HaqLine(),
+    ],
     if (items.isNotEmpty)
       QuickCaseUpdate(
         key: ValueKey(('update', owner)),
@@ -375,49 +461,10 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
         ],
         onChanged: onChanged,
       ),
+    if (items.isNotEmpty) const HaqLine(),
     UpcomingHearings(items: items),
     HaqNote(text.casesNote),
   ];
-}
-
-/// The round icon over a title and a text, without a card.
-class _NothingYet extends StatelessWidget {
-  const _NothingYet({required this.title, required this.body});
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    final texts = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 28, bottom: 6),
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(color: p.mint, shape: BoxShape.circle),
-            child: Icon(Icons.inbox_outlined, size: 32, color: p.green),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: texts.titleMedium!
-                .copyWith(fontWeight: FontWeight.w800)
-                .apply(fontSizeDelta: 1),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            body,
-            style: texts.bodySmall!.copyWith(color: p.mute),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// Who the lawyer is to citizens, and the two switches of the design.
@@ -437,22 +484,22 @@ class _IdentityCard extends StatelessWidget {
       if (areas.isNotEmpty) areas.join(' · '),
       if (profile.city case final city?) cityLabel(city, urdu: ur),
     ];
-    return EntryCard(
+    return HaqSection(
       title: switch (profile.displayName) {
         final name? => ur ? isolated(name) : name,
         null => null,
       },
-      tight: profile.displayName != null,
+      gap: 2,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
         children: [
           if (details.isNotEmpty)
             Text(
               details.join(' · '),
-              style: Theme.of(context).textTheme.bodySmall!
+              style: Theme.of(context).textTheme.bodyMedium!
                   .copyWith(color: HaqPalette.of(context).mute),
             ),
-          const Divider(height: 17),
           _Availability(state: state),
         ],
       ),
@@ -535,41 +582,31 @@ class _Availability extends ConsumerWidget {
       ],
     ];
 
-    // The switches draw their ripple on it.
-    return Material(
-      type: MaterialType.transparency,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          HaqSwitchRow(
-            label: _pick(
-              ur,
-              'Available for new requests',
-              'نئی درخواستوں کے لیے دستیاب',
-            ),
-            value: profile.available,
-            onChanged: state.busy ? null : setAvailable,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HaqSwitchRow(
+          label: _pick(
+            ur,
+            'Available for new requests',
+            'نئی درخواستوں کے لیے دستیاب',
           ),
-          if (proBono)
-            HaqSwitchRow(
-              label: _pick(ur, 'Take free cases (pro bono)', 'مفت مقدمات لیں'),
-              value: profile.acceptsProBono,
-              onChanged: state.busy
-                  ? null
-                  : (on) => ref
-                        .read(lawyerProfileControllerProvider.notifier)
-                        .setSwitches(state, proBono: on),
-            ),
-          if (below.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: below,
-              ),
-            ),
-        ],
-      ),
+          value: profile.available,
+          onChanged: state.busy ? null : setAvailable,
+        ),
+        if (proBono)
+          HaqSwitchRow(
+            label: _pick(ur, 'Take free cases (pro bono)', 'مفت مقدمات لیں'),
+            value: profile.acceptsProBono,
+            onChanged: state.busy
+                ? null
+                : (on) => ref
+                      .read(lawyerProfileControllerProvider.notifier)
+                      .setSwitches(state, proBono: on),
+          ),
+        if (below.isNotEmpty)
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: below),
+      ],
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_controls.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
@@ -56,7 +57,7 @@ void main() {
     return app;
   }
 
-  Finder choice(String label) => find.widgetWithText(ChoiceChip, label);
+  Finder choice(String label) => find.widgetWithText(HaqChoice, label);
   void matches(int count) => expect(
     find.text(switch (count) {
       0 => 'No lawyers match these filters.',
@@ -193,7 +194,7 @@ void main() {
     expect(location.reads, 0);
     await app.tap(choice('10 km'));
     expect(location.reads, 1);
-    expect(tester.widget<ChoiceChip>(choice('10 km')).selected, isTrue);
+    expect(tester.widget<HaqChoice>(choice('10 km')).selected, isTrue);
     matches(5);
     await app.tap(choice('Any').first);
     matches(6);
@@ -209,7 +210,7 @@ void main() {
     location.problem = LocationProblem.off;
     final app = await open(tester);
     await app.tap(choice('10 km'));
-    expect(tester.widget<ChoiceChip>(choice('10 km')).selected, isFalse);
+    expect(tester.widget<HaqChoice>(choice('10 km')).selected, isFalse);
     expect(find.text('Location is off'), findsOneWidget);
     matches(6);
 
@@ -230,7 +231,7 @@ void main() {
     // The list shows what is on, and it leads back to the filters.
     await app.tap(choice('4.0+ stars'));
     expect(app.path, lawyerFiltersPath);
-    expect(tester.widget<ChoiceChip>(choice('4.0+')).selected, isTrue);
+    expect(tester.widget<HaqChoice>(choice('4.0+')).selected, isTrue);
     await app.tapText('Reset');
     matches(6);
     await app.tapText('Apply Filters');
@@ -265,7 +266,7 @@ void main() {
       }
 
       await apply(['Family']);
-      expect(find.widgetWithText(ChoiceChip, 'Family'), findsNWidgets(2));
+      expect(find.widgetWithText(HaqChoice, 'Family'), findsNWidgets(2));
       await apply(['Family', 'Free cases only']);
       await apply(['Free cases only', 'Criminal', '10 km']);
       await apply(['Reset', 'Free cases only']);
@@ -276,11 +277,11 @@ void main() {
               matching: find.byType(Column),
             )
             .first,
-        matching: find.byType(ChoiceChip),
+        matching: find.byType(HaqChoice),
       );
       expect(
         [
-          for (final chip in tester.widgetList<ChoiceChip>(saved))
+          for (final chip in tester.widgetList<HaqChoice>(saved))
             ((chip.label as Text).data),
         ],
         ['Free cases', 'Criminal · 10 km', 'Family'],
@@ -293,7 +294,7 @@ void main() {
           .write([const LawyerFilters(categoryId: 3, freeOnly: true)]);
       final app = await open(tester);
       await app.tapText('Family · Free cases');
-      expect(tester.widget<ChoiceChip>(choice('Family')).selected, isTrue);
+      expect(tester.widget<HaqChoice>(choice('Family')).selected, isTrue);
       matches(0);
     });
 

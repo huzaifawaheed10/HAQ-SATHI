@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
@@ -423,14 +424,7 @@ void main() {
         await start(tester);
 
         expect(find.text('$percent%'), findsOneWidget);
-        expect(
-          tester
-              .widget<LinearProgressIndicator>(
-                find.byType(LinearProgressIndicator),
-              )
-              .value,
-          percent / 100,
-        );
+        expect(tester.widget<HaqBar>(find.byType(HaqBar)).part, percent / 100);
       });
     }
 
@@ -493,7 +487,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Today 2:00 PM'), findsOneWidget);
+      // The next hearing of all stands at the top of the page.
+      expect(find.text('Today,\n2:00 PM'), findsOneWidget);
       expect(find.text('Stage: Hearing (2 of 6)'), findsOneWidget);
     });
   });
@@ -720,27 +715,33 @@ void main() {
     setUp(() => cases.items = [_case('filed', fee: FeeStatus.unpaid)]);
 
     /// Opens the payment question and confirms it.
+    /// The fee of a case, with what became of it at the end of the row.
+    Finder feeLine(String fee, String status) => find.byWidgetPredicate(
+      (widget) =>
+          widget is HaqFact && widget.label == fee && widget.value == status,
+    );
+
     Future<void> pay(WidgetTester tester) async {
       await press(tester, find.text('Mark Paid'));
       await press(tester, inDialog('Mark Paid'));
     }
 
     testWidgets('only an unpaid fee can be marked as paid', (tester) async {
-      for (final (stage, fee, line) in [
-        ('filed', FeeStatus.unpaid, 'Fee: Rs. 5,000 · Unpaid'),
+      for (final (stage, fee, line, status) in [
+        ('filed', FeeStatus.unpaid, 'Fee: Rs. 5,000', 'Unpaid'),
         // A client can pay after the case has ended.
-        ('closed', FeeStatus.unpaid, 'Fee: Rs. 5,000 · Unpaid'),
-        ('filed', FeeStatus.paid, 'Fee: Rs. 5,000 · Paid'),
-        ('filed', FeeStatus.free, 'Fee: Free'),
+        ('closed', FeeStatus.unpaid, 'Fee: Rs. 5,000', 'Unpaid'),
+        ('filed', FeeStatus.paid, 'Fee: Rs. 5,000', 'Paid'),
+        ('filed', FeeStatus.free, 'Fee:', 'Free'),
       ]) {
         cases.items = [_case(stage, fee: fee)];
         await start(tester);
 
-        expect(find.text(line), findsOneWidget);
+        expect(feeLine(line, status), findsOneWidget);
         expect(
           find.text('Mark Paid'),
           fee == FeeStatus.unpaid ? findsOneWidget : findsNothing,
-          reason: line,
+          reason: status,
         );
         expect(find.text('Fee and payment'), findsNothing);
         await tester.pumpWidget(const SizedBox());
@@ -791,7 +792,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('Fee marked as paid.'), findsOneWidget);
       expect(cases.loads, 2);
-      expect(find.text('Fee: Rs. 5,000 · Paid'), findsOneWidget);
+      expect(feeLine('Fee: Rs. 5,000', 'Paid'), findsOneWidget);
     });
 
     testWidgets('a refusal says not done and can be tried again', (
@@ -898,7 +899,10 @@ void main() {
       ];
       expect(drawn, [...drawn]..sort());
       // The status follows the amount, so in Urdu it is on its left.
-      expect(drawnLeft(tester, line, 'غیر ادا شدہ'), lessThan(drawn.first));
+      expect(
+        tester.getRect(find.text('غیر ادا شدہ')).right,
+        lessThan(tester.getRect(line).left),
+      );
 
       tester.view.physicalSize = const Size(720, 1650);
       tester.view.devicePixelRatio = 2;
@@ -1124,6 +1128,8 @@ void main() {
       addTearDown(tester.view.resetViewInsets);
       await tester.pump();
       await write(tester, 'Adjourned');
+      // The page moves up with the keyboard.
+      await tester.pumpAndSettle();
 
       expect(
         tester.getRect(inForm('Post Update')).bottom,
@@ -1347,6 +1353,11 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pump();
+      await tester.scrollUntilVisible(
+        find.byType(HaqMenu),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       await choose(tester, 'اپڈیٹس دیکھیں');
 
       final last = find.textContaining('Papers filed.');

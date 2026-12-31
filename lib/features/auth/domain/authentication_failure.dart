@@ -5,6 +5,13 @@ enum AuthenticationFailureKind {
   rateLimited,
   sessionExpired,
   providerUnavailable,
+
+  /// The owner has not switched this way to sign in on.
+  notSetUp,
+  smsNotSent,
+
+  /// The code of the SMS is wrong or too old.
+  wrongCode,
   unexpected,
 }
 

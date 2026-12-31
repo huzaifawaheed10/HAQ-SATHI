@@ -1,16 +1,19 @@
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/text/text_size.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/lawyer_directory.dart';
 import '../domain/lawyer_search.dart';
+import 'categories.dart';
 import 'lawyer_parts.dart';
 import 'lawyer_search_controller.dart';
 import 'lawyers_page.dart';
@@ -23,16 +26,6 @@ class LawyerDirectoryScreen extends ConsumerStatefulWidget {
   ConsumerState<LawyerDirectoryScreen> createState() =>
       _LawyerDirectoryScreenState();
 }
-
-/// The areas on the tiles, by their English names, with a picture for each.
-const _tiles = [
-  ('property', Icons.home_outlined),
-  ('criminal', Icons.balance),
-  ('family', Icons.people_outline_rounded),
-  ('labour', Icons.work_outline_rounded),
-  ('constitutional and human rights', Icons.shield_outlined),
-  ('tax', Icons.receipt_long_outlined),
-];
 
 class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
   final _name = TextEditingController();
@@ -53,11 +46,105 @@ class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
     if ((applied ?? false) && mounted) context.push(nearbyLawyersPath);
   }
 
+  Future<void> _chooseCity(String current) async {
+    final city = await chooseCityFrom(
+      context,
+      allCities: true,
+      chosen: current,
+    );
+    if (city == null || !mounted) return;
+    ref.read(lawyerSearchProvider.notifier).chooseCity(city);
+  }
+
   @override
   Widget build(BuildContext context) => LawyersPage(
     title: AppLocalizations.of(context).directoryTitle,
+    head: _head,
+    gap: 12,
+    place: (context, city) => _PlaceKey(city, onTap: () => _chooseCity(city)),
     builder: _content,
   );
+
+  /// The search, and the categories on the edge of the sheet.
+  PageHead _head(BuildContext context, LawyerDirectory directory, String city) {
+    final text = AppLocalizations.of(context);
+    final areas = directory.categories;
+    final searching = _name.text.trim().isNotEmpty;
+    final look = InputDecorationTheme.of(context);
+    OutlineInputBorder rounder(InputBorder? border) =>
+        (border! as OutlineInputBorder).copyWith(
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+        );
+    return PageHead(
+      titleSize: 27,
+      sheetAt: 244,
+      light: FieldLight.below,
+      child: Row(
+        spacing: 10,
+        children: [
+          Expanded(
+            child: Semantics(
+              label: text.directorySearch,
+              child: TextField(
+                controller: _name,
+                maxLength: 120,
+                textInputAction: TextInputAction.search,
+                enableIMEPersonalizedLearning: false,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: text.directorySearch,
+                  counterText: '',
+                  contentPadding: const EdgeInsetsDirectional.only(
+                    top: 12,
+                    bottom: 12,
+                    end: 14,
+                  ),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 14,
+                      end: 9,
+                    ),
+                    child: Icon(
+                      HaqIcons.search,
+                      size: 21,
+                      color: HaqPalette.of(context).mute,
+                    ),
+                  ),
+                  prefixIconConstraints: const BoxConstraints(),
+                  // On the green field it needs no line.
+                  enabledBorder: rounder(look.enabledBorder)
+                      .copyWith(borderSide: BorderSide.none),
+                  focusedBorder: rounder(look.focusedBorder),
+                ),
+              ),
+            ),
+          ),
+          Tooltip(
+            message: text.directoryFilterTitle,
+            child: OutlinedButton(
+              style: haqKey(
+                context,
+                kind: KeyKind.quiet,
+                size: KeySize.medium,
+                corner: 16,
+                padding: const EdgeInsets.symmetric(horizontal: 13.5),
+              ),
+              onPressed: _filter,
+              child: const Icon(HaqIcons.sliders, size: 23),
+            ),
+          ),
+        ],
+      ),
+      wide: areas.isEmpty || searching
+          ? null
+          : Categories(
+              areas,
+              label: text.discoverCategories,
+              onChosen: (area) => _openList(LawyerFilters(categoryId: area.id)),
+            ),
+      overlap: areas.isEmpty || searching ? 0 : Categories.overlap(context),
+    );
+  }
 
   List<Widget> _content(
     BuildContext context,
@@ -65,7 +152,6 @@ class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
     String city,
   ) {
     final text = AppLocalizations.of(context);
-    final p = HaqPalette.of(context);
     final place = ref.watch(lawyerSearchProvider).place;
     final name = _name.text.trim();
     final nearby = searchLawyers(
@@ -74,87 +160,39 @@ class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
       from: place,
       city: city,
     );
+    if (name.isNotEmpty) return _found(context, directory, city, name);
     return [
-      Row(
+      HaqNote(text.directoryIntro),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 1,
         children: [
-          Expanded(
-            child: TextField(
-              controller: _name,
-              maxLength: 120,
-              textInputAction: TextInputAction.search,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                hintText: text.directorySearch,
-                counterText: '',
-              ),
-            ),
+          _Heading(
+            text.discoverNearby,
+            onTap: () => _openList(const LawyerFilters()),
           ),
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: _filter,
-            tooltip: text.directoryFilterTitle,
-            style: IconButton.styleFrom(
-              backgroundColor: p.mint,
-              foregroundColor: p.green,
-              minimumSize: const Size(48, 48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            icon: const Icon(Icons.tune_rounded, size: 20),
-          ),
+          if (nearby.isEmpty)
+            Text(
+              directory.lawyers.isEmpty
+                  ? text.directoryNobody
+                  : text.directoryEmpty,
+            )
+          else
+            _NearbyLawyers(nearby.take(2).toList()),
         ],
       ),
-      HaqNote(text.directoryIntro),
-      if (name.isNotEmpty)
-        ..._found(context, directory, city, name)
-      else ...[
-        if (directory.categories.isNotEmpty) ...[
-          _Heading(text.discoverCategories),
-          _Tiles(
-            directory.categories,
-            onChosen: (area) => _openList(LawyerFilters(categoryId: area.id)),
-          ),
-        ],
-        // The room to tap the title is the space between it and the cards.
+      if (nearby.isNotEmpty)
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
           children: [
-            _Heading(
-              text.discoverNearby,
-              onTap: () => _openList(const LawyerFilters()),
-            ),
-            if (nearby.isEmpty)
-              EntryCard(
-                child: Text(
-                  directory.lawyers.isEmpty
-                      ? text.directoryNobody
-                      : text.directoryEmpty,
-                ),
-              )
-            else
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: _NearbyCard(nearby.first)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: nearby.length > 1
-                          ? _NearbyCard(nearby[1])
-                          : const SizedBox(),
-                    ),
-                  ],
-                ),
-              ),
+            _Heading(text.discoverTop),
+            HaqRows([
+              for (final lawyer in topLawyers(directory.lawyers))
+                _LawyerRow(lawyer),
+            ]),
           ],
         ),
-        if (nearby.isNotEmpty) ...[
-          _Heading(text.discoverTop),
-          for (final lawyer in topLawyers(directory.lawyers))
-            _LawyerRow(lawyer),
-        ],
-      ],
     ];
   }
 
@@ -171,12 +209,50 @@ class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
       name: name,
       city: city,
     );
-    if (found.isEmpty) {
-      return [
-        EntryCard(child: Text(AppLocalizations.of(context).discoverNoName)),
-      ];
-    }
-    return [for (final one in found.take(20)) _LawyerRow(one.lawyer)];
+    return [
+      if (found.isEmpty)
+        Text(AppLocalizations.of(context).discoverNoName)
+      else
+        HaqRows([for (final one in found.take(20)) _LawyerRow(one.lawyer)]),
+    ];
+  }
+}
+
+/// The city, as a button to change it.
+class _PlaceKey extends StatelessWidget {
+  const _PlaceKey(this.city, {required this.onTap});
+  final String city;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final label = city.isEmpty
+        ? text.nearbyAllCities
+        : cityLabel(city, urdu: isUrduContext(context));
+    return Semantics(
+      button: true,
+      label: text.discoverCity(label),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: OutlinedButton(
+        style: haqKey(
+          context,
+          kind: KeyKind.quiet,
+          size: KeySize.tiny,
+          padding: const EdgeInsetsDirectional.only(start: 10, end: 14),
+        ),
+        onPressed: onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 5,
+          children: [
+            const Icon(HaqIcons.pin, size: 19),
+            Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -190,24 +266,25 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = Text(label, style: Theme.of(context).textTheme.titleMedium);
     if (onTap == null) {
-      return Padding(padding: const EdgeInsets.only(top: 4), child: title);
+      return Padding(padding: const EdgeInsets.only(top: 12), child: title);
     }
     return MergeSemantics(
       child: Semantics(
         button: true,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
-            child: Row(
-              children: [
-                Flexible(child: title),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: HaqPalette.of(context).mute,
-                ),
-              ],
+            // The higher Urdu line also keeps its distance to the plates.
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Flexible(child: title),
+                  Icon(HaqIcons.forward, color: HaqPalette.of(context).mute),
+                ],
+              ),
             ),
           ),
         ),
@@ -216,146 +293,134 @@ class _Heading extends StatelessWidget {
   }
 }
 
-/// The areas with a picture, all of them in one row.
-class _Tiles extends StatelessWidget {
-  const _Tiles(this.areas, {required this.onChosen});
-  final List<PracticeCategory> areas;
-  final ValueChanged<PracticeCategory> onChosen;
+/// Two lawyers side by side: the plate, how good and how far they are, and the
+/// way to ask. The plates are equally high, whatever stands on them.
+class _NearbyLawyers extends StatelessWidget {
+  const _NearbyLawyers(this.found);
+
+  /// One or two.
+  final List<FoundLawyer> found;
 
   @override
   Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
+    // Large letters and long names need the whole width for one of them.
+    return LayoutBuilder(
+      builder: (context, box) {
+        final room = (box.maxWidth - 14) / 2 - 40;
+        final large =
+            MediaQuery.textScalerOf(context).scale(16) > 21 ||
+            found.any(
+              (one) =>
+                  textSize(
+                    context,
+                    _name(context, one.lawyer),
+                    HaqPlate.nameStyle(context, 17),
+                  ).word >
+                  room,
+            );
+        if (!large) return _beside(context, found, columns: 2);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            for (final one in found) _beside(context, [one], columns: 1),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The line below says that they are an advocate.
+  static String _name(BuildContext context, DirectoryLawyer lawyer) =>
+      withoutTitle(lawyerName(context, lawyer));
+
+  Widget _beside(
+    BuildContext context,
+    List<FoundLawyer> found, {
+    required int columns,
+  }) {
     final text = AppLocalizations.of(context);
-    final language = Localizations.localeOf(context).languageCode;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
+    // A screen reader says everything about the first one, then the second.
+    Widget row(int place, Widget Function(FoundLawyer) part) => IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          for (var at = 0; at < columns; at++)
+            Expanded(
+              child: at < found.length
+                  ? Semantics(
+                      sortKey: OrdinalSortKey(at * 3.0 + place),
+                      child: part(found[at]),
+                    )
+                  : const SizedBox(),
+            ),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (name, icon) in _tiles)
-          for (final area in areas)
-            if (area.nameEn.toLowerCase() == name)
-              Expanded(
-                child: MergeSemantics(
-                  child: Semantics(
-                    button: true,
-                    child: InkWell(
-                      onTap: () => onChosen(area),
-                      borderRadius: BorderRadius.circular(16),
-                      child: Column(
-                        children: [
-                          AspectRatio(
-                            aspectRatio: 1,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: p.mint,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Icon(icon, color: p.green),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          // A long name or large text gets smaller, so that
-                          // it stays under its picture.
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              name.startsWith('constitutional')
-                                  ? text.discoverRights
-                                  : area.label(language),
-                              style: Theme.of(context).textTheme.labelSmall!
-                                  .copyWith(color: p.ink),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+        row(0, (found) => _plate(context, found.lawyer)),
+        const SizedBox(height: 9),
+        row(1, (found) => _news(context, found)),
+        const SizedBox(height: 9),
+        row(
+          2,
+          (found) => FilledButton(
+            style: haqKey(
+              context,
+              kind: KeyKind.main,
+              size: KeySize.medium,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+            ),
+            onPressed: () => context.push(lawyerRequestPath(found.lawyer)),
+            child: Text(text.lawyerSendRequest, textAlign: TextAlign.center),
+          ),
+        ),
+        // The thickness of the button.
+        const SizedBox(height: 5),
       ],
     );
   }
-}
 
-/// A card that opens the page of a lawyer.
-class _OpensLawyer extends StatelessWidget {
-  const _OpensLawyer(this.lawyer, {required this.child});
-  final DirectoryLawyer lawyer;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Semantics(
-      button: true,
-      child: Material(
-        color: HaqPalette.of(context).card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: HaqPalette.of(context).line),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+  Widget _plate(BuildContext context, DirectoryLawyer lawyer) {
+    final area = areasLabel(context, lawyer, most: 1);
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: HaqPlate.half(
+          name: _name(context, lawyer),
+          line: area.isEmpty
+              ? null
+              : AppLocalizations.of(context).discoverAdvocate(area),
           onTap: () => context.push(lawyerPath(lawyer.id)),
-          child: Padding(padding: const EdgeInsets.all(10), child: child),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
-class _NearbyCard extends StatelessWidget {
-  const _NearbyCard(this.found);
-  final FoundLawyer found;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final texts = Theme.of(context).textTheme;
-    final lawyer = found.lawyer;
-    final city = lawyer.city?.trim() ?? '';
-    return _OpensLawyer(
-      lawyer,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _news(BuildContext context, FoundLawyer found) {
+    final city = found.lawyer.city?.trim() ?? '';
+    final where =
+        distanceLabel(AppLocalizations.of(context), found) ??
+        (city.isEmpty ? '' : cityLabel(city, urdu: isUrduContext(context)));
+    return MergeSemantics(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 8,
         children: [
-          ExcludeSemantics(
-            child: Container(
-              width: double.infinity,
-              height: 80,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: HaqPalette.accent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                HaqInitials.of(lawyer.name),
-                textScaler: TextScaler.noScaling,
-                style: const TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontFamilyFallback: ['NotoNastaliqUrdu'],
-                  fontSize: 22,
-                  height: 1.2,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
-              ),
+          RatingLine(found.lawyer),
+          if (where.isNotEmpty)
+            Text(
+              where,
+              style: Theme.of(context).textTheme.bodySmall!
+                  .copyWith(
+                    color: HaqPalette.of(context).inkSoft,
+                    fontWeight: FontWeight.w500,
+                  )
+                  .apply(fontSizeDelta: -.5),
             ),
-          ),
-          const SizedBox(height: 6),
-          RatingLine(lawyer),
-          Text(lawyerName(context, lawyer), style: texts.titleSmall),
-          Text(
-            [
-              areasLabel(context, lawyer, most: 1),
-              distanceLabel(text, found) ??
-                  (city.isEmpty
-                      ? ''
-                      : cityLabel(city, urdu: isUrduContext(context))),
-            ].where((part) => part.isNotEmpty).join(' · '),
-            style: texts.bodySmall!.copyWith(
-              color: HaqPalette.of(context).mute,
-            ),
-          ),
         ],
       ),
     );
@@ -371,43 +436,51 @@ class _LawyerRow extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
     final p = HaqPalette.of(context);
-    return _OpensLawyer(
-      lawyer,
-      child: Row(
-        children: [
-          HaqInitials(lawyer.name),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(lawyerName(context, lawyer), style: texts.titleSmall),
-                Text(
-                  [
-                    areasLabel(context, lawyer, most: 1),
-                    text.yearsShort(lawyer.experienceYears),
-                  ].where((part) => part.isNotEmpty).join(' · '),
-                  style: texts.bodySmall!.copyWith(color: p.mute),
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: () => context.push(lawyerPath(lawyer.id)),
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: BesideOrBelow(
+              below: 0,
+              start: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    lawyerName(context, lawyer),
+                    style: texts.titleSmall!
+                        .copyWith(fontWeight: FontWeight.w700)
+                        .apply(fontSizeDelta: -1),
+                  ),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    children: [
+                      Text(
+                        [
+                          areasLabel(context, lawyer, most: 1),
+                          text.yearsShort(lawyer.experienceYears),
+                        ].where((part) => part.isNotEmpty).join(' · '),
+                        style: texts.bodySmall!.copyWith(color: p.mute),
+                      ),
+                      RatingLine(lawyer),
+                    ],
+                  ),
+                ],
+              ),
+              end: Text(
+                feeLabel(context, lawyer),
+                style: texts.bodyMedium!.copyWith(
+                  color: p.green,
+                  fontWeight: FontWeight.w700,
                 ),
-                RatingLine(lawyer),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * .3,
-            ),
-            child: Text(
-              feeLabel(context, lawyer),
-              textAlign: TextAlign.end,
-              style: texts.labelLarge!.copyWith(
-                color: p.green,
-                fontWeight: FontWeight.w700,
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

@@ -1,8 +1,7 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
-import 'package:haqsathi/app/widgets/entry_page.dart';
-import 'package:haqsathi/app/widgets/feedback_states.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -43,10 +42,8 @@ void main() {
 
     testWidgets('the emergency contact number', (tester) async {
       await show(tester, 'S08');
-      readsInOrder(tester, find.textContaining('ایمرجنسی رابطہ:'), [
-        '0300',
-        '0000001',
-      ]);
+      expect(find.text('ایمرجنسی رابطہ'), findsOneWidget);
+      readsInOrder(tester, find.textContaining('0000001'), ['0300', '0000001']);
     });
 
     testWidgets('the Urdu emergency steps', (tester) async {
@@ -123,33 +120,13 @@ void main() {
     });
   }
 
-  testWidgets('the offline notice can be read in dark mode', (tester) async {
-    await show(tester, 'S22', dark: true);
-    final notice = find.descendant(
-      of: find.byType(HaqOfflineBanner),
-      matching: find.byType(RichText),
-    );
-    final ink = tester.widget<RichText>(notice.last).text.style!.color!;
-    final paper =
-        (tester
-                    .widget<Container>(
-                      find.descendant(
-                        of: find.byType(HaqOfflineBanner),
-                        matching: find.byType(Container),
-                      ),
-                    )
-                    .decoration!
-                as BoxDecoration)
-            .color!;
-    final light = [ink.computeLuminance(), paper.computeLuminance()]..sort();
-    // The WCAG contrast for body text.
-    expect((light[1] + .05) / (light[0] + .05), greaterThan(4.5));
-  });
-
   testWidgets('Settings is a card like the others', (tester) async {
     await show(tester, 'S16');
     expect(
-      find.ancestor(of: find.text('ترتیبات'), matching: find.byType(EntryCard)),
+      find.ancestor(
+        of: find.text('ترتیبات'),
+        matching: find.byType(HaqSection),
+      ),
       findsOneWidget,
     );
   });
@@ -169,7 +146,7 @@ void main() {
     }
   });
 
-  for (final (language, outer) in [('en', 'اردو'), ('ur', 'EN')]) {
+  for (final language in ['en', 'ur']) {
     testWidgets('the language switch is easy to use in $language', (
       tester,
     ) async {
@@ -179,22 +156,25 @@ void main() {
         ..devicePixelRatio = 1
         ..physicalSize = const Size(360, 640);
       await tester.pump();
+      // As far from the edge as everything on the page.
+      final pill = tester.getRect(find.byType(EntryLanguagePill));
+      expect(language == 'en' ? 360 - pill.right : pill.left, 20);
       Rect half(String label) => tester.getRect(
         find
             .ancestor(
               of: find.text(label),
               matching: find.descendant(
                 of: find.byType(EntryLanguagePill),
-                matching: find.byType(DecoratedBox),
+                matching: find.byType(InkWell),
               ),
             )
-            .last,
+            .first,
       );
-      expect(language == 'en' ? 360 - half(outer).right : half(outer).left, 16);
-      // One pill: its halves meet without a step.
-      expect(half('EN').top, half('اردو').top);
-      expect(half('EN').bottom, half('اردو').bottom);
-      expect(half('EN').right, half('اردو').left);
+      // One pill: its halves fill it and meet without a step.
+      expect(half('EN').topLeft, pill.topLeft);
+      expect(half('اردو').bottomRight, pill.bottomRight);
+      expect(half('EN').topRight, half('اردو').topLeft);
+      expect(half('EN').bottomRight, half('اردو').bottomLeft);
       for (final label in ['EN', 'اردو']) {
         // Measured here: the guideline above leaves out what touches the edge
         // of the screen, as this does.

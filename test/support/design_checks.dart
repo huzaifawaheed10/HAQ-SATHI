@@ -1,8 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart' show RenderParagraph, TextBox;
+import 'package:flutter/rendering.dart'
+    show OffsetLayer, RenderParagraph, TextBox;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haqsathi/app/widgets/entry_page.dart';
+import 'package:haqsathi/app/widgets/entry_header.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/core/theme/haq_key.dart';
+import 'package:haqsathi/core/theme/haq_well.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design_frames.dart';
@@ -17,37 +21,50 @@ void checkDesign(Iterable<DesignFrame> frames) {
         for (final dark in [false, true]) {
           // A row that does not fit is an exception in Flutter; a text that
           // does not fit its lines ends in dots.
-          testWidgets('fits 360 dp in $language, ${dark ? 'dark' : 'light'}', (
-            tester,
-          ) async {
+          testWidgets('fits a small phone and the largest text in $language, '
+              '${dark ? 'dark' : 'light'}', (tester) async {
             await frame.pump(tester, locale: Locale(language), dark: dark);
             tester.view.devicePixelRatio = 1;
             addTearDown(
               tester.platformDispatcher.clearTextScaleFactorTestValue,
             );
-            for (final (height, scale) in const [
+            final problems = <String>{};
+            for (final (width, height, scale) in const [
               // Tall enough to lay out the whole page, then a short phone.
-              (4000.0, 1.0),
-              (4000.0, 1.3),
-              (640.0, 1.0),
-              (640.0, 1.3),
+              (360.0, 4000.0, 1.0),
+              (360.0, 4000.0, 1.3),
+              (360.0, 8000.0, 2.0),
+              (320.0, 4000.0, 1.0),
+              (320.0, 8000.0, 2.0),
+              (360.0, 640.0, 1.0),
+              (360.0, 640.0, 1.3),
+              (320.0, 640.0, 2.0),
             ]) {
-              tester.view.physicalSize = Size(360, height);
+              tester.view.physicalSize = Size(width, height);
               tester.platformDispatcher.textScaleFactorTestValue = scale;
               await tester.pump();
-              final reason = 'height $height, text scale $scale';
-              expect(tester.takeException(), isNull, reason: reason);
-              expect(
-                [
-                  for (final text in _paragraphs(tester))
-                    if (text.didExceedMaxLines) text.text.toPlainText(),
-                ],
-                isEmpty,
-                reason: 'cut off at $reason',
-              );
-              expect(_low(tester), isEmpty, reason: 'too low at $reason');
-              expect(_tight(tester), isEmpty, reason: 'tight at $reason');
+              final where = '(${width.round()} x ${height.round()}, $scale)';
+              if (tester.takeException() case final thrown?) {
+                problems.add('$where ${'$thrown'.split('\n').first}');
+              }
+              for (final (what, texts) in [
+                (
+                  'cut off',
+                  [
+                    for (final text in _paragraphs(tester))
+                      if (text.didExceedMaxLines) text.text.toPlainText(),
+                  ],
+                ),
+                ('broken', _broken(tester)),
+                ('too low', _low(tester)),
+                ('tight', _tight(tester)),
+              ]) {
+                for (final text in texts) {
+                  problems.add('$where $what: $text');
+                }
+              }
             }
+            expect(problems.join('\n'), isEmpty);
             if (!frame.fromMaterial) expect(_notBoxed(), isEmpty);
           });
         }
@@ -68,6 +85,21 @@ void checkDesign(Iterable<DesignFrame> frames) {
         });
       }
 
+      for (final dark in [
+        if (!frame.fromMaterial) ...[false, true],
+      ]) {
+        testWidgets('can be read in ${dark ? 'dark' : 'light'} mode', (
+          tester,
+        ) async {
+          await frame.pump(tester, locale: const Locale('en'), dark: dark);
+          tester.view
+            ..devicePixelRatio = 1
+            ..physicalSize = const Size(390, 3000);
+          await tester.pump(const Duration(milliseconds: 400));
+          expect(await _faint(tester), isEmpty);
+        });
+      }
+
       testWidgets('keeps English text in its order in ur', (tester) async {
         await frame.pump(tester, locale: const Locale('ur'));
         tester.view
@@ -80,8 +112,141 @@ void checkDesign(Iterable<DesignFrame> frames) {
   }
 }
 
-Iterable<RenderParagraph> _paragraphs(WidgetTester tester) =>
-    tester.renderObjectList<RenderParagraph>(find.byType(RichText));
+/// All texts. A part of a long page that is kept and out of view has no size.
+Iterable<RenderParagraph> _paragraphs(WidgetTester tester) => tester
+    .renderObjectList<RenderParagraph>(find.byType(RichText))
+    .where((text) => !text.debugNeedsLayout);
+
+/// Words and numbers that are broken in two, because they have too little room.
+List<String> _broken(WidgetTester tester) => [
+  for (final text in _paragraphs(tester))
+    for (final word in _word.allMatches(text.text.toPlainText()))
+      if (text.getBoxesForSelection(
+            TextSelection(baseOffset: word.start, extentOffset: word.end),
+          )
+          case [final first, ...final more]
+          when more.any(
+            (box) => box.top - first.top > (first.bottom - first.top) / 2,
+          ))
+        word[0]!,
+];
+
+final _word = RegExp(r'[\p{L}\p{M}\p{N}]{2,}', unicode: true);
+
+/// Texts whose colour is too much like what is drawn behind them. WCAG asks for
+/// a contrast of 4.5, and of 3 for large letters and icons. What cannot be used
+/// yet may be paler.
+Future<List<String>> _faint(WidgetTester tester) async {
+  final view = tester.binding.renderViews.first;
+  final (picture, width) = (await tester.runAsync(() async {
+    final image = await (view.debugLayer! as OffsetLayer).toImage(
+      view.paintBounds,
+    );
+    final data = await image.toByteData();
+    final width = image.width;
+    image.dispose();
+    return (data!, width);
+  }))!;
+  final height = picture.lengthInBytes ~/ 4 ~/ width;
+
+  final faint = <String>[];
+  final page = Rect.fromLTWH(0, 0, width + .0, height + .0);
+  for (final element in collectAllElementsFrom(_onTop(), skipOffstage: true)) {
+    if (element.widget is! RichText || _isOff(element)) continue;
+    final text = element.renderObject! as RenderParagraph;
+    if (text.debugNeedsLayout) continue;
+    var at = 0;
+    void visit(InlineSpan span, TextStyle above) {
+      if (span is! TextSpan) {
+        at++;
+        return;
+      }
+      final style = above.merge(span.style);
+      if (span.text case final words? when words.isNotEmpty) {
+        // Colours that are nearly the same count together: how often, and the
+        // sums of their parts.
+        final behind = <int, List<int>>{};
+        for (final box in text.getBoxesForSelection(
+          TextSelection(baseOffset: at, extentOffset: at + words.length),
+        )) {
+          final area = MatrixUtils.transformRect(
+            text.getTransformTo(null),
+            box.toRect(),
+          ).intersect(page);
+          for (var y = area.top.ceil(); y < area.bottom.floor(); y++) {
+            for (var x = area.left.ceil(); x < area.right.floor(); x++) {
+              final dot = picture.getUint32((y * width + x) * 4);
+              final sums = behind.putIfAbsent(
+                dot & 0xE0E0E000,
+                () => [0, 0, 0, 0],
+              );
+              sums[0]++;
+              for (var part = 1; part < 4; part++) {
+                sums[part] += dot >> (32 - part * 8) & 0xFF;
+              }
+            }
+          }
+        }
+        final size = style.fontSize!;
+        final large =
+            _isIcon(text.text) ||
+            size >= 24 ||
+            size >= 18.66 && style.fontWeight!.value >= FontWeight.w700.value;
+        final colours = behind.values.toList()
+          ..sort((a, b) => b.first.compareTo(a.first));
+        // The first that is not the letters themselves.
+        final contrast = colours
+            .map((sums) {
+              final paper = Color.fromARGB(
+                255,
+                sums[1] ~/ sums[0],
+                sums[2] ~/ sums[0],
+                sums[3] ~/ sums[0],
+              );
+              return _contrast(paper, Color.alphaBlend(style.color!, paper));
+            })
+            .firstWhere((contrast) => contrast > 1.15, orElse: () => 1);
+        if (colours.isNotEmpty && contrast < (large ? 3 : 4.5)) {
+          final place = text.localToGlobal(Offset.zero);
+          faint.add('${contrast.toStringAsFixed(2)} for "$words" at $place');
+        }
+        at += words.length;
+      }
+      for (final child in span.children ?? const <InlineSpan>[]) {
+        visit(child, style);
+      }
+    }
+
+    visit(
+      text.text,
+      const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+    );
+  }
+  return faint;
+}
+
+double _contrast(Color one, Color other) {
+  final light = [one.computeLuminance(), other.computeLuminance()]..sort();
+  return (light[1] + .05) / (light[0] + .05);
+}
+
+/// Whether it belongs to something that cannot be pressed or changed now.
+bool _isOff(Element element) {
+  var off = false;
+  element.visitAncestorElements((above) {
+    off = switch (above.widget) {
+      ButtonStyleButton(:final enabled) => !enabled,
+      InputDecorator(:final decoration) => !decoration.enabled,
+      IconButton(:final onPressed) => onPressed == null,
+      Opacity(:final opacity) => opacity < 1,
+      // The sign of a company, in its own colour.
+      CircleAvatar() => true,
+      _ => false,
+    };
+    return !off;
+  });
+  return off;
+}
 
 /// Numbers and English letters whose line is higher than the box they are in.
 /// They stand too low in it, or lose their feet. Urdu is left out: its lines
@@ -100,12 +265,11 @@ List<String> _tight(WidgetTester tester) {
   final tight = <String>[];
   for (final button in find.bySubtype<ButtonStyleButton>().evaluate()) {
     if (button.widget is TextButton) continue;
-    final parts = collectAllElementsFrom(button, skipOffstage: true).toList();
-    final shape = _rectOf(parts.firstWhere((part) => part.widget is Material));
-    for (final part in parts) {
+    final face = _keyOf(button).face;
+    for (final part in collectAllElementsFrom(button, skipOffstage: true)) {
       if (part.widget case RichText(:final text) when !_isIcon(text)) {
         final label = _rectOf(part);
-        if (label.top - shape.top < 4 || shape.bottom - label.bottom < 4) {
+        if (label.top - face.top < 4 || face.bottom - label.bottom < 4) {
           tight.add(text.toPlainText());
         }
       }
@@ -114,26 +278,48 @@ List<String> _tight(WidgetTester tester) {
   return tight;
 }
 
-/// Fields that are not a box with the design's round corners.
+/// The upper side of a button, and all of it that is drawn. A chosen one is
+/// pressed in, and the others have their thickness below them.
+({Rect face, Rect all}) _keyOf(Element button) {
+  final material = collectAllElementsFrom(
+    button,
+    skipOffstage: true,
+  ).firstWhere((part) => part.widget is Material);
+  final box = _rectOf(material);
+  final shape = (material.widget as Material).shape;
+  if (shape is! KeyShape) return (face: box, all: box);
+  final KeyShape(:look, :down) = shape;
+  final face = box.shift(Offset(0, look.low + look.depth * down));
+  return (
+    face: face,
+    all: face.expandToInclude(box.shift(Offset(0, look.depth))),
+  );
+}
+
+/// Fields that are not pressed into the paper with the design's round corners.
+/// The six boxes of a code are drawn without the field that they are.
 List<String> _notBoxed() => [
   for (final field in find.byType(InputDecorator).evaluate())
     if ((field.widget as InputDecorator).decoration.applyDefaults(
           Theme.of(field).inputDecorationTheme,
         )
-        case final look)
-      if (look.border case OutlineInputBorder(:final borderRadius)
-          when borderRadius == BorderRadius.circular(12))
+        case final look when !(look.isCollapsed ?? false))
+      if (look.border case WellBorder(:final borderRadius)
+          when borderRadius == BorderRadius.circular(15) ||
+              borderRadius == BorderRadius.circular(16))
         ...const <String>[]
       else
         look.labelText ?? look.hintText ?? '${look.label}',
 ];
 
-/// Texts that start or end at the edge of the screen.
+/// Texts that start or end at the edge of the screen. In a row that scrolls
+/// sideways one may.
 List<String> _atTheEdge(WidgetTester tester) => [
   for (final text in find.byType(RichText).evaluate())
     if (_rectOf(text) case final words
         when words.width > 0 && (words.left < 8 || words.right > 352))
-      (text.widget as RichText).text.toPlainText(),
+      if (Scrollable.maybeOf(text, axis: Axis.horizontal) == null)
+        (text.widget as RichText).text.toPlainText(),
 ];
 
 /// Where [element] is drawn. The label of a field is drawn smaller than it is.
@@ -145,7 +331,13 @@ Rect _rectOf(Element element) {
   );
 }
 
-enum _Kind { text, box, button, chip }
+/// The page, or what covers it: a dialog or a sheet.
+Element _onTop() => [
+  for (final view in [Dialog, BottomSheet, Scaffold])
+    ...find.byType(view).evaluate(),
+].first;
+
+enum _Kind { text, box, button }
 
 final class _Item {
   _Item(this.kind, this.name, this.rect, this.parent);
@@ -161,16 +353,17 @@ final class _Item {
 const _room = {
   (_Kind.text, _Kind.box): 4,
   (_Kind.box, _Kind.text): 4,
-  (_Kind.text, _Kind.chip): 4,
-  (_Kind.chip, _Kind.text): 4,
+  (_Kind.text, _Kind.button): 3,
+  (_Kind.button, _Kind.text): 3,
+  (_Kind.button, _Kind.button): 3,
   (_Kind.button, _Kind.box): 4,
   (_Kind.box, _Kind.button): 4,
-  (_Kind.box, _Kind.box): 8,
+  (_Kind.box, _Kind.box): 6,
 };
 
-/// Neighbours, one above the other, with too little room between them. Letters
-/// need 4 dp to a card, a field, a bar or a chip, and those but the chip need 8
-/// dp to each other. A button draws 4 dp less than the area it can be tapped in.
+/// Neighbours, one above the other, with too little room between them: letters,
+/// buttons with their thickness, and what has a colour of its own, such as a
+/// field, a label or a name plate.
 List<String> _crowded(WidgetTester tester) {
   final items = <_Item>[];
   void visit(Element element, _Item? parent) {
@@ -180,49 +373,31 @@ List<String> _crowded(WidgetTester tester) {
     final kind = switch (widget) {
       // An icon is a letter of the icon font.
       RichText(:final text) when !_isIcon(text) => _Kind.text,
-      LinearProgressIndicator() || InputDecorator() => _Kind.box,
-      DecoratedBox(decoration: BoxDecoration(:final color, :final border))
-          when color != null || border != null =>
+      InputDecorator() || HaqPlate() || EntryLanguagePill() => _Kind.box,
+      DecoratedBox(decoration: BoxDecoration(:final color?)) when color.a > 0 =>
         _Kind.box,
       TextButton() => null,
-      ButtonStyleButton() || SegmentedButton() => _Kind.button,
-      RawChip() => _Kind.chip,
+      ButtonStyleButton() => _Kind.button,
       _ => null,
     };
     if (kind != null) {
-      // A chip draws less than the area it can be tapped in, too.
-      final drawn = kind == _Kind.chip
-          ? find
-                .descendant(
-                  of: find.byWidget(widget),
-                  matching: find.byType(Material),
-                )
-                .evaluate()
-                .first
-          : element;
-      final box = drawn.renderObject! as RenderBox;
       final text = widget is RichText
           ? widget.text.toPlainText()
           : '${widget.runtimeType}';
       parent = _Item(
         kind,
         text.substring(0, math.min(30, text.length)),
-        box.localToGlobal(Offset.zero) & box.size,
+        kind == _Kind.button ? _keyOf(element).all : _rectOf(element),
         parent,
       );
       items.add(parent);
     }
+    // Its two halves lie on what is drawn behind them.
+    if (widget is EntryLanguagePill) return;
     element.visitChildren((child) => visit(child, parent));
   }
 
-  // A dialog covers what is under it, and so does a sheet.
-  visit(
-    [
-      for (final view in [Dialog, BottomSheet, Scaffold])
-        ...find.byType(view).evaluate(),
-    ].first,
-    null,
-  );
+  visit(_onTop(), null);
 
   return [
     for (final above in items)
@@ -243,7 +418,7 @@ List<String> _crowded(WidgetTester tester) {
 /// Cards next to each other that do not start and end together.
 List<String> _uneven(WidgetTester tester) {
   final cards = [
-    for (final card in find.byType(EntryCard).evaluate())
+    for (final card in find.byType(HaqSection).evaluate())
       if (card.renderObject case final RenderBox box)
         box.localToGlobal(Offset.zero) & box.size,
   ];
@@ -300,5 +475,7 @@ List<String> _scrambled(WidgetTester tester) {
   ];
 }
 
-bool _isIcon(InlineSpan text) =>
-    text.style?.fontFamily?.contains('MaterialIcons') ?? false;
+bool _isIcon(InlineSpan text) => switch (text.style?.fontFamily) {
+  final font? => font.contains('MaterialIcons') || font.contains('HaqIcons'),
+  null => false,
+};

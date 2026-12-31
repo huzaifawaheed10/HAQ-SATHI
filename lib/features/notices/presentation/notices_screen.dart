@@ -11,6 +11,7 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_notices_repository.dart';
 import '../domain/notice.dart';
@@ -110,17 +111,14 @@ class _NoticeListState extends ConsumerState<_NoticeList> {
               'اطلاعات لوڈ نہیں ہو سکیں۔ کنکشن چیک کریں اور دوبارہ کوشش کریں۔',
             ),
           ),
-          const SizedBox(height: 8),
           OutlinedButton(
             onPressed: () => ref.invalidate(notices),
             child: Text(AppLocalizations.of(context).retry),
           ),
-          const SizedBox(height: 12),
         ],
         if (state.value case final list?)
           if (list.isEmpty)
             HaqEmptyState(
-              icon: Icons.notifications_none,
               title: t('No notices yet', 'ابھی کوئی اطلاع نہیں'),
               body: t(
                 'When something changes on your requests or cases, you see it here.',
@@ -128,25 +126,27 @@ class _NoticeListState extends ConsumerState<_NoticeList> {
               ),
             )
           else
-            for (final notice in list)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: LinkCard(
-                  icon: _icon(notice.kind),
-                  title: _text(
-                    notice.kind,
-                    t,
-                    gone: widget.lawyer
-                        ? AppLocalizations.of(context).noticePersonGone
-                        : AppLocalizations.of(context).noticeLawyerGone,
+            HaqRows([
+              for (final notice in list)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: HaqLinkRow(
+                    icon: _icon(notice.kind),
+                    label: _text(
+                      notice.kind,
+                      t,
+                      gone: widget.lawyer
+                          ? AppLocalizations.of(context).noticePersonGone
+                          : AppLocalizations.of(context).noticeLawyerGone,
+                    ),
+                    detail: _date(notice.at, ur),
+                    end: notice.isNew || _new.contains(notice.id)
+                        ? HaqChip(t('New', 'نئی'))
+                        : null,
+                    onTap: () => context.go(_target(notice.kind)),
                   ),
-                  subtitle: _date(notice.at, ur),
-                  badge: notice.isNew || _new.contains(notice.id)
-                      ? HaqChip(t('New', 'نئی'))
-                      : null,
-                  onTap: () => context.go(_target(notice.kind)),
                 ),
-              ),
+            ]),
       ],
     );
   }
@@ -164,16 +164,16 @@ String _date(DateTime at, bool ur) {
 }
 
 IconData _icon(NoticeKind? kind) => switch (kind) {
-  NoticeKind.applicationDecided => Icons.badge_outlined,
+  NoticeKind.applicationDecided => HaqIcons.card,
   NoticeKind.requestReceived ||
   NoticeKind.requestAnswered ||
-  NoticeKind.requestCancelled => Icons.inbox_outlined,
+  NoticeKind.requestCancelled => HaqIcons.inbox,
   NoticeKind.caseShared ||
   NoticeKind.sharingStopped ||
   NoticeKind.stageChanged ||
-  NoticeKind.updateShared => Icons.work_outline,
-  NoticeKind.contactUnavailable => Icons.person_off_outlined,
-  null => Icons.notifications_none,
+  NoticeKind.updateShared => HaqIcons.briefcase,
+  NoticeKind.contactUnavailable => HaqIcons.personOff,
+  null => HaqIcons.bell,
 };
 
 /// [gone] is the text for a person who is not there any more. It depends on

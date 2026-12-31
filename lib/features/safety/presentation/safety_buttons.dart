@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
+import '../../../app/widgets/haq_dialog.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/safety_repository.dart';
 import '../domain/safety.dart';
@@ -17,11 +19,11 @@ Future<void> blockPerson(
   final text = AppLocalizations.of(context);
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialog) => AlertDialog(
+    builder: (dialog) => HaqDialog(
       title: Text(text.blockTitle),
       content: Text(text.blockWhatItDoes),
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: () => Navigator.pop(dialog, false),
           child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
         ),
@@ -123,25 +125,26 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return AlertDialog(
+    return HaqDialog(
       title: Text(text.reportPerson),
-      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
         children: [
           Text(text.reportPersonWho),
-          TextField(
-            controller: _reason,
-            maxLength: 120,
-            decoration: InputDecoration(labelText: text.reportPersonReason),
+          LabeledField(
+            label: text.reportPersonReason,
+            child: TextField(controller: _reason, maxLength: 120),
           ),
-          TextField(
-            controller: _details,
-            maxLength: 4000,
-            minLines: 2,
-            maxLines: 5,
-            decoration: InputDecoration(labelText: text.reportPersonDetails),
+          LabeledField(
+            label: text.reportPersonDetails,
+            child: TextField(
+              controller: _details,
+              maxLength: 4000,
+              minLines: 2,
+              maxLines: 5,
+            ),
           ),
           if (_busy) const LinearProgressIndicator(),
           if (_problem case final problem?)
@@ -152,7 +155,7 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
         ],
       ),
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: () => Navigator.pop(context),
           child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
         ),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/features/notices/data/supabase_notices_repository.dart';
 import 'package:haqsathi/features/notices/domain/notice.dart';
 import 'package:haqsathi/features/notices/presentation/notices_screen.dart';
@@ -207,7 +208,7 @@ void main() {
       server.loadError = StateError('offline');
       final app = await pumpApp(tester, overrides: [notices()]);
       await app.go(citizenHistoryPath);
-      expect(find.byTooltip('My Profile'), findsOneWidget);
+      expect(find.byType(ProfileButton), findsOneWidget);
       expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, isFalse);
     });
   });

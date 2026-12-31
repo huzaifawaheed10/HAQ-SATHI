@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'feature_test_harness.dart';
+
 /// The field of the lawyer application with this label.
 Finder applicationField(String label) =>
-    find.ancestor(of: find.text(label), matching: find.byType(TextFormField));
+    find.ancestor(of: fieldNamed(label), matching: find.byType(TextFormField));
 
 /// Fills in everything but the name and the city, which the profile knows.
 Future<void> fillInApplication(WidgetTester tester) async {

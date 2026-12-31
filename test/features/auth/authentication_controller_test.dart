@@ -12,7 +12,7 @@ import 'package:haqsathi/features/auth/domain/oauth_attempt.dart';
 
 import '../../support/fake_oauth_attempt_store.dart';
 
-final class FakeAuthenticationRepository implements AuthenticationRepository {
+class FakeAuthenticationRepository implements AuthenticationRepository {
   final events = StreamController<AuthenticationEvent>.broadcast(sync: true);
   Completer<AuthenticationIdentity?>? restore;
   Completer<void>? signInResult;
@@ -411,6 +411,32 @@ void main() {
     final attempt = (getState() as AuthenticationAuthenticated).attempt;
     expect(attempt, isNotNull);
     expect(attempt?.intent, isNull);
+  });
+
+  test('a sign-in by phone keeps what was chosen and typed', () async {
+    await settle();
+    await getController().expectPhone(
+      intent: RegistrationIntent.lawyer,
+      name: 'Synthetic Name',
+    );
+    expect(getState(), isA<AuthenticationUnauthenticated>());
+    fake.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('person')),
+    );
+    await settle();
+    final attempt = (getState() as AuthenticationAuthenticated).attempt;
+    expect(attempt?.provider, 'phone');
+    expect(attempt?.intent, RegistrationIntent.lawyer);
+    expect(attempt?.name, 'Synthetic Name');
+
+    // Nothing of it is left for the next person on this phone.
+    await getController().signOut();
+    await settle();
+    fake.events.add(
+      const AuthenticationEvent.authenticated(AuthenticationIdentity('other')),
+    );
+    await settle();
+    expect((getState() as AuthenticationAuthenticated).attempt, isNull);
   });
 
   test('a failed durable write never launches the provider', () async {

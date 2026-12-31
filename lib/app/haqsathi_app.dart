@@ -82,7 +82,7 @@ class HaqSathiApp extends ConsumerWidget {
 SystemUiOverlayStyle phoneButtonBar(BuildContext context) {
   final dark = Theme.of(context).brightness == Brightness.dark;
   return SystemUiOverlayStyle(
-    systemNavigationBarColor: HaqPalette.of(context).card,
+    systemNavigationBarColor: HaqPalette.of(context).bar,
     systemNavigationBarIconBrightness: dark
         ? Brightness.light
         : Brightness.dark,

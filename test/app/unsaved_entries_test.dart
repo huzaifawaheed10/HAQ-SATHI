@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_forms.dart';
@@ -98,7 +99,7 @@ void main() {
   ) async {
     final app = await pumpApp(tester);
     await app.go(citizenHistoryPath);
-    await app.tap(find.byTooltip('My Profile'));
+    await app.tap(find.byType(ProfileButton));
     await app.tap(find.byTooltip('Change my name'));
     await typeInto(app, find.byType(TextField).first, 'New Name');
     await app.tapText('More settings');
@@ -118,7 +119,7 @@ void main() {
   ) async {
     final app = await pumpApp(tester);
     await app.go(citizenHistoryPath);
-    await app.tap(find.byTooltip('My Profile'));
+    await app.tap(find.byType(ProfileButton));
     await app.tap(find.byTooltip('Change my name'));
     await typeInto(app, find.byType(TextField).first, 'New Name');
 

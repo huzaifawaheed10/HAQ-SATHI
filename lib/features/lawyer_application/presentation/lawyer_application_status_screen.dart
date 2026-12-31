@@ -7,6 +7,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/lawyer_application.dart';
 import 'lawyer_application_controller.dart';
@@ -19,8 +20,8 @@ String _t(BuildContext context, String en, String urdu) =>
 
 /// The applicant's own view of their lawyer application: the home screen of a
 /// citizen whose application is pending or rejected, and opened from Profile &
-/// Settings. The design has no frame for it, so it uses the branded top bar
-/// and heading row of the other citizen screens.
+/// Settings. The design does not show it, so it has a field with the title
+/// only.
 class LawyerApplicationStatusScreen extends ConsumerWidget {
   const LawyerApplicationStatusScreen({super.key});
 
@@ -29,30 +30,23 @@ class LawyerApplicationStatusScreen extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     final state = ref.watch(lawyerApplicationControllerProvider);
     final title = text.lawyerApplicationTitle;
-    final buttonStyle = FilledButton.styleFrom(
-      minimumSize: const Size.fromHeight(48),
-    );
     return EntryPage(
       title: title,
       showBackButton: true,
       onRefresh: () async =>
           ref.read(lawyerApplicationControllerProvider.notifier).reload(),
-      // Opened from Profile, which keeps the History tab selected.
+      // It counts to History, where the other requests of a citizen are.
       bottomNavigationBar: const CitizenNavigation(selectedIndex: 3),
       children: [
         if (state is ApplicationLoading) ...[
           const LinearProgressIndicator(),
-          const SizedBox(height: 12),
           Text(text.applicationLoading),
         ] else if (state is ApplicationError) ...[
-          EntryCard(
-            child: Text(
-              state.uncertain
-                  ? text.applicationUncertain
-                  : text.applicationFailed,
-            ),
+          Text(
+            state.uncertain
+                ? text.applicationUncertain
+                : text.applicationFailed,
           ),
-          const SizedBox(height: 12),
           OutlinedButton(
             onPressed: ref
                 .read(lawyerApplicationControllerProvider.notifier)
@@ -62,10 +56,8 @@ class LawyerApplicationStatusScreen extends ConsumerWidget {
         ] else if (state is ApplicationReady) ...[
           ApplicationStatusCard(application: state.application),
           // A pending application cannot be changed until it is reviewed.
-          if (state.application?.status != ApplicationStatus.pending) ...[
-            const SizedBox(height: 16),
+          if (state.application?.status != ApplicationStatus.pending)
             FilledButton(
-              style: buttonStyle,
               onPressed: () => context.push(lawyerApplicationPath),
               child: Text(
                 state.application == null
@@ -77,8 +69,6 @@ class LawyerApplicationStatusScreen extends ConsumerWidget {
                       ),
               ),
             ),
-          ],
-          const SizedBox(height: 12),
           Text(
             text.serverCitizen,
             style: Theme.of(context).textTheme.bodySmall
@@ -105,124 +95,81 @@ class ApplicationStatusCard extends StatelessWidget {
     final submitted = application?.submittedAt;
     final reviewed = application?.reviewedAt;
     final reason = application?.rejectionReason;
-    return EntryCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _row(context, _t(context, 'Status', 'حیثیت'), _StatusChip(status)),
-          if (submitted != null) ...[
-            const SizedBox(height: 8),
-            _row(
-              context,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        HaqRows([
+          MergeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    _t(context, 'Status', 'حیثیت'),
+                    style: theme.textTheme.bodyMedium!.copyWith(
+                      color: HaqPalette.of(context).mute,
+                    ),
+                  ),
+                  _statusChip(context, status),
+                ],
+              ),
+            ),
+          ),
+          if (submitted != null)
+            HaqFact(
               _t(context, 'Submitted', 'جمع کرانے کی تاریخ'),
               _date(context, submitted),
             ),
-          ],
           // Only when the server sends one; a pending application has none.
-          if (reviewed != null) ...[
-            const SizedBox(height: 8),
-            _row(
-              context,
+          if (reviewed != null)
+            HaqFact(
               _t(context, 'Reviewed', 'جائزے کی تاریخ'),
               _date(context, reviewed),
             ),
-          ],
-          const SizedBox(height: 12),
-          Text(switch (status) {
-            null => text.applicationIntro,
-            ApplicationStatus.pending => text.applicationStatusPending,
-            ApplicationStatus.rejected => text.applicationStatusRejected,
-          }),
-          if (status == ApplicationStatus.rejected && reason != null) ...[
-            const SizedBox(height: 12),
-            Text(text.applicationReason, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
+        ]),
+        Text(switch (status) {
+          null => text.applicationIntro,
+          ApplicationStatus.pending => text.applicationStatusPending,
+          ApplicationStatus.rejected => text.applicationStatusRejected,
+        }),
+        if (status == ApplicationStatus.rejected && reason != null)
+          HaqSection(
+            title: text.applicationReason,
+            gap: 4,
             // The reason keeps its own direction inside either language.
-            Text(
+            child: Text(
               reason,
               textDirection: Bidi.detectRtlDirectionality(reason)
                   ? TextDirection.rtl
                   : TextDirection.ltr,
               textAlign: TextAlign.start,
             ),
-          ],
-        ],
-      ),
+          ),
+      ],
     );
   }
 
   /// A server time as a local date, for example "2 Jan 2099".
-  Widget _date(BuildContext context, DateTime time) => Text(
-    DateFormat(
-      'd MMM yyyy',
-      Localizations.localeOf(context).toString(),
-    ).format(time.toLocal()),
-    style: Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(fontWeight: FontWeight.w600),
-  );
-
-  /// Label at the start, value at the end; wraps on a narrow screen.
-  Widget _row(BuildContext context, String label, Widget value) => SizedBox(
-    width: double.infinity,
-    child: Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
-      runSpacing: 4,
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: HaqPalette.of(context).mute),
-        ),
-        value,
-      ],
-    ),
-  );
+  String _date(BuildContext context, DateTime time) => DateFormat(
+    'd MMM yyyy',
+    Localizations.localeOf(context).toString(),
+  ).format(time.toLocal());
 }
 
-class _StatusChip extends StatelessWidget {
-  const _StatusChip(this.status);
-  final ApplicationStatus? status;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final (label, background, foreground) = switch (status) {
-      null => (
-        _t(context, 'Not applied yet', 'ابھی درخواست نہیں دی'),
-        p.mint,
-        p.green,
-      ),
-      // The design's "Pending" pill (frame S12), the same in both themes.
-      ApplicationStatus.pending => (
+HaqChip _statusChip(BuildContext context, ApplicationStatus? status) =>
+    switch (status) {
+      null => HaqChip(_t(context, 'Not applied yet', 'ابھی درخواست نہیں دی')),
+      ApplicationStatus.pending => HaqChip(
         _t(context, 'Pending review', 'جائزہ زیر التوا'),
-        const Color(0xFFF6EBD2),
-        const Color(0xFF7B5819),
+        tone: HaqTone.gold,
       ),
-      ApplicationStatus.rejected => (
+      ApplicationStatus.rejected => HaqChip(
         _t(context, 'Rejected', 'مسترد'),
-        scheme.errorContainer,
-        scheme.onErrorContainer,
+        tone: HaqTone.red,
       ),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontFamily: 'Inter',
-          fontFamilyFallback: const ['NotoNastaliqUrdu'],
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: foreground,
-        ),
-      ),
-    );
-  }
-}

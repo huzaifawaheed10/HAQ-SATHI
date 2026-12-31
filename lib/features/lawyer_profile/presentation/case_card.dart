@@ -3,11 +3,11 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../core/text/day_label.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cases/domain/case_fee.dart';
 import '../../cases/domain/case_progress.dart';
@@ -28,10 +28,14 @@ class CaseCard extends ConsumerWidget {
   const CaseCard({
     super.key,
     required this.item,
+    this.showsHearing = true,
     required this.owner,
     required this.onChanged,
   });
   final LawyerWorkItem item;
+
+  /// Not when the page says it elsewhere.
+  final bool showsHearing;
   final String owner;
   final VoidCallback onChanged;
 
@@ -65,7 +69,7 @@ class CaseCard extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
     final p = HaqPalette.of(context);
-    final muted = texts.bodySmall!.copyWith(color: p.mute);
+    final muted = texts.bodyMedium!.copyWith(color: p.mute);
     final shared = item.sharing == CaseSharing.shared;
     final hearing = item.hearingAt;
     final next = stage?.next;
@@ -87,13 +91,13 @@ class CaseCard extends ConsumerWidget {
     final menu = [
       if (actions != null)
         HaqMenuItem(
-          Icons.history,
+          HaqIcons.clock,
           _pick(ur, 'View updates', 'اپڈیٹس دیکھیں'),
           () => actions.showUpdates(context),
         ),
       if (item.voiceNote != null)
         HaqMenuItem(
-          Icons.mic_off_outlined,
+          HaqIcons.micOff,
           text.voiceNoteMenuRemove,
           () => removeVoiceNote(
             context,
@@ -105,7 +109,7 @@ class CaseCard extends ConsumerWidget {
         )
       else if (open && shared && !item.contact.isGone)
         HaqMenuItem(
-          Icons.mic_none_rounded,
+          HaqIcons.mic,
           text.voiceNoteMenuAdd,
           () => addVoiceNote(
             context,
@@ -117,7 +121,7 @@ class CaseCard extends ConsumerWidget {
       ?reminder,
       if (actions != null && shared)
         HaqMenuItem(
-          Icons.link_off,
+          HaqIcons.unlinked,
           _pick(ur, 'Stop sharing', 'شیئرنگ روکیں'),
           () => actions.askToStopSharing(context),
           danger: true,
@@ -125,13 +129,13 @@ class CaseCard extends ConsumerWidget {
       // Only a case that was shared has a citizen to name.
       if (item.sharing != CaseSharing.private) ...[
         HaqMenuItem(
-          Icons.flag_outlined,
+          HaqIcons.flag,
           text.reportPerson,
           () => reportCitizen(context, CaseTarget(item.id)),
           danger: true,
         ),
         HaqMenuItem(
-          Icons.block,
+          HaqIcons.block,
           text.block,
           () =>
               blockPerson(context, ref, CaseTarget(item.id), onDone: onChanged),
@@ -139,9 +143,11 @@ class CaseCard extends ConsumerWidget {
         ),
       ],
     ];
-    return EntryCard(
+    return HaqSection(
       title: isolated(item.title),
-      end: hearing == null || !open ? null : _HearingChip(hearing),
+      end: hearing == null || !open || !showsHearing
+          ? null
+          : _HearingChip(hearing),
       menu: menu.isEmpty ? null : HaqMenu(menu),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -156,10 +162,7 @@ class CaseCard extends ConsumerWidget {
               userId: owner,
               note: note,
               label: text.voiceNoteForClient,
-              end: Text(
-                text.voiceNoteShared,
-                style: texts.labelMedium!.copyWith(color: p.green),
-              ),
+              end: HaqChip(text.voiceNoteShared),
             ),
           if (item.feeStatus case final status?)
             CaseFeeLine(paisa: item.feePaisa, status: status),
@@ -181,39 +184,60 @@ class CaseCard extends ConsumerWidget {
               ),
               style: muted,
             ),
-          if (next != null || item.feeStatus == FeeStatus.unpaid)
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (actions != null && next != null)
-                  FilledButton.tonal(
-                    onPressed: () => actions.askToMove(context, next),
-                    child: Text(
-                      next == CaseStage.closed
-                          ? text.caseClose
-                          : text.caseMoveTo(caseStageLabel(next, ur)),
-                    ),
-                  ),
-                if (item.feeStatus == FeeStatus.unpaid)
-                  OutlinedButton(
-                    onPressed: () => showMarkPaidDialog(
-                      context,
-                      ref,
-                      lawyerId: owner,
-                      caseId: item.id,
-                      title: item.title,
-                      feePaisa: item.feePaisa,
-                      onChanged: onChanged,
-                    ),
-                    child: Text(markPaidLabel(ur)),
-                  ),
-              ],
+          if (_keys(context, ref, actions, next) case final keys?)
+            Padding(
+              // The thickness of the buttons.
+              padding: const EdgeInsets.only(bottom: 5),
+              child: keys,
             ),
           ...reminderNotices,
         ],
       ),
     );
+  }
+
+  /// To the next stage, and that the fee was paid.
+  Widget? _keys(
+    BuildContext context,
+    WidgetRef ref,
+    CaseActions? actions,
+    CaseStage? next,
+  ) {
+    final ur = isUrduContext(context);
+    final text = AppLocalizations.of(context);
+    // "Move to Evidence" fits in one line beside the other one.
+    const room = EdgeInsets.symmetric(horizontal: 8);
+    final move = actions == null || next == null
+        ? null
+        : FilledButton(
+            style: haqKey(context, kind: KeyKind.main, padding: room),
+            onPressed: () => actions.askToMove(context, next),
+            child: Text(
+              next == CaseStage.closed
+                  ? text.caseClose
+                  : text.caseMoveTo(caseStageLabel(next, ur)),
+              textAlign: TextAlign.center,
+            ),
+          );
+    final paid = item.feeStatus != FeeStatus.unpaid
+        ? null
+        : OutlinedButton(
+            style: haqKey(context, kind: KeyKind.quiet, padding: room),
+            onPressed: () => showMarkPaidDialog(
+              context,
+              ref,
+              lawyerId: owner,
+              caseId: item.id,
+              title: item.title,
+              feePaisa: item.feePaisa,
+              onChanged: onChanged,
+            ),
+            child: Text(markPaidLabel(ur), textAlign: TextAlign.center),
+          );
+    return switch ((move, paid)) {
+      (final move?, final paid?) => HaqKeyPair(move, paid),
+      _ => move ?? paid,
+    };
   }
 }
 
@@ -228,7 +252,6 @@ class _HearingChip extends StatelessWidget {
       label: _pick(isUrduContext(context), 'Hearing:', 'سماعت:'),
       child: HaqChip(
         '$day $hour',
-        square: true,
         tone: at.isAfter(DateTime.now()) ? HaqTone.mint : HaqTone.plain,
       ),
     );
@@ -246,47 +269,25 @@ class _Stage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
-    final p = HaqPalette.of(context);
-    final bold = Theme.of(context).textTheme.bodySmall!
-        .copyWith(fontWeight: FontWeight.w700);
     final known = stage;
     if (known == null) {
-      return Text(_pick(ur, 'Stage: $name', 'مرحلہ: $name'), style: bold);
+      return Text(
+        _pick(ur, 'Stage: $name', 'مرحلہ: $name'),
+        style: Theme.of(context).textTheme.bodyMedium!
+            .copyWith(fontWeight: FontWeight.w500),
+      );
     }
     final label = caseStageLabel(known, ur);
     final position = known.index + 1;
     final count = CaseStage.values.length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                _pick(
-                  ur,
-                  'Stage: $label ($position of $count)',
-                  'مرحلہ: $label ($position از $count)',
-                ),
-                style: bold,
-              ),
-            ),
-            Text(
-              '${known.progressPercent}%',
-              style: bold.copyWith(color: p.green),
-            ),
-          ],
-        ),
-        LinearProgressIndicator(
-          value: known.progressPercent / 100,
-          minHeight: 8,
-          borderRadius: BorderRadius.circular(999),
-          backgroundColor: p.mint,
-          color: p.green,
-          semanticsLabel: AppLocalizations.of(context).historyProgress,
-        ),
-      ],
+    return HaqBar(
+      label: _pick(
+        ur,
+        'Stage: $label ($position of $count)',
+        'مرحلہ: $label ($position از $count)',
+      ),
+      value: '${known.progressPercent}%',
+      part: known.progressPercent / 100,
     );
   }
 }
@@ -301,20 +302,20 @@ class UpcomingHearings extends StatelessWidget {
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
     final hearings = hearingsToCome(items, DateTime.now());
-    return EntryCard(
+    return HaqSection(
       title: _pick(ur, 'Upcoming hearings', 'آنے والی سماعتیں'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          if (hearings.isEmpty)
-            Text(
+      gap: 4,
+      child: hearings.isEmpty
+          ? Text(
               _pick(ur, 'No upcoming hearings.', 'کوئی آنے والی سماعت نہیں۔'),
-            ),
-          for (final hearing in hearings)
-            HaqFact(_hearingDay(hearing.at, ur), isolated(hearing.item.title)),
-        ],
-      ),
+            )
+          : HaqRows([
+              for (final hearing in hearings)
+                HaqFact(
+                  _hearingDay(hearing.at, ur),
+                  isolated(hearing.item.title),
+                ),
+            ]),
     );
   }
 }

@@ -11,6 +11,7 @@ import '../../../app/widgets/feedback_states.dart' show isUrduContext;
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/platform/external_app.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../safety/domain/safety.dart';
 import '../../safety/presentation/safety_buttons.dart';
@@ -37,15 +38,38 @@ class LawyerPortfolioScreen extends ConsumerWidget {
     ));
     final state = ref.watch(provider);
     final portfolio = state.isLoading || state.hasError ? null : state.value;
+    final lawyer = portfolio?.summary;
+    final city = lawyer?.city?.trim() ?? '';
+    final work = [
+      if (lawyer != null) areasLabel(context, lawyer, most: 1),
+      if (city.isNotEmpty) cityLabel(city, urdu: isUrduContext(context)),
+    ].where((part) => part.isNotEmpty).join(' · ');
     return EntryPage(
       title: text.portfolioTitle,
+      head: lawyer == null
+          ? const PageHead()
+          : PageHead(
+              titleSize: 23,
+              sheetAt: 196,
+              wide: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: pageMargin(context) + 8,
+                ),
+                child: HaqPlate.large(
+                  name: lawyerName(context, lawyer),
+                  line: work.isEmpty ? null : work,
+                ),
+              ),
+              overlap: 28,
+            ),
+      long: portfolio != null,
       // Only lawyers whose licence an administrator approved can be found.
       chip: portfolio == null ? null : HaqChip(text.portfolioVerified),
       action: portfolio == null
           ? null
           : HaqMenu([
               HaqMenuItem(
-                Icons.block,
+                HaqIcons.block,
                 text.block,
                 () => blockPerson(
                   context,
@@ -57,19 +81,18 @@ class LawyerPortfolioScreen extends ConsumerWidget {
               ),
             ]),
       bottomNavigationBar: const CitizenNavigation(),
-      gap: 10,
       children: state.isLoading
           ? [const LinearProgressIndicator(), Text(text.portfolioLoading)]
           : state.hasError
           ? [
-              EntryCard(child: Text(text.portfolioError)),
+              Text(text.portfolioError),
               OutlinedButton(
                 onPressed: () => ref.invalidate(provider),
                 child: Text(text.retry),
               ),
             ]
           : portfolio == null
-          ? [EntryCard(child: Text(text.portfolioUnavailable))]
+          ? [Text(text.portfolioUnavailable)]
           : _details(context, ref, owner, portfolio),
     );
   }
@@ -81,11 +104,8 @@ class LawyerPortfolioScreen extends ConsumerWidget {
     LawyerPortfolio portfolio,
   ) {
     final text = AppLocalizations.of(context);
-    final texts = Theme.of(context).textTheme;
-    final p = HaqPalette.of(context);
     final ur = isUrduContext(context);
     final lawyer = portfolio.summary;
-    final city = lawyer.city?.trim() ?? '';
     final found = searchLawyers(
       [lawyer],
       const LawyerFilters(availableOnly: false),
@@ -118,50 +138,37 @@ class LawyerPortfolioScreen extends ConsumerWidget {
       runSpacing: 8,
       children: [for (final label in labels) HaqChip(label)],
     );
-    Widget heading(String label) => Text(label, style: texts.titleSmall);
+    final distance = distanceLabel(text, found);
 
     return [
       Row(
+        spacing: 8,
         children: [
-          HaqInitials(lawyer.name),
-          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Text(
-                  lawyerName(context, lawyer),
-                  style: texts.titleSmall!.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                HaqChip(
+                  lawyer.available
+                      ? text.portfolioAvailable
+                      : text.portfolioNotAvailable,
+                  tone: lawyer.available ? HaqTone.mint : HaqTone.plain,
                 ),
-                Text(
-                  [
-                    areasLabel(context, lawyer, most: 1),
-                    if (city.isNotEmpty) cityLabel(city, urdu: ur),
-                    ?distanceLabel(text, found),
-                  ].where((part) => part.isNotEmpty).join(' · '),
-                  style: texts.bodySmall!.copyWith(color: p.mute),
-                ),
+                if (lawyer.proBono)
+                  HaqChip(text.directoryProBono, tone: HaqTone.gold),
               ],
             ),
           ),
+          if (distance != null)
+            Text(
+              distance,
+              style: Theme.of(context).textTheme.bodyMedium!
+                  .copyWith(fontWeight: FontWeight.w600),
+            ),
         ],
       ),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          HaqChip(
-            lawyer.available
-                ? text.portfolioAvailable
-                : text.portfolioNotAvailable,
-            tone: lawyer.available ? HaqTone.mint : HaqTone.plain,
-          ),
-          if (lawyer.proBono) HaqChip(text.directoryProBono),
-        ],
-      ),
-      HaqRow([
+      HaqNumbers([
         HaqMetric(
           value: text.yearsShort(lawyer.experienceYears),
           label: text.portfolioExperienceLabel,
@@ -174,36 +181,28 @@ class LawyerPortfolioScreen extends ConsumerWidget {
           label: text.portfolioConsultationLabel,
         ),
       ]),
+      const HaqLine(),
       if (written(portfolio.bio) case final bio when bio.isNotEmpty)
-        EntryCard(title: text.portfolioAbout, child: _Written(bio)),
-      if (areas.isNotEmpty ||
-          courtsAndLanguages.isNotEmpty ||
-          education.isNotEmpty)
-        EntryCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              if (areas.isNotEmpty) ...[
-                heading(text.portfolioAreas),
-                chips(areas),
-              ],
-              if (courtsAndLanguages.isNotEmpty) ...[
-                heading(text.portfolioCourtsLanguages),
-                chips(courtsAndLanguages),
-              ],
-              if (education.isNotEmpty) ...[
-                heading(text.portfolioEducation),
-                _Written(education),
-              ],
-            ],
-          ),
+        HaqSection(title: text.portfolioAbout, gap: 6, child: _Written(bio)),
+      if (areas.isNotEmpty)
+        HaqSection(title: text.portfolioAreas, child: chips(areas)),
+      if (courtsAndLanguages.isNotEmpty)
+        HaqSection(
+          title: text.portfolioCourtsLanguages,
+          child: chips(courtsAndLanguages),
+        ),
+      if (education.isNotEmpty)
+        HaqSection(
+          title: text.portfolioEducation,
+          gap: 6,
+          child: _Written(education),
         ),
       if (highlights.isNotEmpty)
-        EntryCard(
+        HaqSection(
           title: text.portfolioHighlights,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 9,
             children: [
               for (final line in highlights)
                 _Written(line, point: highlights.length > 1),
@@ -211,50 +210,53 @@ class LawyerPortfolioScreen extends ConsumerWidget {
           ),
         ),
       if (address.isNotEmpty || hours.isNotEmpty || directions != null)
-        EntryCard(
+        HaqSection(
           title: text.portfolioOffice,
+          gap: 6,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (address.isNotEmpty) _Written(address, selectable: true),
               if (hours.isNotEmpty) _Written(hours),
               if (directions != null) ...[
-                const SizedBox(height: 8),
-                OutlinedButton(
+                const SizedBox(height: 9),
+                OutlinedButton.icon(
                   onPressed: () => _open(context, ref, directions),
-                  child: Text(text.portfolioDirections),
+                  icon: const Icon(HaqIcons.pin),
+                  label: Text(text.portfolioDirections),
                 ),
               ],
             ],
           ),
         ),
       HaqNote(text.portfolioPhonePrivacy),
-      Row(
-        spacing: 8,
-        children: [
-          Expanded(
-            child: hasRequest
-                ? FilledButton(
-                    onPressed: () => context.go(citizenHistoryPath),
-                    child: Text(text.requestView, textAlign: TextAlign.center),
-                  )
-                : FilledButton(
-                    onPressed: lawyer.available
-                        ? () => context.push(lawyerRequestPath(lawyer))
-                        : null,
-                    child: Text(
-                      text.lawyerSendRequest,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+      _Actions(
+        main: hasRequest
+            ? FilledButton(
+                style: haqKey(context, kind: KeyKind.main, size: KeySize.large),
+                onPressed: () => context.go(citizenHistoryPath),
+                child: Text(text.requestView, textAlign: TextAlign.center),
+              )
+            : FilledButton(
+                style: haqKey(context, kind: KeyKind.main, size: KeySize.large),
+                onPressed: lawyer.available
+                    ? () => context.push(lawyerRequestPath(lawyer))
+                    : null,
+                child: Text(
+                  text.lawyerSendRequest,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+        beside: OutlinedButton(
+          style: haqKey(
+            context,
+            kind: KeyKind.quiet,
+            size: KeySize.large,
+            padding: const EdgeInsets.symmetric(horizontal: 22),
           ),
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () => context.push('${lawyerPath(lawyer.id)}/report'),
-              child: Text(text.lawyerReport),
-            ),
-          ),
-        ],
+          onPressed: () => context.push('${lawyerPath(lawyer.id)}/report'),
+          child: Text(text.lawyerReport),
+        ),
       ),
     ];
   }
@@ -276,6 +278,30 @@ class LawyerPortfolioScreen extends ConsumerWidget {
   }
 }
 
+/// The main button of the page and a small one at its end, or below it with
+/// large letters.
+class _Actions extends StatelessWidget {
+  const _Actions({required this.main, required this.beside});
+  final Widget main;
+  final Widget beside;
+
+  @override
+  Widget build(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(16) > 21
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 15,
+          children: [main, beside],
+        )
+      : Row(
+          spacing: 10,
+          children: [
+            Expanded(child: main),
+            beside,
+          ],
+        );
+}
+
 /// What a lawyer wrote, in English or in Urdu whatever the app language is.
 class _Written extends StatelessWidget {
   const _Written(this.value, {this.point = false, this.selectable = false});
@@ -287,8 +313,8 @@ class _Written extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall!
-        .copyWith(color: HaqPalette.of(context).mute);
+    final style = Theme.of(context).textTheme.bodyMedium!
+        .copyWith(color: HaqPalette.of(context).inkSoft);
     final direction = Bidi.detectRtlDirectionality(value)
         ? TextDirection.rtl
         : TextDirection.ltr;
@@ -302,12 +328,6 @@ class _Written extends StatelessWidget {
       textAlign: TextAlign.start,
     );
     if (!point) return text;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ExcludeSemantics(child: Text('•  ', style: style)),
-        Expanded(child: text),
-      ],
-    );
+    return HaqBullet(text, style: style);
   }
 }
