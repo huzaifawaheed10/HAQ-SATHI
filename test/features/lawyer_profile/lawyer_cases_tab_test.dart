@@ -93,22 +93,27 @@ void main() {
         ],
       );
 
-      final chip = find.descendant(
-        of: find.byType(HaqChip),
-        matching: find.textContaining('$year'),
-      );
-      for (final parts in [
-        ['28', 'Dec', '$year'],
-        ['10:00', 'AM'],
+      // The large line at the top of the page, and the list of the hearings.
+      final head = find.textContaining('$year').first;
+      final row = find
+          .descendant(
+            of: find.byType(HaqFact),
+            matching: find.textContaining('$year'),
+          )
+          .first;
+      for (final (line, parts) in [
+        (head, ['28', 'Dec', '$year']),
+        (head, ['10:00', 'AM']),
+        (row, ['28', 'Dec', '$year']),
       ]) {
-        final drawn = [for (final part in parts) drawnLeft(tester, chip, part)];
+        final drawn = [for (final part in parts) drawnLeft(tester, line, part)];
         expect(drawn, [...drawn]..sort(), reason: 'left to right in $locale');
       }
       await tester.pumpWidget(const SizedBox());
     }
   });
 
-  testWidgets('case cards and the lines below them are 10 px apart', (
+  testWidgets('a thin line stands between the cases and the parts below them', (
     tester,
   ) async {
     await pumpFeature(
@@ -143,9 +148,15 @@ void main() {
     final hearings = card('Upcoming hearings');
     final update = card('Quick Case Update');
 
-    expect(second.top - first.bottom, moreOrLessEquals(10, epsilon: 0.01));
-    expect(update.top - second.bottom, moreOrLessEquals(10, epsilon: 0.01));
-    expect(hearings.top - update.bottom, moreOrLessEquals(10, epsilon: 0.01));
+    // 13 dp above and below each of them.
+    for (final (above, below) in [
+      (first, second),
+      (second, update),
+      (update, hearings),
+    ]) {
+      expect(below.top - above.bottom, moreOrLessEquals(27, epsilon: 0.01));
+    }
+    expect(find.byType(HaqLine), findsNWidgets(3));
   });
 
   group('upcoming hearings', () {

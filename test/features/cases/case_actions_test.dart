@@ -476,7 +476,14 @@ void main() {
           status: 'hearing',
           clientName: 'Synthetic Client',
           court: 'Synthetic Court',
-          hearingAt: DateTime(now.year, now.month, now.day, 14),
+          hearingAt: DateTime(now.year, now.month, now.day + 1, 14),
+        ),
+        // One that has begun today, and stays on its card.
+        LawyerWorkItem(
+          id: 'c2',
+          title: 'Second case',
+          status: 'filed',
+          hearingAt: DateTime(now.year, now.month, now.day),
         ),
       ];
       await start(tester);
@@ -488,7 +495,8 @@ void main() {
         findsOneWidget,
       );
       // The next hearing of all stands at the top of the page.
-      expect(find.text('Today,\n2:00 PM'), findsOneWidget);
+      expect(find.text('Tomorrow,\n2:00 PM'), findsOneWidget);
+      expect(find.widgetWithText(HaqChip, 'Today 12:00 AM'), findsOneWidget);
       expect(find.text('Stage: Hearing (2 of 6)'), findsOneWidget);
     });
   });

@@ -4,7 +4,7 @@ import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
-import 'package:haqsathi/core/text/bidi_isolate.dart';
+import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
 import 'package:haqsathi/features/auth/data/supabase_authentication_repository.dart';
@@ -69,45 +69,51 @@ void main() {
     matching: find.text(label),
   );
 
-  testWidgets('the name on History opens My Profile and keeps the tab', (
-    tester,
-  ) async {
-    await start(tester);
-    expect(location(tester), lawyerDirectoryPath);
-    await tester.tap(tab('History'));
-    await tester.pumpAndSettle();
-    expect(location(tester), citizenHistoryPath);
-    expect(find.text('My Cases & History'), findsOneWidget);
-    expect(selectedTab(tester), 3);
+  testWidgets(
+    'the profile button on History opens My Profile, and Back returns',
+    (tester) async {
+      await start(tester);
+      expect(location(tester), lawyerDirectoryPath);
+      await tester.tap(tab('History'));
+      await tester.pumpAndSettle();
+      expect(location(tester), citizenHistoryPath);
+      expect(find.text('My Cases & History'), findsOneWidget);
+      expect(selectedTab(tester), 3);
 
-    final link = find.widgetWithText(TextButton, isolated('Test C.'));
-    expect(link, findsOneWidget);
-    expect(tester.getSize(link).width, greaterThanOrEqualTo(48));
-    expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
-    // The name ends where the cards below end.
-    expect(
-      tester.getRect(find.text(isolated('Test C.'))).right,
-      moreOrLessEquals(
-        tester.getRect(find.byType(HaqSection).first).right,
-        epsilon: 0.5,
-      ),
-    );
-    // Profile is pushed over History, so the visible screen is checked
-    // rather than the router's base location.
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-    expect(find.text('My Profile'), findsOneWidget);
-    expect(find.text('My Cases & History'), findsNothing);
-    expect(selectedTab(tester), 3);
+      final link = find.byType(ProfileButton);
+      expect(link, findsOneWidget);
+      expect(find.bySemanticsLabel('My Profile'), findsOneWidget);
+      final medal = tester.getRect(find.byKey(ProfileButton.medal));
+      // It ends where the page below ends.
+      expect(
+        medal.right,
+        moreOrLessEquals(
+          tester.getRect(find.byType(HaqSection).first).right,
+          epsilon: 3,
+        ),
+      );
+      // Profile is pushed over History, so the visible screen is checked
+      // rather than the router's base location.
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(find.text('My Profile'), findsOneWidget);
+      expect(find.text('My Cases & History'), findsNothing);
+      // My Profile belongs to no tab.
+      expect(
+        NavigationBarTheme.of(tester.element(find.byType(NavigationBar)))
+            .indicatorColor,
+        Colors.transparent,
+      );
 
-    // Back returns to History, the screen Profile was opened from.
-    await phoneBack(tester);
-    expect(find.text('My Cases & History'), findsOneWidget);
-    expect(find.text('My Profile'), findsNothing);
-    expect(location(tester), citizenHistoryPath);
-  });
+      // Back returns to History, the screen Profile was opened from.
+      await phoneBack(tester);
+      expect(find.text('My Cases & History'), findsOneWidget);
+      expect(find.text('My Profile'), findsNothing);
+      expect(location(tester), citizenHistoryPath);
+    },
+  );
 
-  testWidgets('without a name the link says where it leads, in narrow Urdu '
+  testWidgets('without a name the button says where it leads, in narrow Urdu '
       'too', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -120,8 +126,9 @@ void main() {
     await start(tester);
     await tester.tap(tab('تاریخچہ'));
     await tester.pumpAndSettle();
-    final link = find.widgetWithText(TextButton, 'میرا پروفائل');
+    final link = find.byType(ProfileButton);
     expect(link, findsOneWidget);
+    expect(find.bySemanticsLabel('میرا پروفائل'), findsOneWidget);
     expect(Directionality.of(tester.element(link)), TextDirection.rtl);
     expect(tester.getSize(link).height, greaterThanOrEqualTo(48));
     await tester.tap(link);

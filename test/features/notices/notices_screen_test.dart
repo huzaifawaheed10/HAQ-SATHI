@@ -182,8 +182,13 @@ void main() {
           overrides: [notices()],
         );
         await app.go(home);
-        // On the name, or on the Profile tab of a lawyer.
-        final badge = find.widgetWithText(Badge, '2');
+        // On the profile button, or on the Profile tab of a lawyer.
+        final badge = find.descendant(
+          of: account == verifiedLawyer
+              ? find.byType(Badge)
+              : find.byType(ProfileButton),
+          matching: find.text('2'),
+        );
         expect(badge, findsOneWidget);
         await app.tap(badge);
         if (account == verifiedLawyer) {
@@ -209,7 +214,13 @@ void main() {
       final app = await pumpApp(tester, overrides: [notices()]);
       await app.go(citizenHistoryPath);
       expect(find.byType(ProfileButton), findsOneWidget);
-      expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, isFalse);
+      expect(
+        find.descendant(
+          of: find.byType(ProfileButton),
+          matching: find.byType(Text),
+        ),
+        findsNothing,
+      );
     });
   });
 

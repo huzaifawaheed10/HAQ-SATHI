@@ -90,7 +90,7 @@ void main() {
     expect(find.textContaining('saved questions and ratings'), findsOneWidget);
     // What stays, and what the others read.
     expect(
-      find.textContaining('a code made from your Google sign-in'),
+      find.textContaining('a mark made from your sign-in'),
       findsOneWidget,
     );
     expect(find.textContaining('are told that your account'), findsOneWidget);
@@ -132,7 +132,7 @@ void main() {
     );
     expect(find.textContaining('the photo of your bar card'), findsOneWidget);
     expect(
-      find.textContaining('a code made from your Google sign-in'),
+      find.textContaining('a mark made from your sign-in'),
       findsOneWidget,
     );
     expect(find.textContaining('are told that you are not'), findsOneWidget);

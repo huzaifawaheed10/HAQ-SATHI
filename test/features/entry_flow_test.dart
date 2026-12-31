@@ -224,9 +224,9 @@ void main() {
       expect(location(tester), '/auth');
       expect(chosen(tester, 'Citizen'), isTrue);
       for (final icon in [
-        Icons.person_outline,
-        Icons.business_center_outlined,
-        Icons.verified_user_outlined,
+        HaqIcons.person,
+        HaqIcons.briefcase,
+        HaqIcons.shield,
       ]) {
         expect(
           find.descendant(

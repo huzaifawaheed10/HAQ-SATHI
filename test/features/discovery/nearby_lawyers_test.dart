@@ -6,6 +6,8 @@ import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/settings/preference_store.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
+import 'package:haqsathi/features/discovery/presentation/categories.dart';
+import 'package:haqsathi/features/discovery/presentation/lawyer_parts.dart';
 import 'package:haqsathi/features/profile/data/supabase_citizen_profile_repository.dart';
 import 'package:haqsathi/features/profile/domain/citizen_profile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,6 +76,12 @@ void main() {
   bool chosen(WidgetTester tester, String label) =>
       tester.widget<HaqChoice>(choice(label)).selected;
 
+  /// One of the popular categories at the end of the page.
+  Finder popular(String label) => find.descendant(
+    of: find.byType(CategoryChoice),
+    matching: find.text(label),
+  );
+
   group('the list', () {
     testWidgets('has the parts of the design in its order', (tester) async {
       final app = await open(tester);
@@ -84,14 +92,15 @@ void main() {
         choice('Near Me (GPS)'),
         find.text('Adv. City'),
         find.text('Family & Criminal · Peshawar'),
-        find.text('8 yrs exp · Urdu, Pashto · High Court').first,
+        find.text('8 yrs exp').first,
+        find.text('Urdu, Pashto · High Court').first,
         find.textContaining(
           'Not sure which lawyer you need?',
           findRichText: true,
         ),
-        find.text('Browse categories'),
         find.text('Popular categories'),
-        choice('Criminal'),
+        popular('Criminal'),
+        find.text('Browse categories'),
       ]) {
         expect(part, findsOneWidget, reason: '$part');
         final top = tester.getTopLeft(part).dy;
@@ -216,10 +225,12 @@ void main() {
 
     testWidgets('of a popular category, and of all again', (tester) async {
       final app = await open(tester);
-      await app.tap(choice('Property'));
+      await app.tap(popular('Property'));
       expect(names(tester), ['Adv. Office']);
-      await app.tap(choice('Property').last);
+      expect(choice('Property'), findsOneWidget);
+      await app.tap(popular('Property'));
       expect(names(tester), hasLength(4));
+      expect(choice('Property'), findsNothing);
 
       // One that is not among them is shown while it is chosen.
       await app.tapText('Browse categories');
@@ -242,12 +253,25 @@ void main() {
         'Adv. Nowhere',
       ]);
       // From the office of one, from the centre of the city of the others.
-      expect(find.text('Property · Peshawar · 1.1 km away'), findsOneWidget);
-      expect(
-        find.text('Criminal · Islamabad · about 139 km away'),
-        findsOneWidget,
-      );
-      expect(find.text('Cybercrime'), findsOneWidget);
+      final away = {
+        for (final (name, distance) in [
+          ('City', 'about 1 km away'),
+          ('Office', '1.1 km away'),
+          ('Far', 'about 139 km away'),
+        ])
+          name: find.descendant(
+            of: find.ancestor(
+              of: find.text('Adv. $name'),
+              matching: find.byType(LawyerCard),
+            ),
+            matching: find.text(distance),
+          ),
+      };
+      for (final MapEntry(key: name, value: distance) in away.entries) {
+        expect(distance, findsOneWidget, reason: name);
+      }
+      // Without an office and a city there is nothing to count from.
+      expect(find.textContaining(' km away'), findsNWidgets(3));
       expect(chosen(tester, 'Near Me (GPS)'), isTrue);
       expect(chosen(tester, 'City: Peshawar'), isFalse);
       expect(find.text('Lawyers in other cities'), findsNothing);
@@ -266,7 +290,7 @@ void main() {
       expect(phone.values.toString(), isNot(contains('34.0')));
       // It is still known on the first page, and for the next person not.
       await app.back();
-      expect(find.text('Property · 1.1 km'), findsOneWidget);
+      expect(find.text('1.1 km'), findsOneWidget);
       app.session.switchTo('second');
       await app.wait(const Duration(seconds: 1));
       expect(find.textContaining(' km'), findsNothing);
@@ -303,7 +327,7 @@ void main() {
       var last = double.negativeInfinity;
       for (final part in [
         find.text('Find a Lawyer'),
-        find.text('Location is off'),
+        find.text('Location\nis off'),
         find.textContaining('Choose a city to see lawyers'),
         choice('Peshawar'),
         find.text('Turn on location'),
@@ -319,7 +343,6 @@ void main() {
         expect(top, greaterThan(last), reason: '$part');
         last = top;
       }
-      expect(find.text('No GPS'), findsOneWidget);
       for (final city in ['Islamabad', 'Lahore', 'Karachi']) {
         expect(choice(city), findsOneWidget);
       }
@@ -334,7 +357,7 @@ void main() {
       await app.tap(choice('Islamabad'));
       await app.tapText('Continue with city');
       expect(app.path, nearbyLawyersPath);
-      expect(find.text('Location is off'), findsNothing);
+      expect(find.text('Location\nis off'), findsNothing);
       expect(names(tester).first, 'Adv. Far');
       expect(profiles.details, isEmpty);
     });
@@ -353,7 +376,7 @@ void main() {
 
         location.problem = null;
         await app.leaveAndReturn();
-        expect(find.text('Location is off'), findsNothing);
+        expect(find.text('Location\nis off'), findsNothing);
         expect(find.textContaining('139 km'), findsOneWidget);
       }
     });
@@ -362,7 +385,7 @@ void main() {
       profiles.first = const CitizenProfile(displayName: 'Test Citizen');
       final app = await open(tester, list: false);
       expect(app.path, lawyerDirectoryPath);
-      expect(find.text('Location is off'), findsOneWidget);
+      expect(find.text('Location\nis off'), findsOneWidget);
       // Nothing was asked for yet.
       expect(location.reads, 0);
 
@@ -401,7 +424,7 @@ void main() {
       final app = await open(tester);
       await app.tapText('Near Me (GPS)');
       expect(location.reads, 0);
-      expect(find.text('Location is off'), findsOneWidget);
+      expect(find.text('Location\nis off'), findsOneWidget);
 
       await app.tapText('Turn on location');
       expect(location.reads, 1);
@@ -414,7 +437,7 @@ void main() {
     ) async {
       profiles.loadError = ProfileFailure.unavailable;
       await open(tester, list: false);
-      expect(find.text('Location is off'), findsNothing);
+      expect(find.text('Location\nis off'), findsNothing);
       expect(find.text('Top lawyers'), findsOneWidget);
     });
   });

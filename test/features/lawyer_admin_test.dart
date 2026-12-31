@@ -14,7 +14,6 @@ import 'package:haqsathi/features/lawyer_profile/data/lawyer_work_repository.dar
 import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_work_screen.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../support/app_harness.dart';
@@ -228,10 +227,7 @@ void main() {
         tester,
         _Profile(),
         change: () async {
-          final fee = find.widgetWithText(
-            TextFormField,
-            'Consultation fee (PKR)',
-          );
+          final fee = fieldNamed('Consultation fee (PKR)');
           await tester.ensureVisible(fee);
           await tester.enterText(fee, '0');
           await settle(tester);

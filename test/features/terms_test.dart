@@ -104,6 +104,14 @@ void main() {
       ('the speech app of your phone', 'فون کی آواز پہچاننے والی ایپ'),
       ('keeps no copy', 'کوئی نقل نہیں رکھتی'),
       ('the filters you used last', 'آخری فلٹر'),
+      (
+        'You sign in with Google, with Facebook or with your phone number',
+        'آپ گوگل، فیس بک یا اپنے فون نمبر سے سائن ان کرتے ہیں',
+      ),
+      ('it sends a code by SMS', 'ایس ایم ایس سے ایک کوڈ بھیجتی ہے'),
+      ('also when the code was never typed', 'کوڈ کبھی نہ لکھا گیا ہو'),
+      ('Nobody else in the app sees this number', 'کسی اور کو نظر نہیں آتا'),
+      ('an SMS company gets your number', 'ایس ایم ایس کمپنی کو ملتا ہے'),
     ]) {
       expect(en, contains(fact), reason: fact);
       expect(ur, contains(urdu), reason: fact);
@@ -156,8 +164,10 @@ void main() {
     for (final fact in [
       'suspended citizen deletes the account',
       'had blocked the deleted account',
-      'a code of the Google sign-in for 2 years',
-      'not from your email address',
+      'a mark made from the sign-in for 2 years',
+      'the number that Google or Facebook gives your account',
+      'the phone number you signed in with',
+      'never from your email address',
       'a secret key that exists only in our database',
       'the reason and the date of the suspension',
       'starts as suspended',
@@ -169,8 +179,10 @@ void main() {
       expect(en, contains(fact), reason: fact);
     }
     for (final fact in [
-      'کوڈ 2 سال تک',
-      'ای میل پتے سے نہیں',
+      'نشان 2 سال تک',
+      'گوگل یا فیس بک آپ کے اکاؤنٹ کو دیتا ہے',
+      'اس فون نمبر سے جس سے آپ نے سائن ان کیا',
+      'ای میل پتے سے کبھی نہیں',
       'خفیہ کلید',
       'معطل ہی شروع ہوتا ہے',
       'وجہ نہیں بتاتے',
