@@ -51,13 +51,13 @@ void checkDesign(Iterable<DesignFrame> frames) {
                 (
                   'cut off',
                   [
-                    for (final text in _paragraphs(tester))
+                    for (final text in paragraphs(tester))
                       if (text.didExceedMaxLines) text.text.toPlainText(),
                   ],
                 ),
-                ('broken', _broken(tester)),
-                ('too low', _low(tester)),
-                ('tight', _tight(tester)),
+                ('broken', brokenWords(tester)),
+                ('too low', lowTexts(tester)),
+                ('tight', tightLabels(tester)),
               ]) {
                 for (final text in texts) {
                   problems.add('$where $what: $text');
@@ -113,13 +113,13 @@ void checkDesign(Iterable<DesignFrame> frames) {
 }
 
 /// All texts. A part of a long page that is kept and out of view has no size.
-Iterable<RenderParagraph> _paragraphs(WidgetTester tester) => tester
+Iterable<RenderParagraph> paragraphs(WidgetTester tester) => tester
     .renderObjectList<RenderParagraph>(find.byType(RichText))
     .where((text) => !text.debugNeedsLayout);
 
 /// Words and numbers that are broken in two, because they have too little room.
-List<String> _broken(WidgetTester tester) => [
-  for (final text in _paragraphs(tester))
+List<String> brokenWords(WidgetTester tester) => [
+  for (final text in paragraphs(tester))
     for (final word in _word.allMatches(text.text.toPlainText()))
       if (text.getBoxesForSelection(
             TextSelection(baseOffset: word.start, extentOffset: word.end),
@@ -151,7 +151,7 @@ Future<List<String>> _faint(WidgetTester tester) async {
 
   final faint = <String>[];
   final page = Rect.fromLTWH(0, 0, width + .0, height + .0);
-  for (final element in collectAllElementsFrom(_onTop(), skipOffstage: true)) {
+  for (final element in collectAllElementsFrom(onTop(), skipOffstage: true)) {
     if (element.widget is! RichText || _isOff(element)) continue;
     final text = element.renderObject! as RenderParagraph;
     if (text.debugNeedsLayout) continue;
@@ -189,7 +189,7 @@ Future<List<String>> _faint(WidgetTester tester) async {
         }
         final size = style.fontSize!;
         final large =
-            _isIcon(text.text) ||
+            isIcon(text.text) ||
             size >= 24 ||
             size >= 18.66 && style.fontWeight!.value >= FontWeight.w700.value;
         final colours = behind.values.toList()
@@ -251,8 +251,8 @@ bool _isOff(Element element) {
 /// Numbers and English letters whose line is higher than the box they are in.
 /// They stand too low in it, or lose their feet. Urdu is left out: its lines
 /// are higher than what is drawn in them.
-List<String> _low(WidgetTester tester) => [
-  for (final text in _paragraphs(tester))
+List<String> lowTexts(WidgetTester tester) => [
+  for (final text in paragraphs(tester))
     if (text.text.toPlainText() case final words
         when words.contains(RegExp(r'^[ -~]+$')) &&
             text.textSize.height > text.size.height + 1)
@@ -261,14 +261,14 @@ List<String> _low(WidgetTester tester) => [
 
 /// Labels that touch the top or the bottom of their button, as a second line
 /// can. A text button has no edge to touch.
-List<String> _tight(WidgetTester tester) {
+List<String> tightLabels(WidgetTester tester) {
   final tight = <String>[];
   for (final button in find.bySubtype<ButtonStyleButton>().evaluate()) {
     if (button.widget is TextButton) continue;
     final face = _keyOf(button).face;
     for (final part in collectAllElementsFrom(button, skipOffstage: true)) {
-      if (part.widget case RichText(:final text) when !_isIcon(text)) {
-        final label = _rectOf(part);
+      if (part.widget case RichText(:final text) when !isIcon(text)) {
+        final label = rectOf(part);
         if (label.top - face.top < 4 || face.bottom - label.bottom < 4) {
           tight.add(text.toPlainText());
         }
@@ -285,7 +285,7 @@ List<String> _tight(WidgetTester tester) {
     button,
     skipOffstage: true,
   ).firstWhere((part) => part.widget is Material);
-  final box = _rectOf(material);
+  final box = rectOf(material);
   final shape = (material.widget as Material).shape;
   if (shape is! KeyShape) return (face: box, all: box);
   final KeyShape(:look, :down) = shape;
@@ -316,14 +316,14 @@ List<String> _notBoxed() => [
 /// sideways one may.
 List<String> _atTheEdge(WidgetTester tester) => [
   for (final text in find.byType(RichText).evaluate())
-    if (_rectOf(text) case final words
+    if (rectOf(text) case final words
         when words.width > 0 && (words.left < 8 || words.right > 352))
       if (Scrollable.maybeOf(text, axis: Axis.horizontal) == null)
         (text.widget as RichText).text.toPlainText(),
 ];
 
 /// Where [element] is drawn. The label of a field is drawn smaller than it is.
-Rect _rectOf(Element element) {
+Rect rectOf(Element element) {
   final box = element.renderObject! as RenderBox;
   return MatrixUtils.transformRect(
     box.getTransformTo(null),
@@ -332,7 +332,7 @@ Rect _rectOf(Element element) {
 }
 
 /// The page, or what covers it: a dialog or a sheet.
-Element _onTop() => [
+Element onTop() => [
   for (final view in [Dialog, BottomSheet, Scaffold])
     ...find.byType(view).evaluate(),
 ].first;
@@ -372,7 +372,7 @@ List<String> _crowded(WidgetTester tester) {
     if (widget is PopupMenuButton) return;
     final kind = switch (widget) {
       // An icon is a letter of the icon font.
-      RichText(:final text) when !_isIcon(text) => _Kind.text,
+      RichText(:final text) when !isIcon(text) => _Kind.text,
       InputDecorator() || HaqPlate() || EntryLanguagePill() => _Kind.box,
       DecoratedBox(decoration: BoxDecoration(:final color?)) when color.a > 0 =>
         _Kind.box,
@@ -387,7 +387,7 @@ List<String> _crowded(WidgetTester tester) {
       parent = _Item(
         kind,
         text.substring(0, math.min(30, text.length)),
-        kind == _Kind.button ? _keyOf(element).all : _rectOf(element),
+        kind == _Kind.button ? _keyOf(element).all : rectOf(element),
         parent,
       );
       items.add(parent);
@@ -397,7 +397,7 @@ List<String> _crowded(WidgetTester tester) {
     element.visitChildren((child) => visit(child, parent));
   }
 
-  visit(_onTop(), null);
+  visit(onTop(), null);
 
   return [
     for (final above in items)
@@ -455,7 +455,7 @@ List<String> _scrambled(WidgetTester tester) {
   }
 
   final texts = <(String, _Boxes)>[
-    for (final paragraph in _paragraphs(tester))
+    for (final paragraph in paragraphs(tester))
       (paragraph.text.toPlainText(), paragraph.getBoxesForSelection),
     // Text that can be selected is a field that cannot be edited.
     for (final field in tester.stateList<EditableTextState>(
@@ -475,7 +475,7 @@ List<String> _scrambled(WidgetTester tester) {
   ];
 }
 
-bool _isIcon(InlineSpan text) => switch (text.style?.fontFamily) {
+bool isIcon(InlineSpan text) => switch (text.style?.fontFamily) {
   final font? => font.contains('MaterialIcons') || font.contains('HaqIcons'),
   null => false,
 };
