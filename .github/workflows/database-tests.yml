@@ -5,7 +5,7 @@ name: Database tests
 # connects to a hosted Supabase project.
 on:
   push:
-    branches: [feature/authentication]
+    branches: [feature/authentication, feature/3d-design]
     paths:
       - supabase/**
       - package.json
