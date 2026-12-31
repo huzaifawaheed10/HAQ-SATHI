@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/app/router/route_access.dart';
-import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/cases/presentation/new_case_screen.dart';
@@ -288,7 +288,7 @@ void main() {
       await tester.tap(
         find
             .descendant(
-              of: find.byType(EntryCard),
+              of: find.byType(HaqSection),
               matching: find.byType(InkWell),
             )
             .first,

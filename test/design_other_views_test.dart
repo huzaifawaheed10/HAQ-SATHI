@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'support/design_checks.dart';
 import 'support/design_frames.dart';
 
-/// What the app shows besides the screens of the design.
+/// What the app shows besides the screens of the design, in four files that run
+/// side by side.
 void main() {
   setUpAll(loadAppFonts);
-  checkDesign(otherViews);
+  checkDesign(quarterOfViews(1));
 
   // The picker opens on one date. The others are laid out in its headline, at
   // the largest text size that Material gives this line.

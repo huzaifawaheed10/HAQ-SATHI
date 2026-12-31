@@ -21,6 +21,7 @@ import 'package:haqsathi/features/lawyer_profile/presentation/lawyer_profile_sum
 import 'package:haqsathi/l10n/generated/app_localizations.dart';
 
 import '../../support/fake_oauth_attempt_store.dart';
+import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 import '../../support/account_home.dart';
 
@@ -253,10 +254,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Edit Profile'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Phone'),
-        '123456',
-      );
+      await tester.enterText(fieldNamed('Phone'), '123456');
       tester.testTextInput.hide();
       await tester.ensureVisible(find.text('Save Profile Changes'));
       await tester.pumpAndSettle();
@@ -865,7 +863,7 @@ void main() {
     await tester.tap(find.text('Share location'));
     await tester.pumpAndSettle();
     expect(repo.pinCalls, 1);
-    final phone = find.widgetWithText(TextFormField, 'Phone');
+    final phone = fieldNamed('Phone');
     await tester.ensureVisible(phone);
     await tester.pumpAndSettle();
     await tester.enterText(phone, '123456');

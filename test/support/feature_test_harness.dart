@@ -6,7 +6,6 @@ import 'package:haqsathi/features/auth/presentation/authentication_controller.da
 import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
-import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/theme/app_theme.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
@@ -133,6 +132,14 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
+/// The field that has the name [label] above it.
+Finder fieldNamed(String label) => find.descendant(
+  of: find.byWidgetPredicate(
+    (widget) => widget is LabeledField && widget.label == label,
+  ),
+  matching: find.byType(TextField),
+);
+
 /// Taps a widget found by text. Lazy lists build only visible children, so
 /// an off-screen target is scrolled to before it can be found.
 Future<void> tapText(WidgetTester tester, String text) async {
@@ -157,14 +164,15 @@ Future<void> waitForMotion(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 500));
 }
 
-/// Opens the three dots of the card with the text [on], or the first ones.
+/// Opens the three dots of the part of the page with the text [on], or the
+/// first ones.
 Future<void> openMenu(WidgetTester tester, {String? on}) async {
   final menus = find.byType(HaqMenu);
   final menu = on == null
       ? menus.first
       : find.descendant(
           of: find
-              .ancestor(of: find.text(on), matching: find.byType(EntryCard))
+              .ancestor(of: find.text(on), matching: find.byType(HaqSection))
               .first,
           matching: menus,
         );

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
-import 'entry_page.dart';
+import 'haq_parts.dart';
 import 'open_page.dart';
 
 /// The official text of the Constitution, the same file as the app's source
@@ -42,7 +42,7 @@ class NotGovernmentNotice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final ur = Localizations.localeOf(context).languageCode == 'ur';
-    return EntryCard(
+    return HaqSection(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

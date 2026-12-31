@@ -9,12 +9,17 @@ final class OAuthAttempt {
     required this.provider,
     this.intent,
     this.userId,
+    this.name,
   });
 
   final DateTime startedAt;
   final String provider;
   final RegistrationIntent? intent;
   final String? userId;
+
+  /// Typed on the sign-up page, for the profile. It is only kept in memory:
+  /// after a restart the app asks for it.
+  final String? name;
 
   bool validAt(DateTime now) {
     final age = now.toUtc().difference(startedAt.toUtc());
@@ -26,6 +31,7 @@ final class OAuthAttempt {
     provider: provider,
     intent: intent,
     userId: id,
+    name: name,
   );
 }
 

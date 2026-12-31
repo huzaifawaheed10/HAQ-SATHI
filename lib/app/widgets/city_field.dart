@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/places/cities.dart';
-import 'entry_page.dart';
 import 'feedback_states.dart';
+import 'haq_parts.dart';
 
 /// Chooses a city from the list, or lets people type one that is not in it.
 /// [controller] holds what is stored: the English name of a city of the list,
@@ -22,7 +22,7 @@ class CityField extends StatefulWidget {
 
   final TextEditingController controller;
 
-  /// Null where the label stands above the field.
+  /// Null where the page says it.
   final String? label;
   final bool enabled;
   final int? maxLength;
@@ -82,57 +82,42 @@ class _CityFieldState extends State<CityField> {
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
     final value = _typing ? _other : cityNamed(_stored)?.en ?? _none;
+    Widget labeled(String? label, Widget field) =>
+        label == null ? field : LabeledField(label: label, child: field);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<String>(
-          // The form field keeps its first value; a new one needs a new field.
-          key: ValueKey(value),
-          initialValue: value,
-          style: Theme.of(context).textTheme.bodyLarge,
-          isExpanded: true,
-          menuMaxHeight: 400,
-          decoration: InputDecoration(
-            label: switch (widget.label) {
-              final label? => FieldLabel(label),
-              null => null,
-            },
-            errorMaxLines: 8,
+        labeled(
+          widget.label,
+          HaqDropdown<String>(
+            // The form field keeps its first value; a new one needs a new field.
+            fieldKey: ValueKey(value),
+            value: value,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: (value) => value == _none ? widget.missing : null,
+            items: [
+              (_none, ur ? 'کوئی شہر نہیں' : 'No city'),
+              for (final city in cities) (city.en, ur ? city.ur : city.en),
+              (_other, ur ? 'دوسرا شہر' : 'Other city'),
+            ],
+            onChanged: widget.enabled ? _choose : null,
           ),
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: (value) => value == _none ? widget.missing : null,
-          items: [
-            DropdownMenuItem(
-              value: _none,
-              child: Text(ur ? 'کوئی شہر نہیں' : 'No city'),
-            ),
-            for (final city in cities)
-              DropdownMenuItem(
-                value: city.en,
-                child: Text(ur ? city.ur : city.en),
-              ),
-            DropdownMenuItem(
-              value: _other,
-              child: Text(ur ? 'دوسرا شہر' : 'Other city'),
-            ),
-          ],
-          onChanged: widget.enabled ? _choose : null,
         ),
         if (_typing) ...[
           const SizedBox(height: 12),
-          TextFormField(
-            controller: widget.controller,
-            enabled: widget.enabled,
-            maxLength: widget.maxLength,
-            autocorrect: false,
-            enableSuggestions: false,
-            enableIMEPersonalizedLearning: false,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: widget.validator,
-            onChanged: (_) => widget.onChanged?.call(),
-            decoration: InputDecoration(
-              label: FieldLabel(ur ? 'شہر کا نام' : 'City name'),
-              errorMaxLines: 8,
+          LabeledField(
+            label: ur ? 'شہر کا نام' : 'City name',
+            child: TextFormField(
+              controller: widget.controller,
+              enabled: widget.enabled,
+              maxLength: widget.maxLength,
+              autocorrect: false,
+              enableSuggestions: false,
+              enableIMEPersonalizedLearning: false,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: widget.validator,
+              onChanged: (_) => widget.onChanged?.call(),
+              decoration: const InputDecoration(errorMaxLines: 8),
             ),
           ),
         ],

@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/platform/phone_location.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'lawyer_parts.dart';
 import 'lawyer_search_controller.dart';
@@ -79,68 +79,49 @@ class _LocationOffViewState extends ConsumerState<LocationOffView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 14),
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(color: p.mint, shape: BoxShape.circle),
-            child: Icon(Icons.location_on_outlined, size: 30, color: p.green),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          text.placeOffTitle,
-          textAlign: TextAlign.center,
-          style: texts.titleMedium!
-              .copyWith(fontWeight: FontWeight.w800)
-              .apply(fontSizeDelta: 1),
-        ),
-        const SizedBox(height: 4),
         Text(
           text.placeOffText,
-          textAlign: TextAlign.center,
-          style: texts.bodySmall!.copyWith(color: p.mute),
+          style: texts.bodyMedium!.copyWith(color: p.inkSoft),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 19),
         Wrap(
-          alignment: WrapAlignment.center,
           spacing: 8,
+          runSpacing: 6,
           children: [
             for (final city in offered)
               HaqChoice(
                 label: cityLabel(city, urdu: ur),
                 selected: sameChosen(city),
-                soft: true,
                 onSelected: (_) => setState(() => _city = city),
               ),
           ],
         ),
-        const SizedBox(height: 4),
-        FilledButton(
+        const SizedBox(height: 19),
+        FilledButton.icon(
+          style: haqKey(context, kind: KeyKind.main, size: KeySize.large),
           onPressed: search.locating ? null : _turnOn,
-          child: Text(
+          icon: const Icon(HaqIcons.pin),
+          label: Text(
             search.locating ? text.nearbyLocating : text.placeOffTurnOn,
             textAlign: TextAlign.center,
           ),
         ),
         if (search.problem == LocationProblem.notFound && !search.locating) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           Text(
             text.nearbyNoPlace,
-            textAlign: TextAlign.center,
-            style: texts.bodySmall!.copyWith(color: p.redInk),
+            style: texts.bodySmall!.copyWith(color: p.redText),
           ),
         ],
-        const SizedBox(height: 10),
+        const SizedBox(height: 15),
         OutlinedButton(
           onPressed: _continue,
           child: Text(text.placeOffContinue, textAlign: TextAlign.center),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 22),
         HaqNote(text.placeOffNote),
-        const SizedBox(height: 10),
-        EntryCard(
+        const SizedBox(height: 22),
+        HaqSection(
           title: text.placeOffHow,
           child: HaqBullets([
             text.placeOffNearest,

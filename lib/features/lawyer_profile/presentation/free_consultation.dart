@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/haq_dialog.dart';
+
 /// What a fee of 0 reads as, instead of "Rs 0".
 String freeConsultationLabel(bool ur) =>
     ur ? 'مفت مشاورت' : 'Free consultation';
@@ -10,7 +12,7 @@ Future<bool> confirmFreeConsultation(BuildContext context) async {
   String t(String en, String urdu) => ur ? urdu : en;
   return await showDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
+        builder: (dialog) => HaqDialog(
           title: Text(t('Offer free consultations?', 'مفت مشاورت دیں گے؟')),
           content: Text(
             t(
@@ -19,7 +21,7 @@ Future<bool> confirmFreeConsultation(BuildContext context) async {
             ),
           ),
           actions: [
-            TextButton(
+            OutlinedButton(
               onPressed: () => Navigator.pop(dialog, false),
               child: Text(t('Go back', 'واپس جائیں')),
             ),

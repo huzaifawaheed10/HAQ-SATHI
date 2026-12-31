@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/action_step.dart';
-import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -12,6 +13,7 @@ import '../data/supabase_suspended_lawyers_repository.dart';
 import '../domain/report_moderation.dart' show isValidResolutionReason;
 import '../domain/suspended_lawyer.dart';
 import 'verified_lawyers.dart';
+import 'admin_page.dart';
 
 String _pick(bool ur, String en, String urdu) => ur ? urdu : en;
 
@@ -58,41 +60,31 @@ class SuspendedLawyers extends ConsumerWidget {
               ],
               data: (lawyers) => [
                 if (lawyers.isEmpty)
-                  EntryCard(
-                    child: Text(
-                      _pick(
-                        ur,
-                        'No lawyer is suspended.',
-                        'کوئی وکیل معطل نہیں ہے۔',
-                      ),
+                  Text(
+                    _pick(
+                      ur,
+                      'No lawyer is suspended.',
+                      'کوئی وکیل معطل نہیں ہے۔',
                     ),
-                  ),
-                for (final lawyer in lawyers)
-                  EntryCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 8,
-                      children: [
-                        Text(
-                          _name(lawyer) ?? text.adminReviewUnnamed,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        Text(
+                  )
+                else
+                  HaqRows([
+                    for (final lawyer in lawyers)
+                      AdminPerson(
+                        name: _name(lawyer) ?? text.adminReviewUnnamed,
+                        lines: [
                           '${text.applicationLicense}: ${own(lawyer.license)}',
-                        ),
-                        Text(
                           '${_pick(ur, 'Reason for the suspension', 'معطلی کی وجہ')}: ${own(lawyer.reason)}',
-                        ),
-                        OutlinedButton(
+                        ],
+                        action: HaqSmallButton(
+                          _pick(ur, 'Reinstate', 'بحال کریں'),
                           onPressed: () => showDialog<void>(
                             context: context,
                             builder: (_) => _ReinstateDialog(lawyer),
                           ),
-                          child: Text(_pick(ur, 'Reinstate', 'بحال کریں')),
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
+                  ]),
               ],
             ),
       ],
@@ -223,8 +215,7 @@ class _ReinstateDialogState extends ConsumerState<_ReinstateDialog> {
     return UnsavedEntries(
       hasEntries: () => _step.isOpen && _reason.text.trim().isNotEmpty,
       busy: _step.isWaiting,
-      child: AlertDialog(
-        scrollable: true,
+      child: HaqDialog(
         title: Text(_pick(ur, 'Reinstate $name?', '$name کو بحال کریں؟')),
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,26 +229,23 @@ class _ReinstateDialogState extends ConsumerState<_ReinstateDialog> {
                 'وکیل دوبارہ اپنے مقدمات کھول سکیں گے اور درخواستیں لے سکیں گے۔ منسوخ شدہ درخواستیں واپس نہیں آئیں گی، اور فون نمبر کی شیئرنگ بند رہے گی۔',
               ),
             ),
-            TextField(
-              controller: _reason,
-              readOnly: !_step.isOpen,
-              maxLength: 1000,
-              minLines: 2,
-              maxLines: 4,
-              enableIMEPersonalizedLearning: false,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: _pick(ur, 'Reason', 'وجہ'),
+            LabeledField(
+              label: _pick(ur, 'Reason', 'وجہ'),
+              child: TextField(
+                controller: _reason,
+                readOnly: !_step.isOpen,
+                maxLength: 1000,
+                minLines: 2,
+                maxLines: 4,
+                enableIMEPersonalizedLearning: false,
+                onChanged: (_) => setState(() {}),
               ),
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                _pick(
-                  ur,
-                  'Show in Find a lawyer again',
-                  '"وکیل تلاش کریں" میں دوبارہ دکھائیں',
-                ),
+            HaqSwitchRow(
+              label: _pick(
+                ur,
+                'Show in Find a lawyer again',
+                '"وکیل تلاش کریں" میں دوبارہ دکھائیں',
               ),
               value: _listed,
               onChanged: _step.isOpen
@@ -276,7 +264,7 @@ class _ReinstateDialogState extends ConsumerState<_ReinstateDialog> {
           ],
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: _step.isWaiting ? null : () => LeaveScope.back(context),
             child: Text(_pick(ur, 'Cancel', 'منسوخ')),
           ),

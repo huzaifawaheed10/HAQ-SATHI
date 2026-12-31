@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/authentication_repository.dart';
 import '../domain/oauth_attempt.dart';
 
 final oauthAttemptStoreProvider = Provider<OAuthAttemptStore>(
@@ -28,7 +29,7 @@ final class PreferencesOAuthAttemptStore implements OAuthAttemptStore {
       final choice = data['intent'];
       // "abandoned" was written by an earlier version of the app, for a try
       // that was given up.
-      if ((provider != 'google' && provider != 'facebook') ||
+      if (!AuthenticationProvider.values.any((it) => it.name == provider) ||
           data['abandoned'] == true ||
           (userId != null && (userId is! String || userId.isEmpty)) ||
           (choice != null && choice != 'citizen' && choice != 'lawyer')) {

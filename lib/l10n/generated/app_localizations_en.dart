@@ -712,7 +712,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agreeByContinuing =>
-      'By continuing you agree to the [terms] and [privacy policy].';
+      'By continuing you agree to\nthe [terms] and [privacy policy].';
 
   @override
   String get consentStep => '2 / 2';
@@ -752,7 +752,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consentReadTerms => 'By entering you accept the [terms of use].';
 
   @override
-  String get rightsHint => 'Describe what happened';
+  String get rightsHint => 'Type or speak, for example: arrest';
 
   @override
   String get rightsSpeak => 'Speak';
@@ -761,10 +761,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rightsFind => 'Find my rights';
 
   @override
-  String get rightsEmergency => 'Emergency: police stopped or arrested someone';
+  String get rightsEmergency => 'Police stopped or arrested someone?';
 
   @override
-  String get rightsEmergencyOpens => 'Open rights, family alert & helplines →';
+  String get rightsEmergencyOpens =>
+      'Opens your rights, the family alert and the helplines';
 
   @override
   String get rightsConstitution => 'Constitution of Pakistan';
@@ -793,7 +794,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rightsNoMatchHelp =>
-      'Try a shorter word, such as \"arrest\" or \"police\", or pick an article below.';
+      'Try a shorter word, such as \"arrest\" or \"police\", or take a book from the shelf.';
 
   @override
   String rightsArticleTitle(String number, String title) {
@@ -802,7 +803,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'You are offline. Rights and the Emergency guide still work. Lawyer search needs internet.';
+      'Rights and the Emergency guide still work. Lawyer search needs internet.';
 
   @override
   String get offlineChip => 'Offline';
@@ -848,9 +849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideSmsTitle => 'Family Location SMS Alert';
 
   @override
-  String guideContact(String phone) {
-    return 'Emergency Contact: $phone';
-  }
+  String get guideContact => 'Emergency Contact';
 
   @override
   String get guideSendWithPlace => 'Open Pre-Filled SMS + GPS Pin';
@@ -1054,9 +1053,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count lawyers match these filters.',
-      one: '1 lawyer matches these filters.',
-      zero: 'No lawyers match these filters.',
+      other: '$count lawyers match',
+      one: '1 lawyer matches',
+      zero: 'No lawyer matches',
     );
     return '$_temp0';
   }
@@ -1072,7 +1071,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeOffChip => 'No GPS';
 
   @override
-  String get placeOffTitle => 'Location is off';
+  String get placeOffTitle => 'Location\nis off';
 
   @override
   String get placeOffText =>
@@ -1288,10 +1287,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyHelp => 'Need more help?';
 
   @override
-  String get historyHelpAsk => 'Ask a new question in [Ask Rights]';
+  String get historyHelpAsk => 'Ask a new question in Ask Rights';
 
   @override
-  String get historyHelpLawyer => 'Find another lawyer in the [Lawyers] tab';
+  String get historyHelpLawyer => 'Find another lawyer in the Lawyers tab';
 
   @override
   String get statusAccepted => 'Accepted';
@@ -1658,7 +1657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get casesTitle => 'My Cases';
 
   @override
-  String get casesNew => '+ New Case';
+  String get casesNew => 'New Case';
 
   @override
   String get casesNote =>
@@ -1794,7 +1793,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earningsPending => 'Pending';
 
   @override
-  String get earningsTaken => 'Taken so far';
+  String get earningsTaken => 'Free cases taken so far';
 
   @override
   String casesCount(int count) {
@@ -2203,4 +2202,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proBono => 'Pro Bono';
+
+  @override
+  String get consentBefore => 'Before\nyou enter';
+
+  @override
+  String adminToReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lawyers to review',
+      one: '1 lawyer to review',
+      zero: 'No lawyer is waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminOpenQueue => 'Open the queue';
+
+  @override
+  String get adminRejectLabel => 'If you reject, write the reason';
+
+  @override
+  String discoverCity(String city) {
+    return 'City: $city. Change';
+  }
+
+  @override
+  String requestTo(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String get historyCases => 'Your cases';
+
+  @override
+  String get requestsYours => 'Your requests';
+
+  @override
+  String get casesNoHearing => 'No hearing planned';
+
+  @override
+  String get caseUpdateWrite => 'Write an update';
+
+  @override
+  String get rightsAsk => 'What happened?';
+
+  @override
+  String get rightsQuestion => 'Your question';
+
+  @override
+  String get rightsShelfEmpty =>
+      'Type or speak what happened. The right book opens here.';
+
+  @override
+  String rightsBook(String number, String title) {
+    return 'Article $number, $title';
+  }
+
+  @override
+  String get rightsAlso => 'See also:';
+
+  @override
+  String get rightsFullArticle => 'Full article';
+
+  @override
+  String rightsPage(int page, int count) {
+    return '$page of $count';
+  }
+
+  @override
+  String get rightsNextPage => 'Next page';
+
+  @override
+  String get rightsPreviousPage => 'Previous page';
+
+  @override
+  String get offlineTitle => 'You are offline';
+
+  @override
+  String get authNotSetUp => 'Not set up yet. Use Google.';
+
+  @override
+  String get authSmsNotSent =>
+      'The SMS could not be sent. Check the number, or use Google.';
+
+  @override
+  String get authWrongCode =>
+      'This code is wrong or too old. Check it, or send a new one.';
+
+  @override
+  String get profileSignedInPhone => 'Signed in with your phone number';
+
+  @override
+  String get signUpTitle => 'Know your rights.\nReach a verified lawyer.';
+
+  @override
+  String get signUpOther => 'اپنے حقوق جانیں، تصدیق شدہ وکیل تک پہنچیں۔';
+
+  @override
+  String get signUpName => 'Full name';
+
+  @override
+  String get signUpNameHint => 'Your name';
+
+  @override
+  String get signUpPhone => 'Phone number';
+
+  @override
+  String get signUpSend => 'Send code';
+
+  @override
+  String get signUpSendAgain => 'Send again';
+
+  @override
+  String get signUpCode => 'Verification code (OTP)';
+
+  @override
+  String get signUpVerified => 'Verified ✓';
+
+  @override
+  String get signUpContinue => 'Continue';
+
+  @override
+  String get signUpOr => 'or';
+
+  @override
+  String get signUpGoogle => 'Google';
+
+  @override
+  String get signUpFacebook => 'Facebook';
+
+  @override
+  String get signUpNameFirst => 'Enter your name first.';
+
+  @override
+  String get signUpPhoneFirst => 'Enter your phone number first.';
+
+  @override
+  String get signUpPhoneWrong =>
+      'Enter a mobile number, for example 300 1234567.';
+
+  @override
+  String get signUpSendFirst => 'Press “Send code” first.';
+
+  @override
+  String get signUpCodeMissing => 'Enter the 6 digits of the code.';
+
+  @override
+  String get signUpSent => 'The code is on its way by SMS.';
+
+  @override
+  String get signUpChecking => 'Checking the code…';
+
+  @override
+  String get signUpNew => 'New here? [Sign up]';
+
+  @override
+  String myProfileNew(int count) {
+    return 'My Profile, $count new';
+  }
+
+  @override
+  String discoverAdvocate(String area) {
+    return 'Advocate, $area';
+  }
 }

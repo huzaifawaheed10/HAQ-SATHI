@@ -16,6 +16,7 @@ import '../../../core/platform/external_app.dart';
 import '../../../core/platform/phone_links.dart';
 import '../../../core/platform/phone_location.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
@@ -136,16 +137,27 @@ class EmergencyGuideScreen extends ConsumerWidget {
     final ur = isUrduContext(context);
     return EntryPage(
       title: ur ? 'گرفتاری گائیڈ' : 'Arrest Guide',
-      urgent: true,
-      chip: HaqChip(ur ? 'SOS موڈ' : 'SOS Mode', tone: HaqTone.onRed),
-      action: HaqMenu(color: Colors.white, [
+      head: PageHead(
+        tone: FieldTone.red,
+        sheetAt: 224,
+        object: const HeadObject('alarm', size: 194, top: 50, end: 6, air: 16),
+        titleBelow: true,
+        small: ur
+            ? 'فوری اقدامات\n(پرسکون رہیں)'
+            : 'Immediate Steps\n(Stay Calm)',
+      ),
+      languagePill: true,
+      first: 20,
+      gap: 24,
+      chip: HaqChip(ur ? 'SOS موڈ' : 'SOS Mode'),
+      action: HaqMenu([
         HaqMenuItem(
-          Icons.menu_book_outlined,
+          HaqIcons.book,
           text.guideRights,
           () => _openSheet(context, const _RightsSheet()),
         ),
         HaqMenuItem(
-          Icons.do_not_disturb_alt_outlined,
+          HaqIcons.block,
           text.guideAvoid,
           () => _openSheet(
             context,
@@ -157,17 +169,15 @@ class EmergencyGuideScreen extends ConsumerWidget {
         ),
       ]),
       bottomNavigationBar: const CitizenNavigation(selectedIndex: 1),
-      gap: 10,
       children: [
-        EntryCard(
-          title: ur
-              ? 'فوری اقدامات (پرسکون رہیں)'
-              : 'Immediate Steps (Stay Calm)',
-          child: HaqBullets(ur ? _immediateStepsUr : _immediateSteps),
+        _Steps(ur ? _immediateStepsUr : _immediateSteps),
+        HaqSection(
+          title: text.guideSmsTitle,
+          gap: 4,
+          child: const _FamilyAlert(),
         ),
-        EntryCard(title: text.guideSmsTitle, child: const _FamilyAlert()),
-        EntryCard(title: text.guideHelplines, child: const _Helplines()),
-        EntryCard(
+        HaqSection(title: text.guideHelplines, child: const _Helplines()),
+        HaqSection(
           title: ur ? 'ریکارڈ رکھیں' : 'Keep a record',
           child: HaqBullets(ur ? _recordItemsUr : _recordItems),
         ),
@@ -179,6 +189,36 @@ class EmergencyGuideScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// What to do, one under the other. The word between *stars* is red.
+class _Steps extends StatelessWidget {
+  const _Steps(this.steps);
+  final List<String> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Theme.of(context).textTheme;
+    final red = TextStyle(
+      color: HaqPalette.of(context).redText,
+      fontWeight: FontWeight.w800,
+    );
+    return HaqRows([
+      for (final step in steps)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          child: Text.rich(
+            TextSpan(
+              children: [
+                for (final (part, words) in step.split('*').indexed)
+                  TextSpan(text: words, style: part.isOdd ? red : null),
+              ],
+            ),
+            style: texts.bodyLarge!.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
+    ]);
   }
 }
 
@@ -290,18 +330,7 @@ class _FamilyAlertState extends ConsumerState<_FamilyAlert> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (saved != null)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: p.bg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: p.line),
-            ),
-            child: Text(
-              text.guideContact(ur ? isolated(saved) : saved),
-              style: texts.bodyMedium,
-            ),
-          )
+          HaqFact(text.guideContact, ur ? isolated(saved) : saved)
         else ...[
           if (contact.hasError) ...[
             Text(
@@ -318,38 +347,40 @@ class _FamilyAlertState extends ConsumerState<_FamilyAlert> {
             ),
             const SizedBox(height: 10),
           ],
-          TextField(
-            enableIMEPersonalizedLearning: false,
-            controller: _number,
-            keyboardType: TextInputType.phone,
-            decoration: InputDecoration(labelText: text.guideFamilyNumber),
-            onChanged: (_) => setState(() {}),
+          LabeledField(
+            label: text.guideFamilyNumber,
+            child: TextField(
+              enableIMEPersonalizedLearning: false,
+              controller: _number,
+              keyboardType: TextInputType.phone,
+              onChanged: (_) => setState(() {}),
+            ),
           ),
         ],
         const SizedBox(height: 8),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: HaqPalette.urgentRed,
-            foregroundColor: Colors.white,
-          ),
+        FilledButton.icon(
+          style: haqKey(context, kind: KeyKind.danger, size: KeySize.large),
           onPressed: phone == null || _locating
               ? null
               : () => _send(phone, withPlace: withPlace),
-          child: HaqMainLabel(
+          icon: const Icon(HaqIcons.message, size: 24),
+          label: Text(
             _locating
                 ? text.guideLocating
                 : withPlace
                 ? text.guideSendWithPlace
                 : text.guideSend,
+            textAlign: TextAlign.center,
           ),
         ),
+        const SizedBox(height: 5),
         if (problem != null) ...[
           const SizedBox(height: 8),
           Semantics(
             liveRegion: true,
             child: Text(
               problem,
-              style: texts.bodySmall!.copyWith(color: p.redInk),
+              style: texts.bodySmall!.copyWith(color: p.redText),
             ),
           ),
         ],
@@ -386,45 +417,82 @@ class _HelplinesState extends ConsumerState<_Helplines> {
     if (!opened && mounted) setState(() => _failed = number);
   }
 
-  Widget _line(Helpline line) {
+  /// The number in large letters and who answers below it.
+  Widget _key(Helpline line) {
     final texts = Theme.of(context).textTheme;
     final p = HaqPalette.of(context);
     final ur = isUrduContext(context);
     final note = line.note(ur: ur);
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                line.name(ur: ur),
-                style: texts.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
+    final small = texts.bodySmall!.copyWith(
+      color: p.mute,
+      height: ur ? null : 1.3,
+      fontWeight: FontWeight.w500,
+    );
+    return OutlinedButton(
+      style: haqKey(
+        context,
+        kind: KeyKind.quiet,
+        size: KeySize.large,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      ),
+      onPressed: () => _call(line.phone),
+      child: Row(
+        spacing: 10,
+        children: [
+          const Icon(HaqIcons.phone, size: 25),
+          Expanded(
+            child: DefaultTextStyle.merge(
+              textAlign: TextAlign.start,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppLocalizations.of(context)
+                        .guideCall(ur ? isolated(line.phone) : line.phone),
+                    style: texts.titleMedium!.copyWith(color: p.keyInk),
+                  ),
+                  Text(line.name(ur: ur), style: small),
+                  if (note != null) Text(note, style: small),
+                ],
               ),
-              if (note != null)
-                Text(note, style: texts.bodySmall!.copyWith(color: p.mute)),
-            ],
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        HaqSmallButton(
-          AppLocalizations.of(context)
-              .guideCall(ur ? isolated(line.phone) : line.phone),
-          onPressed: () => _call(line.phone),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
+    final lines = ref.watch(helplinesProvider);
+    final media = MediaQuery.of(context);
+    // Two side by side, or one with large letters and on a narrow phone.
+    final beside = media.textScaler.scale(16) > 18 || media.size.width < 360
+        ? 1
+        : 2;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final line in ref.watch(helplinesProvider)) _line(line),
+        for (var at = 0; at < lines.length; at += beside)
+          Padding(
+            padding: EdgeInsets.only(top: at == 0 ? 0 : 14),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  for (final line in lines.skip(at).take(beside))
+                    Expanded(child: _key(line)),
+                ],
+              ),
+            ),
+          ),
+        // The thickness of the last buttons.
+        const SizedBox(height: 4),
         if (_failed case final number?) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           HaqActionNotice(
             message: ur
                 ? 'فون ایپ نہیں کھل سکی۔ $number خود ڈائل کریں۔'
@@ -460,8 +528,8 @@ class _Sheet extends StatelessWidget {
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
           child,
-          const SizedBox(height: 16),
-          FilledButton(
+          const SizedBox(height: 20),
+          OutlinedButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(isUrduContext(context) ? 'بند کریں' : 'Close'),
           ),
@@ -509,7 +577,7 @@ class _RightsSheetState extends ConsumerState<_RightsSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (index, (no, en, urdu)) in _keyArticles.indexed) ...[
-            if (index > 0) const SizedBox(height: 8),
+            if (index > 0) const SizedBox(height: 14),
             OutlinedButton(
               onPressed: () => _openArticle(no),
               child: Text(

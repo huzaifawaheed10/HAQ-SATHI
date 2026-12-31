@@ -65,18 +65,15 @@ void main() {
     ) async {
       final app = await start(tester, signedIn: false);
 
-      expect(find.text('Continue with Google'), findsOneWidget);
-      await app.tapText(
-        'Know your constitutional rights in simple Urdu and English',
-      );
+      expect(find.text('Google'), findsOneWidget);
+      await app.tapText('Know your rights.\nReach a verified lawyer.');
       expect(app.path, citizenRightsPath);
       await app.back();
       expect(app.path, '/auth');
-      await app.tapText('Emergency guide and family alert in one tap');
-      expect(app.path, citizenEmergencyPath);
-      await app.back();
-      expect(app.path, '/auth');
       expect(app.closed, 0);
+      await app.tapText('Know your rights.\nReach a verified lawyer.');
+      await app.tapText('Emergency');
+      expect(app.path, citizenEmergencyPath);
     });
 
     for (final (tab, page) in [

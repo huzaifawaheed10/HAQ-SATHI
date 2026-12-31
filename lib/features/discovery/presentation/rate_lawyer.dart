@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_header.dart';
+import '../../../app/widgets/haq_dialog.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/request_follow_up_repository.dart';
 
@@ -60,11 +62,10 @@ class _RatingDialogState extends ConsumerState<_RatingDialog> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final p = HaqPalette.of(context);
-    return AlertDialog(
+    return HaqDialog(
       // Five stars of 48 dp also fit on a narrow phone.
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      scrollable: true,
       title: Text(text.rateLawyer),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -81,9 +82,7 @@ class _RatingDialogState extends ConsumerState<_RatingDialog> {
                   isSelected: star <= _stars,
                   color: p.goldInk,
                   icon: Icon(
-                    star <= _stars
-                        ? Icons.star_rounded
-                        : Icons.star_outline_rounded,
+                    star <= _stars ? HaqIcons.star : HaqIcons.starLine,
                     size: 32,
                   ),
                 ),
@@ -107,7 +106,7 @@ class _RatingDialogState extends ConsumerState<_RatingDialog> {
         ],
       ),
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: _busy ? null : () => Navigator.pop(context),
           child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
         ),

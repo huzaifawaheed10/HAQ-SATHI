@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/connectivity/connectivity_status.dart';
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/public_help_links.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -50,9 +51,8 @@ class AccountScreen extends ConsumerWidget {
       children: [
         if (state is AccountLoading) ...[
           const Center(child: CircularProgressIndicator()),
-          const SizedBox(height: 16),
         ],
-        EntryCard(
+        HaqSection(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -65,16 +65,13 @@ class AccountScreen extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
         const PublicHelpLinks(),
-        const SizedBox(height: 16),
         if (adminReviewOwner(state, auth) != null) ...[
-          FilledButton(
+          OutlinedButton(
             onPressed: () => context.push(adminReviewPath),
             child: Text(text.adminReviewTitle),
           ),
-          const SizedBox(height: 8),
-          FilledButton(
+          OutlinedButton(
             onPressed: () => context.push(adminOverviewPath),
             child: Text(
               Localizations.localeOf(context).languageCode == 'ur'
@@ -82,21 +79,19 @@ class AccountScreen extends ConsumerWidget {
                   : 'Admin Overview',
             ),
           ),
-          const SizedBox(height: 8),
         ],
         if (lawyerProfileOwner(state, auth) != null) ...[
-          FilledButton(
+          OutlinedButton(
             onPressed: () => context.push(lawyerProfilePath),
             child: Text(text.myProfile),
           ),
-          const SizedBox(height: 8),
         ],
         if (citizenProfileOwner(state, auth) != null) ...[
-          FilledButton(
+          OutlinedButton(
             onPressed: () => context.push(lawyerDirectoryPath),
             child: Text(text.directoryTitle),
           ),
-          FilledButton(
+          OutlinedButton(
             onPressed: () => context.push(citizenProfilePath),
             child: Text(text.myProfile),
           ),
@@ -104,15 +99,14 @@ class AccountScreen extends ConsumerWidget {
             onPressed: () => context.push(lawyerApplicationPath),
             child: Text(text.lawyerApplicationTitle),
           ),
-          const SizedBox(height: 8),
         ],
         if (state is AccountResolutionError || state is AccountReady)
-          OutlinedButton(
+          FilledButton(
             onPressed: () =>
                 ref.read(accountResolutionProvider.notifier).retry(),
             child: Text(text.retry),
           ),
-        TextButton(
+        OutlinedButton(
           onPressed: () =>
               ref.read(authenticationControllerProvider.notifier).signOut(),
           child: Text(text.signOut),

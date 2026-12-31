@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_controls.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -126,7 +127,7 @@ void main() {
     await app.tapText('Labour');
     expect(app.path, nearbyLawyersPath);
     expect(find.textContaining('No lawyers match'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Labour'), findsNWidgets(2));
+    expect(find.widgetWithText(HaqChoice, 'Labour'), findsNWidgets(2));
     await app.back();
     await app.tap(find.text('Property').first);
     expect(top('Office'), findsOneWidget);
@@ -367,11 +368,11 @@ void main() {
     await app.go(lawyerFiltersPath);
     // The page builds what is near the screen.
     await tester.scrollUntilVisible(
-      find.widgetWithText(ChoiceChip, 'پشتو'),
+      find.widgetWithText(HaqChoice, 'پشتو'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await app.tap(find.widgetWithText(ChoiceChip, 'پشتو'));
+    await app.tap(find.widgetWithText(HaqChoice, 'پشتو'));
     expect(tester.takeException(), isNull);
   });
 }

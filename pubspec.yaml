@@ -78,6 +78,10 @@ flutter:
     - family: NotoNastaliqUrdu
       fonts:
         - asset: assets/fonts/NotoNastaliqUrdu.ttf
+    # Drawn by design/icons/make_haq_icons.py.
+    - family: HaqIcons
+      fonts:
+        - asset: assets/fonts/HaqIcons.ttf
 
   # Reviewed articles only: a release build shows these. The unreviewed drafts
   # are not listed here. They sit in android/app/src/debug/assets, which Android

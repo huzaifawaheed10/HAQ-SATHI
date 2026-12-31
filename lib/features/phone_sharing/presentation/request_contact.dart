@@ -6,10 +6,12 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/external_app.dart';
 import '../../../core/platform/phone_links.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_phone_sharing_repository.dart';
 import '../domain/phone_sharing.dart';
@@ -122,7 +124,7 @@ class _RequestContactState extends ConsumerState<RequestContact>
     final text = AppLocalizations.of(context);
     final sure = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) => HaqDialog(
         title: Text(text.phoneShareTitle),
         content: Text(
           widget.withLawyer
@@ -130,7 +132,7 @@ class _RequestContactState extends ConsumerState<RequestContact>
               : text.phoneShareCitizenSees,
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialog, false),
             child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
           ),
@@ -239,18 +241,14 @@ class _RequestContactState extends ConsumerState<RequestContact>
     // The lawyer has a switch for it on the card.
     if (widget.withLawyer && sharing.canShare)
       if (sharing.sharesPhone)
-        HaqMenuItem(
-          Icons.phone_disabled_outlined,
-          text.phoneStop,
-          () => _switch(false),
-        )
+        HaqMenuItem(HaqIcons.phoneOff, text.phoneStop, () => _switch(false))
       else if (sharing.hasPhone)
-        HaqMenuItem(Icons.phone_forwarded_outlined, text.phoneShare, _share)
+        HaqMenuItem(HaqIcons.phoneShared, text.phoneShare, _share)
       else
-        HaqMenuItem(Icons.phone_outlined, text.phoneAdd, _addNumber),
+        HaqMenuItem(HaqIcons.phone, text.phoneAdd, _addNumber),
     if (sharing.canEnd)
       HaqMenuItem(
-        Icons.cancel_outlined,
+        HaqIcons.refused,
         endRequestLabel(isUrduContext(context)),
         _end,
         danger: true,
@@ -279,27 +277,23 @@ class _RequestContactState extends ConsumerState<RequestContact>
             style: muted,
           )
         else
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: FilledButton(
-                  onPressed: () =>
-                      _open(callLink(other), text.callFailed(isolated(other))),
-                  child: Text(
-                    withLawyer ? text.callLawyer : text.callCitizen,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+          _ContactKeys(
+            call: FilledButton.icon(
+              onPressed: () =>
+                  _open(callLink(other), text.callFailed(isolated(other))),
+              icon: const Icon(HaqIcons.phone),
+              label: Text(
+                withLawyer ? text.callLawyer : text.callCitizen,
+                textAlign: TextAlign.center,
               ),
-              if (chat != null)
-                Expanded(
-                  child: FilledButton.tonal(
+            ),
+            write: chat == null
+                ? null
+                : OutlinedButton.icon(
                     onPressed: () => _open(chat, text.whatsAppFailed),
-                    child: Text(text.whatsApp, textAlign: TextAlign.center),
+                    icon: const Icon(HaqIcons.chat),
+                    label: Text(text.whatsApp, textAlign: TextAlign.center),
                   ),
-                ),
-            ],
           ),
       if (_notOpened case final problem?) HaqActionNotice(message: problem),
       if (!withLawyer) ...[
@@ -321,4 +315,21 @@ class _RequestContactState extends ConsumerState<RequestContact>
         HaqActionNotice(message: text.endNotDone),
     ];
   }
+}
+
+/// To call and to write, side by side when both are there.
+class _ContactKeys extends StatelessWidget {
+  const _ContactKeys({required this.call, required this.write});
+  final Widget call;
+  final Widget? write;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    // The thickness of the buttons.
+    padding: const EdgeInsets.only(bottom: 5),
+    child: switch (write) {
+      final write? => HaqKeyPair(call, write),
+      null => SizedBox(width: double.infinity, child: call),
+    },
+  );
 }

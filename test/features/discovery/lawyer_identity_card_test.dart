@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haqsathi/app/widgets/entry_page.dart';
+import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/discovery/data/consultation_repository.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
@@ -85,7 +85,7 @@ void main() {
     tester,
   ) async {
     await openRequest(tester);
-    expect(find.text('Synthetic Advocate'), findsOneWidget);
+    expect(find.text('To ${isolated('Synthetic Advocate')}'), findsOneWidget);
     expect(find.text('Family · Free cases'), findsOneWidget);
 
     await openRequest(tester, locale: const Locale('ur'));
@@ -93,7 +93,7 @@ void main() {
     expect(find.text('آگے کیا ہوگا'), findsOneWidget);
   });
 
-  testWidgets('the card shows the passed name while the portfolio loads', (
+  testWidgets('the passed name stands there while the portfolio loads', (
     tester,
   ) async {
     final never = Completer<LawyerPortfolio?>();
@@ -103,11 +103,11 @@ void main() {
       load: () => never.future,
     );
 
-    expect(find.text('Synthetic Advocate'), findsOneWidget);
+    expect(find.text('To ${isolated('Synthetic Advocate')}'), findsOneWidget);
     expect(find.text('Name not provided'), findsNothing);
   });
 
-  testWidgets('the card is left out when the portfolio cannot be read', (
+  testWidgets('nothing stands there when the portfolio cannot be read', (
     tester,
   ) async {
     await openRequest(
@@ -115,13 +115,8 @@ void main() {
       load: () async => throw StateError('synthetic failure'),
     );
 
-    expect(
-      find.descendant(
-        of: find.byType(LawyerIdentityCard),
-        matching: find.byType(EntryCard),
-      ),
-      findsNothing,
-    );
+    expect(find.byType(LawyerWaiting), findsNothing);
+    expect(find.textContaining('To '), findsNothing);
     expect(find.text('Name not provided'), findsNothing);
     // The request form itself still works.
     expect(find.widgetWithText(FilledButton, 'Send Request'), findsOneWidget);

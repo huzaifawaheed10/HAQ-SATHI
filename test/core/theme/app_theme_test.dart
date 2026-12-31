@@ -33,11 +33,11 @@ Future<ThemeData> _themeIn(
 }
 
 void main() {
-  // The design sets its Urdu text with a line height of 2 (leading-loose).
-  // At Material's 1.12 to 1.5 the tall Nastaliq letters run into the line
-  // above and into the edge of the field or button below.
+  // The design sets its Urdu text with a line height of 2.1. At Material's 1.12
+  // to 1.5 the tall Nastaliq letters run into the line above and into the edge
+  // of the field or button below.
   for (final theme in [AppTheme.light, AppTheme.dark]) {
-    testWidgets('Urdu lines are twice as high as the letters '
+    testWidgets('Urdu lines are more than twice as high as the letters '
         '(${theme.brightness.name})', (tester) async {
       final urdu = (await _themeIn(tester, 'ur', theme)).textTheme;
       final english = (await _themeIn(tester, 'en', theme)).textTheme;
@@ -51,15 +51,23 @@ void main() {
         (urdu.labelLarge, english.labelLarge),
         (urdu.labelMedium, english.labelMedium),
       ]) {
-        expect(style!.height, 2);
-        // Its letters are smaller than English ones of the same size.
-        expect(style.fontSize, usual!.fontSize! + 1.5);
-        // Nothing else differs.
-        expect(
-          style.copyWith(height: usual.height, fontSize: usual.fontSize),
-          usual,
-        );
+        expect(style!.height, 2.1);
+        // Its letters are not drawn closer together than they are made.
+        expect(style.letterSpacing, 0);
+        expect(style.fontWeight, usual!.fontWeight);
+        expect(style.color, usual.color);
         expect(usual.height, lessThanOrEqualTo(1.5));
+      }
+      // Its letters are smaller than English ones of the same size, so the
+      // text is larger. The high lines of the titles need the room instead.
+      for (final (style, usual) in [
+        (urdu.bodyLarge, english.bodyLarge),
+        (urdu.bodyMedium, english.bodyMedium),
+        (urdu.bodySmall, english.bodySmall),
+        (urdu.labelMedium, english.labelMedium),
+      ]) {
+        expect(style!.fontSize, usual!.fontSize! + 1.5);
+        expect(style.fontSize, inInclusiveRange(16, 19));
       }
     });
 

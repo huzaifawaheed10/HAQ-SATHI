@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final (name, theme, icons, colour) in [
-    ('dark', AppTheme.dark, Brightness.light, const Color(0xFF15221C)),
+    ('dark', AppTheme.dark, Brightness.light, const Color(0xFF101A15)),
     ('light', AppTheme.light, Brightness.dark, const Color(0xFFFFFFFF)),
   ]) {
     testWidgets("the phone's button bar is $name when the app is", (

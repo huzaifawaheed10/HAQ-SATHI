@@ -2,27 +2,31 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../locale/app_locale_controller.dart';
+import 'citizen_navigation.dart';
 import 'entry_header.dart';
-import 'haq_parts.dart';
 import 'leave_scope.dart';
+import 'profile_button.dart';
 
-/// A screen: the top bar of the design, the scrolling content under it, and the
-/// bottom bar.
+/// A screen of the design: a coloured field with the title, the sheet of paper
+/// that lies over its lower edge, and the bottom bar. The field scrolls away
+/// with the sheet.
 class EntryPage extends StatelessWidget {
   const EntryPage({
     super.key,
     required this.title,
     required this.children,
-    this.gap = 0,
+    this.head = const PageHead(),
+    this.top,
+    this.long = false,
+    this.gap,
+    this.first,
     this.wordmark = false,
-    this.logo = false,
     this.languagePill = false,
-    this.urgent = false,
     this.chip,
     this.action,
-    this.under,
     this.showBackButton = false,
     this.leading,
+    this.last = const [],
     this.footer,
     this.bottomNavigationBar,
     this.backInside,
@@ -35,27 +39,42 @@ class EntryPage extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
-  /// The room between two [children].
-  final double gap;
+  /// The coloured field.
+  final PageHead head;
 
-  /// See [HaqTopBar].
+  /// In place of the whole field, down to the first of the [children]. The
+  /// [head] then only says its colour.
+  final Widget? top;
+
+  /// Whether the page has a lot to show. Its parts are closer together.
+  final bool long;
+
+  /// The room between two [children], where it is not the usual one.
+  final double? gap;
+
+  /// The room from the edge of the sheet to the first of the [children], where
+  /// it is not the usual one.
+  final double? first;
+
+  /// See [PageField].
   final bool wordmark;
-  final bool logo;
-  final bool urgent;
   final Widget? chip;
   final Widget? action;
-  final Widget? under;
 
-  /// EN / اردو at the end of the bar. The other screens leave the language to
-  /// the settings.
+  /// EN / اردو in the field. The other screens leave the language to the
+  /// settings.
   final bool languagePill;
 
   /// An arrow back, for a page that the design does not show. On the others
   /// the Back button of the phone does it.
   final bool showBackButton;
 
-  /// In place of the arrow. The [title] then stands in the middle.
+  /// In place of the arrow.
   final Widget? leading;
+
+  /// After the [children], at the lower edge of the screen when the page is
+  /// short.
+  final List<Widget> last;
 
   /// Stays under the content while it scrolls, as the buttons of the filters.
   final Widget? footer;
@@ -66,67 +85,127 @@ class EntryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget list = ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-      // A short page can be pulled down too.
-      physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
-      children: [
-        for (final (index, child) in children.indexed) ...[
-          if (index > 0 && gap > 0) SizedBox(height: gap),
-          child,
-        ],
-      ],
-    );
-    if (onRefresh case final refresh?) {
-      list = _Refreshable(onRefresh: refresh, child: list);
-    }
     final canGoBack =
         showBackButton &&
         (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
+    // My Profile has the tabs too, but none of them is chosen there.
+    final hasTabs = switch (bottomNavigationBar) {
+      CitizenNavigation(:final selectedIndex) => selectedIndex != null,
+      _ => false,
+    };
     final page = Scaffold(
       bottomNavigationBar: bottomNavigationBar,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          HaqTopBar(
-            title: title,
-            wordmark: wordmark,
-            logo: logo,
-            urgent: urgent,
-            leading: leading ?? (canGoBack ? const BackButton() : null),
-            centered: leading != null,
-            chip: chip,
-            action: languagePill ? const _LanguagePill() : action,
-            under: under,
-          ),
-          Expanded(
-            child: SafeArea(
-              top: false,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: footer == null
-                      ? list
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(child: list),
-                            footer!,
-                          ],
-                        ),
-                ),
+      body: Builder(
+        builder: (context) {
+          final insets = MediaQuery.paddingOf(context);
+          final side = pageMargin(context);
+          final between = gap ?? (long ? 13.0 : 22.0);
+          final first =
+              this.first ??
+              switch (head.wide) {
+                null => long ? 20.0 : 26.0,
+                _ => head.overlap + (between < 20 ? 14 : 22),
+              };
+          Padding spaced(Widget child, double above) => Padding(
+            padding: child is FullWidth
+                ? EdgeInsets.only(top: above)
+                : EdgeInsets.fromLTRB(side, above, side, 0),
+            child: child,
+          );
+          final below = 24 + (footer == null ? insets.bottom : 0.0);
+          Widget list = CustomScrollView(
+            // A short page can be pulled down too.
+            physics: onRefresh == null
+                ? null
+                : const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverList.list(
+                children: [
+                  top ??
+                      PageField(
+                        title: title,
+                        head: head,
+                        gap: first,
+                        wordmark: wordmark,
+                        leading:
+                            leading ?? (canGoBack ? const BackButton() : null),
+                        start: head.titleBelow && languagePill
+                            ? const AppLanguagePill()
+                            : null,
+                        chip: languagePill && !head.titleBelow
+                            ? const AppLanguagePill()
+                            : chip,
+                        action: action,
+                        profile: hasTabs
+                            // An icon has room around it.
+                            ? ProfileButton(gap: action == null ? 8 : 0)
+                            : null,
+                      ),
+                  for (final (index, child) in children.indexed)
+                    spaced(child, index == 0 ? 0 : between),
+                  if (last.isEmpty) SizedBox(height: below),
+                ],
               ),
-            ),
-          ),
-        ],
+              if (last.isNotEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: below),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final child in last) spaced(child, between),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+          if (onRefresh case final refresh?) {
+            list = _Refreshable(onRefresh: refresh, child: list);
+          }
+          return Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: list),
+                  if (footer case final footer?)
+                    SafeArea(top: false, child: footer),
+                ],
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: FieldStrip(head: head),
+              ),
+            ],
+          );
+        },
       ),
     );
-    return LeaveScope(backInside: backInside, child: page);
+    return LeaveScope(
+      backInside: backInside,
+      child: LongPage(long: long, child: page),
+    );
   }
 }
 
-class _LanguagePill extends ConsumerWidget {
-  const _LanguagePill();
+/// One of the parts of an [EntryPage] that is as wide as the screen and has its
+/// own margins.
+class FullWidth extends StatelessWidget {
+  const FullWidth({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// EN / اردو. It changes the language of the app.
+class AppLanguagePill extends ConsumerWidget {
+  const AppLanguagePill({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => EntryLanguagePill(
@@ -160,179 +239,10 @@ class _RefreshableState extends State<_Refreshable> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      RefreshIndicator(onRefresh: widget.onRefresh, child: widget.child);
-}
-
-/// The label of a field. It shrinks to fit where `labelText` would end in
-/// dots, as on a narrow phone with large text.
-class FieldLabel extends StatelessWidget {
-  const FieldLabel(this.text, {super.key});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: AlignmentDirectional.centerStart,
-    child: Text(text),
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: widget.onRefresh,
+    // Below the clock of the phone.
+    edgeOffset: MediaQuery.paddingOf(context).top,
+    child: widget.child,
   );
-}
-
-class EntryCard extends StatelessWidget {
-  const EntryCard({
-    super.key,
-    this.title,
-    this.end,
-    this.menu,
-    this.tight = false,
-    this.plain = false,
-    required this.child,
-  });
-  final String? title;
-
-  /// The [title] is in the font of the text. The design has both.
-  final bool plain;
-
-  /// At the end of the row of the [title].
-  final Widget? end;
-
-  /// In the corner, after [end].
-  final HaqMenu? menu;
-
-  /// The [child] is made of chips or links. Each has room to tap above and
-  /// below it, which takes the place of the space in the card.
-  final bool tight;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => menu == null
-      ? _card(context)
-      : Stack(
-          children: [
-            _card(context),
-            // Its 48 dp to tap reach into the space around the first row.
-            PositionedDirectional(top: 0, end: 0, child: menu!),
-          ],
-        );
-
-  Widget _card(BuildContext context) => Container(
-    width: double.infinity,
-    padding: EdgeInsets.fromLTRB(
-      14,
-      tight && title == null ? 4 : 14,
-      14,
-      tight ? 4 : 14,
-    ),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x0D0F281E),
-          offset: Offset(0, 1),
-          blurRadius: 2,
-        ),
-      ],
-    ),
-    child: title == null
-        ? child
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title!,
-                      style: plain
-                          ? Theme.of(context).textTheme.labelLarge
-                          : Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ),
-                  ?end,
-                  if (menu != null) const SizedBox(width: 26),
-                ],
-              ),
-              if (!tight) const SizedBox(height: 8),
-              child,
-            ],
-          ),
-  );
-}
-
-/// An [EntryCard] that opens something, with an arrow at its end.
-class LinkCard extends StatelessWidget {
-  const LinkCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.badge,
-  });
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  /// Shown before the arrow.
-  final Widget? badge;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final p = HaqPalette.of(context);
-    // One button for screen readers with only its own text; without this its
-    // tap and text merge into the page around it.
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: Material(
-          color: theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: theme.colorScheme.outlineVariant),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Icon(icon, color: p.green),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          subtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: p.mute,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (badge case final badge?) ...[
-                    const SizedBox(width: 8),
-                    badge,
-                  ],
-                  Icon(Icons.chevron_right, color: p.mute),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

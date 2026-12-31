@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/features/rights/presentation/bookshelf.dart';
+import 'package:haqsathi/core/theme/haq_icons.dart';
+import 'package:haqsathi/app/widgets/haq_controls.dart';
 import 'package:haqsathi/features/admin/data/supabase_verified_lawyers_repository.dart';
 import 'package:haqsathi/features/admin/domain/verified_lawyer.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/router/app_router.dart';
-import 'package:haqsathi/app/widgets/haq_parts.dart' show HaqMenu;
 import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
 import 'package:haqsathi/core/platform/speech_input.dart';
@@ -101,6 +101,7 @@ import 'fake_history.dart';
 import 'fake_notices.dart';
 import 'fake_oauth_attempt_store.dart';
 import 'fake_phone.dart';
+import 'fake_phone_sign_in.dart';
 import 'fake_phone_sharing.dart';
 import 'fake_voice.dart';
 import 'fake_questions.dart';
@@ -114,6 +115,8 @@ import 'package:haqsathi/features/cases/domain/voice_note.dart';
 import 'package:haqsathi/features/legal/presentation/privacy_policy_screen.dart';
 import 'package:haqsathi/features/legal/presentation/terms_screen.dart';
 import 'package:haqsathi/features/settings/presentation/settings_screen.dart';
+
+export 'app_fonts.dart';
 
 /// One frame of the design file and the screen of the app that stands for it,
 /// filled with synthetic data. Nothing here reaches a backend.
@@ -169,7 +172,11 @@ final class DesignFrame {
       ],
     );
     await settle(tester);
-    await open?.call(tester);
+    if (open case final open?) {
+      await open(tester);
+      // Until every button stands still.
+      await settle(tester);
+    }
   }
 }
 
@@ -210,19 +217,15 @@ List<Override> appData({List<Override> replacedBy = const []}) {
 bool _sameProvider(Override a, Override b) =>
     '$a'.split('.override').first == '$b'.split('.override').first;
 
-/// The app's own fonts. Without them every letter is a square, which is wider
-/// than any real one, so texts would wrap where they do not.
-Future<void> loadAppFonts() async {
-  for (final family in ['Inter', 'PlusJakartaSans', 'NotoNastaliqUrdu']) {
-    final font = File('assets/fonts/$family.ttf').readAsBytesSync();
-    await (FontLoader(
-      family,
-    )..addFont(Future.value(ByteData.sublistView(font)))).load();
-  }
-}
-
 final designFrames = <DesignFrame>[
-  const DesignFrame('S01 Sign Up', AuthenticationScreen(), account: null),
+  DesignFrame(
+    'S01 Sign Up',
+    const AuthenticationScreen(),
+    account: null,
+    overrides: () => FakePhoneSignIn().overrides(
+      ways: AuthenticationProvider.values.toSet(),
+    ),
+  ),
   const DesignFrame(
     'S02 Consent',
     ConsentScreen(),
@@ -414,6 +417,12 @@ final designFrames = <DesignFrame>[
 
 /// What the app shows besides the frames: what opens over them, and screens of
 /// its own. The design has no picture of these.
+/// The views from the first quarter, [part] 1, to the last one, 4.
+Iterable<DesignFrame> quarterOfViews(int part) => [
+  for (final (index, view) in otherViews.indexed)
+    if (index % 4 == part - 1) view,
+];
+
 final otherViews = <DesignFrame>[
   DesignFrame(
     'S03 accepted request',
@@ -523,7 +532,7 @@ final otherViews = <DesignFrame>[
     const CitizenHistoryScreen(),
     overrides: () => _history(onlyOpen: true),
   ),
-  _over('S16', 'change the name', [_pressIcon(Icons.edit_outlined)]),
+  _over('S16', 'change the name', [_pressIcon(HaqIcons.pencil)]),
   _over('S16', 'delete the history', [
     _press('Delete my history', 'میرا تاریخچہ حذف کریں'),
   ], dialog: true),
@@ -544,7 +553,7 @@ final otherViews = <DesignFrame>[
   _over('S10', 'rating', [
     _menuOf(1),
     _press('Rate this lawyer', 'اس وکیل کو ریٹنگ دیں'),
-    _pressIcon(Icons.star_outline_rounded),
+    _pressIcon(HaqIcons.starLine),
   ], dialog: true),
   _over('S10', 'all updates', [
     _menuOf(0),
@@ -588,7 +597,7 @@ final otherViews = <DesignFrame>[
     account: verifiedLawyer,
     overrides: _accepted,
     open: (tester) async {
-      for (final icon in [Icons.mic_none_rounded, Icons.stop_rounded]) {
+      for (final icon in [HaqIcons.mic, HaqIcons.stop]) {
         await _pressIcon(icon)(tester);
         await settle(tester);
       }
@@ -613,13 +622,18 @@ final otherViews = <DesignFrame>[
     _press('Edit Profile', 'پروفائل میں ترمیم'),
     _press('Stop sharing office pin', 'دفتر کا مقام شیئر کرنا بند کریں'),
   ]),
-  _over('S07', 'article', [_press('Synthetic title about arrest')]),
+  _over('S07', 'a book from the shelf', [_takeBook]),
+  _over('S07', 'article', [_takeBook, _press('Full article', 'مکمل آرٹیکل')]),
   _over('S07', 'exact text', [
-    _press('Synthetic title about arrest'),
+    _takeBook,
+    _press('Full article', 'مکمل آرٹیکل'),
     _press('Exact text', 'اصل متن'),
   ]),
-  _over('S07', 'no voice to listen with', [_press('Listen', 'سنیں')]),
-  _over('S07', 'no speech recognition', [_press('Speak', 'بولیں')]),
+  _over('S07', 'no voice to listen with', [
+    _takeBook,
+    _press('Listen', 'سنیں'),
+  ]),
+  _over('S07', 'no speech recognition', [_pressIcon(HaqIcons.mic)]),
   _over('S07', 'several answers', [
     _type('arrest and privacy'),
     _press('Find my rights', 'میرے حقوق دکھائیں'),
@@ -704,10 +718,7 @@ final otherViews = <DesignFrame>[
     _type('99'),
     (tester) async => tester.binding.handlePopRoute(),
   ], dialog: true),
-  _over('S20', 'send', [
-    _pressLast(RadioListTile<int>),
-    _pressLast(FilledButton),
-  ]),
+  _over('S20', 'send', [_pressLast(HaqCheckRow), _pressLast(FilledButton)]),
   for (final (what, answers) in const [
     ('sent before', true),
     ('sent before, not checked', false),
@@ -878,7 +889,7 @@ Future<void> _fillAndShare(WidgetTester tester) async {
     await tester.pumpAndSettle();
   }
 
-  await press(find.byType(ChoiceChip).first);
+  await press(find.byType(HaqChoice).first);
   for (final pick in [_pickDate, _pickTime]) {
     await pick(tester);
     await tester.pumpAndSettle();
@@ -903,13 +914,21 @@ _Step _tap(Finder Function() target) => (tester) async {
 _Step _press(String en, [String? ur]) =>
     _tap(() => find.textContaining(RegExp(ur == null ? en : '$en|$ur')).first);
 
+/// Takes the first book from the shelf of page 07 and lets it open.
+Future<void> _takeBook(WidgetTester tester) async {
+  await _tap(() => find.byType(ShelfBook).first)(tester);
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pump(const Duration(seconds: 2));
+}
+
 /// Opens the three dots of card [index].
 _Step _menuOf(int index) => _tap(() => find.byType(HaqMenu).at(index));
 
 _Step _pressIcon(IconData icon) => _tap(() => find.byIcon(icon).last);
 
 /// Ticks box [index].
-_Step _tick(int index) => _tap(() => find.byType(Checkbox).at(index));
+_Step _tick(int index) => _tap(() => find.byType(HaqCheckRow).at(index));
 
 _Step _pressLast(Type button) => _tap(
   () => find.byWidgetPredicate((widget) => widget.runtimeType == button).last,

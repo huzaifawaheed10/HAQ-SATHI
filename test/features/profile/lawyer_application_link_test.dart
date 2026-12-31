@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -94,7 +95,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.byTooltip('My Profile'));
+    await tap(find.byType(ProfileButton));
     await tap(find.text('More settings', skipOffstage: false));
     expect(find.text('Pending review'), findsOneWidget);
     await tap(find.text('Lawyer application'));

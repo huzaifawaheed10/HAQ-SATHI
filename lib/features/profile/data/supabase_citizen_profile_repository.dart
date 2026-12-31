@@ -89,6 +89,7 @@ final class SupabaseCitizenProfileRepository
     final linkedProvider = switch (identities) {
       [UserIdentity(provider: 'google')] => AuthenticationProvider.google,
       [UserIdentity(provider: 'facebook')] => AuthenticationProvider.facebook,
+      [UserIdentity(provider: 'phone')] => AuthenticationProvider.phone,
       _ => null,
     };
     return CitizenProfile(

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
+import '../../../app/widgets/haq_dialog.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../data/account_deletion_repository.dart';
@@ -79,17 +81,19 @@ Future<bool> _confirm(
 ) async =>
     await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) => HaqDialog(
         title: Text(AppLocalizations.of(context).deleteAccount),
         content: SingleChildScrollView(child: Text(message)),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialog, false),
             child: Text(no),
           ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(dialog).colorScheme.error,
+          OutlinedButton(
+            style: haqKey(
+              dialog,
+              kind: KeyKind.quietDanger,
+              size: KeySize.medium,
             ),
             onPressed: () => Navigator.pop(dialog, true),
             child: Text(yes),
@@ -103,11 +107,12 @@ class DeleteAccountButton extends ConsumerWidget {
   const DeleteAccountButton({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => TextButton(
-    style: TextButton.styleFrom(
-      foregroundColor: Theme.of(context).colorScheme.error,
-    ),
+  Widget build(BuildContext context, WidgetRef ref) => OutlinedButton(
+    style: haqKey(context, kind: KeyKind.quietDanger),
     onPressed: () => deleteMyAccount(context, ref),
-    child: Text(AppLocalizations.of(context).deleteAccount),
+    child: Text(
+      AppLocalizations.of(context).deleteAccount,
+      textAlign: TextAlign.center,
+    ),
   );
 }

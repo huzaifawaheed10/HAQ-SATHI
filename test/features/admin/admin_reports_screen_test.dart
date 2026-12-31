@@ -119,18 +119,20 @@ const _other = RightsArticle(
 );
 
 ModerationReport _openReport({
+  String id = 'r1',
   String? lawyerName = 'Synthetic Lawyer A',
   bool lawyerSuspended = false,
   int reporters = 0,
+  DateTime? at,
 }) => ModerationReport(
-  id: 'r1',
+  id: id,
   lawyerName: lawyerName,
   lawyerSuspended: lawyerSuspended,
   reporters: reporters,
   reason: 'Fee Dispute',
   details: 'Asked for extra payment outside the agreed fee.',
   status: ReportStatus.open,
-  reportedAt: DateTime.utc(2026),
+  reportedAt: at ?? DateTime.utc(2026),
 );
 
 final _closed = ModerationReport(
@@ -250,13 +252,13 @@ void main() {
       repo.hold!.complete([_openReport()]);
       await settle(tester);
 
-      expect(find.text('Report: Synthetic Lawyer A'), findsOneWidget);
+      expect(find.text('Synthetic Lawyer A'), findsOneWidget);
     });
 
     testWidgets('an empty list shows the empty state', (tester) async {
       await start(tester);
 
-      expect(find.text('No open reports.'), findsOneWidget);
+      expect(find.text('No open reports'), findsOneWidget);
       expect(find.text('No closed reports.'), findsOneWidget);
       expect(find.text('0 Open'), findsOneWidget);
     });
@@ -276,8 +278,35 @@ void main() {
       repo.items = [_openReport(lawyerName: null), _closed];
       await start(tester);
 
-      expect(find.text('Report: Name not provided'), findsOneWidget);
+      expect(find.text('Name not provided'), findsOneWidget);
       expect(find.text('Synthetic Lawyer B'), findsOneWidget);
+    });
+
+    testWidgets('the report that waits longest stands at the top', (
+      tester,
+    ) async {
+      // The server sends the newest one first.
+      repo.items = [
+        _openReport(
+          id: 'r9',
+          lawyerName: 'Synthetic Lawyer New',
+          at: DateTime.utc(2026, 5),
+        ),
+        _openReport(at: DateTime.utc(2026, 4)),
+      ];
+      await start(tester);
+
+      expect(find.text('Synthetic Lawyer A'), findsOneWidget);
+      // Its buttons come first, and only the other one is named again.
+      expect(find.text('Report: Synthetic Lawyer New'), findsOneWidget);
+      expect(find.text('Report: Synthetic Lawyer A'), findsNothing);
+      final first = find.widgetWithText(FilledButton, 'Suspend Lawyer').first;
+      expect(
+        tester.getTopLeft(first).dy,
+        lessThan(
+          tester.getTopLeft(find.text('Report: Synthetic Lawyer New')).dy,
+        ),
+      );
     });
 
     testWidgets('three reports flag a lawyer in red', (tester) async {
@@ -775,7 +804,7 @@ void main() {
       ..problem = ReportActionProblem.unconfirmed;
     await start(tester, locale: const Locale('ur'));
 
-    expect(find.text('رپورٹ: Synthetic Lawyer A'), findsOneWidget);
+    expect(find.text('Synthetic Lawyer A'), findsOneWidget);
     await openAndWrite(tester, 'Asked for money', 'وکیل معطل کریں');
     await tester.tap(inSheet('وکیل معطل کریں'));
     await transition(tester);

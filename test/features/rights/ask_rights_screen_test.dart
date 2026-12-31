@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/haq_spine.dart';
 import 'package:haqsathi/app/widgets/not_government_notice.dart';
 import 'package:haqsathi/core/platform/speech_input.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -15,7 +16,9 @@ import 'package:haqsathi/features/rights/domain/article_review.dart';
 import 'package:haqsathi/features/rights/domain/read_aloud.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
+import 'package:haqsathi/features/rights/presentation/bookshelf.dart';
 import 'package:haqsathi/features/rights/presentation/request_article.dart';
+import 'package:haqsathi/features/rights/presentation/rights_book.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/content_files.dart';
@@ -122,10 +125,12 @@ void main() {
     bool urdu = false,
     bool drafts = true,
     bool online = true,
+    bool dark = false,
   }) => pumpFeature(
     tester,
     screen: const AskRightsScreen(),
     locale: Locale(urdu ? 'ur' : 'en'),
+    dark: dark,
     overrides: [
       ...signedInOverrides(auth),
       rightsContentRepositoryProvider.overrideWithValue(repo),
@@ -145,17 +150,32 @@ void main() {
     await tapText(tester, 'Find my rights');
   }
 
-  /// The titles of the articles on the cards, from top to bottom.
-  List<String> cards(WidgetTester tester) =>
-      [
-        for (final article in repo.items)
-          if (find.text(article.title).evaluate().isNotEmpty) article.title,
-      ]..sort(
-        (a, b) => tester
-            .getTopLeft(find.text(a))
-            .dy
-            .compareTo(tester.getTopLeft(find.text(b)).dy),
-      );
+  /// The book that lies open, or null.
+  String? open(WidgetTester tester) => tester
+      .widgetList<RightsBook>(find.byType(RightsBook))
+      .firstOrNull
+      ?.article
+      .no;
+
+  /// The books that stand a little out of the shelf.
+  List<String> raised(WidgetTester tester) => [
+    for (final book in tester.widgetList<ShelfBook>(find.byType(ShelfBook)))
+      if (book.raised) book.article.no,
+  ];
+
+  Finder book(String no) => find.byWidgetPredicate(
+    (widget) => widget is ShelfBook && widget.article.no == no,
+  );
+
+  /// Takes a book out of the shelf and waits until it is open.
+  Future<void> take(WidgetTester tester, String no) async {
+    await tester.ensureVisible(book(no));
+    await tester.pump();
+    await tester.tap(book(no));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 2));
+  }
 
   double top(WidgetTester tester, Finder finder) =>
       tester.getTopLeft(finder).dy;
@@ -163,19 +183,13 @@ void main() {
   testWidgets('has the parts of the design in its order', (tester) async {
     await start(tester);
     final parts = [
-      find.text('Emergency: police stopped or arrested someone'),
-      find.text('Open rights, family alert & helplines →'),
+      find.text('Police stopped or arrested someone?'),
+      find.text('What happened?'),
       find.byType(TextField),
       find.text('Find my rights'),
-      find.text(_arrest.title),
-      find.text('Constitution of Pakistan'),
-      find.text(_arrest.simpleEn),
-      find.text(_arrest.simpleUr),
-      find.text('Listen'),
-      find.text('Browse by article').first,
-      find.widgetWithText(ChoiceChip, '10'),
-      find.text('Browse by article').last,
-      find.widgetWithText(ChoiceChip, 'Art. 10'),
+      find.text('Browse by article'),
+      find.widgetWithText(HaqSpine, '10'),
+      find.text('Type or speak what happened. The right book opens here.'),
     ];
     for (final (index, part) in parts.indexed) {
       expect(part, findsOneWidget, reason: '$index $part');
@@ -187,47 +201,36 @@ void main() {
         );
       }
     }
-    // Next to each other.
+    // In the field.
     expect(
-      tester.getCenter(find.text('Speak')).dy,
-      moreOrLessEquals(
-        tester.getCenter(find.text('Find my rights')).dy,
-        epsilon: 1,
-      ),
+      tester.getCenter(find.byTooltip('Speak')).dy,
+      moreOrLessEquals(tester.getCenter(find.byType(TextField)).dy, epsilon: 6),
     );
+    // No book is open before a question, and nothing was asked.
+    expect(open(tester), isNull);
+    expect(find.text('Listen'), findsNothing);
+    expect(questions.questions, isEmpty);
     // What the design does not have.
     expect(find.text('Find a lawyer'), findsNothing);
     expect(find.byType(NotGovernmentNotice), findsNothing);
     expect(find.text('Draft, not yet legally reviewed'), findsNothing);
   });
 
-  testWidgets('starts with the article on arrest, as the design', (
-    tester,
-  ) async {
+  testWidgets('the red button opens the guide', (tester) async {
     await start(tester);
-    expect(cards(tester), [_arrest.title]);
-    expect(
-      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '10')).selected,
-      isTrue,
-    );
-    expect(questions.questions, isEmpty);
-  });
-
-  testWidgets('the red card opens the guide', (tester) async {
-    await start(tester);
-    await tapText(tester, 'Emergency: police stopped or arrested someone');
+    await tapText(tester, 'Police stopped or arrested someone?');
     expect(find.text('STUB $citizenEmergencyPath'), findsOneWidget);
   });
 
   group('a question', () {
-    testWidgets('shows what matches, the best first, and is saved', (
-      tester,
-    ) async {
+    testWidgets('opens the book that fits best, and is saved', (tester) async {
       await start(tester);
       await ask(tester, 'The police broke my privacy');
 
       // Two words for Article 14, one for Article 10.
-      expect(cards(tester), [_privacy.title, _arrest.title]);
+      expect(open(tester), '14');
+      expect(raised(tester), ['10']);
+      expect(find.text('See also:'), findsOneWidget);
       final saved = questions.questions.single;
       expect(saved.text, 'The police broke my privacy');
       expect(saved.articles, ['14', '10']);
@@ -245,8 +248,20 @@ void main() {
       ];
       await start(tester);
       await ask(tester, 'police');
-      expect(cards(tester), hasLength(3));
+      expect(open(tester), '9');
+      expect(raised(tester), ['10', '13']);
       expect(questions.questions.single.articles, ['9', '10', '13']);
+
+      // The others are a tap away.
+      await tester.ensureVisible(find.widgetWithText(TextButton, '13'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(TextButton, '13'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(open(tester), '13');
+      expect(raised(tester), isEmpty);
+      // Reading another article is not a question.
+      expect(questions.questions, hasLength(1));
     });
 
     testWidgets('can be sent with the keyboard too', (tester) async {
@@ -254,7 +269,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'privacy');
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await settle(tester);
-      expect(cards(tester), [_privacy.title]);
+      expect(open(tester), '14');
       expect(questions.questions, hasLength(1));
     });
 
@@ -262,13 +277,19 @@ void main() {
       await start(tester);
       await ask(tester, 'zzzz-no-such-word');
       expect(find.text('No article matches'), findsOneWidget);
-      expect(cards(tester), isEmpty);
+      expect(find.textContaining('such as "arrest"'), findsOneWidget);
+      expect(open(tester), isNull);
       expect(questions.questions.single.articles, isEmpty);
 
-      // The articles below are still there.
-      await tapText(tester, 'Art. 14');
-      expect(cards(tester), [_privacy.title]);
+      // The books are still there.
+      await take(tester, '14');
+      expect(open(tester), '14');
       expect(find.text('No article matches'), findsNothing);
+
+      // The open one goes back when nothing fits.
+      await ask(tester, 'zzzz-no-such-word');
+      expect(open(tester), isNull);
+      expect(find.text('No article matches'), findsOneWidget);
     });
 
     testWidgets('that is empty asks for words', (tester) async {
@@ -287,7 +308,8 @@ void main() {
       await start(tester);
       for (final number in ['14', 'Article 14', 'art. 14']) {
         await ask(tester, number);
-        expect(cards(tester), [_privacy.title], reason: number);
+        expect(open(tester), '14', reason: number);
+        expect(raised(tester), isEmpty, reason: number);
       }
       expect(questions.questions, isEmpty);
     });
@@ -297,7 +319,7 @@ void main() {
       questions.onPhone = 'somebody else';
       await start(tester);
       await ask(tester, 'privacy');
-      expect(cards(tester), [_privacy.title]);
+      expect(open(tester), '14');
       expect(questions.questions, isEmpty);
     });
 
@@ -316,40 +338,48 @@ void main() {
   });
 
   group('Speak', () {
-    testWidgets('puts the words into the field', (tester) async {
+    testWidgets('opens the book by itself', (tester) async {
       speech.words = 'They looked into my phone, privacy';
       await start(tester);
-      await tapText(tester, 'Speak');
+      await tester.tap(find.byTooltip('Speak'));
+      await settle(tester);
       expect(speech.asked, [false]);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         'They looked into my phone, privacy',
       );
-      // Nothing is searched or saved before the person agrees.
-      expect(questions.questions, isEmpty);
-
-      await tapText(tester, 'Find my rights');
-      expect(cards(tester), [_privacy.title]);
+      // Nobody has to press another button.
+      expect(open(tester), '14');
+      expect(
+        questions.questions.single.text,
+        'They looked into my phone, privacy',
+      );
     });
 
     testWidgets('listens in the language of the app', (tester) async {
       speech.words = 'گرفتاری';
       await start(tester, urdu: true);
-      await tapText(tester, 'بولیں');
+      await tester.tap(find.byTooltip('بولیں'));
+      await settle(tester);
       expect(speech.asked, [true]);
     });
 
     testWidgets('keeps what was written when nothing was said', (tester) async {
       await start(tester);
       await tester.enterText(find.byType(TextField), 'Written before');
-      await tapText(tester, 'Speak');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byTooltip('Speak'));
+      await settle(tester);
       expect(find.text('Written before'), findsOneWidget);
+      expect(open(tester), isNull);
+      expect(questions.questions, isEmpty);
     });
 
     testWidgets('says when the phone cannot do it', (tester) async {
       speech.unavailable = true;
       await start(tester);
-      await tapText(tester, 'Speak');
+      await tester.tap(find.byTooltip('Speak'));
+      await settle(tester);
       expect(
         find.textContaining('This phone cannot turn speech into text'),
         findsOneWidget,
@@ -363,7 +393,7 @@ void main() {
   });
 
   group('on a small phone, with all the articles,', () {
-    Future<void> open(WidgetTester tester) async {
+    Future<void> small(WidgetTester tester) async {
       repo.items = [
         for (var no = 8; no <= 28; no++)
           switch (no) {
@@ -385,48 +415,64 @@ void main() {
     testWidgets('the question and its button are on the first screen', (
       tester,
     ) async {
-      await open(tester);
+      await small(tester);
       expect(
         tester.getBottomLeft(find.text('Find my rights')).dy,
         lessThan(tabs(tester)),
       );
     });
 
-    testWidgets('the answer comes right after the question', (tester) async {
-      await open(tester);
-      await ask(tester, 'privacy');
+    testWidgets('all of them stand on the shelf, which scrolls sideways', (
+      tester,
+    ) async {
+      await small(tester);
+      expect(find.byType(ShelfBook), findsNWidgets(21));
       expect(
-        top(tester, find.text(_privacy.title)) -
-            tester.getBottomLeft(find.text('Find my rights')).dy,
-        lessThan(60),
+        tester.getTopLeft(book('28')).dx,
+        greaterThan(tester.view.physicalSize.width),
+      );
+      await tester.ensureVisible(book('8'));
+      await tester.pump();
+      await tester.drag(book('8'), const Offset(-900, 0));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        tester.getTopRight(book('28')).dx,
+        lessThanOrEqualTo(tester.view.physicalSize.width),
       );
     });
 
-    testWidgets('a picked article is brought into view', (tester) async {
-      await open(tester);
-      for (final (chip, title) in [
-        ('Art. 14', _privacy.title),
-        ('Art. 28', 'Synthetic article 28'),
-      ]) {
-        final button = find.widgetWithText(ChoiceChip, chip);
-        await tester.scrollUntilVisible(
-          button,
-          100,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.ensureVisible(button);
-        await tester.pump();
-        await tester.tap(button);
-        await settle(tester);
-        await tester.pump(const Duration(seconds: 1));
-        expect(top(tester, find.text(title)), greaterThan(0), reason: chip);
-        expect(
-          top(tester, find.text(title)),
-          lessThan(tabs(tester)),
-          reason: chip,
-        );
-      }
-      expect(questions.questions, isEmpty);
+    testWidgets('the book of an answer is brought into view', (tester) async {
+      await small(tester);
+      await ask(tester, 'privacy');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+      final shown = tester.getRect(find.byType(RightsBook));
+      expect(shown.top, greaterThan(0));
+      expect(shown.top, lessThan(260));
+      // And its place on the shelf.
+      final place = tester.getRect(book('14'));
+      expect(place.left, greaterThanOrEqualTo(0));
+      expect(place.right, lessThanOrEqualTo(360));
+    });
+
+    testWidgets('a book far along the shelf is brought into view first', (
+      tester,
+    ) async {
+      repo.items = [
+        for (var no = 8; no <= 28; no++)
+          _other('$no', keywords: [if (no == 27) 'promotion']),
+      ];
+      await start(tester);
+      tester.view.physicalSize = const Size(360, 640);
+      addTearDown(tester.view.reset);
+      await settle(tester);
+      await ask(tester, 'promotion');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+      expect(open(tester), '27');
+      final place = tester.getRect(book('27'));
+      expect(place.left, greaterThanOrEqualTo(0));
+      expect(place.right, lessThanOrEqualTo(360));
     });
   });
 
@@ -444,7 +490,7 @@ void main() {
       repo.pending!.complete(repo.items);
       await settle(tester);
       await tapText(tester, 'Find my rights');
-      expect(cards(tester), [_privacy.title]);
+      expect(open(tester), '14');
     });
 
     testWidgets('that are not there are said', (tester) async {
@@ -452,6 +498,7 @@ void main() {
       await start(tester);
       expect(find.text('No articles yet'), findsOneWidget);
       expect(find.text('Browse by article'), findsNothing);
+      expect(find.byType(Bookshelf), findsNothing);
     });
 
     testWidgets('that cannot be loaded offer another try', (tester) async {
@@ -461,7 +508,7 @@ void main() {
       repo.error = null;
       await tapText(tester, 'Try again');
       expect(repo.calls, 2);
-      expect(cards(tester), [_arrest.title]);
+      expect(find.byType(ShelfBook), findsNWidgets(4));
     });
 
     test('parse from the draft file in debug builds', () async {
@@ -476,11 +523,65 @@ void main() {
     });
   });
 
-  group('the card of an article', () {
+  group('an open book', () {
+    testWidgets('has English on the left page and Urdu on the right one, in '
+        'both languages of the app', (tester) async {
+      for (final urdu in [false, true]) {
+        await start(tester, urdu: urdu);
+        await take(tester, '10');
+        final middle = tester.getCenter(find.byType(RightsBook)).dx;
+        for (final (text, left) in [
+          ('Article 10', true),
+          (_arrest.title, true),
+          (_arrest.simpleEn, true),
+          ('آرٹیکل 10', false),
+          (_arrest.simpleUr, false),
+        ]) {
+          final place = tester.getRect(find.text(text));
+          expect(
+            left ? place.right : place.left,
+            left ? lessThan(middle) : greaterThan(middle),
+            reason: '$text in ${urdu ? 'Urdu' : 'English'}',
+          );
+        }
+        expect(
+          tester.widget<Text>(find.text(_arrest.simpleUr)).textDirection,
+          TextDirection.rtl,
+        );
+        expect(
+          tester.widget<Text>(find.text(_arrest.simpleEn)).textDirection,
+          TextDirection.ltr,
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('is dark on paper in dark mode too', (tester) async {
+      await start(tester, dark: true);
+      await take(tester, '10');
+      expect(
+        tester.widget<Text>(find.text(_arrest.simpleEn)).style!.color,
+        const Color(0xFF2B2618),
+      );
+    });
+
+    testWidgets('leaves its place on the shelf empty', (tester) async {
+      await start(tester);
+      expect(tester.widget<ShelfBook>(book('10')).gone, isFalse);
+      await take(tester, '10');
+      expect(tester.widget<ShelfBook>(book('10')).gone, isTrue);
+      await take(tester, '14');
+      expect(tester.widget<ShelfBook>(book('10')).gone, isFalse);
+      expect(tester.widget<ShelfBook>(book('14')).gone, isTrue);
+      expect(open(tester), '14');
+      expect(questions.questions, isEmpty);
+    });
+
     testWidgets('says "Reviewed" only for the text that was reviewed', (
       tester,
     ) async {
       await start(tester);
+      await take(tester, '10');
       expect(find.text('Not reviewed yet'), findsOneWidget);
       expect(find.text('Reviewed summary'), findsNothing);
 
@@ -494,63 +595,22 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox());
       await start(tester);
+      await take(tester, '10');
       expect(find.text('Reviewed summary'), findsOneWidget);
       expect(find.text('Not reviewed yet'), findsNothing);
-      await tapText(tester, _arrest.title);
+      await tapText(tester, 'Full article');
       expect(find.text('Draft, not yet legally reviewed'), findsNothing);
     });
 
-    testWidgets('shows the language of the app first', (tester) async {
-      await start(tester, urdu: true);
-      expect(
-        top(tester, find.text(_arrest.simpleUr)),
-        lessThan(top(tester, find.text(_arrest.simpleEn))),
-      );
-      expect(
-        tester.widget<Text>(find.text(_arrest.simpleUr)).textDirection,
-        TextDirection.rtl,
-      );
-      expect(
-        tester.widget<Text>(find.text(_arrest.simpleEn)).textDirection,
-        TextDirection.ltr,
-      );
-    });
-
-    testWidgets('cuts a long summary at a sentence and opens the rest', (
+    testWidgets('opens the whole article with the button under it', (
       tester,
     ) async {
-      const first = 'The first sentence says the most important thing.';
-      final long = '$first ${'A further sentence with details. ' * 12}'.trim();
-      repo.items = [
-        RightsArticle(
-          no: '24',
-          title: 'Synthetic long article',
-          category: 'property',
-          keywords: const [],
-          simpleEn: long,
-          simpleUr: 'مختصر۔',
-        ),
-      ];
       await start(tester);
-      expect(find.text(long), findsNothing);
-      final shown = tester
-          .widgetList<RichText>(find.byType(RichText))
-          .map((text) => text.text.toPlainText())
-          .firstWhere((text) => text.startsWith(first));
-      expect(shown.length, lessThan(320));
-      expect(shown, endsWith('details. … Read more'));
-
-      await tester.tapOnText(find.textRange.ofSubstring('Read more'));
-      await tester.pumpAndSettle();
-      expect(find.text(long), findsOneWidget);
-    });
-
-    testWidgets('opens the whole article with a tap', (tester) async {
-      await start(tester);
-      await tapText(tester, _arrest.title);
+      await take(tester, '10');
+      await tapText(tester, 'Full article');
       await tester.pump(const Duration(seconds: 1));
 
-      // The summary is on the card and again in the open sheet.
+      // The summary is in the book and again in the open sheet.
       expect(find.text(_arrest.simpleEn), findsNWidgets(2));
       expect(find.text('Keywords'), findsOneWidget);
       expect(find.text('Draft, not yet legally reviewed'), findsOneWidget);
@@ -572,7 +632,8 @@ void main() {
     testWidgets('leads a citizen to the lawyers, and the article is '
         'remembered for the request', (tester) async {
       await start(tester);
-      await tapText(tester, _arrest.title);
+      await take(tester, '10');
+      await tapText(tester, 'Full article');
       // The sheet slides up.
       await tester.pump(const Duration(seconds: 1));
       await tapText(tester, 'Talk to a lawyer about this');
@@ -593,7 +654,8 @@ void main() {
         hasCurrentConsent: true,
       );
       await start(tester);
-      await tapText(tester, _arrest.title);
+      await take(tester, '10');
+      await tapText(tester, 'Full article');
 
       expect(find.text('Keywords'), findsOneWidget);
       expect(find.text('Talk to a lawyer about this'), findsNothing);
@@ -608,10 +670,7 @@ void main() {
       expect(find.text('No reviewed articles yet'), findsOneWidget);
       expect(find.textContaining('waiting for legal review'), findsOneWidget);
       // What does not depend on the articles stays.
-      expect(
-        find.text('Emergency: police stopped or arrested someone'),
-        findsOneWidget,
-      );
+      expect(find.text('Police stopped or arrested someone?'), findsOneWidget);
     });
 
     testWidgets('says it in Urdu', (tester) async {
@@ -623,8 +682,10 @@ void main() {
   });
 
   group('Listen', () {
-    Future<void> openArticle(WidgetTester tester, {bool urdu = false}) =>
-        start(tester, urdu: urdu);
+    Future<void> openArticle(WidgetTester tester, {bool urdu = false}) async {
+      await start(tester, urdu: urdu);
+      await take(tester, '10');
+    }
 
     Future<void> tap(WidgetTester tester, String label) async {
       await tester.ensureVisible(find.text(label));
@@ -664,13 +725,13 @@ void main() {
     ) async {
       await openArticle(tester);
       await tap(tester, 'Listen');
-      await tap(tester, 'Art. 14');
+      await take(tester, '14');
       expect(reader.stops, 1);
       expect(find.text('Listen'), findsOneWidget);
 
       await tap(tester, 'Listen');
       expect(reader.read_.last.text, _privacy.simpleEn);
-      await tap(tester, 'Emergency: police stopped or arrested someone');
+      await tap(tester, 'Police stopped or arrested someone?');
       expect(reader.stops, 2);
     });
 

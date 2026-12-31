@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -165,7 +164,7 @@ void main() {
   }
 
   Rect card(WidgetTester tester, String text) => tester.getRect(
-    find.ancestor(of: find.text(text), matching: find.byType(EntryCard)),
+    find.ancestor(of: find.text(text), matching: find.byType(HaqSection)),
   );
 
   const request = LawyerWorkItem(id: 'r1', title: 'emergency', status: 'sent');
@@ -204,7 +203,7 @@ void main() {
     );
     final card = find.ancestor(
       of: find.text(isolated('Synthetic Afridi')),
-      matching: find.byType(EntryCard),
+      matching: find.byType(HaqSection),
     );
     for (final words in const [
       'Today · 10:15 AM',
@@ -388,7 +387,7 @@ void main() {
 
       expect(find.widgetWithText(HaqChip, declined), findsOneWidget);
       expect(find.widgetWithText(HaqChip, cancelled), findsOneWidget);
-      expect(find.byType(EntryCard), findsNWidgets(3));
+      expect(find.byType(HaqSection), findsNWidgets(3));
     });
   }
 

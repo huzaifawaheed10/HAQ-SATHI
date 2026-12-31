@@ -8,6 +8,7 @@ import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../data/report_repository.dart';
@@ -254,10 +255,10 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
     setState(() => confirming = true);
     final approved = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) => HaqDialog(
         title: Text(ur ? 'منتظم کو بھیجیں؟' : 'Send to Admin?'),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialog, false),
             child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
           ),
@@ -290,6 +291,13 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
       t('Fake or wrong information', 'غلط یا جعلی معلومات'),
       t('Other', 'دیگر'),
     ];
+    final lawyer = aboutLawyer(
+      context,
+      ref,
+      owner: widget.owner,
+      lawyerId: widget.lawyerId,
+      showCity: true,
+    );
     final locked = loading || storageFailure || finished || !step.isOpen;
     final waiting = step.isWaiting;
     final notice = loading ? null : _notice();
@@ -302,15 +310,19 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
       busy: step == ActionStep.sending,
       child: EntryPage(
         title: text.reportTitle,
+        // Red things never stand on green.
+        head: PageHead(
+          tone: FieldTone.mint,
+          sheetAt: 196,
+          object: const HeadObject('flag', size: 168, top: 58.8, end: 6),
+          bigSize: 22,
+          big: lawyer.name,
+          small: lawyer.details,
+          child: lawyer.waiting ? const LawyerWaiting() : null,
+        ),
         chip: HaqChip(text.reportToAdmin),
         bottomNavigationBar: const CitizenNavigation(),
-        gap: 10,
         children: [
-          LawyerIdentityCard(
-            owner: widget.owner,
-            lawyerId: widget.lawyerId,
-            showCity: true,
-          ),
           if (loading) const LinearProgressIndicator(semanticsLabel: 'Loading'),
           if (storageFailure)
             Text(
@@ -319,41 +331,23 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
                 'مقامی ذخیرہ دستیاب نہیں۔ شکایت محفوظ طریقے سے نہیں بھیجی جا سکتی۔',
               ),
             ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                text.citizenReason,
-                style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: HaqPalette.of(context).mute,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              RadioGroup<int>(
-                groupValue: reason,
-                onChanged: (v) {
-                  if (!locked) setState(() => reason = v);
-                },
-                child: AbsorbPointer(
-                  absorbing: locked,
-                  child: Column(
-                    children: [
-                      for (final (index, choice) in choices.indexed)
-                        RadioListTile<int>(
-                          value: index,
-                          title: Text(
-                            choice,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          contentPadding: EdgeInsets.zero,
-                          horizontalTitleGap: 8,
-                          minTileHeight: 48,
-                        ),
-                    ],
+          HaqSection(
+            title: text.citizenReason,
+            gap: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, choice) in choices.indexed)
+                  HaqCheckRow(
+                    label: choice,
+                    value: reason == index,
+                    round: true,
+                    onChanged: locked
+                        ? null
+                        : (_) => setState(() => reason = index),
                   ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
           LabeledField(
             label: text.reportPersonDetails,
@@ -386,10 +380,11 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
             ),
           ?notice,
           FilledButton(
+            style: haqKey(context, kind: KeyKind.main, size: KeySize.large),
             onPressed: reason == null || locked || confirming
                 ? null
                 : () => _askAndSend(choices[reason!]),
-            child: Text(text.reportSend),
+            child: Text(text.reportSend, textAlign: TextAlign.center),
           ),
           NextStepsCard([
             text.reportStepReviews,

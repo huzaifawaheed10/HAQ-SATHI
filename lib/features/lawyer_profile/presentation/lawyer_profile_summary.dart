@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -15,56 +14,24 @@ class LawyerIdentity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final texts = Theme.of(context).textTheme;
     final name = profile.displayName?.trim();
-    return Row(
-      children: [
-        HaqInitials(name),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name == null || name.isEmpty ? text.directoryUnnamed : name,
-                style: texts.titleSmall,
-              ),
-              // Each in its own order: digits after an Urdu name would be
-              // drawn back to front, in English too.
-              Text(
-                '${isolated(profile.barCouncil)} · '
-                '${isolated(profile.verifiedLicense)}',
-                style: texts.bodySmall!.copyWith(
-                  color: HaqPalette.of(context).mute,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  HaqChip(
-                    profile.available
-                        ? text.portfolioAvailable
-                        : text.portfolioNotAvailable,
-                    tone: profile.available ? HaqTone.mint : HaqTone.plain,
-                    square: true,
-                  ),
-                  if (profile.acceptsProBono)
-                    HaqChip(text.proBono, tone: HaqTone.gold, square: true),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
+    // Each in its own order: digits after an Urdu name would be drawn back to
+    // front, in English too.
+    final council = isolated(profile.barCouncil);
+    final licence = isolated(profile.verifiedLicense);
+    return HaqPlate.large(
+      name: name == null || name.isEmpty
+          ? AppLocalizations.of(context).directoryUnnamed
+          : name,
+      line: Localizations.localeOf(context).languageCode == 'ur'
+          ? '$council، $licence'
+          : '$council, $licence',
     );
   }
 }
 
-/// The cards of Screen 06 above its button, with only what is saved. Contacts
-/// and the office pin are shown only while editing.
+/// Page 06 above its button, with only what is saved. Contacts and the office
+/// pin are shown only while editing.
 class LawyerProfileSummary extends StatelessWidget {
   const LawyerProfileSummary({super.key, required this.profile});
   final LawyerProfile profile;
@@ -73,8 +40,8 @@ class LawyerProfileSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final ur = Localizations.localeOf(context).languageCode == 'ur';
-    final p = HaqPalette.of(context);
-    final small = Theme.of(context).textTheme.bodySmall!;
+    final style = Theme.of(context).textTheme.bodyMedium!
+        .copyWith(color: HaqPalette.of(context).inkSoft);
     final areas = [
       for (final area in profile.chosenPracticeAreas)
         ur ? area.urdu : area.english,
@@ -82,115 +49,95 @@ class LawyerProfileSummary extends StatelessWidget {
     final notSet = ur ? 'درج نہیں' : 'Not set';
     final address = profile.officeAddress?.trim() ?? '';
     final hours = _lines(profile.officeHours);
+    // "Mon to Sat: 10 am to 5 pm" is a row. "09:00-15:00" is not.
+    final days = [
+      for (final line in hours)
+        if (_day.firstMatch(line) case final day?)
+          (day.group(1)!, day.group(2)!),
+    ];
+    final others = [
+      for (final line in hours)
+        if (!_day.hasMatch(line)) line,
+    ];
+    final highlights = _lines(profile.caseHighlights);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: 22,
       children: [
-        EntryCard(child: LawyerIdentity(profile: profile)),
-        HaqRow([
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            HaqChip(
+              profile.available
+                  ? text.portfolioAvailable
+                  : text.portfolioNotAvailable,
+              tone: profile.available ? HaqTone.mint : HaqTone.plain,
+            ),
+            if (profile.acceptsProBono)
+              HaqChip(text.proBono, tone: HaqTone.gold),
+          ],
+        ),
+        HaqNumbers([
           HaqMetric(
-            corner: 12,
             value: text.yearsShort(profile.experienceYears),
             label: text.portfolioExperienceLabel,
           ),
+          HaqMetric(value: '${profile.casesHandled}', label: text.profileCases),
           HaqMetric(
-            corner: 12,
-            value: '${profile.casesHandled}',
-            label: text.profileCases,
-          ),
-          HaqMetric(
-            corner: 12,
             value: profile.consultationFeePaisa == 0
                 ? text.feeFree
                 : rupees(context, profile.consultationFeePaisa),
             label: text.profileFee,
-            color: p.green,
           ),
         ]),
-        EntryCard(
+        const HaqLine(),
+        HaqSection(
           title: text.profileCourtsAreas,
-          plain: true,
           child: profile.courts.isEmpty && areas.isEmpty
-              ? Text(notSet, style: small)
+              ? Text(notSet, style: style)
               : Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     for (final court in profile.courts)
-                      HaqChip(
-                        isolated(court),
-                        tone: HaqTone.court,
-                        square: true,
-                      ),
-                    for (final area in areas) HaqChip(area, square: true),
+                      HaqChip(isolated(court)),
+                    for (final area in areas) HaqChip(area),
                   ],
                 ),
         ),
-        EntryCard(
+        HaqSection(
           title: text.profileChamber,
-          plain: true,
+          gap: 6,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 4,
+            spacing: 6,
             children: [
               Text(
                 address.isEmpty ? notSet : isolatedLines(address),
-                style: small.copyWith(color: p.mute),
+                style: style,
               ),
-              Text(
-                hours.isEmpty ? notSet : hours.first,
-                style: small.copyWith(
-                  color: p.green,
-                  fontWeight: FontWeight.w600,
-                ),
-                textDirection: hours.isEmpty ? null : _direction(hours.first),
-              ),
+              if (hours.isEmpty) Text(notSet, style: style),
+              for (final line in others)
+                Text(line, style: style, textDirection: _direction(line)),
+              if (days.isNotEmpty)
+                HaqRows([
+                  for (final (day, time) in days)
+                    HaqFact(isolated(day), isolated(time)),
+                ]),
             ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// The cards of Screen 06 under its button.
-class LawyerProfileMore extends StatelessWidget {
-  const LawyerProfileMore({super.key, required this.profile});
-  final LawyerProfile profile;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final highlights = _lines(profile.caseHighlights);
-    // "Mon to Sat: 10 am to 5 pm" is a row. "09:00-15:00" is not.
-    final days = [
-      for (final line in _lines(profile.officeHours))
-        if (RegExp(r'^([^:]+):\s+(.+)$').firstMatch(line) case final day?)
-          (day.group(1)!, day.group(2)!),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
         if (highlights.isNotEmpty)
-          EntryCard(
+          HaqSection(
             title: text.portfolioHighlights,
             child: HaqBullets([for (final line in highlights) isolated(line)]),
           ),
-        if (days.isNotEmpty)
-          EntryCard(
-            title: text.profileOfficeHours,
-            child: Column(
-              spacing: 6,
-              children: [
-                for (final (day, time) in days)
-                  HaqFact(isolated(day), isolated(time)),
-              ],
-            ),
-          ),
       ],
     );
   }
+
+  static final _day = RegExp(r'^([^:]+):\s+(.+)$');
 }
 
 List<String> _lines(String? text) => [

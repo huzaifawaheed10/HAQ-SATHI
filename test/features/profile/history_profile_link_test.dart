@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
-import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/data/supabase_account_status_repository.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
@@ -88,7 +88,7 @@ void main() {
     expect(
       tester.getRect(find.text(isolated('Test C.'))).right,
       moreOrLessEquals(
-        tester.getRect(find.byType(EntryCard).first).right,
+        tester.getRect(find.byType(HaqSection).first).right,
         epsilon: 0.5,
       ),
     );

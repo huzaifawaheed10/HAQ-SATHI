@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/route_access.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
@@ -45,29 +44,32 @@ class AdminReviewScreen extends ConsumerWidget {
             ),
           ],
           AdminReviewReady(:final items) => [
-            if (items.isEmpty) EntryCard(child: Text(text.adminReviewEmpty)),
-            for (final item in items)
-              EntryCard(
-                tight: true,
-                child: HaqLinkRow(
-                  label: item.name?.trim().isNotEmpty == true
-                      ? item.name!
-                      : text.adminReviewUnnamed,
-                  detail:
-                      '${own(item.council)} · '
-                      '${own(DateFormat('d MMM yyyy').format(item.submittedAt.toLocal()))}',
-                  end: HaqChip(text.adminPending, tone: HaqTone.gold),
-                  onTap: () => context.push(
-                    Uri(
-                      path: adminApplicationPath,
-                      queryParameters: {'id': item.id},
-                    ).toString(),
+            if (items.isEmpty)
+              Text(text.adminReviewEmpty)
+            else
+              HaqRows([
+                for (final item in items)
+                  HaqLinkRow(
+                    label: item.name?.trim().isNotEmpty == true
+                        ? item.name!
+                        : text.adminReviewUnnamed,
+                    detail:
+                        '${own(item.council)} · '
+                        '${own(DateFormat('d MMM yyyy').format(item.submittedAt.toLocal()))}',
+                    end: HaqChip(text.adminPending, tone: HaqTone.gold),
+                    onTap: () => context.push(
+                      Uri(
+                        path: adminApplicationPath,
+                        queryParameters: {'id': item.id},
+                      ).toString(),
+                    ),
                   ),
-                ),
-              ),
+              ]),
           ],
         },
+        const HaqLine(),
         const VerifiedLawyers(),
+        const HaqLine(),
         const SuspendedLawyers(),
       ],
     );

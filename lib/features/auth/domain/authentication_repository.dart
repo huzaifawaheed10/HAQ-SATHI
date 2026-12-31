@@ -1,7 +1,13 @@
 import 'authentication_failure.dart';
 
-/// These are the only providers currently approved in FR-1.
-enum AuthenticationProvider { google, facebook }
+/// The ways to sign in of FR-1.
+enum AuthenticationProvider {
+  google,
+  facebook,
+
+  /// With a code by SMS, on the page itself: see `PhoneSignInRepository`.
+  phone,
+}
 
 /// An SDK session identity only. It does not confer a role or consent.
 final class AuthenticationIdentity {
@@ -40,7 +46,8 @@ abstract interface class AuthenticationRepository {
 
   Future<AuthenticationIdentity?> restoreSession();
 
-  /// Starts the provider flow; authentication is confirmed only by a later event.
+  /// Opens the page of Google or Facebook; authentication is confirmed only by a
+  /// later event.
   Future<void> startSignIn(AuthenticationProvider provider);
 
   Future<void> signOut();

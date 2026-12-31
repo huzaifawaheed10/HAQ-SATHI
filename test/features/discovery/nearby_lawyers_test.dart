@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_controls.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/settings/preference_store.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
@@ -69,9 +70,9 @@ void main() {
     return found..sort((a, b) => top(a).compareTo(top(b)));
   }
 
-  Finder choice(String label) => find.widgetWithText(ChoiceChip, label);
+  Finder choice(String label) => find.widgetWithText(HaqChoice, label);
   bool chosen(WidgetTester tester, String label) =>
-      tester.widget<ChoiceChip>(choice(label)).selected;
+      tester.widget<HaqChoice>(choice(label)).selected;
 
   group('the list', () {
     testWidgets('has the parts of the design in its order', (tester) async {
@@ -278,7 +279,7 @@ void main() {
       final app = await open(tester);
       await app.tapText('Near Me (GPS)');
       expect(
-        tester.widget<ChoiceChip>(choice('Finding you…')).onSelected,
+        tester.widget<HaqChoice>(choice('Finding you…')).onSelected,
         isNull,
       );
       location.problem = LocationProblem.notFound;

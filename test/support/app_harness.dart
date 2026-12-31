@@ -7,6 +7,7 @@ import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/app/locale/app_locale_controller.dart';
 import 'package:haqsathi/app/router/app_router.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_resolution_controller.dart';
 import 'package:material_ui/material_ui.dart' show AppLifecycleState, SizedBox;
@@ -94,7 +95,7 @@ final class RunningApp {
 
   /// From History over My Profile to the settings of a citizen.
   Future<void> openSettings() async {
-    await tap(find.byTooltip('My Profile'));
+    await tap(find.byType(ProfileButton));
     await tapText('More settings');
   }
 

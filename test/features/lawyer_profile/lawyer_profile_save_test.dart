@@ -3,7 +3,6 @@ import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/choose_city.dart';
-import '../../support/app_forms.dart';
 import '../../support/feature_test_harness.dart';
 import 'lawyer_profile_test.dart' show FakeLawyerProfile, pumpLawyerProfile;
 
@@ -137,11 +136,11 @@ void main() {
     await tapText(tester, 'Edit Profile');
     await chooseCity(tester, 'Quetta');
     await tester.enterText(
-      fieldWith('Language codes, separated by commas'),
+      fieldNamed('Language codes, separated by commas'),
       'en, ur',
     );
     await tester.enterText(
-      fieldWith('Courts, one per line'),
+      fieldNamed('Courts, one per line'),
       'Synthetic High Court',
     );
     await tester.pump();

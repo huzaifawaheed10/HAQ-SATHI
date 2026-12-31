@@ -1340,7 +1340,7 @@ abstract class AppLocalizations {
   /// No description provided for @agreeByContinuing.
   ///
   /// In en, this message translates to:
-  /// **'By continuing you agree to the [terms] and [privacy policy].'**
+  /// **'By continuing you agree to\nthe [terms] and [privacy policy].'**
   String get agreeByContinuing;
 
   /// No description provided for @consentStep.
@@ -1412,7 +1412,7 @@ abstract class AppLocalizations {
   /// No description provided for @rightsHint.
   ///
   /// In en, this message translates to:
-  /// **'Describe what happened'**
+  /// **'Type or speak, for example: arrest'**
   String get rightsHint;
 
   /// No description provided for @rightsSpeak.
@@ -1430,13 +1430,13 @@ abstract class AppLocalizations {
   /// No description provided for @rightsEmergency.
   ///
   /// In en, this message translates to:
-  /// **'Emergency: police stopped or arrested someone'**
+  /// **'Police stopped or arrested someone?'**
   String get rightsEmergency;
 
   /// No description provided for @rightsEmergencyOpens.
   ///
   /// In en, this message translates to:
-  /// **'Open rights, family alert & helplines →'**
+  /// **'Opens your rights, the family alert and the helplines'**
   String get rightsEmergencyOpens;
 
   /// No description provided for @rightsConstitution.
@@ -1490,7 +1490,7 @@ abstract class AppLocalizations {
   /// No description provided for @rightsNoMatchHelp.
   ///
   /// In en, this message translates to:
-  /// **'Try a shorter word, such as \"arrest\" or \"police\", or pick an article below.'**
+  /// **'Try a shorter word, such as \"arrest\" or \"police\", or take a book from the shelf.'**
   String get rightsNoMatchHelp;
 
   /// No description provided for @rightsArticleTitle.
@@ -1502,7 +1502,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineBanner.
   ///
   /// In en, this message translates to:
-  /// **'You are offline. Rights and the Emergency guide still work. Lawyer search needs internet.'**
+  /// **'Rights and the Emergency guide still work. Lawyer search needs internet.'**
   String get offlineBanner;
 
   /// No description provided for @offlineChip.
@@ -1592,8 +1592,8 @@ abstract class AppLocalizations {
   /// No description provided for @guideContact.
   ///
   /// In en, this message translates to:
-  /// **'Emergency Contact: {phone}'**
-  String guideContact(String phone);
+  /// **'Emergency Contact'**
+  String get guideContact;
 
   /// No description provided for @guideSendWithPlace.
   ///
@@ -1910,7 +1910,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterMatches.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No lawyers match these filters.} =1{1 lawyer matches these filters.} other{{count} lawyers match these filters.}}'**
+  /// **'{count, plural, =0{No lawyer matches} =1{1 lawyer matches} other{{count} lawyers match}}'**
   String filterMatches(int count);
 
   /// No description provided for @filterSaved.
@@ -1934,7 +1934,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeOffTitle.
   ///
   /// In en, this message translates to:
-  /// **'Location is off'**
+  /// **'Location\nis off'**
   String get placeOffTitle;
 
   /// No description provided for @placeOffText.
@@ -2330,13 +2330,13 @@ abstract class AppLocalizations {
   /// No description provided for @historyHelpAsk.
   ///
   /// In en, this message translates to:
-  /// **'Ask a new question in [Ask Rights]'**
+  /// **'Ask a new question in Ask Rights'**
   String get historyHelpAsk;
 
   /// No description provided for @historyHelpLawyer.
   ///
   /// In en, this message translates to:
-  /// **'Find another lawyer in the [Lawyers] tab'**
+  /// **'Find another lawyer in the Lawyers tab'**
   String get historyHelpLawyer;
 
   /// No description provided for @statusAccepted.
@@ -2960,7 +2960,7 @@ abstract class AppLocalizations {
   /// No description provided for @casesNew.
   ///
   /// In en, this message translates to:
-  /// **'+ New Case'**
+  /// **'New Case'**
   String get casesNew;
 
   /// No description provided for @casesNote.
@@ -3206,7 +3206,7 @@ abstract class AppLocalizations {
   /// No description provided for @earningsTaken.
   ///
   /// In en, this message translates to:
-  /// **'Taken so far'**
+  /// **'Free cases taken so far'**
   String get earningsTaken;
 
   /// No description provided for @casesCount.
@@ -3940,6 +3940,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pro Bono'**
   String get proBono;
+
+  /// No description provided for @consentBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before\nyou enter'**
+  String get consentBefore;
+
+  /// No description provided for @adminToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No lawyer is waiting} =1{1 lawyer to review} other{{count} lawyers to review}}'**
+  String adminToReview(int count);
+
+  /// No description provided for @adminOpenQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the queue'**
+  String get adminOpenQueue;
+
+  /// No description provided for @adminRejectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'If you reject, write the reason'**
+  String get adminRejectLabel;
+
+  /// No description provided for @discoverCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City: {city}. Change'**
+  String discoverCity(String city);
+
+  /// No description provided for @requestTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String requestTo(String name);
+
+  /// No description provided for @historyCases.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cases'**
+  String get historyCases;
+
+  /// No description provided for @requestsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get requestsYours;
+
+  /// No description provided for @casesNoHearing.
+  ///
+  /// In en, this message translates to:
+  /// **'No hearing planned'**
+  String get casesNoHearing;
+
+  /// No description provided for @caseUpdateWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an update'**
+  String get caseUpdateWrite;
+
+  /// No description provided for @rightsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get rightsAsk;
+
+  /// No description provided for @rightsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question'**
+  String get rightsQuestion;
+
+  /// No description provided for @rightsShelfEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or speak what happened. The right book opens here.'**
+  String get rightsShelfEmpty;
+
+  /// No description provided for @rightsBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Article {number}, {title}'**
+  String rightsBook(String number, String title);
+
+  /// No description provided for @rightsAlso.
+  ///
+  /// In en, this message translates to:
+  /// **'See also:'**
+  String get rightsAlso;
+
+  /// No description provided for @rightsFullArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full article'**
+  String get rightsFullArticle;
+
+  /// No description provided for @rightsPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{page} of {count}'**
+  String rightsPage(int page, int count);
+
+  /// No description provided for @rightsNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get rightsNextPage;
+
+  /// No description provided for @rightsPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get rightsPreviousPage;
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline'**
+  String get offlineTitle;
+
+  /// No description provided for @authNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up yet. Use Google.'**
+  String get authNotSetUp;
+
+  /// No description provided for @authSmsNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The SMS could not be sent. Check the number, or use Google.'**
+  String get authSmsNotSent;
+
+  /// No description provided for @authWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is wrong or too old. Check it, or send a new one.'**
+  String get authWrongCode;
+
+  /// No description provided for @profileSignedInPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with your phone number'**
+  String get profileSignedInPhone;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Know your rights.\nReach a verified lawyer.'**
+  String get signUpTitle;
+
+  /// No description provided for @signUpOther.
+  ///
+  /// In en, this message translates to:
+  /// **'اپنے حقوق جانیں، تصدیق شدہ وکیل تک پہنچیں۔'**
+  String get signUpOther;
+
+  /// No description provided for @signUpName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get signUpName;
+
+  /// No description provided for @signUpNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get signUpNameHint;
+
+  /// No description provided for @signUpPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get signUpPhone;
+
+  /// No description provided for @signUpSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get signUpSend;
+
+  /// No description provided for @signUpSendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get signUpSendAgain;
+
+  /// No description provided for @signUpCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code (OTP)'**
+  String get signUpCode;
+
+  /// No description provided for @signUpVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified ✓'**
+  String get signUpVerified;
+
+  /// No description provided for @signUpContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get signUpContinue;
+
+  /// No description provided for @signUpOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get signUpOr;
+
+  /// No description provided for @signUpGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get signUpGoogle;
+
+  /// No description provided for @signUpFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook'**
+  String get signUpFacebook;
+
+  /// No description provided for @signUpNameFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name first.'**
+  String get signUpNameFirst;
+
+  /// No description provided for @signUpPhoneFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number first.'**
+  String get signUpPhoneFirst;
+
+  /// No description provided for @signUpPhoneWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a mobile number, for example 300 1234567.'**
+  String get signUpPhoneWrong;
+
+  /// No description provided for @signUpSendFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Press “Send code” first.'**
+  String get signUpSendFirst;
+
+  /// No description provided for @signUpCodeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6 digits of the code.'**
+  String get signUpCodeMissing;
+
+  /// No description provided for @signUpSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is on its way by SMS.'**
+  String get signUpSent;
+
+  /// No description provided for @signUpChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the code…'**
+  String get signUpChecking;
+
+  /// No description provided for @signUpNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? [Sign up]'**
+  String get signUpNew;
+
+  /// No description provided for @myProfileNew.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile, {count} new'**
+  String myProfileNew(int count);
+
+  /// No description provided for @discoverAdvocate.
+  ///
+  /// In en, this message translates to:
+  /// **'Advocate, {area}'**
+  String discoverAdvocate(String area);
 }
 
 class _AppLocalizationsDelegate

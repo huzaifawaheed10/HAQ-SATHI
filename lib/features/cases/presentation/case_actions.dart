@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/action_step.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/case_progress_repository.dart';
@@ -220,25 +222,15 @@ class CaseFeeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ur = isUrduContext(context);
-    return Text.rich(
-      style: Theme.of(context).textTheme.bodySmall!
-          .copyWith(color: HaqPalette.of(context).mute),
-      TextSpan(
-        text: _pick(ur, 'Fee: ', 'فیس: '),
-        children: [
-          if (status != FeeStatus.free)
-            TextSpan(text: '${rupeesLabel(paisa)} · '),
-          TextSpan(
-            text: feeStatusLabel(status, ur),
-            style: status == FeeStatus.unpaid
-                ? TextStyle(
-                    color: Theme.of(context).colorScheme.error,
-                    fontWeight: FontWeight.w600,
-                  )
-                : null,
-          ),
-        ],
-      ),
+    return HaqFact(
+      [
+        _pick(ur, 'Fee:', 'فیس:'),
+        if (status != FeeStatus.free) rupeesLabel(paisa),
+      ].join(' '),
+      feeStatusLabel(status, ur),
+      number: status == FeeStatus.unpaid
+          ? TextStyle(color: HaqPalette.of(context).redText)
+          : null,
     );
   }
 }
@@ -435,8 +427,7 @@ class _ConfirmActionDialogState extends State<_ConfirmActionDialog> {
       // Leaving without a check: the reloaded list shows what was saved.
       if (didPop && _step.mustCheck) widget.onChanged();
     },
-    child: AlertDialog(
-      scrollable: true,
+    child: HaqDialog(
       title: Text(widget.question),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,7 +445,7 @@ class _ConfirmActionDialogState extends State<_ConfirmActionDialog> {
         ],
       ),
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: _step.isWaiting ? null : () => Navigator.pop(context),
           child: Text(
             _step.mustCheck || _step == ActionStep.overtaken

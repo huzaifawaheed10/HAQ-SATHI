@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'development_consent.dart';
 
@@ -14,13 +15,12 @@ class ConsentTextScreen extends StatelessWidget {
     return EntryPage(
       title: text.consentTitle,
       showBackButton: true,
-      gap: 10,
       children: [
         Text(text.consentEnglishNotice),
         for (final paragraph in developmentConsentParagraphs)
           Directionality(
             textDirection: TextDirection.ltr,
-            child: EntryCard(child: Text(paragraph)),
+            child: HaqSection(child: Text(paragraph)),
           ),
       ],
     );

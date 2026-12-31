@@ -179,7 +179,7 @@ void main() {
   ) async {
     await start(tester);
 
-    expect(find.byType(HaqTopBar), findsOneWidget);
+    expect(find.byType(FieldRow), findsOneWidget);
     expect(find.byType(BackButton), findsNothing);
   });
 

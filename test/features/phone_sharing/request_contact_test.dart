@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_controls.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/platform/external_app.dart';
 import 'package:haqsathi/features/phone_sharing/data/supabase_phone_sharing_repository.dart';
@@ -302,7 +303,7 @@ void main() {
 
   group('for the lawyer', () {
     bool? switchValue(WidgetTester tester) =>
-        tester.widget<Switch>(find.byType(Switch)).value;
+        tester.widget<HaqSwitch>(find.byType(HaqSwitch)).value;
 
     testWidgets('sharing is a switch on the card, off at first', (
       tester,
@@ -334,7 +335,7 @@ void main() {
     testWidgets('without a saved number the switch stays off', (tester) async {
       await pump(tester, FakePhoneSharing(hasPhone: false), withLawyer: false);
 
-      expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+      expect(tester.widget<HaqSwitch>(find.byType(HaqSwitch)).enabled, isFalse);
       await tapLink(tester, 'Save your phone number');
       await waitForMotion(tester);
       expect(find.text('STUB /lawyer/profile?field=phone'), findsOneWidget);

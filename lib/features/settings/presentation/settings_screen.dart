@@ -12,6 +12,7 @@ import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../app/widgets/not_government_notice.dart';
 import '../../../app/widgets/settings_card.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
@@ -40,17 +41,15 @@ class SettingsScreen extends ConsumerWidget {
     return EntryPage(
       title: text.settingsTitle,
       showBackButton: true,
-      gap: 10,
       children: [
         // My Profile has this card for a citizen.
         if (citizen == null) const SettingsCard(),
-        EntryCard(
-          tight: true,
+        HaqSection(
           child: Column(
             children: [
               if (person != null)
                 HaqLinkRow(
-                  icon: Icons.notifications_none,
+                  icon: HaqIcons.bell,
                   label: text.noticesTitle,
                   detail: text.noticesNew(newNotices(ref, person)),
                   onTap: () => context.push(
@@ -63,30 +62,30 @@ class SettingsScreen extends ConsumerWidget {
               ],
               if (person != null)
                 HaqLinkRow(
-                  icon: Icons.block,
+                  icon: HaqIcons.block,
                   label: text.blockedPeople,
                   onTap: () => context.push(blockedPeoplePath),
                 ),
               // They need no account, and only a citizen has them in the bar.
               if (citizen == null) ...[
                 HaqLinkRow(
-                  icon: Icons.chat_bubble_outline,
+                  icon: HaqIcons.chat,
                   label: text.askRights,
                   onTap: () => context.push(citizenRightsPath),
                 ),
                 HaqLinkRow(
-                  icon: Icons.warning_amber_rounded,
+                  icon: HaqIcons.warning,
                   label: text.emergencyGuide,
                   onTap: () => context.push(citizenEmergencyPath),
                 ),
               ],
               HaqLinkRow(
-                icon: Icons.lock_outline,
+                icon: HaqIcons.lock,
                 label: text.privacyPolicy,
                 onTap: () => context.push(privacyPolicyPath),
               ),
               HaqLinkRow(
-                icon: Icons.description_outlined,
+                icon: HaqIcons.document,
                 label: text.termsTitle,
                 onTap: () => context.push(termsPath),
               ),
@@ -115,7 +114,7 @@ class _Activity extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     final history = ref.watch(citizenHistoryProvider(owner));
     return HaqLinkRow(
-      icon: Icons.history,
+      icon: HaqIcons.clock,
       label: text.activityTitle,
       detail: history.when(
         skipLoadingOnRefresh: !history.hasError,
@@ -144,7 +143,7 @@ class _LawyerApplication extends ConsumerWidget {
       _ => null,
     };
     return HaqLinkRow(
-      icon: Icons.badge_outlined,
+      icon: HaqIcons.card,
       label: text.lawyerApplicationTitle,
       detail: switch (status) {
         LawyerApplicationStatus.pending => text.applicationPending,
@@ -164,10 +163,11 @@ class SettingsButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lawyer = ref.watch(lawyerOwnerProvider);
+    final p = HaqPalette.of(context);
     final dots = Icon(
-      Icons.more_vert,
-      size: 20,
-      color: HaqPalette.of(context).mute,
+      HaqIcons.dots,
+      size: 24,
+      color: OnField.of(context)?.ink(p) ?? p.mute,
     );
     return IconButton(
       tooltip: AppLocalizations.of(context).settingsTitle,

@@ -19,10 +19,31 @@ import 'location_off_view.dart';
 /// they show while the list loads (S23), when it cannot be loaded, and while
 /// there is neither a city nor a location (S24).
 class LawyersPage extends ConsumerWidget {
-  const LawyersPage({super.key, required this.title, required this.builder});
+  const LawyersPage({
+    super.key,
+    required this.title,
+    required this.head,
+    this.gap,
+    this.first,
+    this.place,
+    required this.builder,
+  });
   final String title;
 
-  /// [city] is '' for all cities.
+  /// The city is '' for all cities, here and below.
+  final PageHead Function(
+    BuildContext context,
+    LawyerDirectory directory,
+    String city,
+  )
+  head;
+
+  /// Between two parts of the page, and above the first one.
+  final double? gap;
+  final double? first;
+
+  /// Beside the [title]. A label with the city when there is none.
+  final Widget Function(BuildContext context, String city)? place;
   final List<Widget> Function(
     BuildContext context,
     LawyerDirectory directory,
@@ -58,121 +79,88 @@ class LawyersPage extends ConsumerWidget {
     // The list waits for the city, so that it does not change its order.
     final loading = state.isLoading || profile is ProfileLoading;
 
+    if (placeOff) {
+      return EntryPage(
+        title: text.directoryTitle,
+        head: PageHead(
+          sheetAt: 198,
+          object: const HeadObject('pin_off', size: 188, top: 42.8, end: 2),
+          big: text.placeOffTitle,
+        ),
+        chip: HaqChip(text.placeOffChip),
+        bottomNavigationBar: const CitizenNavigation(),
+        children: [
+          LocationOffView(
+            city: city,
+            onContinue: (city) {
+              ref.read(lawyerSearchProvider.notifier).chooseCity(city);
+              if (home.isEmpty) {
+                ref
+                    .read(citizenProfileControllerProvider.notifier)
+                    .saveCity(city);
+              }
+            },
+          ),
+        ],
+      );
+    }
+    final label = city.isEmpty ? null : HaqChip(cityLabel(city, urdu: ur));
+    if (loading || directory == null) {
+      return EntryPage(
+        title: title,
+        head: loading
+            ? PageHead(
+                sheetAt: 212,
+                object: const HeadObject(
+                  'hourglass',
+                  size: 168,
+                  top: 74.8,
+                  end: 14,
+                ),
+                bigSize: 21,
+                big: text.directoryLoading,
+              )
+            : const PageHead(),
+        chip: label,
+        bottomNavigationBar: const CitizenNavigation(),
+        children: loading
+            ? [const _Loading(), HaqNote(text.directoryLoadingNote)]
+            : [
+                Text(text.directoryError),
+                OutlinedButton(
+                  onPressed: () => ref.invalidate(provider),
+                  child: Text(text.retry),
+                ),
+              ],
+      );
+    }
     return EntryPage(
-      title: placeOff ? text.directoryTitle : title,
-      chip: placeOff
-          ? HaqChip(text.placeOffChip)
-          : city.isEmpty
-          ? null
-          : HaqChip(cityLabel(city, urdu: ur)),
+      title: title,
+      head: head(context, directory, city),
+      gap: gap,
+      first: first,
+      chip: place?.call(context, city) ?? label,
       bottomNavigationBar: const CitizenNavigation(),
-      gap: 10,
-      children: placeOff
-          ? [
-              LocationOffView(
-                city: city,
-                onContinue: (city) {
-                  ref.read(lawyerSearchProvider.notifier).chooseCity(city);
-                  if (home.isEmpty) {
-                    ref
-                        .read(citizenProfileControllerProvider.notifier)
-                        .saveCity(city);
-                  }
-                },
-              ),
-            ]
-          : loading
-          ? const [_Loading()]
-          : directory == null
-          ? [
-              EntryCard(child: Text(text.directoryError)),
-              OutlinedButton(
-                onPressed: () => ref.invalidate(provider),
-                child: Text(text.retry),
-              ),
-            ]
-          : builder(context, directory, city),
+      children: builder(context, directory, city),
     );
   }
 }
 
-/// S23: the shape of five lawyers while the list loads.
+/// S23: the plates of five lawyers without their names while the list loads.
 class _Loading extends StatelessWidget {
   const _Loading();
 
   @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          text.directoryLoading,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall!.copyWith(
-            color: HaqPalette.of(context).mute,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 10),
-        _Pulse(
-          child: Column(
-            children: [
-              for (var i = 0; i < 5; i++)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 10),
-                  child: _CardShape(),
-                ),
-            ],
-          ),
-        ),
-        HaqNote(text.directoryLoadingNote),
-      ],
-    );
-  }
-}
-
-class _CardShape extends StatelessWidget {
-  const _CardShape();
-
-  @override
-  Widget build(BuildContext context) {
-    final line = HaqPalette.of(context).line;
-    Widget bar(double widthFactor, double height) => FractionallySizedBox(
-      widthFactor: widthFactor,
-      alignment: AlignmentDirectional.centerStart,
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: line,
-          borderRadius: BorderRadius.circular(4),
-        ),
+  Widget build(BuildContext context) => Semantics(
+    label: AppLocalizations.of(context).directoryLoading,
+    liveRegion: true,
+    child: _Pulse(
+      child: Column(
+        spacing: 22,
+        children: [for (var i = 0; i < 5; i++) const HaqBlankRow()],
       ),
-    );
-    return ExcludeSemantics(
-      child: EntryCard(
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: line,
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [bar(.75, 10), const SizedBox(height: 8), bar(.5, 8)],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }
 
 /// Fades [child] in and out, or holds it still when the system asks for

@@ -79,7 +79,10 @@ void main() {
 
     expect(find.text('Verify Advocate'), findsOneWidget);
     expect(find.text('Pending'), findsOneWidget);
-    expect(find.text('ABC'), findsOneWidget);
+    // At the top of the page, and among what the applicant gave.
+    expect(find.text('Synthetic Applicant'), findsOneWidget);
+    expect(find.text('ABC'), findsNWidgets(2));
+    expect(find.text('Verification Decision'), findsOneWidget);
     expect(find.text('Peshawar · Criminal'), findsOneWidget);
     expect(find.text('LLB, Synthetic University · Council'), findsOneWidget);
     expect(find.text('No decisions yet.'), findsOneWidget);

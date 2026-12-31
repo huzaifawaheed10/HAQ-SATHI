@@ -10,9 +10,11 @@ import '../../../app/widgets/citizen_navigation.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/share_file.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cases/presentation/voice_note_row.dart';
 import '../../cases/domain/case_progress.dart' show CaseStage;
@@ -27,7 +29,6 @@ import '../../rights/presentation/question_keeper.dart';
 import '../../safety/domain/safety.dart';
 import '../../safety/presentation/safety_buttons.dart';
 import '../data/citizen_history_repository.dart';
-import 'citizen_profile_controller.dart';
 
 final citizenHistoryProvider = FutureProvider.autoDispose
     .family<CitizenHistory, String>((ref, owner) {
@@ -95,12 +96,24 @@ class _CitizenHistoryScreenState extends ConsumerState<CitizenHistoryScreen> {
         if (item.hearingAt?.isAfter(now) ?? false) item,
     ]..sort((a, b) => a.hearingAt!.compareTo(b.hearingAt!));
     final asked = questions.value ?? const <AskedQuestion>[];
+    final next = upcoming.firstOrNull;
     return EntryPage(
       title: text.historyTitle,
       onRefresh: () => _refresh(owner),
-      action: _MyProfile(owner),
+      head: PageHead(
+        sheetAt: 175,
+        object: const HeadObject('case_file', size: 153, top: 54.2),
+        titleSize: 25,
+        bigSize: 24,
+        big: next == null
+            ? text.historyCases
+            : text.historyHearing(isolated(next.title)),
+        small: next == null
+            ? null
+            : _date(context, next.hearingAt!, 'd MMM · HH:mm'),
+      ),
+      long: true,
       bottomNavigationBar: const CitizenNavigation(selectedIndex: 3),
-      gap: 10,
       children: [
         if (state.isLoading && history == null) const LinearProgressIndicator(),
         if (state.hasError && !state.isLoading)
@@ -109,25 +122,27 @@ class _CitizenHistoryScreenState extends ConsumerState<CitizenHistoryScreen> {
             actionLabel: text.retry,
             onAction: () => _reload(owner),
           ),
-        for (final item in history?.cases ?? const <SharedCase>[])
-          _CaseCard(item, onChanged: () => _reload(owner)),
-        for (final item in requests)
-          _RequestCard(
-            key: ValueKey(item.id),
-            owner: owner,
-            item: item,
-            onChanged: () => _reload(owner),
-          ),
-        if (questions.hasError && !questions.isLoading)
-          EntryCard(child: Text(text.questionsFailed)),
-        if (asked.isNotEmpty) _Questions(asked),
-        if (upcoming.isNotEmpty) _UpcomingDates(upcoming),
+        ...withLines([
+          for (final item in history?.cases ?? const <SharedCase>[])
+            _CaseCard(item, onChanged: () => _reload(owner)),
+          for (final item in requests)
+            _RequestCard(
+              key: ValueKey(item.id),
+              owner: owner,
+              item: item,
+              onChanged: () => _reload(owner),
+            ),
+          if (questions.hasError && !questions.isLoading)
+            Text(text.questionsFailed),
+          if (asked.isNotEmpty) _Questions(asked),
+          if (upcoming.isNotEmpty) _UpcomingDates(upcoming),
+        ]),
         if (history != null &&
             history.cases.isEmpty &&
             requests.isEmpty &&
             questions.hasValue &&
             asked.isEmpty)
-          EntryCard(child: Text(text.historyNothing)),
+          Text(text.historyNothing),
         HaqNote(text.historyDocuments),
         const _MoreHelp(),
       ],
@@ -163,40 +178,6 @@ TextStyle _muted(BuildContext context) =>
     Theme.of(context).textTheme.bodySmall!
         .copyWith(color: HaqPalette.of(context).mute);
 
-/// The person's name at the end of the bar opens My Profile.
-class _MyProfile extends ConsumerWidget {
-  const _MyProfile(this.owner);
-  final String owner;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final text = AppLocalizations.of(context);
-    final name = switch (ref.watch(citizenProfileControllerProvider)) {
-      ProfileReady(:final profile) => profile.shortName,
-      _ => null,
-    };
-    return Tooltip(
-      message: text.myProfile,
-      excludeFromSemantics: name == null,
-      child: TextButton(
-        style: TextButton.styleFrom(
-          // Up to the margin of the page.
-          padding: const EdgeInsetsDirectional.only(start: 8, end: 16),
-        ),
-        onPressed: () => context.push(citizenProfilePath),
-        child: NoticesBadge(
-          owner: owner,
-          child: Text(
-            name == null ? text.myProfile : isolated(name),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// A case that a lawyer shares, with its stage and the latest update.
 class _CaseCard extends ConsumerWidget {
   const _CaseCard(this.item, {required this.onChanged});
@@ -207,7 +188,6 @@ class _CaseCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final texts = Theme.of(context).textTheme;
-    final p = HaqPalette.of(context);
     final progress = item.progressPercent.clamp(0, 100);
     final stage = CaseStage.parse(item.stage);
     final latest = item.updates.firstOrNull;
@@ -215,7 +195,7 @@ class _CaseCard extends ConsumerWidget {
     final menu = [
       if (latest != null)
         HaqMenuItem(
-          Icons.history,
+          HaqIcons.clock,
           text.historyUpdates,
           () => showHaqSheet(context, text.historyUpdates, [
             for (final update in item.updates)
@@ -234,18 +214,20 @@ class _CaseCard extends ConsumerWidget {
         ),
       if (item.id case final id?)
         HaqMenuItem(
-          Icons.block,
+          HaqIcons.block,
           text.block,
           () => blockPerson(context, ref, CaseTarget(id), onDone: onChanged),
           danger: true,
         ),
     ];
-    return EntryCard(
+    return HaqSection(
       title: isolated(item.title),
       end: HaqChip(
-        '${stage == null ? item.stage : caseStageLabel(stage, isUrduContext(context))} · $progress%',
-        square: true,
+        stage == null
+            ? item.stage
+            : caseStageLabel(stage, isUrduContext(context)),
       ),
+      gap: 4,
       menu: menu.isEmpty ? null : HaqMenu(menu),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,26 +239,20 @@ class _CaseCard extends ConsumerWidget {
                 : '${_lawyer(text, item.lawyerName)} · ${isolated(item.court)}',
             style: _muted(context),
           ),
-          LinearProgressIndicator(
-            value: progress / 100,
-            minHeight: 6,
-            borderRadius: BorderRadius.circular(999),
-            backgroundColor: p.mint,
-            color: p.green,
-            semanticsLabel: text.historyProgress,
+          HaqBar(
+            label: text.historyProgress,
+            value: '$progress%',
+            part: progress / 100,
           ),
           if (latest != null)
             Text.rich(
               TextSpan(
                 text: '${text.historyLatest} ',
-                children: [
-                  TextSpan(
-                    text: isolated('“${latest.body}”'),
-                    style: const TextStyle(fontStyle: FontStyle.italic),
-                  ),
-                ],
+                children: [TextSpan(text: isolated('“${latest.body}”'))],
               ),
-              style: texts.bodySmall,
+              style: texts.bodyMedium!.copyWith(
+                color: HaqPalette.of(context).inkSoft,
+              ),
             ),
           if ((owner, item.voiceNote) case (final owner?, final note?))
             CaseVoiceNote(
@@ -321,11 +297,11 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
     final text = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) => HaqDialog(
         title: Text(text.requestCancelTitle),
         content: Text(text.requestCancelWhat),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialog, false),
             child: Text(text.requestCancelKeep),
           ),
@@ -390,10 +366,12 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
         onEnded: widget.onChanged,
         builder: (context, menu, contact) => _card(text, menu, [
           contact,
-          OutlinedButton(
+          OutlinedButton.icon(
             onPressed: _shareFile,
-            child: Text(text.shareFile, textAlign: TextAlign.center),
+            icon: const Icon(HaqIcons.share),
+            label: Text(text.shareFile, textAlign: TextAlign.center),
           ),
+          const SizedBox.shrink(),
         ]),
       );
     }
@@ -420,9 +398,11 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
     ]);
   }
 
-  /// What the citizen wrote, and when.
+  /// What the citizen wrote, and when. On the card it has [lines], if the
+  /// letters are not large.
   List<Widget> _asked(AppLocalizations text, {int? lines}) {
     final item = widget.item;
+    if (MediaQuery.textScalerOf(context).scale(16) > 21) lines = null;
     return [
       Text(
         [
@@ -452,7 +432,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
   ) {
     final item = widget.item;
     final accepted = item.status == 'accepted';
-    return EntryCard(
+    return HaqSection(
       title: item.contact.isGone && (item.lawyerName ?? '').isEmpty
           ? text.lawyerChoice
           : _lawyer(text, item.lawyerName),
@@ -466,22 +446,22 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
       menu: HaqMenu([
         if (accepted && !item.contact.isGone)
           HaqMenuItem(
-            Icons.description_outlined,
+            HaqIcons.document,
             text.requestMine,
             () => showHaqSheet(context, text.requestMine, _asked(text)),
           ),
         if (item.wasAccepted && item.stars == null && !item.contact.isGone)
-          HaqMenuItem(Icons.star_outline_rounded, text.rateLawyer, _rate),
+          HaqMenuItem(HaqIcons.starLine, text.rateLawyer, _rate),
         ...contact,
         if (item.status == 'sent' && !_busy)
           HaqMenuItem(
-            Icons.cancel_outlined,
+            HaqIcons.refused,
             text.requestCancel,
             _cancel,
             danger: true,
           ),
         HaqMenuItem(
-          Icons.block,
+          HaqIcons.block,
           text.block,
           () => blockPerson(
             context,
@@ -526,8 +506,10 @@ class _QuestionsState extends State<_Questions> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        for (final question in _all ? questions : questions.take(_few))
-          _QuestionCard(question),
+        ...withLines([
+          for (final question in _all ? questions : questions.take(_few))
+            _QuestionCard(question),
+        ]),
         if (!_all && questions.length > _few)
           OutlinedButton(
             onPressed: () => setState(() => _all = true),
@@ -548,23 +530,21 @@ class _QuestionCard extends StatelessWidget {
     final ur = isUrduContext(context);
     final muted = _muted(context);
     return MergeSemantics(
-      child: EntryCard(
+      child: HaqSection(
+        title: text.questionSaved,
+        end: Text(
+          _date(context, question.askedAt, 'dd MMM yyyy'),
+          style: muted,
+        ),
+        gap: 6,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 4,
+          spacing: 8,
           children: [
-            Row(
-              children: [
-                Expanded(child: Text(text.questionSaved, style: muted)),
-                Text(
-                  _date(context, question.askedAt, 'dd MMM yyyy'),
-                  style: muted,
-                ),
-              ],
-            ),
             Text(
               isolated(question.text),
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.bodyLarge!
+                  .copyWith(fontWeight: FontWeight.w600),
             ),
             if (question.waits) Text(text.questionWaits, style: muted),
             if (question.articles.isNotEmpty)
@@ -573,7 +553,7 @@ class _QuestionCard extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   for (final article in question.articles)
-                    HaqChip(articleChip(article, ur: ur), square: true),
+                    HaqChip(articleChip(article, ur: ur)),
                 ],
               ),
           ],
@@ -591,18 +571,16 @@ class _UpcomingDates extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return EntryCard(
+    return HaqSection(
       title: text.historyDates,
-      child: Column(
-        spacing: 4,
-        children: [
-          for (final item in cases)
-            HaqFact(
-              _date(context, item.hearingAt!, 'd MMM · HH:mm'),
-              text.historyHearing(isolated(item.title)),
-            ),
-        ],
-      ),
+      gap: 2,
+      child: HaqRows([
+        for (final item in cases)
+          HaqFact(
+            _date(context, item.hearingAt!, 'd MMM · HH:mm'),
+            text.historyHearing(isolated(item.title)),
+          ),
+      ]),
     );
   }
 }
@@ -613,34 +591,16 @@ class _MoreHelp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final style = Theme.of(context).textTheme.bodyMedium!;
-    final green = style.copyWith(
-      color: HaqPalette.of(context).green,
-      fontWeight: FontWeight.w700,
-    );
-    Widget line(String words, String path) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        ExcludeSemantics(child: Text('•', style: green)),
-        Expanded(
-          child: LinkedText(
-            words,
-            onTap: [() => context.go(path)],
-            style: style,
-          ),
-        ),
-      ],
-    );
-    return EntryCard(
+    return HaqSection(
       title: text.historyHelp,
-      child: Column(
-        spacing: 4,
-        children: [
-          line(text.historyHelpAsk, citizenRightsPath),
-          line(text.historyHelpLawyer, lawyerDirectoryPath),
-        ],
-      ),
+      gap: 2,
+      child: HaqRows([
+        for (final (words, path) in [
+          (text.historyHelpAsk, citizenRightsPath),
+          (text.historyHelpLawyer, lawyerDirectoryPath),
+        ])
+          HaqLinkRow(label: words, green: true, onTap: () => context.go(path)),
+      ]),
     );
   }
 }

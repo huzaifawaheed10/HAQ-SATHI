@@ -62,6 +62,18 @@ AuthenticationFailure mapSupabaseAuthenticationFailure(Object error) {
         AuthenticationFailureKind.invalidCredentials,
       );
     }
+    if (const {
+      'phone_provider_disabled',
+      'provider_disabled',
+    }.contains(error.code)) {
+      return const AuthenticationFailure(AuthenticationFailureKind.notSetUp);
+    }
+    if (error.code == 'sms_send_failed') {
+      return const AuthenticationFailure(AuthenticationFailureKind.smsNotSent);
+    }
+    if (error.code == 'otp_expired') {
+      return const AuthenticationFailure(AuthenticationFailureKind.wrongCode);
+    }
   }
   return const AuthenticationFailure(AuthenticationFailureKind.unexpected);
 }
@@ -146,6 +158,9 @@ final class SupabaseAuthenticationRepository
       final sdkProvider = switch (provider) {
         AuthenticationProvider.google => OAuthProvider.google,
         AuthenticationProvider.facebook => OAuthProvider.facebook,
+        AuthenticationProvider.phone => throw const AuthenticationFailure(
+          AuthenticationFailureKind.providerUnavailable,
+        ),
       };
       // Google's account list every time, so that the next person on the
       // phone can pick their own account.

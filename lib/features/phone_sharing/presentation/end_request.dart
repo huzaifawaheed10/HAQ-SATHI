@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/haq_dialog.dart';
+
 String endRequestLabel(bool ur) => ur ? 'درخواست ختم کریں' : 'End request';
 
 /// Asks before an accepted request ends. [what] says what that changes.
@@ -10,11 +12,11 @@ Future<bool> confirmEndRequest(
   final ur = Localizations.localeOf(context).languageCode == 'ur';
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialog) => AlertDialog(
+    builder: (dialog) => HaqDialog(
       title: Text(ur ? 'یہ درخواست ختم کریں؟' : 'End this request?'),
       content: Text(what),
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: () => Navigator.pop(dialog, false),
           child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
         ),

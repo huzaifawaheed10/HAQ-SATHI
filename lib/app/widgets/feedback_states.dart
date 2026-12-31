@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import 'entry_header.dart';
+import 'haq_parts.dart';
 
 /// Picks the approved Urdu or English copy for widgets built in this file.
 bool isUrduContext(BuildContext context) =>
@@ -10,14 +12,12 @@ bool isUrduContext(BuildContext context) =>
 class HaqEmptyState extends StatelessWidget {
   const HaqEmptyState({
     super.key,
-    required this.icon,
     required this.title,
     required this.body,
     this.actionLabel,
     this.onAction,
   });
 
-  final IconData icon;
   final String title;
   final String body;
   final String? actionLabel;
@@ -25,62 +25,38 @@ class HaqEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 40, color: theme.colorScheme.primary),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: theme.textTheme.titleMedium!
-                .copyWith(fontWeight: FontWeight.w800)
-                .apply(fontSizeDelta: 1),
-            textAlign: TextAlign.center,
+    final texts = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: texts.titleMedium, textAlign: TextAlign.center),
+        const SizedBox(height: 6),
+        Text(
+          body,
+          style: texts.bodyMedium!.copyWith(
+            color: HaqPalette.of(context).inkSoft,
           ),
-          const SizedBox(height: 6),
-          Text(body, textAlign: TextAlign.center),
-          if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 12),
-            FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-          ],
+          textAlign: TextAlign.center,
+        ),
+        if (actionLabel != null && onAction != null) ...[
+          const SizedBox(height: 18),
+          FilledButton(onPressed: onAction, child: Text(actionLabel!)),
         ],
-      ),
+      ],
     );
   }
 }
 
-/// S22: offline notice. The caller shows it only while the device is offline;
-/// the default copy is used when no message is passed.
+/// S22: offline notice. The caller shows it only while the device is offline.
 class HaqOfflineBanner extends StatelessWidget {
   const HaqOfflineBanner({super.key});
 
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      // The notice is cream in both themes, so its letters are dark in both.
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFDE68A)),
-      ),
-      child: Text(
-        AppLocalizations.of(context).offlineBanner,
-        style: Theme.of(context).textTheme.bodySmall!.copyWith(
-          color: const Color(0xFF92400E),
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+    child: Text(
+      AppLocalizations.of(context).offlineBanner,
+      style: Theme.of(context).textTheme.bodyLarge,
     ),
   );
 }
@@ -93,51 +69,22 @@ class HaqDraftBanner extends StatelessWidget {
   final String? note;
 
   @override
-  Widget build(BuildContext context) {
-    final ur = isUrduContext(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF3E0),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE0A050)),
-      ),
-      child: Row(
+  Widget build(BuildContext context) => HaqNote.of(
+    Text.rich(
+      TextSpan(
         children: [
-          const Icon(Icons.info_outline, color: Color(0xFF8A4B00)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  ur
-                      ? 'مسودہ، ابھی قانونی جائزہ نہیں ہوا'
-                      : 'Draft, not yet legally reviewed',
-                  style: const TextStyle(
-                    color: Color(0xFF8A4B00),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (note != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    note!,
-                    style: const TextStyle(
-                      color: Color(0xFF8A4B00),
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+          TextSpan(
+            text: isUrduContext(context)
+                ? 'مسودہ، ابھی قانونی جائزہ نہیں ہوا'
+                : 'Draft, not yet legally reviewed',
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
+          if (note case final note?) TextSpan(text: '\n$note'),
         ],
       ),
-    );
-  }
+      style: HaqNote.style(context),
+    ),
+  );
 }
 
 /// Says what happened to an action that did not go through, next to the control
@@ -156,31 +103,23 @@ class HaqActionNotice extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colors.errorContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              message,
-              style: TextStyle(color: colors.onErrorContainer),
-            ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Semantics(
+        liveRegion: true,
+        child: Text(
+          message,
+          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+            color: HaqPalette.of(context).redText,
+            fontWeight: FontWeight.w500,
           ),
-          if (actionLabel case final label?) ...[
-            const SizedBox(height: 8),
-            FilledButton(onPressed: onAction, child: Text(label)),
-          ],
-        ],
+        ),
       ),
-    );
-  }
+      if (actionLabel case final label?) ...[
+        const SizedBox(height: 8),
+        HaqSmallButton(label, onPressed: onAction),
+      ],
+    ],
+  );
 }

@@ -5,12 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/entry_header.dart';
-import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../emergency/data/helpline_repository.dart';
 import '../../emergency/domain/helpline.dart';
@@ -83,27 +84,23 @@ class AdminContentScreen extends ConsumerWidget {
           error: (_, _) => [failed(_helplinesProvider)],
           data: (lines) => [
             if (lines.isNotEmpty)
-              EntryCard(
-                tight: true,
-                child: Column(
-                  children: [
-                    for (final line in lines)
-                      HaqLinkRow(
-                        icon: Icons.call_outlined,
-                        label: line.name(ur: ur),
-                        detail: isolated(line.phone),
-                        onTap: () => _editHelpline(context, line),
-                      ),
-                  ],
-                ),
-              ),
+              HaqRows([
+                for (final line in lines)
+                  HaqLinkRow(
+                    icon: HaqIcons.phone,
+                    label: line.name(ur: ur),
+                    detail: isolated(line.phone),
+                    onTap: () => _editHelpline(context, line),
+                  ),
+              ]),
             OutlinedButton.icon(
               onPressed: () => _editHelpline(context, null),
-              icon: const Icon(Icons.add, size: 18),
+              icon: const Icon(HaqIcons.plus, size: 18),
               label: Text(text.adminHelplineAdd),
             ),
           ],
         ),
+        const HaqLine(),
         Text(text.adminArticles, style: titles),
         HaqNote(text.adminArticlesNote),
         ...articles.when(
@@ -111,15 +108,9 @@ class AdminContentScreen extends ConsumerWidget {
           loading: () => const [LinearProgressIndicator()],
           error: (_, _) => [failed(articleAuditProvider)],
           data: (articles) => [
-            EntryCard(
-              tight: true,
-              child: Column(
-                children: [
-                  for (final audit in articles)
-                    _ArticleRow(audit: audit, ur: ur),
-                ],
-              ),
-            ),
+            HaqRows([
+              for (final audit in articles) _ArticleRow(audit: audit, ur: ur),
+            ]),
           ],
         ),
       ],
@@ -296,14 +287,14 @@ class _HelplineDialogState extends ConsumerState<_HelplineDialog>
     final line = widget.line!;
     final sure = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) => HaqDialog(
         content: Text(
           text.adminHelplineRemoveAsk(
             isolated(line.name(ur: isUrduContext(context))),
           ),
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialog, false),
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),
@@ -356,8 +347,7 @@ class _HelplineDialogState extends ConsumerState<_HelplineDialog>
     return UnsavedEntries(
       hasEntries: () => _changed,
       busy: busy,
-      child: AlertDialog(
-        scrollable: true,
+      child: HaqDialog(
         title: Text(
           widget.line == null ? text.adminHelplineAdd : text.adminHelplineEdit,
         ),
@@ -420,14 +410,16 @@ class _HelplineDialogState extends ConsumerState<_HelplineDialog>
         ),
         actions: [
           if (widget.line != null)
-            TextButton(
-              onPressed: busy ? null : _remove,
-              child: Text(
-                text.adminHelplineRemove,
-                style: TextStyle(color: HaqPalette.of(context).redInk),
+            OutlinedButton(
+              style: haqKey(
+                context,
+                kind: KeyKind.quietDanger,
+                size: KeySize.medium,
               ),
+              onPressed: busy ? null : _remove,
+              child: Text(text.adminHelplineRemove),
             ),
-          TextButton(
+          OutlinedButton(
             onPressed: busy ? null : () => LeaveScope.back(context),
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),
@@ -503,8 +495,7 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog>
     return UnsavedEntries(
       hasEntries: () => _name.text.trim() != (review?.reviewer ?? ''),
       busy: busy,
-      child: AlertDialog(
-        scrollable: true,
+      child: HaqDialog(
         title: Text(text.adminArticle(article.no, isolated(article.title))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -529,30 +520,30 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog>
             ),
             OutlinedButton.icon(
               onPressed: busy ? null : _pickDay,
-              icon: const Icon(Icons.event_outlined, size: 18),
+              icon: const Icon(HaqIcons.calendar, size: 18),
               label: Text('${text.adminReviewedOn}: ${_date(_day)}'),
             ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(text.adminReviewSure),
-              subtitle: _checked && !_sure
-                  ? Text(
-                      text.adminReviewConfirmNeeded,
-                      style: TextStyle(color: HaqPalette.of(context).redInk),
-                    )
-                  : null,
+            HaqCheckRow(
+              label: text.adminReviewSure,
               value: _sure,
-              onChanged: busy
-                  ? null
-                  : (value) => setState(() => _sure = value ?? false),
+              onChanged: busy ? null : (value) => setState(() => _sure = value),
             ),
+            if (_checked && !_sure)
+              Text(
+                text.adminReviewConfirmNeeded,
+                style: TextStyle(color: HaqPalette.of(context).redText),
+              ),
             ...result(text),
           ],
         ),
         actions: [
           if (review != null)
-            TextButton(
+            OutlinedButton(
+              style: haqKey(
+                context,
+                kind: KeyKind.quietDanger,
+                size: KeySize.medium,
+              ),
               onPressed: busy
                   ? null
                   : () => send(
@@ -560,12 +551,9 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog>
                           content.removeReview(admin, article.no),
                       _reviewLists,
                     ),
-              child: Text(
-                text.adminReviewRemove,
-                style: TextStyle(color: HaqPalette.of(context).redInk),
-              ),
+              child: Text(text.adminReviewRemove),
             ),
-          TextButton(
+          OutlinedButton(
             onPressed: busy ? null : () => LeaveScope.back(context),
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),

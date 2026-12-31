@@ -41,60 +41,56 @@ class RequestSentScreen extends StatelessWidget {
     final name = lawyerName?.trim() ?? '';
     return EntryPage(
       title: text.sentTitle,
+      head: const PageHead(
+        sheetAt: 262,
+        object: HeadObject.centered('envelope', size: 218, top: 81.8),
+      ),
       chip: HaqChip(text.sentChip),
       bottomNavigationBar: const CitizenNavigation(),
-      gap: 12,
       children: [
-        const SizedBox(height: 8),
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(color: p.mint, shape: BoxShape.circle),
-            child: Icon(Icons.check_rounded, size: 32, color: p.green),
-          ),
-        ),
-        Column(
-          children: [
-            Text(
-              text.sentHeading,
-              textAlign: TextAlign.center,
-              style: texts.titleMedium!.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              text.sentText(name.isEmpty ? text.sentSomebody : name),
-              textAlign: TextAlign.center,
-              style: texts.bodySmall!.copyWith(color: p.mute),
-            ),
-          ],
-        ),
-        EntryCard(
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
           child: Column(
-            spacing: 6,
             children: [
-              for (final (label, value) in [
-                (text.sentStatus, text.sentChip),
-                (
-                  text.requestPurpose,
-                  _purposeLabel(purpose, isUrduContext(context)),
-                ),
-                (
-                  text.requestPhone,
-                  sharesPhone ? text.sentPhoneAccepted : text.sentPhoneLater,
-                ),
-              ])
-                HaqFact(label, value),
+              Text(
+                text.sentHeading,
+                textAlign: TextAlign.center,
+                style: texts.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                text.sentText(name.isEmpty ? text.sentSomebody : name),
+                textAlign: TextAlign.center,
+                style: texts.bodyMedium!.copyWith(color: p.inkSoft),
+              ),
             ],
           ),
         ),
-        FilledButton(
-          onPressed: () => context.go(citizenHistoryPath),
-          child: Text(text.sentHistory),
-        ),
-        OutlinedButton(
-          onPressed: () => context.go(lawyerDirectoryPath),
-          child: Text(text.sentBack),
+        HaqRows(closed: true, [
+          HaqFact(text.sentStatus, text.sentChip),
+          HaqFact(
+            text.requestPurpose,
+            _purposeLabel(purpose, isUrduContext(context)),
+          ),
+          HaqFact(
+            text.requestPhone,
+            sharesPhone ? text.sentPhoneAccepted : text.sentPhoneLater,
+          ),
+        ]),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 15,
+          children: [
+            FilledButton(
+              style: haqKey(context, kind: KeyKind.main, size: KeySize.large),
+              onPressed: () => context.go(citizenHistoryPath),
+              child: Text(text.sentHistory, textAlign: TextAlign.center),
+            ),
+            OutlinedButton(
+              onPressed: () => context.go(lawyerDirectoryPath),
+              child: Text(text.sentBack, textAlign: TextAlign.center),
+            ),
+          ],
         ),
         NextStepsCard([text.stepReviews, text.stepCalls, text.stepDocuments]),
       ],

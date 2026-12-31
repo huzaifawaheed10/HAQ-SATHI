@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../core/platform/voice.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/voice_note_repository.dart';
@@ -114,11 +115,11 @@ Future<void> removeVoiceNote(
   final text = AppLocalizations.of(context);
   final sure = await showDialog<bool>(
     context: context,
-    builder: (dialog) => AlertDialog(
+    builder: (dialog) => HaqDialog(
       title: Text(text.voiceNoteRemoveTitle),
       content: Text(text.voiceNoteRemoveWhat),
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: () => Navigator.pop(dialog, false),
           child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
         ),

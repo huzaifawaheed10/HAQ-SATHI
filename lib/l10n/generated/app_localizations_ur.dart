@@ -711,7 +711,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get agreeByContinuing =>
-      'جاری رکھنے سے آپ [شرائط] اور [رازداری کی پالیسی] سے اتفاق کرتے ہیں۔';
+      'جاری رکھنے سے آپ [شرائط] اور\n[رازداری کی پالیسی] سے اتفاق کرتے ہیں۔';
 
   @override
   String get consentStep => '2 / 2';
@@ -752,7 +752,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'داخل ہونے سے آپ [استعمال کی شرائط] قبول کرتے ہیں۔';
 
   @override
-  String get rightsHint => 'بتائیں کیا ہوا';
+  String get rightsHint => 'لکھیں یا بولیں، مثلاً: گرفتاری';
 
   @override
   String get rightsSpeak => 'بولیں';
@@ -761,11 +761,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get rightsFind => 'میرے حقوق دکھائیں';
 
   @override
-  String get rightsEmergency => 'ایمرجنسی: پولیس نے کسی کو روکا یا گرفتار کیا';
+  String get rightsEmergency => 'پولیس نے کسی کو روکا یا گرفتار کیا؟';
 
   @override
   String get rightsEmergencyOpens =>
-      'حقوق، خاندان کو الرٹ اور ہیلپ لائنز کھولیں ←';
+      'حقوق، خاندان کو الرٹ اور ہیلپ لائنز کھولتا ہے';
 
   @override
   String get rightsConstitution => 'آئینِ پاکستان';
@@ -794,7 +794,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get rightsNoMatchHelp =>
-      'مختصر لفظ لکھیں، جیسے \"گرفتاری\" یا \"پولیس\"، یا نیچے سے کوئی آرٹیکل چنیں۔';
+      'مختصر لفظ لکھیں، جیسے \"گرفتاری\" یا \"پولیس\"، یا شیلف سے کوئی کتاب چنیں۔';
 
   @override
   String rightsArticleTitle(String number, String title) {
@@ -803,7 +803,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get offlineBanner =>
-      'آپ آف لائن ہیں۔ حقوق اور ایمرجنسی گائیڈ پھر بھی کام کرتے ہیں۔ وکیل کی تلاش کے لیے انٹرنیٹ چاہیے۔';
+      'حقوق اور ایمرجنسی گائیڈ پھر بھی کام کرتے ہیں۔ وکیل کی تلاش کے لیے انٹرنیٹ چاہیے۔';
 
   @override
   String get offlineChip => 'آف لائن';
@@ -849,9 +849,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get guideSmsTitle => 'خاندان کو لوکیشن کے ساتھ SMS';
 
   @override
-  String guideContact(String phone) {
-    return 'ایمرجنسی رابطہ: $phone';
-  }
+  String get guideContact => 'ایمرجنسی رابطہ';
 
   @override
   String get guideSendWithPlace => 'تیار SMS اور لوکیشن کھولیں';
@@ -1044,8 +1042,8 @@ class AppLocalizationsUr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ان فلٹرز پر $count وکیل ہیں۔',
-      zero: 'ان فلٹرز پر کوئی وکیل نہیں۔',
+      other: '$count وکیل ملے',
+      zero: 'کوئی وکیل نہیں ملا',
     );
     return '$_temp0';
   }
@@ -1061,7 +1059,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get placeOffChip => 'GPS نہیں';
 
   @override
-  String get placeOffTitle => 'لوکیشن بند ہے';
+  String get placeOffTitle => 'لوکیشن\nبند ہے';
 
   @override
   String get placeOffText =>
@@ -1279,10 +1277,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get historyHelp => 'مزید مدد چاہیے؟';
 
   @override
-  String get historyHelpAsk => '[حقوق] میں نیا سوال پوچھیں';
+  String get historyHelpAsk => 'حقوق میں نیا سوال پوچھیں';
 
   @override
-  String get historyHelpLawyer => '[وکلاء] ٹیب میں دوسرا وکیل تلاش کریں';
+  String get historyHelpLawyer => 'وکلاء ٹیب میں دوسرا وکیل تلاش کریں';
 
   @override
   String get statusAccepted => 'قبول شدہ';
@@ -1646,7 +1644,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get casesTitle => 'میرے مقدمات';
 
   @override
-  String get casesNew => '+ نیا مقدمہ';
+  String get casesNew => 'نیا مقدمہ';
 
   @override
   String get casesNote =>
@@ -1783,7 +1781,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get earningsPending => 'باقی';
 
   @override
-  String get earningsTaken => 'اب تک لیے گئے';
+  String get earningsTaken => 'اب تک لیے گئے مفت مقدمات';
 
   @override
   String casesCount(int count) {
@@ -2188,4 +2186,168 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get proBono => 'مفت مقدمات';
+
+  @override
+  String get consentBefore => 'داخل ہونے\nسے پہلے';
+
+  @override
+  String adminToReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وکلا کا جائزہ باقی ہے',
+      zero: 'کوئی وکیل منتظر نہیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminOpenQueue => 'فہرست کھولیں';
+
+  @override
+  String get adminRejectLabel => 'مسترد کریں تو وجہ لکھیں';
+
+  @override
+  String discoverCity(String city) {
+    return 'شہر: $city۔ تبدیل کریں';
+  }
+
+  @override
+  String requestTo(String name) {
+    return '$name کے نام';
+  }
+
+  @override
+  String get historyCases => 'آپ کے مقدمات';
+
+  @override
+  String get requestsYours => 'آپ کی درخواستیں';
+
+  @override
+  String get casesNoHearing => 'کوئی سماعت طے نہیں';
+
+  @override
+  String get caseUpdateWrite => 'اپڈیٹ لکھیں';
+
+  @override
+  String get rightsAsk => 'کیا ہوا؟';
+
+  @override
+  String get rightsQuestion => 'آپ کا سوال';
+
+  @override
+  String get rightsShelfEmpty =>
+      'لکھیں یا بولیں کہ کیا ہوا۔ درست کتاب یہاں کھلے گی۔';
+
+  @override
+  String rightsBook(String number, String title) {
+    return 'آرٹیکل $number، $title';
+  }
+
+  @override
+  String get rightsAlso => 'یہ بھی دیکھیں:';
+
+  @override
+  String get rightsFullArticle => 'مکمل آرٹیکل';
+
+  @override
+  String rightsPage(int page, int count) {
+    return '$count میں سے $page';
+  }
+
+  @override
+  String get rightsNextPage => 'اگلا صفحہ';
+
+  @override
+  String get rightsPreviousPage => 'پچھلا صفحہ';
+
+  @override
+  String get offlineTitle => 'آپ آف لائن ہیں';
+
+  @override
+  String get authNotSetUp => 'ابھی دستیاب نہیں۔ گوگل استعمال کریں۔';
+
+  @override
+  String get authSmsNotSent =>
+      'ایس ایم ایس نہیں بھیجا جا سکا۔ نمبر دیکھیں یا گوگل استعمال کریں۔';
+
+  @override
+  String get authWrongCode =>
+      'یہ کوڈ غلط یا پرانا ہے۔ اسے دوبارہ دیکھیں یا نیا کوڈ منگوائیں۔';
+
+  @override
+  String get profileSignedInPhone => 'فون نمبر کے ذریعے سائن ان';
+
+  @override
+  String get signUpTitle => 'اپنے حقوق جانیں۔\nتصدیق شدہ وکیل تک پہنچیں۔';
+
+  @override
+  String get signUpOther => 'Know your rights. Reach a verified lawyer.';
+
+  @override
+  String get signUpName => 'پورا نام';
+
+  @override
+  String get signUpNameHint => 'آپ کا نام';
+
+  @override
+  String get signUpPhone => 'فون نمبر';
+
+  @override
+  String get signUpSend => 'کوڈ بھیجیں';
+
+  @override
+  String get signUpSendAgain => 'دوبارہ بھیجیں';
+
+  @override
+  String get signUpCode => 'تصدیقی کوڈ ⁨(OTP)⁩';
+
+  @override
+  String get signUpVerified => 'تصدیق ہو گئی ✓';
+
+  @override
+  String get signUpContinue => 'جاری رکھیں';
+
+  @override
+  String get signUpOr => 'یا';
+
+  @override
+  String get signUpGoogle => 'گوگل';
+
+  @override
+  String get signUpFacebook => 'فیس بک';
+
+  @override
+  String get signUpNameFirst => 'پہلے اپنا نام لکھیں۔';
+
+  @override
+  String get signUpPhoneFirst => 'پہلے اپنا فون نمبر لکھیں۔';
+
+  @override
+  String get signUpPhoneWrong => 'موبائل نمبر لکھیں، مثلاً 300 1234567۔';
+
+  @override
+  String get signUpSendFirst => 'پہلے “کوڈ بھیجیں” دبائیں۔';
+
+  @override
+  String get signUpCodeMissing => 'کوڈ کے 6 ہندسے لکھیں۔';
+
+  @override
+  String get signUpSent => 'کوڈ ایس ایم ایس کے ذریعے بھیج دیا گیا ہے۔';
+
+  @override
+  String get signUpChecking => 'کوڈ دیکھا جا رہا ہے…';
+
+  @override
+  String get signUpNew => 'نئے ہیں؟ [اکاؤنٹ بنائیں]';
+
+  @override
+  String myProfileNew(int count) {
+    return 'میرا پروفائل، $count نئی اطلاعات';
+  }
+
+  @override
+  String discoverAdvocate(String area) {
+    return 'ایڈووکیٹ، $area';
+  }
 }

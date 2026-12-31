@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
@@ -136,7 +135,7 @@ void main() {
 
     Rect card(String title) => tester.getRect(
       find
-          .ancestor(of: find.text(title), matching: find.byType(EntryCard))
+          .ancestor(of: find.text(title), matching: find.byType(HaqSection))
           .first,
     );
     final first = card(isolated('Synthetic case one'));
@@ -180,7 +179,7 @@ void main() {
         find.descendant(
           of: find.ancestor(
             of: find.text('Upcoming hearings'),
-            matching: find.byType(EntryCard),
+            matching: find.byType(HaqSection),
           ),
           matching: find.byType(Text),
         ),

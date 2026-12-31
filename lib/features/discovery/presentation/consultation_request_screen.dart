@@ -11,6 +11,7 @@ import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/platform/external_app.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../profile/data/supabase_citizen_profile_repository.dart';
 import '../../profile/domain/citizen_profile.dart';
@@ -350,6 +351,13 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
     final p = HaqPalette.of(context);
     final ur = isUrduContext(context);
     String t(String a, String b) => ur ? b : a;
+    final lawyer = aboutLawyer(
+      context,
+      ref,
+      owner: widget.owner,
+      lawyerId: widget.lawyerId,
+      fallbackName: widget.lawyerName,
+    );
     final locked =
         loading ||
         busy ||
@@ -386,16 +394,23 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       busy: busy,
       child: EntryPage(
         title: text.lawyerSendRequest,
+        head: PageHead(
+          sheetAt: 177,
+          object: const HeadObject('letter', size: 151, top: 58),
+          bigSize: 21,
+          big: switch (lawyer.name) {
+            final name? => text.requestTo(isolated(name)),
+            null => null,
+          },
+          small: lawyer.details,
+          child: lawyer.waiting ? const LawyerWaiting() : null,
+        ),
+        long: true,
         chip: HaqChip(text.requestStep),
         bottomNavigationBar: const CitizenNavigation(),
-        gap: 10,
         children: [
-          LawyerIdentityCard(
-            owner: widget.owner,
-            lawyerId: widget.lawyerId,
-            fallbackName: widget.lawyerName,
-          ),
           _Choices(
+            title: true,
             label: text.requestPurpose,
             children: [
               for (final (value, label) in [
@@ -406,7 +421,6 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                 HaqChoice(
                   label: label,
                   selected: purpose == value,
-                  soft: true,
                   onSelected: locked
                       ? null
                       : (_) => setState(() => purpose = value),
@@ -421,7 +435,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
               controller: description,
               enabled: !locked,
               maxLength: 2000,
-              minLines: 4,
+              minLines: 3,
               maxLines: 8,
               onChanged: (_) => setState(() {}),
             ),
@@ -434,7 +448,6 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                   HaqChoice(
                     label: ur ? 'آرٹیکل ${isolated(number)}' : 'Art. $number',
                     selected: chosen.contains(number),
-                    soft: true,
                     onSelected: locked
                         ? null
                         : (on) => setState(
@@ -486,13 +499,15 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           if (open) ...[
             Text(text.requestOpen),
             FilledButton(
+              style: haqKey(context, kind: KeyKind.main, size: KeySize.large),
               onPressed: () => context.go(citizenHistoryPath),
-              child: Text(text.requestView),
+              child: Text(text.requestView, textAlign: TextAlign.center),
             ),
           ] else
             FilledButton(
+              style: haqKey(context, kind: KeyKind.main, size: KeySize.large),
               onPressed: locked || !ready ? null : _send,
-              child: Text(text.lawyerSendRequest),
+              child: Text(text.lawyerSendRequest, textAlign: TextAlign.center),
             ),
           Text(
             text.requestNotAdvice,
@@ -510,62 +525,80 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   }
 
   /// A lawyer may read an emergency too late, so it names what is faster.
-  Widget _emergency(String Function(String en, String ur) t) => EntryCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        Text(
-          t(
-            'A lawyer may not see this for hours. If you are in danger, do not wait.',
-            'ممکن ہے وکیل اسے کئی گھنٹے تک نہ دیکھے۔ اگر آپ خطرے میں ہیں تو انتظار نہ کریں۔',
-          ),
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            FilledButton.icon(
-              onPressed: _call15,
-              icon: const Icon(Icons.call_outlined, size: 18),
-              label: Text(t('Call 15', '15 پر کال کریں')),
-            ),
-            OutlinedButton(
-              onPressed: () => context.push(citizenEmergencyPath),
-              child: Text(t('Emergency Guide', 'ہنگامی رہنمائی')),
-            ),
-          ],
-        ),
-        if (_callFailed)
-          Text(
-            t(
-              'The phone app could not be opened. Dial 15 yourself.',
-              'فون ایپ نہیں کھل سکی۔ خود 15 ڈائل کریں۔',
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-/// Chips under their [label].
-class _Choices extends StatelessWidget {
-  const _Choices({required this.label, required this.children});
-  final String label;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _emergency(String Function(String en, String ur) t) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        label,
-        style: Theme.of(context).textTheme.bodySmall!.copyWith(
-          color: HaqPalette.of(context).mute,
+        t(
+          'A lawyer may not see this for hours. If you are in danger, do not wait.',
+          'ممکن ہے وکیل اسے کئی گھنٹے تک نہ دیکھے۔ اگر آپ خطرے میں ہیں تو انتظار نہ کریں۔',
+        ),
+        style: TextStyle(
+          color: HaqPalette.of(context).redText,
           fontWeight: FontWeight.w600,
         ),
       ),
-      Wrap(spacing: 6, children: children),
+      const SizedBox(height: 10),
+      HaqKeyPair(
+        FilledButton.icon(
+          style: haqKey(context, kind: KeyKind.danger),
+          onPressed: _call15,
+          icon: const Icon(HaqIcons.phone),
+          label: Text(
+            t('Call 15', '15 پر کال کریں'),
+            textAlign: TextAlign.center,
+          ),
+        ),
+        OutlinedButton(
+          onPressed: () => context.push(citizenEmergencyPath),
+          child: Text(
+            t('Emergency Guide', 'ہنگامی رہنمائی'),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+      if (_callFailed) ...[
+        const SizedBox(height: 10),
+        Text(
+          t(
+            'The phone app could not be opened. Dial 15 yourself.',
+            'فون ایپ نہیں کھل سکی۔ خود 15 ڈائل کریں۔',
+          ),
+        ),
+      ],
+      const SizedBox(height: 5),
     ],
   );
+}
+
+/// Things to choose from under their [label].
+class _Choices extends StatelessWidget {
+  const _Choices({
+    required this.label,
+    this.title = false,
+    required this.children,
+  });
+  final String label;
+
+  /// Whether the [label] is the title of a part of the page.
+  final bool title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: title
+              ? texts.titleMedium
+              : texts.labelMedium!.copyWith(color: HaqPalette.of(context).mute),
+        ),
+        SizedBox(height: title ? 6 : 5),
+        Wrap(spacing: 8, runSpacing: 6, children: children),
+      ],
+    );
+  }
 }

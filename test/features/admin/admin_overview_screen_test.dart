@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_overview_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
@@ -131,7 +130,7 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text(label),
-          matching: find.byType(EntryCard),
+          matching: find.byType(HaqSection),
         ),
         matching: find.byType(Text),
       ),
@@ -170,7 +169,7 @@ void main() {
     await start(tester);
 
     expect(tile(tester, 'Verified lawyers'), '18');
-    expect(tile(tester, 'Pending review'), '2');
+    expect(find.text('2 lawyers to review'), findsOneWidget);
     expect(tile(tester, 'Open reports'), '7');
     expect(tile(tester, 'Questions asked'), '318');
     expect(card(tester, 'Verified lawyers by city'), [
@@ -205,8 +204,9 @@ void main() {
 
     expect(card(tester, searched), [
       searched,
-      ...['Article 10 (Synthetic title)', '41'],
-      ...['Art. 10A', '5'],
+      // The number on the book, the name and how often.
+      ...['10', 'Article 10 (Synthetic title)', '41'],
+      ...['10A', 'Art. 10A', '5'],
     ]);
   });
 
@@ -252,20 +252,24 @@ void main() {
 
     expect(find.text(failed), findsNothing);
     expect(tile(tester, 'Open reports'), '7');
-    expect(tile(tester, 'Pending review'), '0');
+    expect(find.text('No lawyer is waiting'), findsOneWidget);
   });
 
   testWidgets('a figure that loads is not shown as a number', (tester) async {
     licenses.hold = Completer<List<PendingApplication>>();
     await start(tester);
-    expect(tile(tester, 'Pending review'), '…');
+    expect(find.text('…'), findsOneWidget);
   });
 
   testWidgets('pulling down reads the figures again', (tester) async {
     await start(tester);
     expect(overview.loads, 1);
 
-    await tester.fling(find.text('Pending review'), const Offset(0, 600), 1000);
+    await tester.fling(
+      find.text('Verified lawyers'),
+      const Offset(0, 600),
+      1000,
+    );
     await tester.pumpAndSettle();
 
     expect(overview.loads, 2);

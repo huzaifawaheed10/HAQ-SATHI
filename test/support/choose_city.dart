@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'feature_test_harness.dart';
+
 /// Opens the list of cities and presses the one called [name]. The list is
 /// long, and only what is near the screen exists.
 Future<void> chooseCity(WidgetTester tester, String name) async {
@@ -25,6 +27,6 @@ Future<void> chooseCity(WidgetTester tester, String name) async {
 /// Types a city that is not in the list.
 Future<void> typeCity(WidgetTester tester, String name) async {
   await chooseCity(tester, 'Other city');
-  await tester.enterText(find.widgetWithText(TextFormField, 'City name'), name);
+  await tester.enterText(fieldNamed('City name'), name);
   await tester.pumpAndSettle();
 }

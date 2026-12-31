@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/haq_icons.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../router/route_access.dart';
 
@@ -15,16 +16,16 @@ class PublicHelpLinks extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
       children: [
         OutlinedButton.icon(
           onPressed: () => context.push(citizenRightsPath),
-          icon: const Icon(Icons.chat_bubble_outline),
+          icon: const Icon(HaqIcons.chat),
           label: Text(text.askRights),
         ),
-        const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: () => context.push(citizenEmergencyPath),
-          icon: const Icon(Icons.warning_amber_outlined),
+          icon: const Icon(HaqIcons.warning),
           label: Text(text.emergencyGuide),
         ),
       ],

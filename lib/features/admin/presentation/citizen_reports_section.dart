@@ -2,13 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
-import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
+import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/citizen_moderation_repository.dart';
+import 'admin_page.dart';
 import 'admin_activity_list.dart';
-import 'suspend_confirmation.dart';
 
 typedef _Citizens = ({
   List<CitizenReport> open,
@@ -74,6 +76,9 @@ class CitizenReportsSection extends ConsumerWidget {
     CitizenModerationRepository repository() =>
         ref.read(citizenModerationRepositoryProvider);
     String named(String? name) => isolated(name ?? text.blockedNoName);
+    final quiet = theme.textTheme.bodySmall!.copyWith(
+      color: HaqPalette.of(context).mute,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -90,77 +95,81 @@ class CitizenReportsSection extends ConsumerWidget {
             ),
           ],
           data: (citizens) => [
-            if (citizens.open.isEmpty)
-              EntryCard(child: Text(text.citizenReportsNone)),
-            for (final report in citizens.open)
-              EntryCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      named(report.citizenName),
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    Text(text.citizenReportedBy(named(report.lawyerName))),
-                    Text(isolated(report.reason)),
-                    if (report.details case final details?)
-                      Text(isolatedLines(details)),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        FilledButton(
-                          style: suspendStyle,
-                          onPressed: () => _act(
-                            context,
-                            ref,
-                            title: text.citizenSuspend,
-                            confirm: text.citizenSuspendConfirm,
-                            lines: [
-                              text.citizenSuspendWhat,
-                              text.citizenSuspendWarning,
-                            ],
-                            suspends: true,
-                            action: (admin, reason) => repository().resolve(
-                              admin,
-                              report.id,
-                              suspend: true,
-                              reason: reason,
-                            ),
-                          ),
-                          child: Text(text.citizenSuspend),
+            if (citizens.open.isEmpty) Text(text.citizenReportsNone),
+            for (final report in citizens.open) ...[
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    named(report.citizenName),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    text.citizenReportedBy(named(report.lawyerName)),
+                    style: quiet,
+                  ),
+                  Text(isolated(report.reason)),
+                  if (report.details case final details?)
+                    Text(isolatedLines(details)),
+                  const SizedBox(height: 9),
+                  HaqKeyPair(
+                    FilledButton(
+                      style: haqKey(context, kind: KeyKind.danger),
+                      onPressed: () => _act(
+                        context,
+                        ref,
+                        title: text.citizenSuspend,
+                        confirm: text.citizenSuspendConfirm,
+                        lines: [
+                          text.citizenSuspendWhat,
+                          text.citizenSuspendWarning,
+                        ],
+                        suspends: true,
+                        action: (admin, reason) => repository().resolve(
+                          admin,
+                          report.id,
+                          suspend: true,
+                          reason: reason,
                         ),
-                        OutlinedButton(
-                          onPressed: () => _act(
-                            context,
-                            ref,
-                            title: text.citizenDismiss,
-                            confirm: text.citizenConfirm,
-                            lines: const [],
-                            action: (admin, reason) => repository().resolve(
-                              admin,
-                              report.id,
-                              suspend: false,
-                              reason: reason,
-                            ),
-                          ),
-                          child: Text(text.citizenDismiss),
-                        ),
-                      ],
+                      ),
+                      child: Text(
+                        text.citizenSuspend,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                  ],
-                ),
-              ),
-            for (final person in citizens.suspended)
-              EntryCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      text.citizenSuspendedName(named(person.name)),
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    Text(isolatedLines(person.reason)),
                     OutlinedButton(
+                      onPressed: () => _act(
+                        context,
+                        ref,
+                        title: text.citizenDismiss,
+                        confirm: text.citizenConfirm,
+                        lines: const [],
+                        action: (admin, reason) => repository().resolve(
+                          admin,
+                          report.id,
+                          suspend: false,
+                          reason: reason,
+                        ),
+                      ),
+                      child: Text(
+                        text.citizenDismiss,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (report != citizens.open.last || citizens.suspended.isNotEmpty)
+                const HaqLine(),
+            ],
+            if (citizens.suspended.isNotEmpty)
+              HaqRows([
+                for (final person in citizens.suspended)
+                  AdminPerson(
+                    name: text.citizenSuspendedName(named(person.name)),
+                    lines: [isolatedLines(person.reason)],
+                    action: HaqSmallButton(
+                      text.citizenReinstate,
                       onPressed: () => _act(
                         context,
                         ref,
@@ -173,11 +182,9 @@ class CitizenReportsSection extends ConsumerWidget {
                           reason,
                         ),
                       ),
-                      child: Text(text.citizenReinstate),
                     ),
-                  ],
-                ),
-              ),
+                  ),
+              ]),
           ],
         ),
       ],
@@ -215,8 +222,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return AlertDialog(
-      scrollable: true,
+    return HaqDialog(
       title: Text(widget.title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -224,25 +230,30 @@ class _ReasonDialogState extends State<_ReasonDialog> {
         spacing: 8,
         children: [
           for (final line in widget.lines) Text(line),
-          TextField(
-            controller: _reason,
-            maxLength: 1000,
-            minLines: 2,
-            maxLines: 5,
-            decoration: InputDecoration(
-              labelText: text.citizenReason,
-              errorText: _missing ? text.citizenReasonNeeded : null,
+          LabeledField(
+            label: text.citizenReason,
+            child: TextField(
+              controller: _reason,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 5,
+              enableIMEPersonalizedLearning: false,
+              decoration: InputDecoration(
+                errorText: _missing ? text.citizenReasonNeeded : null,
+              ),
             ),
           ),
         ],
       ),
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: () => Navigator.pop(context),
           child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
         ),
         FilledButton(
-          style: widget.suspends ? suspendStyle : null,
+          style: widget.suspends
+              ? haqKey(context, kind: KeyKind.danger, size: KeySize.medium)
+              : null,
           onPressed: () {
             final reason = _reason.text.trim();
             if (reason.isEmpty) {

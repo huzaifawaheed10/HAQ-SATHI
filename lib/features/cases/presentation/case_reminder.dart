@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/case_progress_repository.dart';
 import '../data/phone_hearing_reminders.dart';
@@ -120,7 +121,7 @@ class _CaseReminderState extends ConsumerState<CaseReminder> {
       !offered || _busy
           ? null
           : HaqMenuItem(
-              on ? Icons.alarm_off_outlined : Icons.alarm_add_outlined,
+              on ? HaqIcons.alarmOff : HaqIcons.alarm,
               on ? text.caseReminderOff : text.caseReminderOn,
               () => _set(on ? null : caseReminderOneDayBefore),
             ),

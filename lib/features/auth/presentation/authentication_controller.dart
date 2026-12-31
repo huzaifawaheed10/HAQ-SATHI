@@ -350,6 +350,20 @@ final class AuthenticationController extends Notifier<AuthenticationState> {
     }
   }
 
+  /// The code of an SMS is checked on the page itself. What was chosen and typed
+  /// there belongs to the sign-in that then arrives.
+  Future<void> expectPhone({RegistrationIntent? intent, String? name}) async {
+    await _attemptReady;
+    await _saveAttempt(
+      OAuthAttempt(
+        startedAt: _now(),
+        provider: AuthenticationProvider.phone.name,
+        intent: intent,
+        name: name,
+      ),
+    );
+  }
+
   /// Confirmation only consumes the hint; it never calls a role-changing RPC.
   Future<void> clearRegistrationIntent() async {
     final current = state;

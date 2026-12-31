@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/haq_parts.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../data/phone_read_aloud.dart';
 import '../domain/read_aloud.dart';
 import '../domain/rights_article.dart';
@@ -89,7 +90,7 @@ class _ListenButtonState extends ConsumerState<ListenButton> {
       children: [
         HaqSmallButton(
           _reading ? (ur ? 'روکیں' : 'Stop') : (ur ? 'سنیں' : 'Listen'),
-          icon: _reading ? Icons.stop : Icons.volume_up_outlined,
+          icon: _reading ? HaqIcons.stop : HaqIcons.speaker,
           onPressed: _toggle,
         ),
         if (problem != null) ...[

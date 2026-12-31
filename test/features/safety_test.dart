@@ -126,12 +126,9 @@ void main() {
     expect(find.text('Say what is wrong.'), findsOneWidget);
     expect(safety.reports, isEmpty);
 
+    await tester.enterText(fieldNamed('What is wrong?'), 'Threats');
     await tester.enterText(
-      find.widgetWithText(TextField, 'What is wrong?'),
-      'Threats',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Details (optional)'),
+      fieldNamed('Details (optional)'),
       'Synthetic details.',
     );
     await app.tapText('Send report');
@@ -146,10 +143,7 @@ void main() {
     final app = await start(tester, lawyerRequestsPath, lawyer: true);
     await openMenu(tester);
     await app.tapText('Report this person');
-    await tester.enterText(
-      find.widgetWithText(TextField, 'What is wrong?'),
-      'Spam',
-    );
+    await tester.enterText(fieldNamed('What is wrong?'), 'Spam');
     await app.tapText('Send report');
     expect(
       find.textContaining('You already reported this person'),

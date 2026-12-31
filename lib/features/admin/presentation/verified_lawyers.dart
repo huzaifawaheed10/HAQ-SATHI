@@ -3,17 +3,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/action_step.dart';
-import '../../../app/widgets/entry_page.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_suspended_lawyers_repository.dart';
 import '../data/supabase_verified_lawyers_repository.dart';
 import '../domain/report_moderation.dart'
     show isValidResolutionReason, reportResolutionReasonMaxLength;
 import '../domain/verified_lawyer.dart';
+import 'admin_page.dart';
 import 'admin_activity_list.dart';
 import 'suspend_confirmation.dart';
 import 'suspended_lawyers.dart';
@@ -50,7 +53,6 @@ class _VerifiedLawyersState extends ConsumerState<VerifiedLawyers> {
     final theme = Theme.of(context);
     final text = AppLocalizations.of(context);
     String own(String value) => ur ? isolated(value) : value;
-    Widget say(String message) => EntryCard(child: Text(message));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -78,7 +80,7 @@ class _VerifiedLawyersState extends ConsumerState<VerifiedLawyers> {
               data: (lawyers) {
                 if (lawyers.isEmpty) {
                   return [
-                    say(
+                    Text(
                       _pick(
                         ur,
                         'No lawyer is verified yet.',
@@ -92,48 +94,44 @@ class _VerifiedLawyersState extends ConsumerState<VerifiedLawyers> {
                     if (lawyer.matches(_search.text)) lawyer,
                 ];
                 return [
-                  TextField(
-                    controller: _search,
-                    enableIMEPersonalizedLearning: false,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      label: FieldLabel(
-                        _pick(
-                          ur,
-                          'Search name, licence or city',
-                          'نام، لائسنس یا شہر تلاش کریں',
-                        ),
+                  LabeledField(
+                    label: _pick(
+                      ur,
+                      'Search name, licence or city',
+                      'نام، لائسنس یا شہر تلاش کریں',
+                    ),
+                    child: TextField(
+                      controller: _search,
+                      enableIMEPersonalizedLearning: false,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(HaqIcons.search),
                       ),
-                      prefixIcon: const Icon(Icons.search),
                     ),
                   ),
                   if (found.isEmpty)
-                    say(
+                    Text(
                       _pick(
                         ur,
                         'No verified lawyer matches.',
                         'کوئی تصدیق شدہ وکیل نہیں ملا۔',
                       ),
-                    ),
-                  for (final lawyer in found)
-                    EntryCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 8,
-                        children: [
-                          Text(
-                            _name(lawyer) ?? text.adminReviewUnnamed,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          Text(
+                    )
+                  else
+                    HaqRows([
+                      for (final lawyer in found)
+                        AdminPerson(
+                          name: _name(lawyer) ?? text.adminReviewUnnamed,
+                          lines: [
                             '${text.applicationLicense}: ${own(lawyer.license)}',
-                          ),
-                          if (lawyer.city case final city?)
-                            Text(own(cityLabel(city, urdu: ur))),
-                          OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: theme.colorScheme.error,
-                              side: BorderSide(color: theme.colorScheme.error),
+                            if (lawyer.city case final city?)
+                              own(cityLabel(city, urdu: ur)),
+                          ],
+                          action: OutlinedButton(
+                            style: haqKey(
+                              context,
+                              kind: KeyKind.quietDanger,
+                              size: KeySize.small,
                             ),
                             onPressed: () => showDialog<void>(
                               context: context,
@@ -141,9 +139,8 @@ class _VerifiedLawyersState extends ConsumerState<VerifiedLawyers> {
                             ),
                             child: Text(_pick(ur, 'Suspend', 'معطل کریں')),
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                    ]),
                 ];
               },
             ),
@@ -286,26 +283,23 @@ class _SuspendDialogState extends ConsumerState<_SuspendDialog> {
     return UnsavedEntries(
       hasEntries: () => _step.isOpen && _reason.text.trim().isNotEmpty,
       busy: _step.isWaiting,
-      child: AlertDialog(
-        scrollable: true,
+      child: HaqDialog(
         title: Text(name),
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           spacing: 8,
           children: [
-            TextField(
-              controller: _reason,
-              readOnly: !_step.isOpen,
-              maxLength: reportResolutionReasonMaxLength,
-              minLines: 2,
-              maxLines: 4,
-              enableIMEPersonalizedLearning: false,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                label: FieldLabel(
-                  _pick(ur, 'Reason for this action', 'اس کارروائی کی وجہ'),
-                ),
+            LabeledField(
+              label: _pick(ur, 'Reason for this action', 'اس کارروائی کی وجہ'),
+              child: TextField(
+                controller: _reason,
+                readOnly: !_step.isOpen,
+                maxLength: reportResolutionReasonMaxLength,
+                minLines: 2,
+                maxLines: 4,
+                enableIMEPersonalizedLearning: false,
+                onChanged: (_) => setState(() {}),
               ),
             ),
             if (_step.isWaiting) const LinearProgressIndicator(),
@@ -320,12 +314,12 @@ class _SuspendDialogState extends ConsumerState<_SuspendDialog> {
           ],
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: _step.isWaiting ? null : () => LeaveScope.back(context),
             child: Text(_pick(ur, 'Cancel', 'منسوخ')),
           ),
           FilledButton(
-            style: suspendStyle,
+            style: haqKey(context, kind: KeyKind.danger, size: KeySize.medium),
             onPressed: _step.isOpen && isValidResolutionReason(_reason.text)
                 ? _ask
                 : null,

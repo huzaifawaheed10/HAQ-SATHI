@@ -83,6 +83,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             );
       if (target != null) current!.go(target);
     }
+    // Sign up that was opened over another page, as a guest does with the
+    // profile button, gives way to the first page of the account.
+    final pages = current?.routerDelegate.currentConfiguration;
+    if (next is! AccountSignedOut &&
+        pages != null &&
+        pages.isNotEmpty &&
+        pages.uri.path != '/auth' &&
+        current!.state.uri.path == '/auth') {
+      current.go('/auth');
+    }
     refresh.value++;
   });
   final lifecycle = _AccountResumeObserver(() {
