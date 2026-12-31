@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/haq_brass.dart';
@@ -256,11 +258,7 @@ class _TapRow extends StatelessWidget {
                   // Room above and below a text of several lines.
                   padding: const EdgeInsets.symmetric(vertical: 5),
                   child: switch (end) {
-                    final end? => BesideOrBelow(
-                      gap: 8,
-                      start: words,
-                      end: end,
-                    ),
+                    final end? => BesideOrBelow(gap: 8, start: words, end: end),
                     null => words,
                   },
                 ),
@@ -493,19 +491,104 @@ class LabeledField extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ExcludeSemantics(
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium!
-              .copyWith(color: HaqPalette.of(context).mute),
+  Widget build(BuildContext context) => SeenWhileTyping(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium!
+                .copyWith(color: HaqPalette.of(context).mute),
+          ),
         ),
-      ),
-      const SizedBox(height: 6),
-      Semantics(label: label, child: child),
-    ],
+        const SizedBox(height: 6),
+        Semantics(label: label, child: child),
+      ],
+    ),
+  );
+}
+
+/// Keeps all of [child] above the keyboard while somebody types in it: a whole
+/// field with its name, also with the button that belongs to it. Flutter alone
+/// shows only the line with the cursor.
+class SeenWhileTyping extends StatefulWidget {
+  const SeenWhileTyping({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<SeenWhileTyping> createState() => _SeenWhileTypingState();
+}
+
+class _SeenWhileTypingState extends State<SeenWhileTyping>
+    with WidgetsBindingObserver {
+  bool _typing = false;
+  Timer? _again;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _again?.cancel();
+    super.dispose();
+  }
+
+  /// The keyboard comes up in steps, and the page gets lower with each.
+  @override
+  void didChangeMetrics() => _show();
+
+  void _show() {
+    _again?.cancel();
+    if (!_typing) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bringUp());
+    // A dialog needs a moment to make room for the keyboard.
+    _again = Timer(const Duration(milliseconds: 150), _bringUp);
+  }
+
+  void _bringUp() {
+    if (!mounted || !_typing) return;
+    final page = Scrollable.maybeOf(context)?.position;
+    if (page == null || !page.hasViewportDimension) return;
+    final room = page.viewportDimension - MediaQuery.paddingOf(context).top;
+    // Where there is no room for all of it, the field alone.
+    for (final part in [context, _field()]) {
+      if (part?.findRenderObject() case final RenderBox box) {
+        final area = (Offset.zero & box.size).inflate(8);
+        if (area.height <= room) return box.showOnScreen(rect: area);
+      }
+    }
+    // With less than that, the line with the cursor.
+    final typed = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    typed?.bringIntoView(typed.textEditingValue.selection.extent);
+  }
+
+  /// The field in which somebody types.
+  BuildContext? _field() {
+    BuildContext? field;
+    FocusManager.instance.primaryFocus?.context?.visitAncestorElements((above) {
+      if (above.widget is! TextField) return true;
+      field = above;
+      return false;
+    });
+    return field;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: (typing) {
+      _typing = typing;
+      _show();
+    },
+    child: widget.child,
   );
 }
 

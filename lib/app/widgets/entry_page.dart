@@ -1,5 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../locale/app_locale_controller.dart';
 import 'citizen_navigation.dart';
@@ -97,7 +100,6 @@ class EntryPage extends StatelessWidget {
       bottomNavigationBar: bottomNavigationBar,
       body: Builder(
         builder: (context) {
-          final insets = MediaQuery.paddingOf(context);
           final side = pageMargin(context);
           final between = gap ?? (long ? 13.0 : 22.0);
           final first =
@@ -112,13 +114,14 @@ class EntryPage extends StatelessWidget {
                 : EdgeInsets.fromLTRB(side, above, side, 0),
             child: child,
           );
-          final below = 24 + (footer == null ? insets.bottom : 0.0);
+          const below = 24.0;
           Widget list = CustomScrollView(
             // A short page can be pulled down too.
             physics: onRefresh == null
                 ? null
                 : const AlwaysScrollableScrollPhysics(),
             slivers: [
+              _OverTheTop(child: FieldStrip(head: head)),
               SliverList.list(
                 children: [
                   top ??
@@ -143,14 +146,14 @@ class EntryPage extends StatelessWidget {
                       ),
                   for (final (index, child) in children.indexed)
                     spaced(child, index == 0 ? 0 : between),
-                  if (last.isEmpty) SizedBox(height: below),
+                  if (last.isEmpty) const SizedBox(height: below),
                 ],
               ),
               if (last.isNotEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Padding(
-                    padding: EdgeInsets.only(bottom: below),
+                    padding: const EdgeInsets.only(bottom: below),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,23 +168,19 @@ class EntryPage extends StatelessWidget {
           if (onRefresh case final refresh?) {
             list = _Refreshable(onRefresh: refresh, child: list);
           }
-          return Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: list),
-                  if (footer case final footer?)
-                    SafeArea(top: false, child: footer),
-                ],
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: FieldStrip(head: head),
-              ),
-            ],
+          // The page ends above the phone's own buttons.
+          return SafeArea(
+            top: false,
+            left: false,
+            right: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: list),
+                if (footer case final footer?)
+                  SafeArea(top: false, bottom: false, child: footer),
+              ],
+            ),
           );
         },
       ),
@@ -191,6 +190,33 @@ class EntryPage extends StatelessWidget {
       child: LongPage(long: long, child: page),
     );
   }
+}
+
+/// Lies over the top of a list and does not scroll with it. What the list
+/// scrolls to, such as a field that is typed in, stops below it.
+class _OverTheTop extends SingleChildRenderObjectWidget {
+  const _OverTheTop({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderOverTheTop();
+}
+
+class _RenderOverTheTop extends RenderSliverSingleBoxAdapter {
+  @override
+  void performLayout() {
+    child!.layout(constraints.asBoxConstraints(), parentUsesSize: true);
+    final height = child!.size.height;
+    geometry = SliverGeometry(
+      paintOrigin: constraints.overlap,
+      paintExtent: math.min(height, constraints.remainingPaintExtent),
+      layoutExtent: 0,
+      maxPaintExtent: height,
+      maxScrollObstructionExtent: height,
+    );
+  }
+
+  @override
+  double childMainAxisPosition(RenderBox child) => 0;
 }
 
 /// One of the parts of an [EntryPage] that is as wide as the screen and has its

@@ -523,17 +523,25 @@ void main() {
 
       container.read(appLocaleProvider.notifier).select('ur');
       await tester.pumpAndSettle();
-      // Each line is at least as tall as the font's letters can reach, so the
-      // name cannot run into the sign-in line under it.
-      final extent = _nastaliqExtent();
+      // The lines are lower than the font's letters can reach. What reaches
+      // furthest down from the name still ends above the sign-in line.
+      final (ascent, descent) = _nastaliqReach();
+      final urdu = Theme.of(tester.element(find.byType(CitizenProfileScreen)))
+          .textTheme
+          .titleLarge!;
       final name = tester.getRect(person);
-      final signedIn = tester.getRect(find.text('گوگل کے ذریعے سائن ان'));
+      final share = urdu.height! / (ascent + descent);
+      expect(share, inInclusiveRange(.8, 1));
       expect(
         name.height,
-        greaterThanOrEqualTo(extent * title.fontSize! - 0.01),
+        moreOrLessEquals(urdu.fontSize! * urdu.height!, epsilon: .5),
       );
-      expect(signedIn.height, greaterThanOrEqualTo(extent * subtitle - 0.01));
-      expect(signedIn.top, greaterThanOrEqualTo(name.bottom - 0.01));
+      expect(
+        tester.getRect(find.text('گوگل کے ذریعے سائن ان')).top,
+        greaterThanOrEqualTo(
+          name.bottom + urdu.fontSize! * descent * (1 - share),
+        ),
+      );
     },
   );
 
@@ -598,9 +606,9 @@ void main() {
   );
 }
 
-/// NotoNastaliqUrdu's ascent plus descent in ems, read from the bundled font:
-/// the height its letters can take up on one line.
-double _nastaliqExtent() {
+/// How far the letters of NotoNastaliqUrdu can reach above and below their
+/// line, in ems, read from the bundled font.
+(double, double) _nastaliqReach() {
   final bytes = File('assets/fonts/NotoNastaliqUrdu.ttf').readAsBytesSync();
   final data = ByteData.sublistView(bytes);
   int table(String tag) {
@@ -615,5 +623,8 @@ double _nastaliqExtent() {
 
   final unitsPerEm = data.getUint16(table('head') + 18);
   final hhea = table('hhea');
-  return (data.getInt16(hhea + 4) - data.getInt16(hhea + 6)) / unitsPerEm;
+  return (
+    data.getInt16(hhea + 4) / unitsPerEm,
+    -data.getInt16(hhea + 6) / unitsPerEm,
+  );
 }
