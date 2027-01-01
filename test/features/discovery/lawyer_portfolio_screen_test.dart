@@ -124,7 +124,7 @@ void main() {
       'Takes free cases',
       '8 yrs',
       '31',
-      'Rs. 1,000',
+      'Rs.\u00A01,000',
       'Tax',
       'High Court',
       'Urdu',

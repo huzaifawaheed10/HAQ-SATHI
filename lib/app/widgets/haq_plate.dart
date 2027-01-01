@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/framed_picture.dart';
+
 /// The brass plate with the name of a lawyer. Its frame with the screws keeps
 /// its size; only the middle grows with the text.
 class HaqPlate extends StatelessWidget {
@@ -61,8 +63,6 @@ class HaqPlate extends StatelessWidget {
     final texts = Theme.of(context).textTheme;
     // English lines are closer together than on paper.
     final urdu = Localizations.localeOf(context).languageCode == 'ur';
-    // The frame is 78 dots wide in the picture.
-    final scale = 78 / frame;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(frame / 2),
@@ -74,66 +74,64 @@ class HaqPlate extends StatelessWidget {
             spreadRadius: -2,
           ),
         ],
-        image: DecorationImage(
-          image: ExactAssetImage('assets/images/nameplate.webp', scale: scale),
-          centerSlice: Rect.fromLTRB(
-            frame,
-            frame,
-            632 / scale - frame,
-            376 / scale - frame,
-          ),
-        ),
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(frame / 2),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: minHeight,
-              minWidth: frame * 3,
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: frame,
-                vertical: frame * .58,
+      child: DecoratedBox(
+        decoration: FramedPicture(
+          image: const ExactAssetImage('assets/images/nameplate.webp'),
+          // The frame is 78 dots wide in the picture.
+          scale: 78 / frame,
+          frame: EdgeInsets.all(frame),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(frame / 2),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: minHeight,
+                minWidth: frame * 3,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (name case final name?)
-                    Text(
-                      name,
-                      textAlign: TextAlign.center,
-                      // It is large already. More would break a long name.
-                      textScaler: MediaQuery.textScalerOf(
-                        context,
-                      ).clamp(maxScaleFactor: 1.6),
-                      style: nameStyle(context, nameSize),
-                    ),
-                  if (line case final line?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Text(
-                        line,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: frame,
+                  vertical: frame * .58,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (name case final name?)
+                      Text(
+                        name,
                         textAlign: TextAlign.center,
-                        style: texts.bodySmall!
-                            .copyWith(
-                              color: quietLine
-                                  ? const Color(0xFFE9DDBE)
-                                  : lineColor,
-                              fontWeight: FontWeight.w500,
-                              shadows: _pressed,
-                              height: urdu ? null : 1.3,
-                            )
-                            .apply(fontSizeDelta: lineSize - 14.5),
+                        // It is large already. More would break a long name.
+                        textScaler: MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 1.6),
+                        style: nameStyle(context, nameSize),
                       ),
-                    ),
-                  ?child,
-                ],
+                    if (line case final line?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: Text(
+                          line,
+                          textAlign: TextAlign.center,
+                          style: texts.bodySmall!
+                              .copyWith(
+                                color: quietLine
+                                    ? const Color(0xFFE9DDBE)
+                                    : lineColor,
+                                fontWeight: FontWeight.w500,
+                                shadows: _pressed,
+                                height: urdu ? null : 1.3,
+                              )
+                              .apply(fontSizeDelta: lineSize - 14.5),
+                        ),
+                      ),
+                    ?child,
+                  ],
+                ),
               ),
             ),
           ),

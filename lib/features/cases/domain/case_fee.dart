@@ -11,8 +11,9 @@ enum FeeStatus {
   static FeeStatus? parse(Object? name) => values.asNameMap()[name];
 }
 
-/// An amount in Pakistani rupees. 100 paisa are one rupee.
+/// An amount in Pakistani rupees, which stays on one line. 100 paisa are one
+/// rupee.
 String rupeesLabel(int paisa) {
   final format = NumberFormat(paisa % 100 == 0 ? '#,##0' : '#,##0.00', 'en');
-  return 'Rs. ${format.format(paisa / 100)}';
+  return 'Rs.\u00A0${format.format(paisa / 100)}';
 }

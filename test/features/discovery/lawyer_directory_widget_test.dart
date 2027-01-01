@@ -228,7 +228,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(find.text('Rs. 1,000'), findsOneWidget);
+    expect(find.text('Rs.\u00A01,000'), findsOneWidget);
     expect(find.text('Free cases'), findsOneWidget);
     expect(find.text('Free consultation'), findsOneWidget);
   });

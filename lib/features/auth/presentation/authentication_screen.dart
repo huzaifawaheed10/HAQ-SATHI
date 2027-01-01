@@ -98,7 +98,12 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
 
   void _say(_Missing missing, FocusNode? field) {
     setState(() => _missing = missing);
-    field?.requestFocus();
+    if (field?.hasFocus ?? false) {
+      // Back may have closed the keyboard, and the field keeps the focus.
+      SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+    } else {
+      field?.requestFocus();
+    }
   }
 
   Future<void> _sendCode() async {
@@ -345,26 +350,29 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
     PhoneSignInState phone,
     Set<AuthenticationProvider>? ways, {
     required bool codeSent,
-  }) => switch ((_missing, phone.failure, phone.step)) {
-    (_Missing.name, _, _) => (text.signUpNameFirst, true),
-    (_Missing.phone, _, _) => (text.signUpPhoneFirst, true),
-    (_Missing.rightPhone, _, _) => (text.signUpPhoneWrong, true),
-    (_Missing.codeSent, _, _) => (text.signUpSendFirst, true),
-    (_Missing.code, _, _) => (text.signUpCodeMissing, true),
-    (_, final failure?, _) => (
-      authenticationFailureMessage(failure, text),
-      true,
-    ),
-    (_, _, PhoneSignInStep.checking) => (text.signUpChecking, false),
-    _ when phone.verified => (text.checkingAccount, false),
-    _ when codeSent => (text.signUpSent, false),
-    // Said before anybody types a number in vain.
-    _ when !(ways?.contains(AuthenticationProvider.phone) ?? true) => (
-      text.authNotSetUp,
-      false,
-    ),
-    _ => null,
-  };
+  }) {
+    final setUp = ways?.contains(AuthenticationProvider.phone) ?? true;
+    return switch ((_missing, phone.failure, phone.step)) {
+      (_Missing.name, _, _) => (text.signUpNameFirst, true),
+      (_Missing.phone, _, _) => (text.signUpPhoneFirst, true),
+      (_Missing.rightPhone, _, _) => (text.signUpPhoneWrong, true),
+      (_Missing.codeSent, _, _) => (
+        setUp ? text.signUpSendFirst : text.authNotSetUp,
+        true,
+      ),
+      (_Missing.code, _, _) => (text.signUpCodeMissing, true),
+      (_, final failure?, _) => (
+        authenticationFailureMessage(failure, text),
+        true,
+      ),
+      (_, _, PhoneSignInStep.checking) => (text.signUpChecking, false),
+      _ when phone.verified => (text.checkingAccount, false),
+      _ when codeSent => (text.signUpSent, false),
+      // Said before anybody types a number in vain.
+      _ when !setUp => (text.authNotSetUp, false),
+      _ => null,
+    };
+  }
 
   /// The words under Google and Facebook.
   (String, bool)? _otherMessage(

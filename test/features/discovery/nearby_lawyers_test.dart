@@ -113,7 +113,7 @@ void main() {
         expect(find.text(button), findsNWidgets(4), reason: button);
       }
       expect(find.text('Free cases'), findsOneWidget);
-      expect(find.text('Rs. 1,000'), findsNWidgets(2));
+      expect(find.text('Rs.\u00A01,000'), findsNWidgets(2));
       expect(find.text('Free consultation'), findsOneWidget);
       expect(find.textContaining('1 yr exp'), findsOneWidget);
     });

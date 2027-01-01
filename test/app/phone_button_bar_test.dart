@@ -4,7 +4,16 @@ import 'package:haqsathi/app/haqsathi_app.dart';
 import 'package:haqsathi/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/app_harness.dart';
+
 void main() {
+  testWidgets('no ribbon of Flutter covers the battery of the phone', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(find.byType(Banner), findsNothing);
+  });
+
   for (final (name, theme, icons, colour) in [
     ('dark', AppTheme.dark, Brightness.light, const Color(0xFF101A15)),
     ('light', AppTheme.light, Brightness.dark, const Color(0xFFFFFFFF)),

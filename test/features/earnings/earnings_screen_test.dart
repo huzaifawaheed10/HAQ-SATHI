@@ -117,8 +117,8 @@ void main() {
     await start(tester);
 
     expect(find.text('Money received'), findsOneWidget);
-    expect(find.text('Rs. 45,000'), findsWidgets);
-    expect(find.text('Rs. 12,000'), findsWidgets);
+    expect(find.text('Rs.\u00A045,000'), findsWidgets);
+    expect(find.text('Rs.\u00A012,000'), findsWidgets);
     // Completed means paid or free: one paid and one free of three cases.
     expect(find.text('2 / 3'), findsOneWidget);
     expect(find.text('Free cases taken so far'), findsOneWidget);
@@ -158,10 +158,13 @@ void main() {
 
     await chooseFromMenu(tester, 'Average fee and courts');
     expect(find.text('Average fee, without free cases'), findsOneWidget);
-    expect(find.text('Rs. 30,000'), findsOneWidget);
+    expect(find.text('Rs.\u00A030,000'), findsOneWidget);
     expect(find.text('Cases by court'), findsOneWidget);
     expect(find.text(isolated('Synthetic High Court')), findsOneWidget);
-    expect(find.text('2 cases · ${isolated('Rs. 60,000')}'), findsOneWidget);
+    expect(
+      find.text('2 cases · ${isolated('Rs.\u00A060,000')}'),
+      findsOneWidget,
+    );
     // A case saved without a court.
     expect(find.text('No court saved'), findsOneWidget);
   });
@@ -204,7 +207,7 @@ void main() {
     expect(find.text('Mark this fee as paid?'), findsOneWidget);
     expect(
       find.text(
-        'Rs. 12,000 will be recorded as received. This cannot be undone.',
+        'Rs.\u00A012,000 will be recorded as received. This cannot be undone.',
       ),
       findsOneWidget,
     );
@@ -287,13 +290,21 @@ void main() {
     expect(find.text('Sep'), findsOneWidget);
     expect(find.text('Dec'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('November 2026: Paid Rs. 45,000, Due Rs. 12,000'),
+      find.bySemanticsLabel(
+        'November 2026: Paid Rs.\u00A045,000, Due Rs.\u00A012,000',
+      ),
       findsOneWidget,
     );
     expect(find.text('Cases by practice area'), findsOneWidget);
-    expect(find.text('2 cases · ${isolated('Rs. 57,000')}'), findsOneWidget);
+    expect(
+      find.text('2 cases · ${isolated('Rs.\u00A057,000')}'),
+      findsOneWidget,
+    );
     await chooseFromMenu(tester, 'Average fee and courts');
-    expect(find.text('1 case · ${isolated('Rs. 45,000')}'), findsOneWidget);
+    expect(
+      find.text('1 case · ${isolated('Rs.\u00A045,000')}'),
+      findsOneWidget,
+    );
     await tester.tapAt(const Offset(5, 5));
     await waitForMotion(tester);
 

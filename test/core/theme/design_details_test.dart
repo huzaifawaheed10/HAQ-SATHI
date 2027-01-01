@@ -21,6 +21,7 @@ void main() {
     String number, {
     bool dark = false,
     double width = 390,
+    double scale = 1,
     Locale locale = const Locale('en'),
   }) async {
     // The screen before it, with its data, is gone.
@@ -32,6 +33,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, 3200);
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -363,18 +366,18 @@ void main() {
   testWidgets('S05: a long amount does not touch the line beside it', (
     tester,
   ) async {
-    for (final width in [360.0, 390.0]) {
-      await show(tester, 'S05', width: width);
+    for (final (width, scale) in [(360.0, 1.0), (390.0, 1.0), (360.0, 1.3)]) {
+      await show(tester, 'S05', width: width, scale: scale);
       final row = tester.getRect(find.byType(HaqNumbers));
       Finder value(String part) => find.descendant(
         of: find.byType(HaqNumbers),
         matching: find.textContaining(part),
       );
-      final amount = value('Rs. ');
+      final amount = value('Rs.\u00A0');
       expect(
         tester.getRect(amount).right,
         lessThanOrEqualTo(row.left + row.width / 3 - 3),
-        reason: '$width',
+        reason: '$width, $scale',
       );
       // All numbers of the row have the same size.
       for (final part in ['2 / 4', '1 case']) {
@@ -385,6 +388,21 @@ void main() {
         );
       }
     }
+  });
+
+  testWidgets('S05: the money received gets smaller before it breaks', (
+    tester,
+  ) async {
+    final amount = find.descendant(
+      of: find.byType(PageField),
+      matching: find.text('Rs.\u00A045,000'),
+    );
+    for (final (width, scale) in [(360.0, 1.3), (360.0, 2.0), (320.0, 1.0)]) {
+      await show(tester, 'S05', width: width, scale: scale);
+      expect(lines(tester, amount), 1, reason: '$width, $scale');
+    }
+    await show(tester, 'S05', width: 360);
+    expect(styleOf(tester, amount).fontSize, 31);
   });
 
   testWidgets('S08: who answers stands in small letters', (tester) async {

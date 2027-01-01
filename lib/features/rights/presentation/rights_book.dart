@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart' show isUrduContext;
+import '../../../core/theme/framed_picture.dart';
 import '../domain/book_pages.dart';
 import '../domain/rights_article.dart';
 
@@ -531,8 +532,11 @@ class _Paper extends StatelessWidget {
 
   static const _ribbon = 16.0;
 
-  /// The picture is drawn at a third of its size.
-  static const _frame = Rect.fromLTRB(31, 27, 1086 / 3 - 31, 783 / 3 - 40);
+  static const _picture = FramedPicture(
+    image: ExactAssetImage('assets/images/spread.webp'),
+    scale: 3,
+    frame: EdgeInsets.fromLTRB(31, 27, 31, 40),
+  );
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -563,14 +567,7 @@ class _Paper extends StatelessWidget {
           top: 0,
           bottom: 0,
           width: size.width * 2,
-          child: const DecoratedBox(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: ExactAssetImage('assets/images/spread.webp', scale: 3),
-                centerSlice: _frame,
-              ),
-            ),
-          ),
+          child: const DecoratedBox(decoration: _picture),
         ),
         Positioned(left: 0, right: 0, top: 0, child: child),
         if (shade > 0)
@@ -619,12 +616,10 @@ class _Cover extends StatelessWidget {
   final String number;
   final Size size;
 
-  static const _scale = 3.07;
-  static const _frame = Rect.fromLTRB(
-    38,
-    36,
-    560 / _scale - 34,
-    771 / _scale - 36,
+  static const _picture = FramedPicture(
+    image: ExactAssetImage('assets/images/cover.webp'),
+    scale: 3.07,
+    frame: EdgeInsets.fromLTRB(38, 36, 34, 36),
   );
 
   static const _letters = TextStyle(
@@ -645,12 +640,7 @@ class _Cover extends StatelessWidget {
     child: SizedBox.fromSize(
       size: size,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: ExactAssetImage('assets/images/cover.webp', scale: _scale),
-            centerSlice: _frame,
-          ),
-        ),
+        decoration: _picture,
         child: Padding(
           padding: const EdgeInsets.only(left: 24, bottom: 6),
           child: Column(
