@@ -9,7 +9,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('approved development project'), findsOneWidget);
+    expect(find.textContaining('not set up correctly'), findsOneWidget);
     expect(find.textContaining('qhcritemlfkjzujqcqij'), findsNothing);
   });
 

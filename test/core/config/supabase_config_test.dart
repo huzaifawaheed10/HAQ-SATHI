@@ -42,10 +42,10 @@ void main() {
   test('rejects malformed or altered development URLs', () {
     for (final url in [
       'not-a-url',
-      'http://sobgiohswfmnifhkynbu.supabase.co',
+      'http://rsfpmwlugsoyxbapcdil.supabase.co',
       '$developmentSupabaseUrl/extra',
       '$developmentSupabaseUrl?other=value',
-      'https://sobgiohswfmnifhkynbu.supabase.co.example.test',
+      'https://rsfpmwlugsoyxbapcdil.supabase.co.example.test',
     ]) {
       expectIssue(url, fixtureKey, SupabaseConfigIssue.project);
     }
@@ -54,6 +54,14 @@ void main() {
   test('rejects the protected original project', () {
     expectIssue(
       'https://qhcritemlfkjzujqcqij.supabase.co',
+      fixtureKey,
+      SupabaseConfigIssue.project,
+    );
+  });
+
+  test('rejects the retired development project', () {
+    expectIssue(
+      'https://sobgiohswfmnifhkynbu.supabase.co',
       fixtureKey,
       SupabaseConfigIssue.project,
     );
