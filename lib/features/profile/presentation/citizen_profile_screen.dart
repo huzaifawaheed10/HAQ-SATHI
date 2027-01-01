@@ -249,7 +249,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   void _changed() => setState(() => _nothingToSave = false);
 
   void _submit() {
-    if (!_form.currentState!.validate()) return;
+    if (!checkForm(_form)) return;
     FocusManager.instance.primaryFocus?.unfocus();
     final draft = _draft;
     if (!widget.ready.canSave(draft)) {

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:ui' show clampDouble;
 
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
@@ -518,6 +520,87 @@ class LabeledField extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// What is wrong with a choice. A field says it itself.
+class FieldMistake extends StatelessWidget {
+  const FieldMistake(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.bodySmall!
+        .copyWith(color: Theme.of(context).colorScheme.error),
+  );
+}
+
+/// Whether everything in [form] can be sent. If not, its first mistake comes in
+/// sight.
+bool checkForm(GlobalKey<FormState> form) {
+  if (form.currentState!.validate()) return true;
+  unawaited(showFirstMistake(form.currentContext!));
+  return false;
+}
+
+/// Brings the first field of [form] that says what is wrong with it in sight,
+/// with its name. It can be far above the button that was pressed, which then
+/// seems to do nothing.
+Future<void> showFirstMistake(BuildContext form) async {
+  // The place of a field that is far away is sure only when it is near.
+  for (final far in [true, false]) {
+    // The fields say it from the next frame on.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!form.mounted) return;
+    final field = _firstMistake(form);
+    final box = field?.findRenderObject();
+    if (field == null || box is! RenderBox || !box.attached) return;
+    final page = Scrollable.maybeOf(field)?.position;
+    if (page == null) return;
+    final area = Rect.fromLTRB(
+      0,
+      -12 - MediaQuery.paddingOf(form).top,
+      box.size.width,
+      box.size.height + 12,
+    );
+    final window = RenderAbstractViewport.of(box);
+    final top = window.getOffsetToReveal(box, 0, rect: area).offset;
+    final end = window.getOffsetToReveal(box, 1, rect: area).offset;
+    final to = (end > top ? top : clampDouble(page.pixels, end, top)).clamp(
+      page.minScrollExtent,
+      page.maxScrollExtent,
+    );
+    if (!far || MediaQuery.disableAnimationsOf(form)) {
+      page.jumpTo(to);
+    } else {
+      await page.animateTo(
+        to,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+}
+
+BuildContext? _firstMistake(BuildContext form) {
+  BuildContext? field;
+  void look(Element element) {
+    if (field != null) return;
+    final wrong = switch (element.widget) {
+      InputDecorator(:final decoration) => decoration.errorText != null,
+      FieldMistake() => true,
+      _ => false,
+    };
+    if (!wrong) return element.visitChildren(look);
+    field = element;
+    element.visitAncestorElements((above) {
+      if (above.widget is LabeledField) field = above;
+      return above != form && above.widget is! LabeledField;
+    });
+  }
+
+  form.visitChildElements(look);
+  return field;
 }
 
 /// Keeps all of [child] above the keyboard while somebody types in it: a whole

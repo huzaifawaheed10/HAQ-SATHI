@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -308,7 +310,10 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       _saveMessage = null;
       _voiceNeedsClient = _voice != null && _notify == null;
     });
-    if (errors.isNotEmpty || _voiceNeedsClient) return;
+    if (errors.isNotEmpty || _voiceNeedsClient) {
+      unawaited(showFirstMistake(context));
+      return;
+    }
 
     final auth = ref.read(authenticationControllerProvider);
     if (auth is! AuthenticationAuthenticated) return;
@@ -524,12 +529,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
                       ),
                   ],
                 ),
-                if (typeError != null)
-                  Text(
-                    typeError,
-                    style: Theme.of(context).textTheme.bodySmall!
-                        .copyWith(color: Theme.of(context).colorScheme.error),
-                  ),
+                if (typeError != null) FieldMistake(typeError),
               ],
             ),
           ),

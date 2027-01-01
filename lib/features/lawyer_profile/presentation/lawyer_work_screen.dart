@@ -189,7 +189,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
               : _pick(ur, 'Requests', 'درخواستیں'),
           wordmark: !widget.cases && !none,
           head: widget.cases
-              ? _casesHead(context, waiting ? null : coming)
+              ? _casesHead(context, waiting || known == null ? null : coming)
               : none
               ? const PageHead(
                   sheetAt: 262,
@@ -294,7 +294,8 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     );
   }
 
-  /// The next hearing of all. [coming] is null while the list loads.
+  /// The next hearing of all. [coming] is null while the cases are not known:
+  /// nobody may read "No hearing planned" when they only could not be loaded.
   PageHead _casesHead(
     BuildContext context,
     List<({DateTime at, LawyerWorkItem item})>? coming,

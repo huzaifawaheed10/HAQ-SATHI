@@ -200,7 +200,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
 
   void _send() {
     hasValidated = true;
-    if (!form.currentState!.validate()) return;
+    if (!checkForm(form)) return;
     FocusManager.instance.primaryFocus?.unfocus();
     final entries = ApplicationEntries(
       fullName: fullName.text,

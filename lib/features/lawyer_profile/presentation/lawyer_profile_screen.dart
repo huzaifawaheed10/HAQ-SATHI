@@ -143,6 +143,10 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
 
   /// The editor is open. A link to the phone field starts with it.
   late bool editing = widget.focusPhone;
+
+  /// What was there when the page or its editor was opened. That it is saved is
+  /// no news here: the switches on Requests may have done it.
+  late LawyerProfileReady _before = widget.ready;
   PhoneDialogGate? _locationGate;
   late final _location = ref.read(phoneLocationProvider);
   final _result = GlobalKey();
@@ -376,6 +380,10 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
         },
       ),
     );
+    final message =
+        ready.message == LawyerProfileMessage.saved && identical(ready, _before)
+        ? null
+        : ready.message;
     // Next to the button that was pressed, not at the end of the page.
     final result = Padding(
       key: _result,
@@ -384,7 +392,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (ready.busy) const LinearProgressIndicator(),
-          switch (ready.message) {
+          switch (message) {
             null => const SizedBox.shrink(),
             LawyerProfileMessage.saved => Semantics(
               liveRegion: true,
@@ -693,7 +701,7 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                         ready.message == LawyerProfileMessage.unconfirmed
                     ? null
                     : () async {
-                        if (!form.currentState!.validate()) return;
+                        if (!checkForm(form)) return;
                         final saved = ready.profile;
                         // Stops a save that would put an incomplete profile
                         // online. One that is online already can still be
@@ -742,10 +750,13 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
               FilledButton(
                 onPressed: ready.busy
                     ? null
-                    : () => setState(() => editing = true),
+                    : () => setState(() {
+                        editing = true;
+                        _before = ready;
+                      }),
                 child: Text(text.profileEdit),
               ),
-            if (ready.busy || ready.message != null) result,
+            if (ready.busy || message != null) result,
             if (editing)
               TextButton(
                 onPressed: ready.busy || requestingLocation

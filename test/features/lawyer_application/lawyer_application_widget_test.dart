@@ -361,7 +361,13 @@ void main() {
     await _press(tester, 'Resubmit application');
     expect(find.text('Choose one.'), findsOneWidget);
     expect(apps.submissions, 0);
-    // Nothing was typed, so nothing is asked on the way out.
+    // The page went up to the area; Back stands at the end of the form. Nothing
+    // was typed, so nothing is asked on the way out.
+    await tester.scrollUntilVisible(
+      find.text('Back'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await _press(tester, 'Back');
     expect(find.byType(AlertDialog), findsNothing);
     expect(applicationField('License number'), findsNothing);
