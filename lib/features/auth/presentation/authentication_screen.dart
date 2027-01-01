@@ -247,7 +247,10 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
                 hintText: text.signUpNameHint,
                 contentPadding: _roomInside,
                 prefixIcon: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 15, end: 8),
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 15,
+                    end: _afterSign,
+                  ),
                   child: Icon(
                     HaqIcons.person,
                     size: 21,
@@ -390,6 +393,9 @@ TextStyle _typedStyle(BuildContext context) =>
         .apply(fontSizeDelta: 1);
 
 const _roomInside = EdgeInsets.symmetric(horizontal: 15, vertical: 14);
+
+/// From a sign in a field to what is typed. Material adds 4 dp to it.
+const _afterSign = 4.0;
 
 /// What the app is for, in both languages. It opens Ask Rights, which needs no
 /// account.
@@ -595,7 +601,7 @@ class _PhoneField extends StatelessWidget {
             .apply(color: p.mute, fontSizeFactor: smaller),
         contentPadding: _roomInside,
         prefixIcon: Padding(
-          padding: const EdgeInsets.only(left: 15, right: 8),
+          padding: const EdgeInsets.only(left: 15, right: _afterSign),
           child: Text('+92', style: style.copyWith(color: p.mute)),
         ),
         prefixIconConstraints: const BoxConstraints(),

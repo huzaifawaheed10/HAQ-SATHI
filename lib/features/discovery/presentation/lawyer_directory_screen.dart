@@ -102,9 +102,10 @@ class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
                     end: 14,
                   ),
                   prefixIcon: Padding(
+                    // Material adds 4 dp between the sign and the text.
                     padding: const EdgeInsetsDirectional.only(
                       start: 14,
-                      end: 9,
+                      end: 5,
                     ),
                     child: Icon(
                       HaqIcons.search,

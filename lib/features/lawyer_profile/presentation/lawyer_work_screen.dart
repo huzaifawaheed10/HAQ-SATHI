@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
@@ -15,6 +16,7 @@ import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../core/text/day_label.dart';
+import '../../../core/text/text_size.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cases/data/phone_hearing_reminders.dart';
@@ -328,25 +330,41 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
         if (_RequestFilter.of(item) == _filter) item,
     ];
     return [
-      Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        children: [
-          for (final filter in _RequestFilter.values)
-            HaqChoice(
-              label: switch (filter) {
-                _RequestFilter.sent => text.requestsFilterNew(count(filter)),
-                _RequestFilter.accepted => text.requestsFilterAccepted(
-                  count(filter),
-                ),
-                _RequestFilter.closed => text.requestsFilterDeclined(
-                  count(filter),
-                ),
-              },
-              selected: _filter == filter,
-              onSelected: (_) => setState(() => _filter = filter),
+      LayoutBuilder(
+        builder: (context, box) {
+          final labels = {
+            _RequestFilter.sent: text.requestsFilterNew(
+              count(_RequestFilter.sent),
             ),
-        ],
+            _RequestFilter.accepted: text.requestsFilterAccepted(
+              count(_RequestFilter.accepted),
+            ),
+            _RequestFilter.closed: text.requestsFilterDeclined(
+              count(_RequestFilter.closed),
+            ),
+          };
+          final letters = keyLetters(context, KeySize.small);
+          final words = [
+            for (final label in labels.values)
+              textSize(context, label, letters).line,
+          ].reduce((a, b) => a + b);
+          // Where they only just need a second row, their words come closer to
+          // the edges.
+          final side = (box.maxWidth - 2 * 8 - words) / 6 - .1;
+          return Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final MapEntry(key: filter, value: label) in labels.entries)
+                HaqChoice(
+                  label: label,
+                  side: side < 10 ? 15 : math.min(side, 15),
+                  selected: _filter == filter,
+                  onSelected: (_) => setState(() => _filter = filter),
+                ),
+            ],
+          );
+        },
       ),
       if (shown.isEmpty)
         Text(

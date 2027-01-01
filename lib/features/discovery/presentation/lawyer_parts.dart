@@ -247,13 +247,18 @@ class LawyerCard extends ConsumerWidget {
                 haqKey(
                   context,
                   kind: KeyKind.quiet,
+                  size: KeySize.row,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                 ).copyWith(
+                  textStyle: WidgetStatePropertyAll(
+                    keyLetters(context, KeySize.medium),
+                  ),
                   foregroundColor: ink == null
                       ? null
                       : WidgetStatePropertyAll(ink),
                 );
             final send = FilledButton(
+              style: haqKey(context, size: KeySize.row),
               onPressed: lawyer.available
                   ? () => context.push(lawyerRequestPath(lawyer))
                   : null,

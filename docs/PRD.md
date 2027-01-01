@@ -52,7 +52,7 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 
 ### 6.1 Accounts and profiles
 
-- **FR-1:** Sign in with Google. There is no phone code and no Facebook. Every new account is a citizen. The cards Citizen, Lawyer and Admin never give a role: the Lawyer card leads to the application, and administrators are set in the database by hand.
+- **FR-1:** Sign up and sign in with a name, a phone number and a code from an SMS, with Google, or with Facebook. The phone code and Facebook work once they are switched on in Supabase; until then the page says so. Every new account is a citizen. The cards Citizen, Lawyer and Admin never give a role: the Lawyer card leads to the application, and administrators are set in the database by hand.
 - **FR-2:** Show the current Privacy & Safety consent before restricted account features. Record its version and acceptance time; require renewed consent when the required version changes.
 - **FR-3:** Citizen profile: name, phone, city, emergency contact, sign-in method, simple activity summary.
 - **FR-4:** Lawyer profile: specialization, years of experience, languages, consultation fee, short bio, city, phone, license number (read-only, set by the admin), verification status.
@@ -173,6 +173,7 @@ Existing apps such as Vakeel Online and Attornea mainly help people who already 
 - The design decides what a screen shows. All names, numbers, ratings, dates and "Verified" marks in it are examples: the app shows real values or says that there are none.
 - "Reviewed" and "Verified" appear only where they are true. The summaries of the articles are drafts until somebody has reviewed them, and only a debug build shows the drafts.
 - Built after all, although an earlier decision had left them out: saved questions, voice notes, ratings, distances, the location link in the family SMS, sharing a document from the app.
-- Not built: the phone code, Facebook, "Explain simply".
+- The phone code and Facebook are built (decided on 30 December 2026), but not switched on in Supabase. An SMS costs money, and Facebook needs an app in the name of the owner.
+- Not built: "Explain simply".
 - A bar card is a photo, not a PDF, and is optional.
 - The reasons, and every place where a screen differs from the design, are in [decisions.md](decisions.md).

@@ -39,7 +39,7 @@ You need Flutter 3.50.2 or newer, the Android SDK, and an Android phone or emula
    flutter run --dart-define-from-file=supabase.local.json
    ```
 
-3. Sign in with Google. Every new account is a citizen. An admin approves lawyers; the first admin is set in the database by hand.
+3. Sign in with Google. A phone code and Facebook are built too, but have to be [switched on in Supabase](docs/SUPABASE.md#ways-to-sign-in) first. Every new account is a citizen. An admin approves lawyers; the first admin is set in the database by hand.
 
 If the app stops with a configuration error, the key was changed in Supabase: update its fingerprint in `lib/core/config/supabase_config.dart`. If the Android build says "Could not close incremental caches", put the package cache in the project folder and get the packages again: `$env:PUB_CACHE = Join-Path (Get-Location).Path '.pub-cache'`.
 

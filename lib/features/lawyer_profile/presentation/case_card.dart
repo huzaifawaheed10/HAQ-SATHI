@@ -205,12 +205,10 @@ class CaseCard extends ConsumerWidget {
   ) {
     final ur = isUrduContext(context);
     final text = AppLocalizations.of(context);
-    // "Move to Evidence" fits in one line beside the other one.
-    const room = EdgeInsets.symmetric(horizontal: 8);
     final move = actions == null || next == null
         ? null
         : FilledButton(
-            style: haqKey(context, kind: KeyKind.main, padding: room),
+            style: haqKey(context, size: KeySize.row),
             onPressed: () => actions.askToMove(context, next),
             child: Text(
               next == CaseStage.closed
@@ -222,7 +220,7 @@ class CaseCard extends ConsumerWidget {
     final paid = item.feeStatus != FeeStatus.unpaid
         ? null
         : OutlinedButton(
-            style: haqKey(context, kind: KeyKind.quiet, padding: room),
+            style: haqKey(context, kind: KeyKind.quiet, size: KeySize.row),
             onPressed: () => showMarkPaidDialog(
               context,
               ref,

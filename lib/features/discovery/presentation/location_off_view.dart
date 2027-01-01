@@ -91,6 +91,7 @@ class _LocationOffViewState extends ConsumerState<LocationOffView> {
             for (final city in offered)
               HaqChoice(
                 label: cityLabel(city, urdu: ur),
+                size: KeySize.choice,
                 selected: sameChosen(city),
                 onSelected: (_) => setState(() => _city = city),
               ),

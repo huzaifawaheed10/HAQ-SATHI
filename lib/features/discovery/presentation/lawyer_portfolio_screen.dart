@@ -313,8 +313,9 @@ class _Written extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = HaqPalette.of(context);
     final style = Theme.of(context).textTheme.bodyMedium!
-        .copyWith(color: HaqPalette.of(context).inkSoft);
+        .copyWith(color: point ? p.ink : p.inkSoft);
     final direction = Bidi.detectRtlDirectionality(value)
         ? TextDirection.rtl
         : TextDirection.ltr;

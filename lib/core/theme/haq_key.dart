@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'haq_palette.dart';
@@ -23,7 +24,13 @@ enum KeyKind {
 enum KeySize {
   large(56, 17, 17),
   normal(52, 17, 16.5),
+
+  /// Beside others under the name of a lawyer or a case.
+  row(50, 17, 16),
   medium(46, 14, 15.5),
+
+  /// To choose from, where there are only a few.
+  choice(42, 13, 15),
   small(42, 13, 14.5),
   tiny(38, 13, 14);
 
@@ -51,10 +58,8 @@ ButtonStyle haqKey(
     KeyLook.off(p),
     size,
     corner: corner,
-  ).copyWith(
-    padding: padding == null ? null : WidgetStatePropertyAll(padding),
-    textStyle: _letters(context, size),
-  );
+    padding: padding,
+  ).copyWith(textStyle: WidgetStatePropertyAll(keyLetters(context, size)));
 }
 
 /// The look of one of several things to choose from. The chosen one is pushed
@@ -71,19 +76,15 @@ ButtonStyle choiceKey(
     chosen ? KeyLook.chosen(p, onField: onField) : KeyLook.of(p, KeyKind.quiet),
     KeyLook.off(p),
     size,
-  ).copyWith(
-    padding: padding == null ? null : WidgetStatePropertyAll(padding),
-    textStyle: _letters(context, size),
-  );
+    padding: padding,
+  ).copyWith(textStyle: WidgetStatePropertyAll(keyLetters(context, size)));
 }
 
-/// Urdu letters are smaller, so its texts are a little larger.
-WidgetStatePropertyAll<TextStyle> _letters(BuildContext context, KeySize size) {
-  final texts = Theme.of(context).textTheme.labelLarge!;
-  return WidgetStatePropertyAll(
-    texts.copyWith(fontSize: texts.fontSize! + size.text - KeySize.normal.text),
-  );
-}
+/// The letters of a button of [size]. Those of Urdu are smaller, so its texts
+/// are a little larger.
+TextStyle keyLetters(BuildContext context, KeySize size) =>
+    Theme.of(context).textTheme.labelLarge!
+        .apply(fontSizeDelta: size.text - KeySize.normal.text);
 
 /// [room] is what stays empty above and below the button.
 ButtonStyle keyStyle(
@@ -99,10 +100,13 @@ ButtonStyle _style(
   KeySize size, {
   double? corner,
   double room = 0,
+  EdgeInsetsGeometry? padding,
 }) {
+  final around = padding ?? const EdgeInsets.symmetric(horizontal: 15);
+  final sides = around.resolve(TextDirection.ltr);
   return ButtonStyle(
     minimumSize: WidgetStatePropertyAll(Size(48, size.height + 2 * room)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 15)),
+    padding: WidgetStatePropertyAll(around),
     iconSize: const WidgetStatePropertyAll(22),
     elevation: const WidgetStatePropertyAll(0),
     side: const WidgetStatePropertyAll(BorderSide.none),
@@ -127,6 +131,7 @@ ButtonStyle _style(
       down: states.contains(WidgetState.disabled)
           ? 0
           : look.low + (states.contains(WidgetState.pressed) ? look.depth : 0),
+      reach: math.max(0, math.min(sides.left, sides.right) - 7),
       child: child!,
     ),
   );
@@ -135,8 +140,15 @@ ButtonStyle _style(
 /// The label goes down with its button. It has room above and below for a
 /// second line.
 class _KeyLabel extends StatelessWidget {
-  const _KeyLabel({required this.down, required this.child});
+  const _KeyLabel({
+    required this.down,
+    required this.reach,
+    required this.child,
+  });
   final double down;
+
+  /// How far it may reach into the room at both sides to stay on one line.
+  final double reach;
   final Widget child;
 
   @override
@@ -148,11 +160,78 @@ class _KeyLabel extends StatelessWidget {
     curve: Curves.fastOutSlowIn,
     builder: (_, value, child) =>
         Transform.translate(offset: Offset(0, value), child: child),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: DefaultTextStyle.merge(textAlign: TextAlign.center, child: child),
+    child: _OneLine(
+      reach: reach,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: DefaultTextStyle.merge(
+          textAlign: TextAlign.center,
+          child: child,
+        ),
+      ),
     ),
   );
+}
+
+/// A label that only just does not fit in one line [reach]es over both sides
+/// of its box. A longer one breaks inside of it.
+class _OneLine extends SingleChildRenderObjectWidget {
+  const _OneLine({required this.reach, required super.child});
+  final double reach;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderOneLine(reach);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderOneLine).reach = reach;
+}
+
+class _RenderOneLine extends RenderShiftedBox {
+  _RenderOneLine(this._reach) : super(null);
+
+  double _reach;
+  set reach(double reach) {
+    if (reach == _reach) return;
+    _reach = reach;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _around(BoxConstraints box) {
+    final line = child!.getMaxIntrinsicWidth(double.infinity);
+    final most = box.maxWidth + 2 * _reach;
+    // Flutter may measure an Urdu line a little shorter than it gets.
+    return line > box.maxWidth && line <= most
+        ? box.copyWith(maxWidth: math.min(line + 1, most))
+        : box;
+  }
+
+  @override
+  void performLayout() {
+    final label = child!..layout(_around(constraints), parentUsesSize: true);
+    size = constraints.constrain(label.size);
+    (label.parentData! as BoxParentData).offset = Offset(
+      (size.width - label.size.width) / 2,
+      0,
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      constraints.constrain(child!.getDryLayout(_around(constraints)));
+
+  @override
+  double? computeDryBaseline(BoxConstraints constraints, TextBaseline base) =>
+      child!.getDryBaseline(_around(constraints), base);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      computeMaxIntrinsicHeight(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => child!
+      .getMaxIntrinsicHeight(_around(BoxConstraints(maxWidth: width)).maxWidth);
 }
 
 /// The colours and the thickness of a key.

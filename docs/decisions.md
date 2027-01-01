@@ -269,3 +269,30 @@ Where a screen still differs from the design, and why:
 ## Job 14: the 3D design (30 December 2026)
 
 [The 3D design](../design/haqsathi-3d-design.html) decides the look of the whole app. It is built on the branch `feature/3d-design`; `feature/authentication` stays as it was for the teacher. Every page is a sheet of paper on a lawyer's desk, with one object on its edge. What can be pressed is thick, what is only read is flat. The objects are pictures, not a 3D engine.
+
+Three things are new. Everything else kept its texts, buttons, menus and rules:
+
+| New | Decision |
+|---|---|
+| Sign up | With a name, a phone number and a code from an SMS, or with Google or Facebook. This replaces "No phone code and no Facebook button" of job 13. Both are not switched on in Supabase yet, so the page says "Not set up yet. Use Google." |
+| The profile button | A brass button at the top of every citizen page with the four tabs opens My Profile. My Profile belongs to no tab |
+| The book | On Ask Rights the articles that fit are an open book, English on the left page and Urdu on the right. The articles stand on a shelf above it. A tap on one takes it out |
+
+How they work, where the design leaves it open:
+
+- "Why HaqSathi" is gone from Sign Up, as in the design. The headline opens Ask Rights now, which needs no account.
+- "Sign in" opens Google at once, as long as Google is the only way that is switched on.
+- The app never says whether a phone number has an account.
+- The name that was typed goes into the profile after the consent. The number does not: My Profile asks for one that a lawyer may get.
+- After a suspended or blocked account was deleted, a person is recognised by Google, by Facebook or by a confirmed phone number. A number counts only after its code was typed, because anybody can ask for a code for any number. The times and the rest are as decided in job 12.
+- The privacy policy speaks of all three ways. The consent text did not change.
+
+Where the phone is smaller or the letters are larger than in the design, which is drawn for 390 dp:
+
+- A title gets smaller, and a label comes closer to the edges of its button, before it breaks into a second line.
+- The object gets smaller and leaves the text at least 55 % of the width. From text size 1.6 on it is not shown.
+- One page fills the whole book with large letters or on a phone narrower than 340 dp.
+- On a phone narrower than 360 dp, the time of a hearing is chosen on the clock alone, without a field to type it.
+- With "Remove animations" switched on, nothing moves.
+
+Rows that can be tapped are 48 dp high, also where the design draws them lower. The icons are a font of our own, drawn by [a small tool](../design/icons/make_haq_icons.py) from the lines in the design.

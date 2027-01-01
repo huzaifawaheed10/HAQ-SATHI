@@ -447,19 +447,25 @@ class HaqMetric extends StatelessWidget {
     required this.value,
     required this.label,
     this.color,
-  });
+  }) : _size = 1;
+
+  /// In a row of others: one size for all of them.
+  HaqMetric._of(HaqMetric one, this._size)
+    : value = one.value,
+      label = one.label,
+      color = one.color,
+      super(key: one.key);
 
   final String value;
   final String label;
   final Color? color;
+  final double _size;
 
   @override
   Widget build(BuildContext context) {
-    final p = HaqPalette.of(context);
-    final texts = Theme.of(context).textTheme;
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 1),
         child: Column(
           children: [
             FittedBox(
@@ -469,12 +475,9 @@ class HaqMetric extends StatelessWidget {
                 // One line, also where Flutter measures an Urdu one twice.
                 softWrap: false,
                 textAlign: TextAlign.left,
-                style: texts.titleLarge!.copyWith(
-                  fontSize: 21,
-                  height: 27 / 21,
-                  letterSpacing: -.42,
-                  color: color ?? p.ink,
-                ),
+                style: valueStyle(context)
+                    .copyWith(color: color)
+                    .apply(fontSizeFactor: _size),
               ),
             ),
             Text(
@@ -488,12 +491,20 @@ class HaqMetric extends StatelessWidget {
     );
   }
 
+  static TextStyle valueStyle(BuildContext context) =>
+      Theme.of(context).textTheme.titleLarge!.copyWith(
+        fontSize: 21,
+        height: 27 / 21,
+        letterSpacing: -.42,
+        color: HaqPalette.of(context).ink,
+      );
+
   static TextStyle labelStyle(BuildContext context) => Theme.of(context)
       .textTheme
       .labelSmall!
       .copyWith(
         color: HaqPalette.of(context).mute,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w400,
       );
 }
 
@@ -506,12 +517,15 @@ class HaqNumbers extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final room = box.maxWidth / numbers.length - 5;
-      final style = HaqMetric.labelStyle(context);
+      final label = HaqMetric.labelStyle(context);
+      final value = HaqMetric.valueStyle(context);
+      final labels = [
+        for (final one in numbers) textSize(context, one.label, label),
+      ];
+      final free = box.maxWidth - (numbers.length - 1);
+      final equal = free / numbers.length - 2;
       if (MediaQuery.textScalerOf(context).scale(16) > 21 ||
-          numbers.any(
-            (one) => textSize(context, one.label, style).word > room,
-          )) {
+          labels.any((one) => one.word > equal)) {
         return HaqRows([
           for (final number in numbers)
             HaqFact(
@@ -521,6 +535,25 @@ class HaqNumbers extends StatelessWidget {
             ),
         ]);
       }
+      // Where that keeps a label on one line, its column is a little wider
+      // than the others.
+      final values = [
+        for (final one in numbers) textSize(context, one.value, value).line,
+      ];
+      final needs = [
+        for (final (index, one) in labels.indexed)
+          math.max(one.line, values[index]),
+      ];
+      final spare =
+          (free - needs.reduce((sum, one) => sum + one)) / numbers.length;
+      final uneven = spare >= 4 && labels.any((one) => one.line > equal);
+      final columns = [
+        for (final need in needs) uneven ? need + spare : free / numbers.length,
+      ];
+      // A long amount does not touch the lines beside it.
+      final size = [
+        for (final (index, one) in values.indexed) (columns[index] - 8) / one,
+      ].reduce(math.min).clamp(.8, 1.0);
       final line = HaqPalette.of(context).line;
       return IntrinsicHeight(
         child: Row(
@@ -528,7 +561,10 @@ class HaqNumbers extends StatelessWidget {
           children: [
             for (final (index, number) in numbers.indexed) ...[
               if (index > 0) SizedBox(width: 1, child: ColoredBox(color: line)),
-              Expanded(child: number),
+              SizedBox(
+                width: columns[index],
+                child: HaqMetric._of(number, size),
+              ),
             ],
           ],
         ),
