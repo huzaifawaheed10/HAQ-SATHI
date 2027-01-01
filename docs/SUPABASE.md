@@ -1,5 +1,25 @@
 # Supabase backend specification
 
+## Current project (2027-01-01) — read this first
+
+The app now targets the Free-plan project `haqsathi`, ref `rsfpmwlugsoyxbapcdil` (Mumbai, `ap-south-1`), created at the owner's request. It replaces `sobgiohswfmnifhkynbu`, which was not changed. Sections below that name the old ref are history: their connection settings, commands and fixture scripts do not apply to the new project.
+
+It holds the four original migrations unchanged, plus:
+
+| Migration | Adds |
+|---|---|
+| `20270101141000_participant_access_earnings` | `get_my_consultation_requests` (counterpart names, paged), `get_my_shared_cases`, `get_my_active_sharing`, `get_my_case_list` (use instead of `get_my_cases`), `get_my_earnings('all'/'month')` |
+| `20270101141100_admin_governance_content` | `admin_get_overview`, `admin_get_lawyer_application_detail`, `admin_get_reports`, `admin_revise_article_summary`, `admin_publish_article_version`, `admin_withdraw_article`, `admin_save_helpline`; article columns `title_ur`, `source_file`, `amendment_label`; one published version per article |
+| `20270101141200_seed_practice_areas` | The six FR-30 categories; Urdu labels need review |
+| `20270101141300_allow_short_helplines` | Two-digit helplines such as 15 |
+| `20270101170000_account_deletion_guides` | `delete_my_account`, `admin_get_prior_closures`, reviewed arrest guide (`guide_versions`, `admin_save_guide`, `admin_publish_guide`). The project now has 24 tables |
+
+- **Article text:** admins can revise summaries only. Official text enters through a reviewed import, and publishing requires a reviewer, review date, source file, page and amendment label. No article or helpline is loaded.
+- **Earnings:** received money uses `paid_at`; all other figures use the case creation date; months are Asia/Karachi.
+- **Migration versions differ:** the MCP recorded its own timestamps (`20270101160425` to `20270101161224`), not the file names. Contents match by MD5. Do not run `supabase db push` against this project until the history is aligned, because the CLI would treat every file as new.
+- **Administrators:** none exist. Provision the first one through the SQL editor after that person signs in.
+- **Account deletion** (`delete_my_account('DELETE')`) is immediate and irreversible, and works without current consent and while suspended. It erases the login, name, phones, questions, notifications and requests. A citizen's lawyer keeps their own case record without the link. A lawyer's cases and shared copies are erased. Kept: audit entries without the actor, open reports, and the license number, bar council, suspension flag and report count of a lawyer who was suspended or had undismissed reports. Admins are refused.
+
 Confirmed platform: Supabase/PostgreSQL. Four migrations were deployed and tested in the isolated development project `sobgiohswfmnifhkynbu`; the owner accepted the database foundation. The protected original project remains untouched by the current integration work. The development client configuration uses its matching publishable key. Do not use real legal cases or user records in fixtures.
 
 ## Setup and authentication
@@ -66,7 +86,7 @@ The target-account helper `app_private.is_active_contact_account(uuid)` is inter
 - **Earnings:** amounts remain integer paisa (PKR); future monthly aggregation uses Asia/Karachi calendar boundaries and payment dates (`paid_at`). No earnings RPC or dashboard aggregation is part of this phase.
 - **Public count and reports:** public case counts remain hidden for the MVP. Report resolution remains manual; no automatic threshold, suspension or appeal policy is added.
 - **Phone OTP:** defer production phone OTP until provider availability, country coverage, rate limits and cost are confirmed. Keep SMS disabled.
-- **Retention:** irreversible account deletion remains deferred. The existing `ON DELETE RESTRICT` policy remains until retention periods, legal-hold rules and license-data treatment are approved. No deletion endpoint is drafted.
+- **Retention (superseded 2027-01-01):** account deletion is implemented; see the top of this file.
 - **Unchanged approved boundaries:** no citizen GPS storage, no case-note/fee/reminder exposure, no automatic share from request linking, no unreviewed legal content, ratings, voice storage, AI or paid service.
 
 ### Consent text approved for development testing
@@ -97,7 +117,7 @@ The target-account helper `app_private.is_active_contact_account(uuid)` is inter
 - The English consent text is approved for development testing only. Production use still requires reviewed English/Urdu copy and localization; the database version string remains `privacy-safety-v1` unless approved text changes before first deployment.
 - The English source text above is approved for development testing only; its Urdu localization needs a reviewed equivalent before bilingual release.
 - Approved withdrawal behavior: active lawyer accounts may revoke sharing during suspension or outdated consent; deactivated accounts remain blocked, and no private case access is granted.
-- Approve account retention periods, legal-hold exceptions and deletion scope before any irreversible deletion workflow.
+- Have the implemented account deletion and retention rules reviewed before public release.
 - Confirm social-auth provider configuration and costs. Phone OTP remains deferred. No SMS provider is enabled.
 - Approve official legal sources, qualified reviewers and helpline numbers before content release.
 - Ratings, voice-note storage, optional AI, file uploads and unreviewed legal/helpline content remain deferred.
@@ -106,8 +126,8 @@ The target-account helper `app_private.is_active_contact_account(uuid)` is inter
 
 - The database foundation supports account/consent records, lawyer review, discovery filters, requests, accepted-contact checks, private/shared cases, stage tracking, fee status, reports and moderation audit.
 - FR-22 reminder delivery is a device-local Flutter responsibility; the database only stores the hearing time and private reminder offset. FR-24 has notification rows but no push delivery or realtime publication configuration.
-- FR-25 earnings aggregates are not implemented. The fee/status fields are sufficient for a later lawyer-only aggregate RPC once the period and calculation rules above are approved.
-- FR-32's public case count is not available under the current privacy boundary. FR-37 admin dashboards and FR-39 content editing/publishing need aggregate/admin RPCs and are later governance work; admins have no direct citizen case or contact access.
+- FR-25 earnings aggregates are served by `get_my_earnings`.
+- FR-32's public case count is not available under the current privacy boundary. FR-37 and FR-39 are served by the admin RPCs listed at the top; admins have no direct citizen case or contact access.
 - Ratings, voice-note storage, AI, file uploads and unreviewed legal/helpline content remain deferred by the owner's decisions. Migrations seed no legal text, helpline, lawyer profile, or public metric.
 - FR-1 phone and social provider setup remains a deployment prerequisite. The local config keeps SMS disabled. Do not treat that as permission to drop the phone option or enable a paid provider; approve the provider or fallback first.
 

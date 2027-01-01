@@ -68,8 +68,8 @@ select is(
    join pg_namespace as schema on schema.oid = relation.relnamespace
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')),
-  22,
-  'the expected 22 public and private application tables exist'
+  24,
+  'the expected 24 public and private application tables exist'
 );
 select is(
   (select count(*)::integer from pg_class as relation
@@ -77,8 +77,8 @@ select is(
    where schema.nspname in ('public', 'app_private')
      and relation.relkind in ('r', 'p')
      and relation.relrowsecurity),
-  22,
-  'RLS is enabled on all 22 public and private application tables'
+  24,
+  'RLS is enabled on all 24 public and private application tables'
 );
 select is(
   (select count(*)::integer
