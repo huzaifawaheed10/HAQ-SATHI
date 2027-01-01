@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart'
-    show OffsetLayer, RenderEditable, RenderParagraph, TextBox;
+    show OffsetLayer, RenderParagraph, TextBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
@@ -40,15 +40,26 @@ void checkDesign(Iterable<DesignFrame> frames) {
               (360.0, 640.0, 1.3),
               (320.0, 640.0, 2.0),
             ]) {
-              tester.view.physicalSize = Size(width, height);
-              tester.platformDispatcher.textScaleFactorTestValue = scale;
-              await tester.pump();
-              if (find.byType(HaqMenu).evaluate().isNotEmpty &&
-                  _menu.evaluate().isNotEmpty) {
-                // It hangs on a place of the page that was there before.
-                tester.takeException();
+              void window() {
+                tester.view
+                  ..devicePixelRatio = 1
+                  ..physicalSize = Size(width, height);
+                tester.platformDispatcher.textScaleFactorTestValue = scale;
+              }
+
+              // An open menu hangs on the place of its button, so the view is
+              // opened anew.
+              if (menuIsOpen()) {
                 await tester.pumpWidget(const SizedBox());
-                await frame.pump(tester, locale: Locale(language), dark: dark);
+                await frame.pump(
+                  tester,
+                  locale: Locale(language),
+                  dark: dark,
+                  window: window,
+                );
+              } else {
+                window();
+                await tester.pump();
               }
               final where = '(${width.round()} x ${height.round()}, $scale)';
               if (tester.takeException() case final thrown?) {
@@ -100,11 +111,16 @@ void checkDesign(Iterable<DesignFrame> frames) {
         testWidgets('can be read in ${dark ? 'dark' : 'light'} mode', (
           tester,
         ) async {
-          await frame.pump(tester, locale: const Locale('en'), dark: dark);
-          tester.view
-            ..devicePixelRatio = 1
-            ..physicalSize = const Size(390, 3000);
+          await frame.pump(
+            tester,
+            locale: const Locale('en'),
+            dark: dark,
+            window: () => tester.view
+              ..devicePixelRatio = 1
+              ..physicalSize = const Size(390, 3000),
+          );
           await tester.pump(const Duration(milliseconds: 400));
+          await _loadPictures(tester);
           expect(await _faint(tester), isEmpty);
         });
       }
@@ -126,10 +142,16 @@ Iterable<RenderParagraph> paragraphs(WidgetTester tester) => tester
     .renderObjectList<RenderParagraph>(find.byType(RichText))
     .where((text) => !text.debugNeedsLayout);
 
-/// What was typed and goes on behind the end of its field.
+/// What was typed and goes on behind the end of its field. Words to search for
+/// may: they are not read again later.
 List<String> tooLongForTheirField(WidgetTester tester) => [
-  for (final field in tester.allRenderObjects.whereType<RenderEditable>())
-    if (field.maxLines == 1 && field.maxScrollExtent > 0) field.plainText,
+  for (final field in tester.stateList<EditableTextState>(
+    find.byType(EditableText),
+  ))
+    if (field.widget.textInputAction != TextInputAction.search &&
+        field.renderEditable.maxLines == 1 &&
+        field.renderEditable.maxScrollExtent > 0)
+      field.renderEditable.plainText,
 ];
 
 /// Words and numbers that are broken in two, because they have too little room.
@@ -170,6 +192,9 @@ Future<List<String>> _faint(WidgetTester tester) async {
     if (element.widget is! RichText || _isOff(element)) continue;
     final text = element.renderObject! as RenderParagraph;
     if (text.debugNeedsLayout) continue;
+    final place = text.getTransformTo(null);
+    // A part that is kept while it is out of view has no place.
+    if (place.determinant() == 0) continue;
     var at = 0;
     void visit(InlineSpan span, TextStyle above) {
       if (span is! TextSpan) {
@@ -185,7 +210,7 @@ Future<List<String>> _faint(WidgetTester tester) async {
           TextSelection(baseOffset: at, extentOffset: at + words.length),
         )) {
           final area = MatrixUtils.transformRect(
-            text.getTransformTo(null),
+            place,
             box.toRect(),
           ).intersect(page);
           for (var y = area.top.ceil(); y < area.bottom.floor(); y++) {
@@ -357,6 +382,25 @@ Element onTop() => [
 /// The entries of the open menu.
 final _menu = find.byWidgetPredicate((widget) => widget is PopupMenuItem);
 
+/// Whether the three dots of a card or a page are open.
+bool menuIsOpen() =>
+    find.byType(HaqMenu).evaluate().isNotEmpty && _menu.evaluate().isNotEmpty;
+
+/// Waits for the pictures on the page. One that arrives while the screen is
+/// copied leaves the copy black.
+Future<void> _loadPictures(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final element in find.byType(Image).evaluate().toList()) {
+      await precacheImage(
+        (element.widget as Image).image,
+        element,
+        // A moving one only comes with the next frame.
+      ).timeout(const Duration(milliseconds: 500), onTimeout: () {});
+    }
+  });
+  await tester.pump();
+}
+
 enum _Kind { text, box, button }
 
 final class _Item {
@@ -413,7 +457,9 @@ List<String> _crowded(WidgetTester tester) {
   void visit(Element element, _Item? parent) {
     final widget = element.widget;
     // Only its three dots are drawn, not the area to tap around them.
-    if (widget is PopupMenuButton) return;
+    if (widget is HaqMenu) return;
+    // What cannot be seen, as the field that lies over the boxes of a code.
+    if (widget case Opacity(opacity: 0)) return;
     final kind = switch (widget) {
       // An icon is a letter of the icon font.
       RichText(:final text) when !isIcon(text) => _Kind.text,

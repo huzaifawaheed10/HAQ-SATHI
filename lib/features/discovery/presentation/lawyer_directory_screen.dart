@@ -93,6 +93,8 @@ class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: text.directorySearch,
+                  // In large letters it needs two lines, a name only one.
+                  maintainHintSize: false,
                   counterText: '',
                   contentPadding: const EdgeInsetsDirectional.only(
                     top: 12,

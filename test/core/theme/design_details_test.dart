@@ -219,6 +219,29 @@ void main() {
     expect(box.height, closeTo(54, 1));
   });
 
+  for (final width in [360.0, 390.0]) {
+    testWidgets('S07: the question is one line beside the lens, $width wide', (
+      tester,
+    ) async {
+      await show(tester, 'S07');
+      tester.view.physicalSize = Size(width, 3200);
+      await tester.pump(const Duration(milliseconds: 300));
+      final question = tester.renderObject<RenderBox>(
+        find.text('What happened?'),
+      );
+      expect(question.size.height, lessThan(50));
+      final lens = tester.getRect(
+        find.byWidgetPredicate((w) => w is HaqPicture && w.name == 'lens'),
+      );
+      // Its glass begins a little inside the picture.
+      expect(
+        20 + question.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(lens.left),
+      );
+      expect(lens.width, greaterThan(90));
+    });
+  }
+
   testWidgets('S08: the title is one line, the steps are easy to read', (
     tester,
   ) async {

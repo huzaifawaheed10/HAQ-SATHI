@@ -576,7 +576,8 @@ class _PhoneField extends StatelessWidget {
     final beside =
         MediaQuery.textScalerOf(context).scale(16) <= 21 &&
         digits <= room - button - 26;
-    final style = typed.apply(fontSizeFactor: math.min(1, (room - 2) / digits));
+    final smaller = math.min(1.0, (room - 2) / digits);
+    final style = typed.apply(fontSizeFactor: smaller);
     final field = TextField(
       enableIMEPersonalizedLearning: false,
       controller: controller,
@@ -590,6 +591,8 @@ class _PhoneField extends StatelessWidget {
       style: style,
       decoration: InputDecoration(
         hintText: _example,
+        hintStyle: Theme.of(context).textTheme.bodyLarge!
+            .apply(color: p.mute, fontSizeFactor: smaller),
         contentPadding: _roomInside,
         prefixIcon: Padding(
           padding: const EdgeInsets.only(left: 15, right: 8),

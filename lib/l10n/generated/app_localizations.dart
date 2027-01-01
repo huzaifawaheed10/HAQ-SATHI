@@ -761,12 +761,6 @@ abstract class AppLocalizations {
   /// **'Current account: Citizen'**
   String get serverCitizen;
 
-  /// No description provided for @signInGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with Google'**
-  String get signInGoogle;
-
   /// No description provided for @openingProvider.
   ///
   /// In en, this message translates to:
@@ -1300,36 +1294,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Admin'**
   String get adminChoice;
-
-  /// No description provided for @whyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Why HaqSathi'**
-  String get whyTitle;
-
-  /// No description provided for @whyRights.
-  ///
-  /// In en, this message translates to:
-  /// **'Know your constitutional rights in simple Urdu and English'**
-  String get whyRights;
-
-  /// No description provided for @whyEmergency.
-  ///
-  /// In en, this message translates to:
-  /// **'Emergency guide and family alert in one tap'**
-  String get whyEmergency;
-
-  /// No description provided for @whyLawyers.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified lawyers near you, with free-case options'**
-  String get whyLawyers;
-
-  /// No description provided for @phoneAfterAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Your phone number is shared with a lawyer only after they accept your request.'**
-  String get phoneAfterAccept;
 
   /// No description provided for @alreadySignIn.
   ///
@@ -3334,12 +3298,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verification & Governance'**
   String get adminFooter;
-
-  /// No description provided for @adminPendingReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending review'**
-  String get adminPendingReview;
 
   /// No description provided for @adminQuestions.
   ///

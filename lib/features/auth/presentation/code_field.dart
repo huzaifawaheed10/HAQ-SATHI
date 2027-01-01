@@ -82,6 +82,9 @@ class CodeField extends StatelessWidget {
                   showCursor: false,
                   autofillHints: const [AutofillHints.oneTimeCode],
                   inputFormatters: [_CodeFormatter()],
+                  // The whole boxes and the line below them stay above the
+                  // keyboard.
+                  scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 90),
                   decoration: const InputDecoration.collapsed(hintText: ''),
                   onChanged: onChanged,
                   onSubmitted: (_) => onSubmitted?.call(),

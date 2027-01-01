@@ -5,6 +5,7 @@ import 'package:haqsathi/app/widgets/entry_header.dart';
 import 'package:haqsathi/app/widgets/entry_page.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/theme/app_theme.dart';
+import 'package:haqsathi/core/theme/haq_icons.dart';
 import 'package:haqsathi/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -297,6 +298,46 @@ void main() {
       expect(find.text('Half written'), findsOneWidget);
     }
   });
+
+  for (final language in ['en', 'ur']) {
+    testWidgets('an open menu stays in sight when the phone is turned, '
+        '$language', (tester) async {
+      var chosen = 0;
+      await show(
+        tester,
+        language: language,
+        EntryPage(
+          title: 'Settings',
+          children: [
+            const SizedBox(height: 500),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: HaqMenu([
+                HaqMenuItem(HaqIcons.block, 'Block', () => chosen++),
+              ]),
+            ),
+            const SizedBox(height: 900),
+          ],
+        ),
+      );
+      await tester.tap(find.byType(HaqMenu));
+      await tester.pumpAndSettle();
+      // The part of the page with the menu is out of sight then, and has no
+      // place on the screen.
+      const turned = Size(700, 200);
+      tester.view.physicalSize = turned;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(HaqMenu), findsNothing);
+      final entry = tester.getRect(find.text('Block'));
+      expect((Offset.zero & turned).expandToInclude(entry).size, turned);
+
+      await tester.tap(find.text('Block'));
+      await tester.pumpAndSettle();
+      expect(chosen, 1);
+      expect(find.text('Block'), findsNothing);
+    });
+  }
 
   testWidgets('the app name and the languages, where the design has them', (
     tester,

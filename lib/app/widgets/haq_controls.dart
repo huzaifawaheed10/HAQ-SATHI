@@ -600,30 +600,47 @@ class _SeenWhileTypingState extends State<SeenWhileTyping>
 }
 
 /// What a screen can do besides what the design shows, behind three dots.
-class HaqMenu extends StatelessWidget {
+class HaqMenu extends StatefulWidget {
   const HaqMenu(this.items, {super.key});
   final List<HaqMenuItem> items;
 
   @override
-  Widget build(BuildContext context) {
+  State<HaqMenu> createState() => _HaqMenuState();
+}
+
+class _HaqMenuState extends State<HaqMenu> {
+  bool _open = false;
+  RelativeRect? _place;
+
+  /// Where the button is, each time the window changes. When the phone is
+  /// turned, the button can be out of sight: that part of the page has no place
+  /// on the screen then, and the menu stays near the last one. Material's own
+  /// menu button would leave the screen black.
+  RelativeRect _beside(BuildContext _, BoxConstraints window) {
+    final button = mounted ? context.findRenderObject() : null;
+    final screen = mounted
+        ? Navigator.of(context).overlay?.context.findRenderObject()
+        : null;
+    if (button is RenderBox && button.attached && screen is RenderBox) {
+      final place = MatrixUtils.transformRect(
+        button.getTransformTo(screen),
+        Offset.zero & button.size,
+      );
+      if (place.isFinite) {
+        _place = RelativeRect.fromRect(place, Offset.zero & screen.size);
+      }
+    }
+    return _place ?? RelativeRect.fromSize(Rect.zero, window.biggest);
+  }
+
+  Future<void> _show() async {
     final p = HaqPalette.of(context);
-    final field = OnField.of(context);
-    return PopupMenuButton<HaqMenuItem>(
-      // On the paper the dots stand at the edge of the text.
-      padding: field == null ? EdgeInsets.zero : const EdgeInsets.all(8),
-      style: field == null
-          ? const ButtonStyle(
-              alignment: AlignmentDirectional.topEnd,
-              minimumSize: WidgetStatePropertyAll(Size(48, 48)),
-            )
-          : null,
-      tooltip: Localizations.localeOf(context).languageCode == 'ur'
-          ? 'مزید'
-          : 'More',
-      icon: Icon(HaqIcons.dots, size: 24, color: field?.ink(p) ?? p.mute),
-      onSelected: (item) => item.onTap(),
-      itemBuilder: (_) => [
-        for (final item in items)
+    setState(() => _open = true);
+    final chosen = await showMenu<HaqMenuItem>(
+      context: context,
+      positionBuilder: _beside,
+      items: [
+        for (final item in widget.items)
           PopupMenuItem(
             value: item,
             child: Row(
@@ -645,6 +662,33 @@ class HaqMenu extends StatelessWidget {
             ),
           ),
       ],
+    );
+    if (!mounted) return;
+    setState(() => _open = false);
+    chosen?.onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = HaqPalette.of(context);
+    final field = OnField.of(context);
+    return IconButton(
+      // On the paper the dots stand at the edge of the text.
+      padding: field == null ? EdgeInsets.zero : const EdgeInsets.all(8),
+      style: field == null
+          ? const ButtonStyle(
+              alignment: AlignmentDirectional.topEnd,
+              minimumSize: WidgetStatePropertyAll(Size(48, 48)),
+            )
+          : null,
+      tooltip: Localizations.localeOf(context).languageCode == 'ur'
+          ? 'مزید'
+          : 'More',
+      icon: Semantics(
+        expanded: _open,
+        child: Icon(HaqIcons.dots, size: 24, color: field?.ink(p) ?? p.mute),
+      ),
+      onPressed: _show,
     );
   }
 }

@@ -40,6 +40,11 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final words = Text(
+      label,
+      style: Theme.of(context).textTheme.bodyMedium!
+          .copyWith(fontWeight: FontWeight.w500),
+    );
     final note = Row(
       spacing: 12,
       children: [
@@ -67,11 +72,10 @@ class _Box extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium!
-                .copyWith(fontWeight: FontWeight.w500),
-          ),
+          child: switch (end) {
+            final end? => BesideOrBelow(start: words, end: end, atEnd: true),
+            null => words,
+          },
         ),
       ],
     );
@@ -82,10 +86,7 @@ class _Box extends StatelessWidget {
         Padding(
           // The thickness of the button.
           padding: const EdgeInsets.only(bottom: 3),
-          child: switch (end) {
-            final end? => BesideOrBelow(start: note, end: end, atEnd: true),
-            null => note,
-          },
+          child: note,
         ),
         if (problem case final problem?) HaqActionNotice(message: problem),
       ],

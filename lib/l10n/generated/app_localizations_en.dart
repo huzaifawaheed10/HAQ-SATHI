@@ -381,9 +381,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverCitizen => 'Current account: Citizen';
 
   @override
-  String get signInGoogle => 'Continue with Google';
-
-  @override
   String get openingProvider => 'Opening sign-in…';
 
   @override
@@ -689,23 +686,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminChoice => 'Admin';
-
-  @override
-  String get whyTitle => 'Why HaqSathi';
-
-  @override
-  String get whyRights =>
-      'Know your constitutional rights in simple Urdu and English';
-
-  @override
-  String get whyEmergency => 'Emergency guide and family alert in one tap';
-
-  @override
-  String get whyLawyers => 'Verified lawyers near you, with free-case options';
-
-  @override
-  String get phoneAfterAccept =>
-      'Your phone number is shared with a lawyer only after they accept your request.';
 
   @override
   String get alreadySignIn => 'Already registered? [Sign in]';
@@ -1867,9 +1847,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminFooter => 'Verification & Governance';
-
-  @override
-  String get adminPendingReview => 'Pending review';
 
   @override
   String get adminQuestions => 'Questions asked';

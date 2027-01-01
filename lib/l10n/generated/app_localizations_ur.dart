@@ -379,9 +379,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get serverCitizen => 'موجودہ اکاؤنٹ: شہری';
 
   @override
-  String get signInGoogle => 'گوگل کے ساتھ جاری رکھیں';
-
-  @override
   String get openingProvider => 'سائن ان کھل رہا ہے…';
 
   @override
@@ -688,23 +685,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get adminChoice => 'منتظم';
-
-  @override
-  String get whyTitle => 'حق ساتھی کیوں';
-
-  @override
-  String get whyRights => 'آسان اردو اور انگریزی میں اپنے آئینی حقوق جانیں';
-
-  @override
-  String get whyEmergency => 'ایک ٹیپ میں ہنگامی رہنمائی اور خاندان کو اطلاع';
-
-  @override
-  String get whyLawyers =>
-      'آپ کے قریب تصدیق شدہ وکلا، مفت مقدمات کے اختیار کے ساتھ';
-
-  @override
-  String get phoneAfterAccept =>
-      'آپ کا فون نمبر وکیل کو صرف اس وقت دیا جاتا ہے جب وہ آپ کی درخواست قبول کر لے۔';
 
   @override
   String get alreadySignIn => 'پہلے سے رجسٹرڈ ہیں؟ [سائن ان کریں]';
@@ -1856,9 +1836,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get adminFooter => 'تصدیق اور نگرانی';
-
-  @override
-  String get adminPendingReview => 'زیرِ جائزہ';
 
   @override
   String get adminQuestions => 'پوچھے گئے سوالات';

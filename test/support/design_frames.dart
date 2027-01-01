@@ -163,11 +163,13 @@ final class DesignFrame {
 
   static List<Override> _none() => const [];
 
-  /// Shows the frame with its data loaded. The caller sets the size after it.
+  /// Shows the frame with its data loaded. Without a [window] that sets it, the
+  /// caller sets the size afterwards.
   Future<void> pump(
     WidgetTester tester, {
     required Locale locale,
     bool dark = false,
+    VoidCallback? window,
   }) async {
     final session = FakeCitizenSession();
     addTearDown(session.events.close);
@@ -177,6 +179,7 @@ final class DesignFrame {
       screen: screen,
       locale: locale,
       dark: dark,
+      window: window,
       overrides: [
         if (account == null) ...[
           authenticationRepositoryProvider.overrideWithValue(_SignedOut()),
@@ -927,7 +930,15 @@ Future<void> _takeBook(WidgetTester tester) async {
 }
 
 /// Opens the three dots of card [index].
-_Step _menuOf(int index) => _tap(() => find.byType(HaqMenu).at(index));
+_Step _menuOf(int index) => (tester) async {
+  final menus = find.byType(HaqMenu);
+  // A list builds its cards only when they come near on a small screen.
+  for (var i = 0; i < 20 && menus.evaluate().length <= index; i++) {
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pump();
+  }
+  await _tap(() => menus.at(index))(tester);
+};
 
 _Step _pressIcon(IconData icon) => _tap(() => find.byIcon(icon).last);
 

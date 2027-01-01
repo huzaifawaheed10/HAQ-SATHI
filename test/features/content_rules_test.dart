@@ -31,9 +31,10 @@ void main() {
     return (app, opened);
   }
 
+  // A part that is kept while it is out of view would be found at once.
   Future<void> find_(WidgetTester tester, Finder finder) =>
       tester.scrollUntilVisible(
-        finder,
+        finder.hitTestable(),
         300,
         scrollable: find.byType(Scrollable).first,
       );

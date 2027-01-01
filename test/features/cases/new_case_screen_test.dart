@@ -296,6 +296,49 @@ void main() {
     );
   });
 
+  for (final (width, types) in [(320.0, false), (360.0, true)]) {
+    testWidgets('all of the clock can be seen on a phone of $width dp', (
+      tester,
+    ) async {
+      await start(tester);
+      tester.view.physicalSize = Size(width, 900);
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Choose a time');
+      await tester.pumpAndSettle();
+
+      void nothingIsBesideIt() {
+        final lists = find.descendant(
+          of: find.byType(TimePickerDialog),
+          matching: find.byType(SingleChildScrollView),
+        );
+        expect(lists, findsNWidgets(2));
+        for (final list in lists.evaluate()) {
+          final position = Scrollable.of(
+            tester.element(
+              find
+                  .descendant(
+                    of: find.byWidget(list.widget),
+                    matching: find.byType(AnimatedContainer),
+                  )
+                  .first,
+            ),
+            axis: (list.widget as SingleChildScrollView).scrollDirection,
+          ).position;
+          expect(position.maxScrollExtent, 0);
+        }
+      }
+
+      nothingIsBesideIt();
+      // To type the time, Material needs a wider window.
+      final typing = find.byIcon(Icons.keyboard_outlined);
+      expect(typing, types ? findsOneWidget : findsNothing);
+      if (!types) return;
+      await tester.tap(typing);
+      await tester.pumpAndSettle();
+      nothingIsBesideIt();
+    });
+  }
+
   testWidgets('the voice note begins with a round, thick button', (
     tester,
   ) async {

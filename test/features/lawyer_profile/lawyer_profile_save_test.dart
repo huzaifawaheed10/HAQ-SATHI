@@ -175,8 +175,12 @@ void main() {
       server.lost = lost;
       // The save button is the last thing on the screen before the tap.
       final button = find.text('Save Profile Changes');
-      await Scrollable.ensureVisible(tester.element(button), alignment: 1);
-      await settle(tester);
+      // Twice: a part that is kept while it is out of view still has the place
+      // of the large window.
+      for (var i = 0; i < 2; i++) {
+        await Scrollable.ensureVisible(tester.element(button), alignment: 1);
+        await settle(tester);
+      }
       await tester.tap(button);
       await tester.pumpAndSettle();
 

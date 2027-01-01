@@ -139,6 +139,10 @@ abstract final class AppTheme {
         englishLike: _english,
         tall: _english,
       ),
+      // The name of the date field stands on its edge, just below a line.
+      inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+      ),
       // Smaller than Material's, so that every date fits a narrow phone with
       // large text. The Urdu dates are longer.
       datePickerTheme: DatePickerThemeData(
