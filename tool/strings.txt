@@ -1,0 +1,548 @@
+# key | English | Urdu. Run `python tool/build_strings.py` after editing.
+# {n}, {m}: whole numbers. Other placeholders: text.
+appTitle|HaqSathi|حق ساتھی
+bootstrapMissingConfig|The app was built without its connection settings. Please install the latest version.|ایپ اپنی کنکشن کی ترتیبات کے بغیر بنی ہے۔ براہِ کرم تازہ ترین ورژن انسٹال کریں۔
+bootstrapWrongProject|This copy of the app is not set up correctly. Please install the latest version.|ایپ کی یہ کاپی درست طور پر ترتیب نہیں دی گئی۔ براہِ کرم تازہ ترین ورژن انسٹال کریں۔
+bootstrapWrongKey|This copy of the app has a wrong connection key. Please install the latest version.|ایپ کی اس کاپی میں کنکشن کی کلید غلط ہے۔ براہِ کرم تازہ ترین ورژن انسٹال کریں۔
+bootstrapInitFailed|HaqSathi could not start. Close the app and open it again.|حق ساتھی شروع نہیں ہو سکی۔ ایپ بند کر کے دوبارہ کھولیں۔
+# Navigation
+tabRights|Rights|حقوق
+tabEmergency|Emergency|ہنگامی
+tabLawyers|Lawyers|وکلا
+tabRequests|Requests|درخواستیں
+tabCases|Cases|مقدمات
+tabContent|Content|مواد
+history|History|ریکارڈ
+historyTitle|Your history|آپ کا ریکارڈ
+earnings|Earnings|آمدنی
+profile|Profile|پروفائل
+reports|Reports|شکایات
+# Common
+loading|Loading|لوڈ ہو رہا ہے
+retry|Try again|دوبارہ کوشش کریں
+cancel|Cancel|منسوخ
+confirm|Confirm|تصدیق کریں
+save|Save|محفوظ کریں
+saved|Saved|محفوظ ہو گیا
+done|Done|مکمل
+delete|Delete|حذف کریں
+deleted|Deleted|حذف ہو گیا
+edit|Edit|ترمیم
+clear|Clear|صاف کریں
+reset|Reset|دوبارہ ترتیب دیں
+stop|Stop|روکیں
+required|This is required|یہ ضروری ہے
+any|Any|کوئی بھی
+status|Status|حیثیت
+reason|Reason|وجہ
+phone|Phone|فون
+email|Email|ای میل
+city|City|شہر
+account|Account|اکاؤنٹ
+settings|Settings|ترتیبات
+notAdvice|General legal information, not legal advice. For your own case, speak to a lawyer.|یہ عمومی قانونی معلومات ہیں، قانونی مشورہ نہیں۔ اپنے معاملے کے لیے وکیل سے بات کریں۔
+# Errors
+errorTitle|That did not work|یہ نہیں ہو سکا
+errorOffline|No connection to HaqSathi. Check your internet and try again.|حق ساتھی سے رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔
+errorPermission|Your account is not allowed to do this.|آپ کے اکاؤنٹ کو اس کی اجازت نہیں۔
+errorInvalid|Something you entered was not accepted. Check it and try again.|آپ کی درج کردہ کوئی چیز قبول نہیں ہوئی۔ چیک کر کے دوبارہ کوشش کریں۔
+errorConflict|This has changed since you opened it. Refresh and try again.|آپ کے کھولنے کے بعد یہ بدل چکا ہے۔ تازہ کر کے دوبارہ کوشش کریں۔
+errorRateLimited|Too many tries. Wait a little and try again.|بہت زیادہ کوششیں۔ تھوڑا انتظار کر کے دوبارہ کوشش کریں۔
+errorCredentials|The email or password is wrong.|ای میل یا پاس ورڈ غلط ہے۔
+errorEmailNotConfirmed|This account is not active yet. Please try again later.|یہ اکاؤنٹ ابھی فعال نہیں ہے۔ براہِ کرم بعد میں دوبارہ کوشش کریں۔
+errorEmailTaken|This email already has an account. Sign in instead.|اس ای میل کا اکاؤنٹ پہلے سے موجود ہے۔ سائن اِن کریں۔
+errorWeakPassword|Choose a stronger password.|زیادہ مضبوط پاس ورڈ چنیں۔
+errorUnknown|Something went wrong. Please try again.|کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔
+noAppFound|No app on this phone can open this.|اس فون پر اسے کھولنے والی کوئی ایپ نہیں۔
+offlineNote|You are offline. Showing the information saved on this phone.|آپ آف لائن ہیں۔ فون میں محفوظ معلومات دکھائی جا رہی ہیں۔
+# Sign-in
+signIn|Sign in|سائن اِن
+signOut|Sign out|سائن آؤٹ
+createAccount|Create account|اکاؤنٹ بنائیں
+newHere|New here? Create an account|نئے ہیں؟ اکاؤنٹ بنائیں
+haveAccount|Already have an account? Sign in|اکاؤنٹ پہلے سے ہے؟ سائن اِن کریں
+fullName|Full name|پورا نام
+password|Password|پاس ورڈ
+newPassword|New password|نیا پاس ورڈ
+passwordRule|Use at least 8 characters.|کم از کم 8 حروف استعمال کریں۔
+forgotPassword|Forgot password?|پاس ورڈ بھول گئے؟
+enterEmailFirst|Enter your email first.|پہلے اپنی ای میل درج کریں۔
+invalidEmail|Enter a valid email.|درست ای میل درج کریں۔
+resetSent|If this email has an account, a reset link is on its way.|اگر اس ای میل کا اکاؤنٹ ہے تو پاس ورڈ بدلنے کا لنک بھیج دیا گیا ہے۔
+continueGoogle|Continue with Google|گوگل سے جاری رکھیں
+continueFacebook|Continue with Facebook|فیس بک سے جاری رکھیں
+continueGuest|Continue without an account|اکاؤنٹ کے بغیر جاری رکھیں
+roleCitizen|Citizen|شہری
+roleLawyer|Lawyer|وکیل
+roleAdmin|Admin|ایڈمن
+lawyerSignUpNote|After you sign in, send your license details. You appear to citizens only after an admin checks them.|سائن اِن کے بعد اپنے لائسنس کی تفصیل بھیجیں۔ ایڈمن کی جانچ کے بعد ہی آپ شہریوں کو نظر آئیں گے۔
+phonePromise|Your phone number stays hidden until you choose to share it.|آپ کا فون نمبر تب تک چھپا رہتا ہے جب تک آپ خود شیئر نہ کریں۔
+signInNeeded|Sign in to use this|اسے استعمال کرنے کے لیے سائن اِن کریں
+signInNeededBody|Requests, reports and saved history need a citizen account.|درخواست، شکایت اور محفوظ ریکارڈ کے لیے شہری اکاؤنٹ ضروری ہے۔
+signedInWith|Signed in with {name}|{name} سے سائن اِن
+deactivatedTitle|This account is switched off|یہ اکاؤنٹ بند ہے
+deactivatedBody|You can still read public information after signing out, or delete the account.|سائن آؤٹ کے بعد آپ عام معلومات پڑھ سکتے ہیں، یا اکاؤنٹ حذف کر سکتے ہیں۔
+openRights|Open rights information|حقوق کی معلومات کھولیں
+# Consent
+consentTitle|Privacy & Safety|رازداری اور تحفظ
+consentAccept|Accept and continue|قبول کریں اور جاری رکھیں
+consentDecline|Decline|انکار کریں
+updateForConsent|Please update the app to read and accept the latest privacy terms.|رازداری کی تازہ شرائط پڑھنے اور قبول کرنے کے لیے ایپ اپ ڈیٹ کریں۔
+readPolicy|Read the privacy policy|رازداری کی پالیسی پڑھیں
+consent1Title|Information, not advice|معلومات، مشورہ نہیں
+consent1|HaqSathi provides general legal information, not legal advice. It does not replace advice from a lawyer.|حق ساتھی عمومی قانونی معلومات دیتی ہے، قانونی مشورہ نہیں۔ یہ وکیل کے مشورے کا متبادل نہیں۔
+consent2Title|What “Verified” means|”تصدیق شدہ“ کا مطلب
+consent2|We review the bar and licence credentials submitted by lawyers before displaying “Verified”. This review does not guarantee a lawyer’s advice, conduct, availability or case outcome.|”تصدیق شدہ“ دکھانے سے پہلے ہم وکیل کی بار اور لائسنس کی معلومات دیکھتے ہیں۔ یہ جانچ وکیل کے مشورے، رویے، دستیابی یا مقدمے کے نتیجے کی ضمانت نہیں۔
+consent3Title|Your location|آپ کا مقام
+consent3|We do not store or upload citizens’ GPS coordinates. If you choose nearby discovery, your device uses your location for that action. No location is sent automatically. A lawyer’s office pin is displayed only if that lawyer separately chooses to share it.|ہم شہریوں کے جی پی ایس مقام کو محفوظ یا اپ لوڈ نہیں کرتے۔ اگر آپ قریبی وکیل ڈھونڈیں تو آپ کا فون صرف اسی کام کے لیے مقام استعمال کرتا ہے۔ کوئی مقام خود بخود نہیں بھیجا جاتا۔ وکیل کے دفتر کا مقام صرف تب دکھایا جاتا ہے جب وہ الگ سے اجازت دے۔
+consent4Title|Your name and phone number|آپ کا نام اور فون نمبر
+consent4|When you send a request, the lawyer sees your name and what you wrote. Your phone number is available in HaqSathi only after a consultation is accepted and you separately choose to share it. You may withdraw that permission to block future in-app access. The other person may already have seen or copied your number.|درخواست بھیجنے پر وکیل آپ کا نام اور آپ کی تحریر دیکھتا ہے۔ آپ کا فون نمبر صرف تب دستیاب ہوتا ہے جب مشاورت قبول ہو جائے اور آپ الگ سے اسے شیئر کریں۔ آپ یہ اجازت واپس لے سکتے ہیں تاکہ آئندہ ایپ میں نمبر نہ دکھے۔ ممکن ہے دوسرا شخص نمبر پہلے ہی دیکھ یا نقل کر چکا ہو۔
+consent5Title|Shared cases|شیئر کیے گئے مقدمات
+consent5|A lawyer may share a case only with its selected client and through a separate choice. The client sees only the shared case details and updates. Private notes, fees, reminders and internal client details remain private. The lawyer may stop future sharing; the client keeps history already shared and may have saved or copied it.|وکیل مقدمہ صرف منتخب موکل کے ساتھ اور الگ اجازت سے شیئر کر سکتا ہے۔ موکل صرف شیئر کی گئی تفصیل اور اپ ڈیٹس دیکھتا ہے۔ نجی نوٹس، فیس، یاد دہانیاں اور موکل کی اندرونی تفصیل نجی رہتی ہیں۔ وکیل آئندہ شیئرنگ روک سکتا ہے؛ پہلے سے شیئر کیا گیا ریکارڈ موکل کے پاس رہتا ہے اور ممکن ہے وہ اسے محفوظ یا نقل کر چکا ہو۔
+consent6Title|Record of your choice|آپ کے فیصلے کا ریکارڈ
+consent6|We record the consent version and time. When the required consent changes, you must accept the new version before using features that require consent. You may decline; consent-gated account, request, contact and case-sharing features will be unavailable.|ہم رضامندی کا ورژن اور وقت محفوظ کرتے ہیں۔ شرائط بدلنے پر متعلقہ سہولتیں استعمال کرنے سے پہلے نیا ورژن قبول کرنا ہوگا۔ آپ انکار کر سکتے ہیں؛ تب اکاؤنٹ، درخواست، رابطے اور مقدمہ شیئر کرنے کی سہولتیں دستیاب نہیں ہوں گی۔
+# Delete account
+deleteAccount|Delete account|اکاؤنٹ حذف کریں
+deleteForever|This is permanent. A deleted account cannot be brought back.|یہ مستقل ہے۔ حذف شدہ اکاؤنٹ واپس نہیں لایا جا سکتا۔
+deleteRemovedTitle|What is erased|کیا مٹایا جائے گا
+deleteRemoved1|Your login, name, city and phone numbers|آپ کا لاگ اِن، نام، شہر اور فون نمبر
+deleteRemoved2|Your saved questions and notifications|آپ کے محفوظ سوالات اور اطلاعات
+deleteRemoved3|Your requests and the text in them|آپ کی درخواستیں اور ان کی تحریر
+deleteRemovedLawyer|Your lawyer profile and all your cases, including cases shared with clients|آپ کی وکیل پروفائل اور تمام مقدمات، موکلوں کے ساتھ شیئر کیے گئے مقدمات سمیت
+deleteKeptTitle|What is kept|کیا باقی رہے گا
+deleteKept1|A lawyer’s own case record, without the link to your account. It may still hold what the lawyer wrote.|وکیل کا اپنا مقدمے کا ریکارڈ، آپ کے اکاؤنٹ سے تعلق کے بغیر۔ اس میں وکیل کی اپنی لکھی ہوئی باتیں رہ سکتی ہیں۔
+deleteKept2|Admin action records without your name, and a report you made while it is still open|آپ کے نام کے بغیر ایڈمن کی کارروائی کا ریکارڈ، اور آپ کی وہ شکایت جو ابھی کھلی ہے
+deleteKeptLawyer|If you were suspended or had reports against you: your license number, bar council, and the number of reports|اگر آپ معطل تھے یا آپ کے خلاف شکایات تھیں: لائسنس نمبر، بار کونسل اور شکایات کی تعداد
+deleteUnderstand|I understand that this cannot be undone.|میں سمجھتا/سمجھتی ہوں کہ یہ واپس نہیں ہو سکتا۔
+deleteConfirm|Delete your account and everything listed above now?|کیا ابھی اپنا اکاؤنٹ اور اوپر درج سب کچھ حذف کرنا ہے؟
+deleteDone|Your account was deleted.|آپ کا اکاؤنٹ حذف ہو گیا۔
+deleteAdminNote|Admin accounts cannot be deleted here. The team must remove admin access first.|ایڈمن اکاؤنٹ یہاں سے حذف نہیں ہو سکتا۔ پہلے ٹیم کو ایڈمن رسائی ہٹانی ہوگی۔
+# Rights
+emergencyBanner|Arrested or detained?|گرفتار یا زیرِ حراست؟
+emergencyBannerBody|Open the emergency guide|ہنگامی رہنمائی کھولیں
+describeSituation|What happened?|کیا ہوا؟
+describeHint|Write in English or Urdu. Do not add names or ID numbers.|انگریزی یا اردو میں لکھیں۔ نام یا شناختی نمبر نہ لکھیں۔
+describeFirst|Write a few words about it first.|پہلے اس کے بارے میں چند الفاظ لکھیں۔
+speak|Speak|بولیں
+speechUnavailable|Voice input is not available. Please type instead.|آواز سے لکھنا دستیاب نہیں۔ براہِ کرم ٹائپ کریں۔
+findMyRights|Find my rights|میرے حقوق تلاش کریں
+questionNotSaved|The answer is shown, but the question was not saved to your history.|جواب دکھایا گیا ہے مگر سوال آپ کے ریکارڈ میں محفوظ نہیں ہوا۔
+noMatch|No matching article found|کوئی متعلقہ آرٹیکل نہیں ملا
+noMatchBody|This does not mean you have no rights. Try other words, or ask a lawyer.|اس کا مطلب یہ نہیں کہ آپ کا کوئی حق نہیں۔ دوسرے الفاظ آزمائیں یا وکیل سے پوچھیں۔
+resultsFor|Results for “{question}”|”{question}“ کے نتائج
+findLawyer|Find a lawyer|وکیل تلاش کریں
+browseByArticle|Browse by article|آرٹیکل کے لحاظ سے دیکھیں
+noArticlesYet|Articles appear here after a lawyer has reviewed them.|وکیل کی جانچ کے بعد آرٹیکل یہاں نظر آئیں گے۔
+articleShort|Art. {number}|آرٹیکل {number}
+articleTitle|Article {number}|آرٹیکل {number}
+articleMissing|This article is not available|یہ آرٹیکل دستیاب نہیں
+basedOnArticle|Article {number}, Constitution of Pakistan|آئینِ پاکستان، آرٹیکل {number}
+listen|Listen|سنیں
+noVoice|This phone has no voice for this language.|اس فون میں اس زبان کی آواز موجود نہیں۔
+exactText|Exact official text|اصل سرکاری متن
+reviewedBy|Reviewed by {name}|جانچ: {name}
+sourceLabel|Source: Constitution of Pakistan, {edition}|ماخذ: آئینِ پاکستان، {edition}
+sourceLabelPage|Source: Constitution of Pakistan, {edition}, page {page}|ماخذ: آئینِ پاکستان، {edition}، صفحہ {page}
+# Emergency
+arrestGuide|Arrest guide|گرفتاری کی رہنمائی
+guidePending|The step-by-step guide will appear here after a lawyer has reviewed it.|وکیل کی جانچ کے بعد مرحلہ وار رہنمائی یہاں نظر آئے گی۔
+familyAlert|Alert your family|گھر والوں کو خبر دیں
+emergencyContact|Emergency contact|ہنگامی رابطہ
+addLocation|Add my location|میرا مقام شامل کریں
+addLocationBody|Used once for this message. Not stored.|صرف اسی پیغام کے لیے۔ محفوظ نہیں ہوتا۔
+openFilledSms|Write the SMS for me|میرے لیے ایس ایم ایس لکھیں
+familyAlertMessage|I need help. I may have been arrested or detained. Please contact me and a lawyer.|مجھے مدد چاہیے۔ ممکن ہے مجھے گرفتار یا زیرِ حراست رکھا گیا ہو۔ براہِ کرم مجھ سے اور کسی وکیل سے رابطہ کریں۔
+myLocation|My location|میرا مقام
+smsPreviewTo|SMS to {phone}|{phone} کو ایس ایم ایس
+locationNotAdded|(Your location could not be added.)|(آپ کا مقام شامل نہیں ہو سکا۔)
+smsYouSend|Your SMS app opens next. The message goes only when you press Send there.|اب ایس ایم ایس ایپ کھلے گی۔ پیغام تب ہی جائے گا جب آپ وہاں بھیجیں دبائیں گے۔
+openSms|Open SMS|ایس ایم ایس کھولیں
+invalidPhone|Enter a valid phone number.|درست فون نمبر درج کریں۔
+helplines|Helplines|ہیلپ لائنز
+noHelplines|No checked helpline is available yet.|ابھی کوئی جانچی ہوئی ہیلپ لائن دستیاب نہیں۔
+callNumber|Call {phone}|{phone} پر کال
+keyArticles|Your rights if arrested|گرفتاری پر آپ کے حقوق
+# Discovery
+findLawyerTitle|Find a lawyer|وکیل تلاش کریں
+allCities|All cities|تمام شہر
+chooseCity|Choose city|شہر چنیں
+searchLawyer|Name, court or type of case|نام، عدالت یا مقدمے کی قسم
+filter|Filter|فلٹر
+filterBy|Filter by|فلٹر کریں
+noEmergencyNote|Lawyers reply when they can. For danger right now, use the Emergency tab.|وکیل اپنی سہولت سے جواب دیتے ہیں۔ فوری خطرے میں ہنگامی ٹیب استعمال کریں۔
+topCategories|Type of case|مقدمے کی قسم
+nearMe|Lawyers near me|میرے قریب وکیل
+usingLocation|Sorted by distance from you|آپ سے فاصلے کے لحاظ سے
+locationOff|Location is not available|مقام دستیاب نہیں
+locationOffBody|You can still choose your city.|آپ اپنا شہر چن سکتے ہیں۔
+openSettings|Open settings|ترتیبات کھولیں
+findingLawyers|Finding lawyers…|وکیل تلاش کیے جا رہے ہیں…
+noLawyers|No lawyers found|کوئی وکیل نہیں ملا
+noLawyersBody|Try another city or fewer filters.|دوسرا شہر یا کم فلٹر آزمائیں۔
+clearFilters|Clear filters|فلٹر ہٹائیں
+lawyersFound|{n, plural, =1{1 lawyer} other{{n} lawyers}}|{n, plural, other{{n} وکیل}}
+kmAway|{km} km away|{km} کلومیٹر دور
+kmAwayAbout|about {km} km|تقریباً {km} کلومیٹر
+noFeeSet|Ask about fee|فیس پوچھیں
+freeCases|Takes free cases|مفت مقدمات لیتے ہیں
+yearsExperience|{n, plural, =1{1 year of experience} other{{n} years of experience}}|{n, plural, other{{n} سال کا تجربہ}}
+yearsShort|{n, plural, =1{1 year} other{{n} years}}|{n, plural, other{{n} سال}}
+available|Available|دستیاب
+notAvailable|Not available now|ابھی دستیاب نہیں
+sendRequest|Send request|درخواست بھیجیں
+workExperience|Experience|تجربہ
+expUnder1|Under 1 year|1 سال سے کم
+expRange|{from}–{to} years|{from} تا {to} سال
+exp15|15+ years|15 سال سے زیادہ
+distance|Distance|فاصلہ
+distanceNeedsPlace|Choose a city or use “Lawyers near me” first.|پہلے شہر چنیں یا ”میرے قریب وکیل“ استعمال کریں۔
+km|{n} km|{n} کلومیٹر
+consultationFee|Consultation fee|مشاورت کی فیس
+anyFee|Any fee|کوئی بھی فیس
+upTo|Up to {amount}|{amount} تک
+rupees|Rs {amount}|{amount} روپے
+category|Type of case|مقدمے کی قسم
+language|Language|زبان
+languages|Languages|زبانیں
+freeOnly|Takes free cases only|صرف مفت مقدمات لینے والے
+availableNow|Available now|ابھی دستیاب
+applyFilters|Show lawyers|وکیل دکھائیں
+lawyerUnlisted|This lawyer is no longer listed|یہ وکیل اب فہرست میں نہیں
+verified|Verified|تصدیق شدہ
+verifiedAdvocate|Verified advocate|تصدیق شدہ وکیل
+advocateProfile|Lawyer profile|وکیل کی پروفائل
+experience|Experience|تجربہ
+about|About|تعارف
+practiceAreas|Practice areas|قانونی شعبے
+courts|Courts|عدالتیں
+courtsLanguages|Courts and languages|عدالتیں اور زبانیں
+education|Education|تعلیم
+caseHighlights|Case highlights|نمایاں مقدمات
+highlightsNote|Written by the lawyer. HaqSathi has not checked these.|یہ وکیل نے خود لکھے ہیں۔ حق ساتھی نے ان کی جانچ نہیں کی۔
+office|Office|دفتر
+getDirections|Get directions|راستہ دیکھیں
+reportLawyer|Report this lawyer|اس وکیل کی شکایت کریں
+reason1|Asked for money outside the agreed fee|طے شدہ فیس سے ہٹ کر پیسے مانگے
+reason2|Rude or unprofessional|بدتمیز یا غیر پیشہ ورانہ رویہ
+reason3|Fake or wrong information|جعلی یا غلط معلومات
+reason4|Something else|کچھ اور
+detailsOptional|Details (optional)|تفصیل (اختیاری)
+whatHappened|What happened?|کیا ہوا؟
+reportNote|Only admins read reports. The lawyer is not told who reported.|شکایات صرف ایڈمن پڑھتے ہیں۔ وکیل کو نہیں بتایا جاتا کہ شکایت کس نے کی۔
+reportConfirm|Send this report about {name}?|{name} کے بارے میں یہ شکایت بھیجیں؟
+sendToAdmin|Send to admin|ایڈمن کو بھیجیں
+reportSent|Report sent|شکایت بھیج دی گئی
+# Requests
+purpose|Purpose|مقصد
+purposeEmergency|Emergency|ہنگامی
+purposeLegal|Legal problem|قانونی مسئلہ
+purposeConsult|Consultation|مشاورت
+describeQuestion|Describe your problem|اپنا مسئلہ بیان کریں
+matchedRights|Rights from your last search|آپ کی پچھلی تلاش کے حقوق
+sharePhoneIfAccepted|Share my phone if accepted|قبول ہونے پر میرا فون نمبر شیئر کریں
+addPhoneFirst|Add your phone number in your profile first.|پہلے پروفائل میں اپنا فون نمبر شامل کریں۔
+addPhone|Add phone number|فون نمبر شامل کریں
+requestNote|The lawyer sees your name and this text. Your number is shared only if you switch it on and the lawyer accepts.|وکیل آپ کا نام اور یہ تحریر دیکھے گا۔ نمبر صرف تب شیئر ہوگا جب آپ اجازت دیں اور وکیل قبول کرے۔
+whatNext|What happens next|آگے کیا ہوگا
+requestNext1|The lawyer reads your request.|وکیل آپ کی درخواست پڑھے گا۔
+requestNext2|They accept or decline. You see it in History.|وہ قبول یا انکار کرے گا۔ آپ اسے ریکارڈ میں دیکھیں گے۔
+requestNext3|After acceptance, you can contact each other if a number was shared.|قبول ہونے کے بعد، اگر نمبر شیئر ہو تو آپ رابطہ کر سکتے ہیں۔
+requestSent|Request sent|درخواست بھیج دی گئی
+requestSentBody|{name} can now read it. Open History to see the answer.|{name} اب اسے پڑھ سکتے ہیں۔ جواب دیکھنے کے لیے ریکارڈ کھولیں۔
+viewHistory|Open history|ریکارڈ کھولیں
+backToLawyers|Back to lawyers|وکلا پر واپس
+statusSent|Waiting|انتظار میں
+statusAccepted|Accepted|قبول
+statusDeclined|Declined|انکار
+statusCancelled|Cancelled|منسوخ
+tabNew|New|نئی
+noRequests|No requests here|یہاں کوئی درخواست نہیں
+noRequestsBody|A complete profile helps citizens choose you.|مکمل پروفائل سے شہریوں کو آپ کا انتخاب کرنے میں مدد ملتی ہے۔
+completeProfile|Complete your profile|اپنی پروفائل مکمل کریں
+availableForRequests|Available for requests|درخواستوں کے لیے دستیاب
+takeFreeCases|I take free cases|میں مفت مقدمات لیتا/لیتی ہوں
+acceptRequest|Accept request|درخواست قبول کریں
+accept|Accept|قبول کریں
+decline|Decline|انکار کریں
+declineConfirm|Decline this request? This cannot be changed later.|اس درخواست سے انکار کریں؟ یہ بعد میں نہیں بدلے گا۔
+shareMyPhoneWith|Share my phone with {name}|میرا فون نمبر {name} کے ساتھ شیئر کریں
+unnamedCitizen|Citizen|شہری
+createCase|Create a case|مقدمہ بنائیں
+call|Call|کال
+whatsApp|WhatsApp|واٹس ایپ
+phoneNotShared|No phone number is shared.|کوئی فون نمبر شیئر نہیں کیا گیا۔
+shareDocument|Share a document|دستاویز شیئر کریں
+shareDocumentBody|Choose a PDF or photo, then pick the app and the chat with {name} yourself. HaqSathi does not store the file.|پی ڈی ایف یا تصویر چنیں، پھر ایپ اور {name} کی چیٹ خود منتخب کریں۔ حق ساتھی فائل محفوظ نہیں کرتی۔
+chooseFile|Choose file|فائل چنیں
+stopSharing|Stop sharing|شیئر کرنا بند کریں
+stopSharingPhone|Stop sharing my phone|میرا فون نمبر شیئر کرنا بند کریں
+stopSharingPhoneBody|This blocks future in-app access to your number. It cannot remove a number the other person already saw or copied.|اس سے آئندہ ایپ میں آپ کا نمبر نظر نہیں آئے گا۔ جو نمبر دوسرا شخص پہلے دیکھ یا نقل کر چکا ہو وہ واپس نہیں لیا جا سکتا۔
+# History
+upcomingDates|Upcoming dates|آنے والی تاریخیں
+myRequests|My requests|میری درخواستیں
+noRequestsCitizen|You have not sent a request yet.|آپ نے ابھی کوئی درخواست نہیں بھیجی۔
+savedQuestions|Saved questions|محفوظ سوالات
+noQuestions|Questions you ask while signed in are saved here.|سائن اِن رہتے ہوئے پوچھے گئے سوالات یہاں محفوظ ہوتے ہیں۔
+deleteQuestion|Delete this question from your history?|یہ سوال اپنے ریکارڈ سے حذف کریں؟
+documentsNote|Documents are shared through your own apps and are never stored in HaqSathi.|دستاویزات آپ کی اپنی ایپس سے شیئر ہوتی ہیں اور حق ساتھی میں محفوظ نہیں ہوتیں۔
+# Cases
+myCases|My cases|میرے مقدمات
+newCase|New|نیا
+newCaseTitle|New case|نیا مقدمہ
+editCase|Edit case|مقدمے میں ترمیم
+caseTitle|Case|مقدمہ
+caseMissing|This case is not available|یہ مقدمہ دستیاب نہیں
+noCases|No cases yet|ابھی کوئی مقدمہ نہیں
+noCasesBody|Add a case to track its stage, hearing and fee.|مرحلہ، پیشی اور فیس دیکھنے کے لیے مقدمہ شامل کریں۔
+visibilityNote|Clients see a case only if you share it. They never see fees, private notes or reminders.|موکل مقدمہ صرف تب دیکھتا ہے جب آپ شیئر کریں۔ فیس، نجی نوٹس اور یاد دہانیاں اسے کبھی نظر نہیں آتیں۔
+clientIs|Client: {name}|موکل: {name}
+client|Client|موکل
+clientName|Client name|موکل کا نام
+lawyer|Lawyer|وکیل
+court|Court|عدالت
+courtPlace|Court and city|عدالت اور شہر
+caseType|Case type|مقدمے کی قسم
+caseTitleField|Case title|مقدمے کا عنوان
+civil|Civil|دیوانی
+hearing|Next hearing|اگلی پیشی
+hearingDateTime|Hearing date and time|پیشی کی تاریخ اور وقت
+chooseDate|Choose date|تاریخ چنیں
+remindMe|Remind me|مجھے یاد دلائیں
+noReminder|No reminder|کوئی یاد دہانی نہیں
+remindHour|1 hour before|1 گھنٹہ پہلے
+remind2Hours|2 hours before|2 گھنٹے پہلے
+remindDay|1 day before|1 دن پہلے
+remind2Days|2 days before|2 دن پہلے
+reminderTitle|Court hearing reminder|عدالتی پیشی کی یاد دہانی
+savedNoReminder|Saved. Allow notifications in phone settings to get the reminder.|محفوظ ہو گیا۔ یاد دہانی کے لیے فون کی ترتیبات میں اطلاعات کی اجازت دیں۔
+nextHearing|Next hearing: {date}|اگلی پیشی: {date}
+linkClient|Accepted client (optional)|قبول شدہ موکل (اختیاری)
+noLinkedClient|No linked client|کوئی منسلک موکل نہیں
+shareCase|Share this case with the client|یہ مقدمہ موکل کے ساتھ شیئر کریں
+shareCaseBody|They see the title, court, stage, hearing and shared updates.|وہ عنوان، عدالت، مرحلہ، پیشی اور شیئر کی گئی اپ ڈیٹس دیکھیں گے۔
+freeCase|Free case (pro bono)|مفت مقدمہ
+feeRupees|Fee in rupees|فیس (روپے)
+invalidFee|Enter an amount in rupees.|رقم روپے میں درج کریں۔
+invalidNumber|Enter a valid number.|درست عدد درج کریں۔
+privateNotes|Private notes|نجی نوٹس
+privateNotesOnly|Private notes (only you see these)|نجی نوٹس (صرف آپ دیکھتے ہیں)
+saveCase|Save case|مقدمہ محفوظ کریں
+stageFiled|Filed|دائر
+stageHearing|Hearing|سماعت
+stageEvidence|Evidence|شہادت
+stageArguments|Arguments|بحث
+stageJudgment|Judgment|فیصلہ
+stageClosed|Closed|بند
+stageOf|{stage} (step {step} of {total})|{stage} (مرحلہ {step} از {total})
+progressNote|The bar shows the stage of the case. It does not predict the result.|یہ پٹی مقدمے کا مرحلہ دکھاتی ہے، نتیجے کی پیش گوئی نہیں۔
+moveTo|Move to {stage}|{stage} پر لے جائیں
+moveStageBody|A case moves forward one step at a time and cannot go back.|مقدمہ ایک وقت میں ایک مرحلہ آگے بڑھتا ہے اور واپس نہیں جاتا۔
+closeCaseBody|A closed case cannot be reopened or edited.|بند مقدمہ دوبارہ کھولا یا تبدیل نہیں کیا جا سکتا۔
+fee|Fee|فیس
+feeIs|Fee: {amount}|فیس: {amount}
+paid|Paid|ادا شدہ
+unpaid|Unpaid|غیر ادا شدہ
+free|Free|مفت
+markPaid|Mark as paid|ادا شدہ نشان لگائیں
+markPaidBody|Mark the full fee as received? This cannot be changed later.|پوری فیس وصول ہونے کا نشان لگائیں؟ یہ بعد میں نہیں بدلے گا۔
+noPaymentsNote|HaqSathi only keeps your record. It does not take or send money.|حق ساتھی صرف آپ کا ریکارڈ رکھتی ہے۔ یہ پیسے لیتی یا بھیجتی نہیں۔
+clientSharing|Client access|موکل کی رسائی
+sharedWith|Shared with {name}|{name} کے ساتھ شیئر ہے
+notShared|Only you can see this case.|یہ مقدمہ صرف آپ دیکھ سکتے ہیں۔
+sharingEnded|Sharing has ended.|شیئرنگ ختم ہو چکی ہے۔
+sharingEndedBody|The lawyer stopped sharing. You keep what was shared before, but get no new updates.|وکیل نے شیئر کرنا بند کر دیا ہے۔ پہلے کا ریکارڈ آپ کے پاس رہے گا مگر نئی اپ ڈیٹ نہیں ملے گی۔
+stopSharingCase|Stop sharing this case|اس مقدمے کو شیئر کرنا بند کریں
+stopSharingCaseBody|Stop sharing this case? The client will keep the history and updates already shared and may have saved or copied them. No future case changes or updates will be shared.|کیا اس مقدمے کو شیئر کرنا بند کریں؟ پہلے سے شیئر کیا گیا ریکارڈ اور اپ ڈیٹس موکل کے پاس رہیں گی اور ممکن ہے وہ انہیں محفوظ یا نقل کر چکا ہو۔ آئندہ کوئی تبدیلی یا اپ ڈیٹ شیئر نہیں ہوگی۔
+quickUpdate|Quick update|فوری اپ ڈیٹ
+updateText|Update|اپ ڈیٹ
+writeUpdate|Write the update first.|پہلے اپ ڈیٹ لکھیں۔
+visibleToClient|Visible to client|موکل کو نظر آئے
+onlyYou|Only you|صرف آپ
+shareNeeded|This case is not shared with a client.|یہ مقدمہ کسی موکل کے ساتھ شیئر نہیں۔
+postUpdate|Post update|اپ ڈیٹ شامل کریں
+timeline|Updates|اپ ڈیٹس
+noUpdates|No updates yet.|ابھی کوئی اپ ڈیٹ نہیں۔
+latestUpdate|Latest: {text}|تازہ ترین: {text}
+sharedOn|Shared on|شیئر کی تاریخ
+# Earnings
+allTime|All time|تمام عرصہ
+thisMonth|This month|اس مہینے
+moneyReceived|Received|وصول شدہ
+stillToReceive|Still to receive|وصول ہونا باقی
+total|Total|کل
+averageFee|Average fee|اوسط فیس
+completedCases|Completed cases|مکمل مقدمات
+freeProBono|Free cases|مفت مقدمات
+moneyByMonth|Money by month|ماہانہ رقم
+due|Due|واجب الادا
+chartTop|Tallest bar: {amount}|سب سے اونچی پٹی: {amount}
+monthSummary|{month}: received {paid}, due {due}|{month}: وصول {paid}، باقی {due}
+noMoneyYet|No fees recorded in these months.|ان مہینوں میں کوئی فیس درج نہیں۔
+doneAndPending|Done and pending|مکمل اور زیرِ التوا
+completed|Completed|مکمل
+pending|Pending|زیرِ التوا
+casesByType|Cases by type|قسم کے لحاظ سے مقدمات
+casesByCourt|Cases by court|عدالت کے لحاظ سے مقدمات
+caseCount|{n, plural, =1{1 case} other{{n} cases}}|{n, plural, other{{n} مقدمات}}
+earningsNote|These figures come from the fees you entered. Only you can see them.|یہ اعداد آپ کی درج کردہ فیس سے بنے ہیں۔ صرف آپ انہیں دیکھ سکتے ہیں۔
+# Profile
+myProfile|My profile|میری پروفائل
+profileSettings|Profile and settings|پروفائل اور ترتیبات
+phoneShared|Phone (shared only when you allow)|فون (صرف آپ کی اجازت سے شیئر ہوتا ہے)
+saveProfile|Save profile|پروفائل محفوظ کریں
+activitySummary|{n} requests · {m} saved questions|{n} درخواستیں · {m} محفوظ سوالات
+storedNote|We store your profile, requests and saved questions. We never store your GPS location, voice or documents.|ہم آپ کی پروفائل، درخواستیں اور محفوظ سوالات رکھتے ہیں۔ آپ کا جی پی ایس مقام، آواز یا دستاویزات کبھی محفوظ نہیں کرتے۔
+deleteHistory|Delete saved questions|محفوظ سوالات حذف کریں
+deleteHistoryBody|Delete all your saved questions? This cannot be undone.|اپنے تمام محفوظ سوالات حذف کریں؟ یہ واپس نہیں ہو سکتا۔
+iAmLawyer|I am a lawyer|میں وکیل ہوں
+textSize|Text size|تحریر کا سائز
+normal|Normal|معمول
+large|Large|بڑا
+darkMode|Dark mode|گہرا رنگ
+privacyPolicy|Privacy policy|رازداری کی پالیسی
+contactSupport|Contact support|مدد کے لیے رابطہ
+licences|Open-source licences|اوپن سورس لائسنس
+sharingControls|What I share|میں کیا شیئر کرتا/کرتی ہوں
+sharingIntro|Everything you share now. You can stop any of it.|اس وقت آپ کی تمام شیئر کی گئی چیزیں۔ آپ کسی کو بھی روک سکتے ہیں۔
+nothingShared|You are not sharing anything|آپ کچھ شیئر نہیں کر رہے
+sharedPhoneWith|Phone shared with {name}|فون نمبر {name} کے ساتھ شیئر ہے
+sharedCaseWith|Case shared with {name}|مقدمہ {name} کے ساتھ شیئر ہے
+since|Since {date}|{date} سے
+suspendedTitle|Account suspended|اکاؤنٹ معطل ہے
+suspendedBody|You are hidden from citizens and cannot work on requests or cases. Reason: {reason}|آپ شہریوں کو نظر نہیں آتے اور درخواستوں یا مقدمات پر کام نہیں کر سکتے۔ وجہ: {reason}
+licenseVerified|License verified|لائسنس تصدیق شدہ
+licenseLocked|Checked details can only be changed by an admin.|جانچی ہوئی تفصیل صرف ایڈمن بدل سکتا ہے۔
+licenseNumber|License number|لائسنس نمبر
+barCouncil|Bar council|بار کونسل
+yearsOfExperience|Years of experience|تجربے کے سال
+consultationFeeRupees|Consultation fee in rupees|مشاورت کی فیس (روپے)
+courtsOnePerLine|Courts, one per line|عدالتیں، ہر سطر میں ایک
+courtTooLong|Keep each line under 160 characters.|ہر سطر 160 حروف سے کم رکھیں۔
+highlightsOnePerLine|Case highlights, one per line (no client names)|نمایاں مقدمات، ہر سطر میں ایک (موکل کا نام نہ لکھیں)
+officeAddress|Office address|دفتر کا پتہ
+officeHours|Office hours|دفتر کے اوقات
+officePin|Office location on map|نقشے پر دفتر کا مقام
+officePinBody|Your current location will be shown publicly as your office. Do this only while you are at your office.|آپ کا موجودہ مقام سب کو آپ کے دفتر کے طور پر دکھایا جائے گا۔ یہ صرف تب کریں جب آپ اپنے دفتر میں ہوں۔
+pinPublished|Citizens can see your office location.|شہری آپ کے دفتر کا مقام دیکھ سکتے ہیں۔
+pinMissing|No office location is shown. Distances use your city.|دفتر کا مقام نہیں دکھایا جا رہا۔ فاصلہ آپ کے شہر سے لیا جاتا ہے۔
+publishPin|Show my office location|میرے دفتر کا مقام دکھائیں
+updatePin|Update to where I am now|میری موجودہ جگہ پر بدلیں
+removePin|Hide my office location|میرے دفتر کا مقام چھپائیں
+lawyerApplication|Lawyer application|وکیل کی درخواست
+applicationIntro|Enter the details exactly as on your license. An admin checks them before citizens can find you.|تفصیل بالکل لائسنس کے مطابق درج کریں۔ شہریوں کو نظر آنے سے پہلے ایڈمن اسے جانچے گا۔
+submitReview|Send for checking|جانچ کے لیے بھیجیں
+resubmit|Send again|دوبارہ بھیجیں
+applicationSent|Sent for checking|جانچ کے لیے بھیج دیا گیا
+applicationPending|Your details are being checked|آپ کی تفصیل کی جانچ ہو رہی ہے
+applicationPendingBody|You can complete your profile now. Citizens cannot see it yet.|آپ ابھی اپنی پروفائل مکمل کر سکتے ہیں۔ شہری اسے ابھی نہیں دیکھ سکتے۔
+applicationRejected|Not approved. Reason: {reason}|منظور نہیں ہوئی۔ وجہ: {reason}
+# Privacy policy
+openFullPolicy|Open the web version|ویب ورژن کھولیں
+policyCollectTitle|What we collect|ہم کیا جمع کرتے ہیں
+policyCollect|Your login email, name, city and the phone numbers you add. Questions you ask while signed in. Requests and reports you send. For lawyers: license details, public profile, cases, updates, fees and client names they enter. We also keep the version and time of your consent.|آپ کی لاگ اِن ای میل، نام، شہر اور آپ کے شامل کردہ فون نمبر۔ سائن اِن رہتے ہوئے پوچھے گئے سوالات۔ آپ کی بھیجی گئی درخواستیں اور شکایات۔ وکلا کے لیے: لائسنس کی تفصیل، عوامی پروفائل، مقدمات، اپ ڈیٹس، فیس اور درج کیے گئے موکلوں کے نام۔ ہم آپ کی رضامندی کا ورژن اور وقت بھی رکھتے ہیں۔
+policyUseTitle|How we use it|ہم اسے کیسے استعمال کرتے ہیں
+policyUse|Only to run the app: show your history, connect you with a lawyer you choose, check lawyers and review reports. No advertising, no tracking and no sale of data.|صرف ایپ چلانے کے لیے: آپ کا ریکارڈ دکھانا، آپ کے چنے ہوئے وکیل سے رابطہ کرانا، وکلا کی جانچ اور شکایات دیکھنا۔ کوئی اشتہار، ٹریکنگ یا ڈیٹا کی فروخت نہیں۔
+policyShareTitle|Who can see it|اسے کون دیکھ سکتا ہے
+policyShare|A lawyer sees your name and request text when you send a request, and your number only if you allow it and they accept. A verified lawyer’s profile is public. Admins see lawyer applications, reports and total counts. Our hosting provider, Supabase, stores the data for us.|درخواست بھیجنے پر وکیل آپ کا نام اور تحریر دیکھتا ہے، اور نمبر صرف تب جب آپ اجازت دیں اور وہ قبول کرے۔ تصدیق شدہ وکیل کی پروفائل عوامی ہے۔ ایڈمن وکلا کی درخواستیں، شکایات اور مجموعی اعداد دیکھتے ہیں۔ ہمارا ہوسٹنگ فراہم کنندہ سوپابیس ہمارے لیے ڈیٹا محفوظ رکھتا ہے۔
+policyLocationTitle|Location|مقام
+policyLocation|Used on your phone only when you tap a location button. We never receive or store a citizen’s location. If you add it to the family SMS, it goes only to the person you send it to. A lawyer may choose to publish an office location.|صرف تب استعمال ہوتا ہے جب آپ مقام کا بٹن دبائیں، اور صرف آپ کے فون پر۔ شہری کا مقام ہمیں کبھی نہیں ملتا اور نہ محفوظ ہوتا ہے۔ اگر آپ اسے گھر والوں کے ایس ایم ایس میں شامل کریں تو صرف اسی شخص کو جاتا ہے۔ وکیل چاہے تو دفتر کا مقام شائع کر سکتا ہے۔
+policyVoiceTitle|Voice and documents|آواز اور دستاویزات
+policyVoice|When you tap Speak, your phone’s own speech service turns your voice into text. That service, often Google, may process the sound under its own policy. We never receive or store the recording. Documents you share go through the app you pick, not through us.|بولیں دبانے پر آپ کے فون کی اپنی سروس آواز کو تحریر میں بدلتی ہے۔ یہ سروس، اکثر گوگل، اپنی پالیسی کے تحت آواز پر کارروائی کر سکتی ہے۔ ہمیں ریکارڈنگ کبھی نہیں ملتی اور نہ محفوظ ہوتی ہے۔ آپ کی شیئر کی گئی دستاویزات آپ کی چنی ہوئی ایپ سے جاتی ہیں، ہمارے ذریعے نہیں۔
+policyStoreTitle|Where and how long|کہاں اور کب تک
+policyStore|Data is stored in Mumbai, India, sent over encrypted connections, and kept until you delete it or your account. Your language, emergency contact and downloaded articles are kept on your phone.|ڈیٹا ممبئی، بھارت میں محفوظ ہے، خفیہ کنکشن سے بھیجا جاتا ہے، اور تب تک رہتا ہے جب تک آپ اسے یا اپنا اکاؤنٹ حذف نہ کریں۔ آپ کی زبان، ہنگامی رابطہ اور ڈاؤن لوڈ کیے گئے آرٹیکل آپ کے فون میں رہتے ہیں۔
+policyDeleteTitle|Deleting your data|اپنا ڈیٹا حذف کرنا
+policyDelete|Delete saved questions or your whole account in Profile. We keep only: a lawyer’s own case record without the link to you, admin action records without your name, reports that are still open, and, for lawyers who were suspended or reported, the license number, bar council and number of reports.|پروفائل میں جا کر محفوظ سوالات یا پورا اکاؤنٹ حذف کریں۔ ہم صرف یہ رکھتے ہیں: وکیل کا اپنا مقدمے کا ریکارڈ آپ سے تعلق کے بغیر، آپ کے نام کے بغیر ایڈمن کی کارروائی کا ریکارڈ، ابھی کھلی شکایات، اور معطل یا شکایت والے وکلا کا لائسنس نمبر، بار کونسل اور شکایات کی تعداد۔
+policyLegalTitle|Legal information|قانونی معلومات
+policyLegal|HaqSathi is not a government app and does not give legal advice. Articles come from the Constitution of Pakistan published by the National Assembly (na.gov.pk). Each summary names the person who reviewed it.|حق ساتھی سرکاری ایپ نہیں اور قانونی مشورہ نہیں دیتی۔ آرٹیکل قومی اسمبلی (na.gov.pk) کے شائع کردہ آئینِ پاکستان سے لیے گئے ہیں۔ ہر خلاصے پر جانچنے والے کا نام درج ہے۔
+# Notifications
+notifications|Notifications|اطلاعات
+notificationsUnread|{n, plural, =0{Notifications} other{Notifications, {n} unread}}|{n, plural, =0{اطلاعات} other{اطلاعات، {n} نئی}}
+noNotifications|No notifications|کوئی اطلاع نہیں
+markAllRead|Mark all as read|سب کو پڑھا ہوا نشان لگائیں
+notifyApplication|Your lawyer application was checked|آپ کی وکیل کی درخواست کی جانچ ہو گئی
+notifyReceived|You have a new request|آپ کو نئی درخواست ملی ہے
+notifyDecided|A lawyer answered your request|وکیل نے آپ کی درخواست کا جواب دیا ہے
+notifyCancelled|A request was cancelled|ایک درخواست منسوخ ہو گئی
+notifyCaseShared|A lawyer shared a case with you|وکیل نے آپ کے ساتھ مقدمہ شیئر کیا ہے
+notifyWithdrawn|A lawyer stopped sharing a case|وکیل نے مقدمہ شیئر کرنا بند کر دیا ہے
+notifyStage|Your case moved to a new stage|آپ کا مقدمہ نئے مرحلے میں ہے
+notifyUpdate|There is a new update on your case|آپ کے مقدمے میں نئی اپ ڈیٹ ہے
+# Admin
+adminOverview|Overview|جائزہ
+auditLog|Action record|کارروائی کا ریکارڈ
+openReports|Open reports|کھلی شکایات
+allRequests|All requests|تمام درخواستیں
+questionsWeek|Questions, last 7 days|سوالات، پچھلے 7 دن
+lawyersByCity|Verified lawyers by city|شہر کے لحاظ سے تصدیق شدہ وکیل
+topArticles|Most matched articles|سب سے زیادہ ملنے والے آرٹیکل
+cityMissing|No city|شہر درج نہیں
+lawyerVerification|Check lawyers|وکلا کی جانچ
+rejected|Rejected|مسترد
+suspended|Suspended|معطل
+nothingHere|Nothing here|یہاں کچھ نہیں
+reviewApplication|Review application|درخواست کی جانچ
+submitted|Sent on|بھیجنے کی تاریخ
+rejectionReason|Rejection reason|مسترد ہونے کی وجہ
+suspensionReason|Suspension reason|معطلی کی وجہ
+priorClosure|An account with this license was deleted on {date}, with {n} reports not dismissed.|اس لائسنس کا ایک اکاؤنٹ {date} کو حذف ہوا تھا، {n} شکایات خارج نہیں ہوئی تھیں۔
+priorSuspended|It was suspended.|وہ معطل تھا۔
+verifyNote|Check the license with the bar council outside the app before approving.|منظوری سے پہلے ایپ سے باہر بار کونسل سے لائسنس کی جانچ کریں۔
+approve|Approve|منظور کریں
+approveBody|Type the license number you confirmed with the bar council. It must match the one submitted.|بار کونسل سے تصدیق شدہ لائسنس نمبر لکھیں۔ یہ بھیجے گئے نمبر جیسا ہونا چاہیے۔
+reject|Reject|مسترد کریں
+reasonShown|The lawyer will see this reason.|وکیل یہ وجہ دیکھے گا۔
+suspend|Suspend|معطل کریں
+suspendLawyer|Suspend lawyer|وکیل کو معطل کریں
+suspendBody|The lawyer is hidden at once and cannot work on requests or cases. They will see your reason.|وکیل فوراً چھپ جائے گا اور درخواستوں یا مقدمات پر کام نہیں کر سکے گا۔ اسے آپ کی وجہ نظر آئے گی۔
+reinstateListed|Restore and show to citizens|بحال کریں اور شہریوں کو دکھائیں
+reinstateHidden|Restore but keep hidden|بحال کریں مگر چھپا رکھیں
+reportOpen|Open|کھلی
+reportDismissed|Dismissed|خارج
+reportActed|Action taken|کارروائی ہوئی
+dismissReport|Dismiss|خارج کریں
+reportCount|{n, plural, =1{1 report not dismissed} other{{n} reports not dismissed}}|{n, plural, other{{n} شکایات جو خارج نہیں ہوئیں}}
+decision|Decision|فیصلہ
+reportsNote|A report is not proof. Look into it before you suspend anyone.|شکایت ثبوت نہیں۔ کسی کو معطل کرنے سے پہلے تحقیق کریں۔
+contentReview|Content review|مواد کی جانچ
+contentGateNote|Citizens see only published content. Publish only after a qualified lawyer has reviewed it.|شہری صرف شائع شدہ مواد دیکھتے ہیں۔ مستند وکیل کی جانچ کے بعد ہی شائع کریں۔
+constitutionArticles|Constitution articles|آئین کے آرٹیکل
+importNeeded|No articles yet. Run the import file described in docs/RELEASE.md.|ابھی کوئی آرٹیکل نہیں۔ docs/RELEASE.md میں بتائی گئی امپورٹ فائل چلائیں۔
+draft|Draft|مسودہ
+published|Published|شائع شدہ
+withdrawn|Withdrawn|واپس لیا گیا
+hidden|Hidden|پوشیدہ
+versionNo|Version {n}|ورژن {n}
+writeGuide|Write the guide|رہنمائی لکھیں
+openGuide|Open the guide|رہنمائی کھولیں
+guideFormat|Start each heading with #, then write one step per line. Both languages are needed.|ہر سرخی # سے شروع کریں، پھر ہر سطر میں ایک قدم لکھیں۔ دونوں زبانیں ضروری ہیں۔
+summaryEnglish|Simple summary (English)|آسان خلاصہ (انگریزی)
+summaryUrdu|Simple summary (Urdu)|آسان خلاصہ (اردو)
+keywordsEnglish|Search words (English), separated by commas|تلاش کے الفاظ (انگریزی)، کوما سے الگ
+keywordsUrdu|Search words (Urdu), separated by commas|تلاش کے الفاظ (اردو)، کوما سے الگ
+saveNewDraft|Save as new draft|نئے مسودے کے طور پر محفوظ کریں
+saveBeforePublish|Save your changes before publishing.|شائع کرنے سے پہلے تبدیلیاں محفوظ کریں۔
+publish|Publish|شائع کریں
+publishBody|The reviewer’s name is shown to everyone with this content.|جانچنے والے کا نام اس مواد کے ساتھ سب کو دکھایا جائے گا۔
+reviewerName|Reviewer’s full name|جانچنے والے کا پورا نام
+reviewDate|Date of review|جانچ کی تاریخ
+reviewerNeeded|Enter the reviewer’s name and the review date.|جانچنے والے کا نام اور جانچ کی تاریخ درج کریں۔
+publishConfirm|Publish to everyone, as reviewed by {name}?|{name} کی جانچ کے ساتھ سب کے لیے شائع کریں؟
+withdrawArticle|Withdraw from the app|ایپ سے ہٹائیں
+helpline|Helpline|ہیلپ لائن
+addHelpline|Add helpline|ہیلپ لائن شامل کریں
+nameEnglish|Name (English)|نام (انگریزی)
+nameUrdu|Name (Urdu)|نام (اردو)
+jurisdiction|Area it covers|علاقہ
+officialSource|Official source link|سرکاری ماخذ کا لنک
+sourceNeeded|Enter an https:// link to the official source.|سرکاری ماخذ کا https:// لنک درج کریں۔
+numberVerified|I checked this number|میں نے یہ نمبر جانچا ہے
+numberVerifiedBody|Checked today against the official source.|آج سرکاری ماخذ سے جانچا گیا۔
+showInApp|Show to citizens|شہریوں کو دکھائیں
+articleBadge|ART.|آرٹیکل
+showPassword|Show password|پاس ورڈ دکھائیں
+hidePassword|Hide password|پاس ورڈ چھپائیں
+heroLine|Your rights, in words you understand.|آپ کے حقوق، آسان زبان میں۔
+guestBody|Read your rights and the emergency guide|اپنے حقوق اور ہنگامی رہنمائی پڑھیں
+orDivider|or|یا
+joinAs|Account for|اکاؤنٹ کس کے لیے
+pashtoWelcome|Pakhair raghlay|پخیر راغلئ

@@ -1,8 +1,864 @@
 {
   "@@locale": "en",
   "appTitle": "HaqSathi",
-  "bootstrapMissingConfig": "Development configuration is missing. Check the local configuration file and restart the app.",
-  "bootstrapWrongProject": "The app is not configured for the approved development project. Check the local configuration and restart.",
-  "bootstrapWrongKey": "The development publishable key is invalid or is not the approved key. Check the local configuration and restart.",
-  "bootstrapInitFailed": "HaqSathi could not start its development service. Check your connection and try restarting the app."
+  "bootstrapMissingConfig": "The app was built without its connection settings. Please install the latest version.",
+  "bootstrapWrongProject": "This copy of the app is not set up correctly. Please install the latest version.",
+  "bootstrapWrongKey": "This copy of the app has a wrong connection key. Please install the latest version.",
+  "bootstrapInitFailed": "HaqSathi could not start. Close the app and open it again.",
+  "tabRights": "Rights",
+  "tabEmergency": "Emergency",
+  "tabLawyers": "Lawyers",
+  "tabRequests": "Requests",
+  "tabCases": "Cases",
+  "tabContent": "Content",
+  "history": "History",
+  "historyTitle": "Your history",
+  "earnings": "Earnings",
+  "profile": "Profile",
+  "reports": "Reports",
+  "loading": "Loading",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "save": "Save",
+  "saved": "Saved",
+  "done": "Done",
+  "delete": "Delete",
+  "deleted": "Deleted",
+  "edit": "Edit",
+  "clear": "Clear",
+  "reset": "Reset",
+  "stop": "Stop",
+  "required": "This is required",
+  "any": "Any",
+  "status": "Status",
+  "reason": "Reason",
+  "phone": "Phone",
+  "email": "Email",
+  "city": "City",
+  "account": "Account",
+  "settings": "Settings",
+  "notAdvice": "General legal information, not legal advice. For your own case, speak to a lawyer.",
+  "errorTitle": "That did not work",
+  "errorOffline": "No connection to HaqSathi. Check your internet and try again.",
+  "errorPermission": "Your account is not allowed to do this.",
+  "errorInvalid": "Something you entered was not accepted. Check it and try again.",
+  "errorConflict": "This has changed since you opened it. Refresh and try again.",
+  "errorRateLimited": "Too many tries. Wait a little and try again.",
+  "errorCredentials": "The email or password is wrong.",
+  "errorEmailNotConfirmed": "This account is not active yet. Please try again later.",
+  "errorEmailTaken": "This email already has an account. Sign in instead.",
+  "errorWeakPassword": "Choose a stronger password.",
+  "errorUnknown": "Something went wrong. Please try again.",
+  "noAppFound": "No app on this phone can open this.",
+  "offlineNote": "You are offline. Showing the information saved on this phone.",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "createAccount": "Create account",
+  "newHere": "New here? Create an account",
+  "haveAccount": "Already have an account? Sign in",
+  "fullName": "Full name",
+  "password": "Password",
+  "newPassword": "New password",
+  "passwordRule": "Use at least 8 characters.",
+  "forgotPassword": "Forgot password?",
+  "enterEmailFirst": "Enter your email first.",
+  "invalidEmail": "Enter a valid email.",
+  "resetSent": "If this email has an account, a reset link is on its way.",
+  "continueGoogle": "Continue with Google",
+  "continueFacebook": "Continue with Facebook",
+  "continueGuest": "Continue without an account",
+  "roleCitizen": "Citizen",
+  "roleLawyer": "Lawyer",
+  "roleAdmin": "Admin",
+  "lawyerSignUpNote": "After you sign in, send your license details. You appear to citizens only after an admin checks them.",
+  "phonePromise": "Your phone number stays hidden until you choose to share it.",
+  "signInNeeded": "Sign in to use this",
+  "signInNeededBody": "Requests, reports and saved history need a citizen account.",
+  "signedInWith": "Signed in with {name}",
+  "@signedInWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivatedTitle": "This account is switched off",
+  "deactivatedBody": "You can still read public information after signing out, or delete the account.",
+  "openRights": "Open rights information",
+  "consentTitle": "Privacy & Safety",
+  "consentAccept": "Accept and continue",
+  "consentDecline": "Decline",
+  "updateForConsent": "Please update the app to read and accept the latest privacy terms.",
+  "readPolicy": "Read the privacy policy",
+  "consent1Title": "Information, not advice",
+  "consent1": "HaqSathi provides general legal information, not legal advice. It does not replace advice from a lawyer.",
+  "consent2Title": "What “Verified” means",
+  "consent2": "We review the bar and licence credentials submitted by lawyers before displaying “Verified”. This review does not guarantee a lawyer’s advice, conduct, availability or case outcome.",
+  "consent3Title": "Your location",
+  "consent3": "We do not store or upload citizens’ GPS coordinates. If you choose nearby discovery, your device uses your location for that action. No location is sent automatically. A lawyer’s office pin is displayed only if that lawyer separately chooses to share it.",
+  "consent4Title": "Your name and phone number",
+  "consent4": "When you send a request, the lawyer sees your name and what you wrote. Your phone number is available in HaqSathi only after a consultation is accepted and you separately choose to share it. You may withdraw that permission to block future in-app access. The other person may already have seen or copied your number.",
+  "consent5Title": "Shared cases",
+  "consent5": "A lawyer may share a case only with its selected client and through a separate choice. The client sees only the shared case details and updates. Private notes, fees, reminders and internal client details remain private. The lawyer may stop future sharing; the client keeps history already shared and may have saved or copied it.",
+  "consent6Title": "Record of your choice",
+  "consent6": "We record the consent version and time. When the required consent changes, you must accept the new version before using features that require consent. You may decline; consent-gated account, request, contact and case-sharing features will be unavailable.",
+  "deleteAccount": "Delete account",
+  "deleteForever": "This is permanent. A deleted account cannot be brought back.",
+  "deleteRemovedTitle": "What is erased",
+  "deleteRemoved1": "Your login, name, city and phone numbers",
+  "deleteRemoved2": "Your saved questions and notifications",
+  "deleteRemoved3": "Your requests and the text in them",
+  "deleteRemovedLawyer": "Your lawyer profile and all your cases, including cases shared with clients",
+  "deleteKeptTitle": "What is kept",
+  "deleteKept1": "A lawyer’s own case record, without the link to your account. It may still hold what the lawyer wrote.",
+  "deleteKept2": "Admin action records without your name, and a report you made while it is still open",
+  "deleteKeptLawyer": "If you were suspended or had reports against you: your license number, bar council, and the number of reports",
+  "deleteUnderstand": "I understand that this cannot be undone.",
+  "deleteConfirm": "Delete your account and everything listed above now?",
+  "deleteDone": "Your account was deleted.",
+  "deleteAdminNote": "Admin accounts cannot be deleted here. The team must remove admin access first.",
+  "emergencyBanner": "Arrested or detained?",
+  "emergencyBannerBody": "Open the emergency guide",
+  "describeSituation": "What happened?",
+  "describeHint": "Write in English or Urdu. Do not add names or ID numbers.",
+  "describeFirst": "Write a few words about it first.",
+  "speak": "Speak",
+  "speechUnavailable": "Voice input is not available. Please type instead.",
+  "findMyRights": "Find my rights",
+  "questionNotSaved": "The answer is shown, but the question was not saved to your history.",
+  "noMatch": "No matching article found",
+  "noMatchBody": "This does not mean you have no rights. Try other words, or ask a lawyer.",
+  "resultsFor": "Results for “{question}”",
+  "@resultsFor": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "findLawyer": "Find a lawyer",
+  "browseByArticle": "Browse by article",
+  "noArticlesYet": "Articles appear here after a lawyer has reviewed them.",
+  "articleShort": "Art. {number}",
+  "@articleShort": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "articleTitle": "Article {number}",
+  "@articleTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "articleMissing": "This article is not available",
+  "basedOnArticle": "Article {number}, Constitution of Pakistan",
+  "@basedOnArticle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "listen": "Listen",
+  "noVoice": "This phone has no voice for this language.",
+  "exactText": "Exact official text",
+  "reviewedBy": "Reviewed by {name}",
+  "@reviewedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceLabel": "Source: Constitution of Pakistan, {edition}",
+  "@sourceLabel": {
+    "placeholders": {
+      "edition": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceLabelPage": "Source: Constitution of Pakistan, {edition}, page {page}",
+  "@sourceLabelPage": {
+    "placeholders": {
+      "edition": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "arrestGuide": "Arrest guide",
+  "guidePending": "The step-by-step guide will appear here after a lawyer has reviewed it.",
+  "familyAlert": "Alert your family",
+  "emergencyContact": "Emergency contact",
+  "addLocation": "Add my location",
+  "addLocationBody": "Used once for this message. Not stored.",
+  "openFilledSms": "Write the SMS for me",
+  "familyAlertMessage": "I need help. I may have been arrested or detained. Please contact me and a lawyer.",
+  "myLocation": "My location",
+  "smsPreviewTo": "SMS to {phone}",
+  "@smsPreviewTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "locationNotAdded": "(Your location could not be added.)",
+  "smsYouSend": "Your SMS app opens next. The message goes only when you press Send there.",
+  "openSms": "Open SMS",
+  "invalidPhone": "Enter a valid phone number.",
+  "helplines": "Helplines",
+  "noHelplines": "No checked helpline is available yet.",
+  "callNumber": "Call {phone}",
+  "@callNumber": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "keyArticles": "Your rights if arrested",
+  "findLawyerTitle": "Find a lawyer",
+  "allCities": "All cities",
+  "chooseCity": "Choose city",
+  "searchLawyer": "Name, court or type of case",
+  "filter": "Filter",
+  "filterBy": "Filter by",
+  "noEmergencyNote": "Lawyers reply when they can. For danger right now, use the Emergency tab.",
+  "topCategories": "Type of case",
+  "nearMe": "Lawyers near me",
+  "usingLocation": "Sorted by distance from you",
+  "locationOff": "Location is not available",
+  "locationOffBody": "You can still choose your city.",
+  "openSettings": "Open settings",
+  "findingLawyers": "Finding lawyers…",
+  "noLawyers": "No lawyers found",
+  "noLawyersBody": "Try another city or fewer filters.",
+  "clearFilters": "Clear filters",
+  "lawyersFound": "{n, plural, =1{1 lawyer} other{{n} lawyers}}",
+  "@lawyersFound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "kmAway": "{km} km away",
+  "@kmAway": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "kmAwayAbout": "about {km} km",
+  "@kmAwayAbout": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "noFeeSet": "Ask about fee",
+  "freeCases": "Takes free cases",
+  "yearsExperience": "{n, plural, =1{1 year of experience} other{{n} years of experience}}",
+  "@yearsExperience": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsShort": "{n, plural, =1{1 year} other{{n} years}}",
+  "@yearsShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "available": "Available",
+  "notAvailable": "Not available now",
+  "sendRequest": "Send request",
+  "workExperience": "Experience",
+  "expUnder1": "Under 1 year",
+  "expRange": "{from}–{to} years",
+  "@expRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "exp15": "15+ years",
+  "distance": "Distance",
+  "distanceNeedsPlace": "Choose a city or use “Lawyers near me” first.",
+  "km": "{n} km",
+  "@km": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "consultationFee": "Consultation fee",
+  "anyFee": "Any fee",
+  "upTo": "Up to {amount}",
+  "@upTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rupees": "Rs {amount}",
+  "@rupees": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "category": "Type of case",
+  "language": "Language",
+  "languages": "Languages",
+  "freeOnly": "Takes free cases only",
+  "availableNow": "Available now",
+  "applyFilters": "Show lawyers",
+  "lawyerUnlisted": "This lawyer is no longer listed",
+  "verified": "Verified",
+  "verifiedAdvocate": "Verified advocate",
+  "advocateProfile": "Lawyer profile",
+  "experience": "Experience",
+  "about": "About",
+  "practiceAreas": "Practice areas",
+  "courts": "Courts",
+  "courtsLanguages": "Courts and languages",
+  "education": "Education",
+  "caseHighlights": "Case highlights",
+  "highlightsNote": "Written by the lawyer. HaqSathi has not checked these.",
+  "office": "Office",
+  "getDirections": "Get directions",
+  "reportLawyer": "Report this lawyer",
+  "reason1": "Asked for money outside the agreed fee",
+  "reason2": "Rude or unprofessional",
+  "reason3": "Fake or wrong information",
+  "reason4": "Something else",
+  "detailsOptional": "Details (optional)",
+  "whatHappened": "What happened?",
+  "reportNote": "Only admins read reports. The lawyer is not told who reported.",
+  "reportConfirm": "Send this report about {name}?",
+  "@reportConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sendToAdmin": "Send to admin",
+  "reportSent": "Report sent",
+  "purpose": "Purpose",
+  "purposeEmergency": "Emergency",
+  "purposeLegal": "Legal problem",
+  "purposeConsult": "Consultation",
+  "describeQuestion": "Describe your problem",
+  "matchedRights": "Rights from your last search",
+  "sharePhoneIfAccepted": "Share my phone if accepted",
+  "addPhoneFirst": "Add your phone number in your profile first.",
+  "addPhone": "Add phone number",
+  "requestNote": "The lawyer sees your name and this text. Your number is shared only if you switch it on and the lawyer accepts.",
+  "whatNext": "What happens next",
+  "requestNext1": "The lawyer reads your request.",
+  "requestNext2": "They accept or decline. You see it in History.",
+  "requestNext3": "After acceptance, you can contact each other if a number was shared.",
+  "requestSent": "Request sent",
+  "requestSentBody": "{name} can now read it. Open History to see the answer.",
+  "@requestSentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewHistory": "Open history",
+  "backToLawyers": "Back to lawyers",
+  "statusSent": "Waiting",
+  "statusAccepted": "Accepted",
+  "statusDeclined": "Declined",
+  "statusCancelled": "Cancelled",
+  "tabNew": "New",
+  "noRequests": "No requests here",
+  "noRequestsBody": "A complete profile helps citizens choose you.",
+  "completeProfile": "Complete your profile",
+  "availableForRequests": "Available for requests",
+  "takeFreeCases": "I take free cases",
+  "acceptRequest": "Accept request",
+  "accept": "Accept",
+  "decline": "Decline",
+  "declineConfirm": "Decline this request? This cannot be changed later.",
+  "shareMyPhoneWith": "Share my phone with {name}",
+  "@shareMyPhoneWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unnamedCitizen": "Citizen",
+  "createCase": "Create a case",
+  "call": "Call",
+  "whatsApp": "WhatsApp",
+  "phoneNotShared": "No phone number is shared.",
+  "shareDocument": "Share a document",
+  "shareDocumentBody": "Choose a PDF or photo, then pick the app and the chat with {name} yourself. HaqSathi does not store the file.",
+  "@shareDocumentBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseFile": "Choose file",
+  "stopSharing": "Stop sharing",
+  "stopSharingPhone": "Stop sharing my phone",
+  "stopSharingPhoneBody": "This blocks future in-app access to your number. It cannot remove a number the other person already saw or copied.",
+  "upcomingDates": "Upcoming dates",
+  "myRequests": "My requests",
+  "noRequestsCitizen": "You have not sent a request yet.",
+  "savedQuestions": "Saved questions",
+  "noQuestions": "Questions you ask while signed in are saved here.",
+  "deleteQuestion": "Delete this question from your history?",
+  "documentsNote": "Documents are shared through your own apps and are never stored in HaqSathi.",
+  "myCases": "My cases",
+  "newCase": "New",
+  "newCaseTitle": "New case",
+  "editCase": "Edit case",
+  "caseTitle": "Case",
+  "caseMissing": "This case is not available",
+  "noCases": "No cases yet",
+  "noCasesBody": "Add a case to track its stage, hearing and fee.",
+  "visibilityNote": "Clients see a case only if you share it. They never see fees, private notes or reminders.",
+  "clientIs": "Client: {name}",
+  "@clientIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "client": "Client",
+  "clientName": "Client name",
+  "lawyer": "Lawyer",
+  "court": "Court",
+  "courtPlace": "Court and city",
+  "caseType": "Case type",
+  "caseTitleField": "Case title",
+  "civil": "Civil",
+  "hearing": "Next hearing",
+  "hearingDateTime": "Hearing date and time",
+  "chooseDate": "Choose date",
+  "remindMe": "Remind me",
+  "noReminder": "No reminder",
+  "remindHour": "1 hour before",
+  "remind2Hours": "2 hours before",
+  "remindDay": "1 day before",
+  "remind2Days": "2 days before",
+  "reminderTitle": "Court hearing reminder",
+  "savedNoReminder": "Saved. Allow notifications in phone settings to get the reminder.",
+  "nextHearing": "Next hearing: {date}",
+  "@nextHearing": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "linkClient": "Accepted client (optional)",
+  "noLinkedClient": "No linked client",
+  "shareCase": "Share this case with the client",
+  "shareCaseBody": "They see the title, court, stage, hearing and shared updates.",
+  "freeCase": "Free case (pro bono)",
+  "feeRupees": "Fee in rupees",
+  "invalidFee": "Enter an amount in rupees.",
+  "invalidNumber": "Enter a valid number.",
+  "privateNotes": "Private notes",
+  "privateNotesOnly": "Private notes (only you see these)",
+  "saveCase": "Save case",
+  "stageFiled": "Filed",
+  "stageHearing": "Hearing",
+  "stageEvidence": "Evidence",
+  "stageArguments": "Arguments",
+  "stageJudgment": "Judgment",
+  "stageClosed": "Closed",
+  "stageOf": "{stage} (step {step} of {total})",
+  "@stageOf": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "progressNote": "The bar shows the stage of the case. It does not predict the result.",
+  "moveTo": "Move to {stage}",
+  "@moveTo": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "moveStageBody": "A case moves forward one step at a time and cannot go back.",
+  "closeCaseBody": "A closed case cannot be reopened or edited.",
+  "fee": "Fee",
+  "feeIs": "Fee: {amount}",
+  "@feeIs": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paid": "Paid",
+  "unpaid": "Unpaid",
+  "free": "Free",
+  "markPaid": "Mark as paid",
+  "markPaidBody": "Mark the full fee as received? This cannot be changed later.",
+  "noPaymentsNote": "HaqSathi only keeps your record. It does not take or send money.",
+  "clientSharing": "Client access",
+  "sharedWith": "Shared with {name}",
+  "@sharedWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notShared": "Only you can see this case.",
+  "sharingEnded": "Sharing has ended.",
+  "sharingEndedBody": "The lawyer stopped sharing. You keep what was shared before, but get no new updates.",
+  "stopSharingCase": "Stop sharing this case",
+  "stopSharingCaseBody": "Stop sharing this case? The client will keep the history and updates already shared and may have saved or copied them. No future case changes or updates will be shared.",
+  "quickUpdate": "Quick update",
+  "updateText": "Update",
+  "writeUpdate": "Write the update first.",
+  "visibleToClient": "Visible to client",
+  "onlyYou": "Only you",
+  "shareNeeded": "This case is not shared with a client.",
+  "postUpdate": "Post update",
+  "timeline": "Updates",
+  "noUpdates": "No updates yet.",
+  "latestUpdate": "Latest: {text}",
+  "@latestUpdate": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedOn": "Shared on",
+  "allTime": "All time",
+  "thisMonth": "This month",
+  "moneyReceived": "Received",
+  "stillToReceive": "Still to receive",
+  "total": "Total",
+  "averageFee": "Average fee",
+  "completedCases": "Completed cases",
+  "freeProBono": "Free cases",
+  "moneyByMonth": "Money by month",
+  "due": "Due",
+  "chartTop": "Tallest bar: {amount}",
+  "@chartTop": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "monthSummary": "{month}: received {paid}, due {due}",
+  "@monthSummary": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "noMoneyYet": "No fees recorded in these months.",
+  "doneAndPending": "Done and pending",
+  "completed": "Completed",
+  "pending": "Pending",
+  "casesByType": "Cases by type",
+  "casesByCourt": "Cases by court",
+  "caseCount": "{n, plural, =1{1 case} other{{n} cases}}",
+  "@caseCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "earningsNote": "These figures come from the fees you entered. Only you can see them.",
+  "myProfile": "My profile",
+  "profileSettings": "Profile and settings",
+  "phoneShared": "Phone (shared only when you allow)",
+  "saveProfile": "Save profile",
+  "activitySummary": "{n} requests · {m} saved questions",
+  "@activitySummary": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "storedNote": "We store your profile, requests and saved questions. We never store your GPS location, voice or documents.",
+  "deleteHistory": "Delete saved questions",
+  "deleteHistoryBody": "Delete all your saved questions? This cannot be undone.",
+  "iAmLawyer": "I am a lawyer",
+  "textSize": "Text size",
+  "normal": "Normal",
+  "large": "Large",
+  "darkMode": "Dark mode",
+  "privacyPolicy": "Privacy policy",
+  "contactSupport": "Contact support",
+  "licences": "Open-source licences",
+  "sharingControls": "What I share",
+  "sharingIntro": "Everything you share now. You can stop any of it.",
+  "nothingShared": "You are not sharing anything",
+  "sharedPhoneWith": "Phone shared with {name}",
+  "@sharedPhoneWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCaseWith": "Case shared with {name}",
+  "@sharedCaseWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "since": "Since {date}",
+  "@since": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "suspendedTitle": "Account suspended",
+  "suspendedBody": "You are hidden from citizens and cannot work on requests or cases. Reason: {reason}",
+  "@suspendedBody": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseVerified": "License verified",
+  "licenseLocked": "Checked details can only be changed by an admin.",
+  "licenseNumber": "License number",
+  "barCouncil": "Bar council",
+  "yearsOfExperience": "Years of experience",
+  "consultationFeeRupees": "Consultation fee in rupees",
+  "courtsOnePerLine": "Courts, one per line",
+  "courtTooLong": "Keep each line under 160 characters.",
+  "highlightsOnePerLine": "Case highlights, one per line (no client names)",
+  "officeAddress": "Office address",
+  "officeHours": "Office hours",
+  "officePin": "Office location on map",
+  "officePinBody": "Your current location will be shown publicly as your office. Do this only while you are at your office.",
+  "pinPublished": "Citizens can see your office location.",
+  "pinMissing": "No office location is shown. Distances use your city.",
+  "publishPin": "Show my office location",
+  "updatePin": "Update to where I am now",
+  "removePin": "Hide my office location",
+  "lawyerApplication": "Lawyer application",
+  "applicationIntro": "Enter the details exactly as on your license. An admin checks them before citizens can find you.",
+  "submitReview": "Send for checking",
+  "resubmit": "Send again",
+  "applicationSent": "Sent for checking",
+  "applicationPending": "Your details are being checked",
+  "applicationPendingBody": "You can complete your profile now. Citizens cannot see it yet.",
+  "applicationRejected": "Not approved. Reason: {reason}",
+  "@applicationRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "openFullPolicy": "Open the web version",
+  "policyCollectTitle": "What we collect",
+  "policyCollect": "Your login email, name, city and the phone numbers you add. Questions you ask while signed in. Requests and reports you send. For lawyers: license details, public profile, cases, updates, fees and client names they enter. We also keep the version and time of your consent.",
+  "policyUseTitle": "How we use it",
+  "policyUse": "Only to run the app: show your history, connect you with a lawyer you choose, check lawyers and review reports. No advertising, no tracking and no sale of data.",
+  "policyShareTitle": "Who can see it",
+  "policyShare": "A lawyer sees your name and request text when you send a request, and your number only if you allow it and they accept. A verified lawyer’s profile is public. Admins see lawyer applications, reports and total counts. Our hosting provider, Supabase, stores the data for us.",
+  "policyLocationTitle": "Location",
+  "policyLocation": "Used on your phone only when you tap a location button. We never receive or store a citizen’s location. If you add it to the family SMS, it goes only to the person you send it to. A lawyer may choose to publish an office location.",
+  "policyVoiceTitle": "Voice and documents",
+  "policyVoice": "When you tap Speak, your phone’s own speech service turns your voice into text. That service, often Google, may process the sound under its own policy. We never receive or store the recording. Documents you share go through the app you pick, not through us.",
+  "policyStoreTitle": "Where and how long",
+  "policyStore": "Data is stored in Mumbai, India, sent over encrypted connections, and kept until you delete it or your account. Your language, emergency contact and downloaded articles are kept on your phone.",
+  "policyDeleteTitle": "Deleting your data",
+  "policyDelete": "Delete saved questions or your whole account in Profile. We keep only: a lawyer’s own case record without the link to you, admin action records without your name, reports that are still open, and, for lawyers who were suspended or reported, the license number, bar council and number of reports.",
+  "policyLegalTitle": "Legal information",
+  "policyLegal": "HaqSathi is not a government app and does not give legal advice. Articles come from the Constitution of Pakistan published by the National Assembly (na.gov.pk). Each summary names the person who reviewed it.",
+  "notifications": "Notifications",
+  "notificationsUnread": "{n, plural, =0{Notifications} other{Notifications, {n} unread}}",
+  "@notificationsUnread": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noNotifications": "No notifications",
+  "markAllRead": "Mark all as read",
+  "notifyApplication": "Your lawyer application was checked",
+  "notifyReceived": "You have a new request",
+  "notifyDecided": "A lawyer answered your request",
+  "notifyCancelled": "A request was cancelled",
+  "notifyCaseShared": "A lawyer shared a case with you",
+  "notifyWithdrawn": "A lawyer stopped sharing a case",
+  "notifyStage": "Your case moved to a new stage",
+  "notifyUpdate": "There is a new update on your case",
+  "adminOverview": "Overview",
+  "auditLog": "Action record",
+  "openReports": "Open reports",
+  "allRequests": "All requests",
+  "questionsWeek": "Questions, last 7 days",
+  "lawyersByCity": "Verified lawyers by city",
+  "topArticles": "Most matched articles",
+  "cityMissing": "No city",
+  "lawyerVerification": "Check lawyers",
+  "rejected": "Rejected",
+  "suspended": "Suspended",
+  "nothingHere": "Nothing here",
+  "reviewApplication": "Review application",
+  "submitted": "Sent on",
+  "rejectionReason": "Rejection reason",
+  "suspensionReason": "Suspension reason",
+  "priorClosure": "An account with this license was deleted on {date}, with {n} reports not dismissed.",
+  "@priorClosure": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "priorSuspended": "It was suspended.",
+  "verifyNote": "Check the license with the bar council outside the app before approving.",
+  "approve": "Approve",
+  "approveBody": "Type the license number you confirmed with the bar council. It must match the one submitted.",
+  "reject": "Reject",
+  "reasonShown": "The lawyer will see this reason.",
+  "suspend": "Suspend",
+  "suspendLawyer": "Suspend lawyer",
+  "suspendBody": "The lawyer is hidden at once and cannot work on requests or cases. They will see your reason.",
+  "reinstateListed": "Restore and show to citizens",
+  "reinstateHidden": "Restore but keep hidden",
+  "reportOpen": "Open",
+  "reportDismissed": "Dismissed",
+  "reportActed": "Action taken",
+  "dismissReport": "Dismiss",
+  "reportCount": "{n, plural, =1{1 report not dismissed} other{{n} reports not dismissed}}",
+  "@reportCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "decision": "Decision",
+  "reportsNote": "A report is not proof. Look into it before you suspend anyone.",
+  "contentReview": "Content review",
+  "contentGateNote": "Citizens see only published content. Publish only after a qualified lawyer has reviewed it.",
+  "constitutionArticles": "Constitution articles",
+  "importNeeded": "No articles yet. Run the import file described in docs/RELEASE.md.",
+  "draft": "Draft",
+  "published": "Published",
+  "withdrawn": "Withdrawn",
+  "hidden": "Hidden",
+  "versionNo": "Version {n}",
+  "@versionNo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "writeGuide": "Write the guide",
+  "openGuide": "Open the guide",
+  "guideFormat": "Start each heading with #, then write one step per line. Both languages are needed.",
+  "summaryEnglish": "Simple summary (English)",
+  "summaryUrdu": "Simple summary (Urdu)",
+  "keywordsEnglish": "Search words (English), separated by commas",
+  "keywordsUrdu": "Search words (Urdu), separated by commas",
+  "saveNewDraft": "Save as new draft",
+  "saveBeforePublish": "Save your changes before publishing.",
+  "publish": "Publish",
+  "publishBody": "The reviewer’s name is shown to everyone with this content.",
+  "reviewerName": "Reviewer’s full name",
+  "reviewDate": "Date of review",
+  "reviewerNeeded": "Enter the reviewer’s name and the review date.",
+  "publishConfirm": "Publish to everyone, as reviewed by {name}?",
+  "@publishConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "withdrawArticle": "Withdraw from the app",
+  "helpline": "Helpline",
+  "addHelpline": "Add helpline",
+  "nameEnglish": "Name (English)",
+  "nameUrdu": "Name (Urdu)",
+  "jurisdiction": "Area it covers",
+  "officialSource": "Official source link",
+  "sourceNeeded": "Enter an https:// link to the official source.",
+  "numberVerified": "I checked this number",
+  "numberVerifiedBody": "Checked today against the official source.",
+  "showInApp": "Show to citizens",
+  "articleBadge": "ART.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "heroLine": "Your rights, in words you understand.",
+  "guestBody": "Read your rights and the emergency guide",
+  "orDivider": "or",
+  "joinAs": "Account for",
+  "pashtoWelcome": "Pakhair raghlay"
 }
