@@ -1,0 +1,603 @@
+[
+ {
+  "no": "8",
+  "titleEn": "Laws inconsistent with Fundamental Rights",
+  "titleUr": "بنیادی حقوق سے متصادم قوانین",
+  "summaryEn": "A law or custom that conflicts with the Fundamental Rights has no legal effect to the extent of the conflict, and the State may not make laws that take these rights away. Some laws, such as those on discipline in the armed forces and police, are excepted.",
+  "summaryUr": "جو قانون یا رواج بنیادی حقوق سے ٹکرائے، وہ ٹکراؤ کی حد تک بے اثر ہے، اور ریاست ایسا قانون نہیں بنا سکتی جو یہ حقوق چھین لے۔ مسلح افواج اور پولیس کے نظم و ضبط جیسے کچھ قوانین اس سے مستثنیٰ ہیں۔",
+  "keywordsEn": [
+   "law",
+   "custom",
+   "void",
+   "unconstitutional",
+   "inconsistent",
+   "illegal law"
+  ],
+  "keywordsUr": [
+   "قانون",
+   "رواج",
+   "کالعدم",
+   "غیر آئینی"
+  ]
+ },
+ {
+  "no": "9",
+  "titleEn": "Security of person",
+  "titleUr": "شخصی تحفظ",
+  "summaryEn": "Nobody can take your life or freedom except in accordance with law.",
+  "summaryUr": "قانون کے بغیر کوئی آپ کی جان یا آزادی نہیں چھین سکتا۔",
+  "keywordsEn": [
+   "life",
+   "safety",
+   "security",
+   "kill",
+   "threat",
+   "liberty",
+   "kidnapped",
+   "missing",
+   "police"
+  ],
+  "keywordsUr": [
+   "جان",
+   "زندگی",
+   "آزادی",
+   "تحفظ",
+   "دھمکی",
+   "قتل",
+   "اغوا",
+   "لاپتہ",
+   "پولیس"
+  ]
+ },
+ {
+  "no": "9A",
+  "titleEn": "Clean and healthy environment",
+  "titleUr": "صاف اور صحت مند ماحول",
+  "summaryEn": "Everyone is entitled to a clean, healthy and sustainable environment.",
+  "summaryUr": "ہر شخص کو صاف، صحت مند اور پائیدار ماحول کا حق ہے۔",
+  "keywordsEn": [
+   "environment",
+   "pollution",
+   "smoke",
+   "smog",
+   "dirty water",
+   "garbage",
+   "waste",
+   "factory smoke"
+  ],
+  "keywordsUr": [
+   "ماحول",
+   "آلودگی",
+   "دھواں",
+   "سموگ",
+   "گندا پانی",
+   "کچرا"
+  ]
+ },
+ {
+  "no": "10",
+  "titleEn": "Safeguards on arrest and detention",
+  "titleUr": "گرفتاری اور نظر بندی سے متعلق تحفظات",
+  "summaryEn": "If you are arrested, you must be told why as soon as possible. You can consult a lawyer of your choice. You must be brought before a magistrate within 24 hours, not counting travel time. Different rules apply to preventive detention.",
+  "summaryUr": "گرفتاری پر آپ کو جلد از جلد وجہ بتانا لازمی ہے۔ آپ اپنی مرضی کے وکیل سے مشورہ کر سکتے ہیں۔ آپ کو سفر کا وقت چھوڑ کر 24 گھنٹوں کے اندر مجسٹریٹ کے سامنے پیش کرنا ضروری ہے۔ احتیاطی نظر بندی کے قواعد مختلف ہیں۔",
+  "keywordsEn": [
+   "arrest",
+   "arrested",
+   "detain",
+   "detained",
+   "police",
+   "warrant",
+   "lawyer",
+   "custody",
+   "magistrate",
+   "hours",
+   "took",
+   "jail",
+   "lockup"
+  ],
+  "keywordsUr": [
+   "گرفتار",
+   "گرفتاری",
+   "حراست",
+   "پولیس",
+   "وارنٹ",
+   "وکیل",
+   "مجسٹریٹ",
+   "تھانہ",
+   "حوالات",
+   "جیل"
+  ]
+ },
+ {
+  "no": "10A",
+  "titleEn": "Right to a fair trial",
+  "titleUr": "منصفانہ سماعت کا حق",
+  "summaryEn": "You are entitled to a fair trial and due process when your civil rights or obligations, or a criminal charge against you, are being decided.",
+  "summaryUr": "جب آپ کے شہری حقوق و فرائض یا آپ پر لگے فوجداری الزام کا فیصلہ ہو تو آپ کو منصفانہ سماعت اور باضابطہ قانونی کارروائی کا حق ہے۔",
+  "keywordsEn": [
+   "trial",
+   "court",
+   "case",
+   "hearing",
+   "fair",
+   "charge",
+   "judge"
+  ],
+  "keywordsUr": [
+   "مقدمہ",
+   "عدالت",
+   "سماعت",
+   "انصاف",
+   "الزام",
+   "جج"
+  ]
+ },
+ {
+  "no": "11",
+  "titleEn": "Slavery and forced labour prohibited",
+  "titleUr": "غلامی اور جبری مشقت کی ممانعت",
+  "summaryEn": "Slavery, forced labour and human trafficking are prohibited. Children under fourteen may not work in factories, mines or other hazardous jobs. Limited exceptions exist for lawful punishment and compulsory public service.",
+  "summaryUr": "غلامی، جبری مشقت اور انسانی اسمگلنگ ممنوع ہیں۔ چودہ سال سے کم عمر بچوں سے کارخانے، کان یا کسی خطرناک جگہ کام نہیں لیا جا سکتا۔ قانونی سزا اور لازمی عوامی خدمت کے لیے محدود استثنا موجود ہے۔",
+  "keywordsEn": [
+   "slavery",
+   "forced labour",
+   "bonded",
+   "trafficking",
+   "child labour",
+   "factory",
+   "salary withheld",
+   "wages"
+  ],
+  "keywordsUr": [
+   "غلامی",
+   "جبری مشقت",
+   "بیگار",
+   "اسمگلنگ",
+   "چائلڈ لیبر",
+   "کارخانہ",
+   "مزدوری",
+   "تنخواہ"
+  ]
+ },
+ {
+  "no": "12",
+  "titleEn": "Protection against retrospective punishment",
+  "titleUr": "ماضی سے مؤثر سزا سے تحفظ",
+  "summaryEn": "You cannot be punished for something that was not an offence when you did it, or given a heavier penalty than the law allowed at that time. Laws about overthrowing the Constitution are excepted.",
+  "summaryUr": "آپ کو ایسے کام پر سزا نہیں دی جا سکتی جو کرتے وقت جرم نہیں تھا، نہ اس وقت کے قانون سے زیادہ سخت سزا دی جا سکتی ہے۔ آئین کی تنسیخ سے متعلق قوانین اس سے مستثنیٰ ہیں۔",
+  "keywordsEn": [
+   "retrospective",
+   "old offence",
+   "new law",
+   "past act",
+   "penalty"
+  ],
+  "keywordsUr": [
+   "سابقہ جرم",
+   "نیا قانون",
+   "سزا"
+  ]
+ },
+ {
+  "no": "13",
+  "titleEn": "Protection against double punishment and self-incrimination",
+  "titleUr": "دوہری سزا اور خود پر گواہی سے تحفظ",
+  "summaryEn": "You cannot be prosecuted or punished more than once for the same offence, and when accused you cannot be forced to be a witness against yourself.",
+  "summaryUr": "ایک ہی جرم پر آپ کے خلاف ایک سے زیادہ بار مقدمہ یا سزا نہیں ہو سکتی، اور ملزم ہونے پر آپ کو اپنے خلاف گواہی دینے پر مجبور نہیں کیا جا سکتا۔",
+  "keywordsEn": [
+   "confess",
+   "confession",
+   "forced",
+   "statement",
+   "sign",
+   "papers",
+   "blank paper",
+   "twice",
+   "punish",
+   "testify",
+   "police"
+  ],
+  "keywordsUr": [
+   "اعتراف",
+   "زبردستی",
+   "بیان",
+   "دستخط",
+   "کاغذ",
+   "دو بار",
+   "سزا",
+   "گواہی",
+   "پولیس"
+  ]
+ },
+ {
+  "no": "14",
+  "titleEn": "Dignity and privacy of home",
+  "titleUr": "انسانی وقار اور گھر کی خلوت",
+  "summaryEn": "Human dignity cannot be violated. The privacy of your home is protected, subject to law. Nobody may be tortured to obtain evidence.",
+  "summaryUr": "انسانی وقار ناقابلِ پامالی ہے۔ قانون کے تابع، گھر کی خلوت محفوظ ہے۔ ثبوت حاصل کرنے کے لیے کسی پر تشدد نہیں کیا جا سکتا۔",
+  "keywordsEn": [
+   "torture",
+   "beat",
+   "beaten",
+   "raid",
+   "house",
+   "home",
+   "dignity",
+   "privacy",
+   "search",
+   "abuse",
+   "police",
+   "insult"
+  ],
+  "keywordsUr": [
+   "تشدد",
+   "مارپیٹ",
+   "چھاپہ",
+   "گھر",
+   "عزت",
+   "وقار",
+   "تلاشی",
+   "پولیس"
+  ]
+ },
+ {
+  "no": "15",
+  "titleEn": "Freedom of movement",
+  "titleUr": "نقل و حرکت کی آزادی",
+  "summaryEn": "Every citizen can enter, move around and live in any part of Pakistan, subject to reasonable restrictions imposed by law in the public interest.",
+  "summaryUr": "ہر شہری پاکستان میں داخل ہو سکتا، آزادانہ آ جا سکتا اور کہیں بھی رہ سکتا ہے، البتہ عوامی مفاد میں قانون کے تحت معقول پابندیاں ہو سکتی ہیں۔",
+  "keywordsEn": [
+   "travel",
+   "move",
+   "movement",
+   "reside",
+   "leave city",
+   "road block",
+   "exit control"
+  ],
+  "keywordsUr": [
+   "سفر",
+   "نقل و حرکت",
+   "رہائش",
+   "شہر",
+   "ناکہ"
+  ]
+ },
+ {
+  "no": "16",
+  "titleEn": "Freedom of assembly",
+  "titleUr": "اجتماع کی آزادی",
+  "summaryEn": "Citizens can gather peacefully and without arms, subject to reasonable restrictions imposed by law in the interest of public order.",
+  "summaryUr": "شہری پرامن اور غیر مسلح طور پر جمع ہو سکتے ہیں، البتہ امنِ عامہ کے لیے قانون کے تحت معقول پابندیاں ہو سکتی ہیں۔",
+  "keywordsEn": [
+   "protest",
+   "gather",
+   "assembly",
+   "rally",
+   "meeting",
+   "march",
+   "procession"
+  ],
+  "keywordsUr": [
+   "احتجاج",
+   "جلسہ",
+   "جلوس",
+   "اجتماع",
+   "ریلی",
+   "دھرنا"
+  ]
+ },
+ {
+  "no": "17",
+  "titleEn": "Freedom of association",
+  "titleUr": "انجمن سازی کی آزادی",
+  "summaryEn": "Citizens can form associations or unions. Citizens who are not in government service can form or join a political party. Reasonable legal restrictions apply, and parties must account for their funds.",
+  "summaryUr": "شہری انجمنیں یا یونین بنا سکتے ہیں۔ جو شہری سرکاری ملازم نہیں، وہ سیاسی جماعت بنا یا اس میں شامل ہو سکتے ہیں۔ قانون کے تحت معقول پابندیاں لاگو ہیں اور جماعتوں پر اپنے فنڈز کا حساب دینا لازم ہے۔",
+  "keywordsEn": [
+   "union",
+   "association",
+   "political party",
+   "join",
+   "labour union"
+  ],
+  "keywordsUr": [
+   "یونین",
+   "انجمن",
+   "سیاسی جماعت",
+   "پارٹی"
+  ]
+ },
+ {
+  "no": "18",
+  "titleEn": "Freedom of trade, business or profession",
+  "titleUr": "تجارت، کاروبار یا پیشے کی آزادی",
+  "summaryEn": "Every citizen can enter a lawful profession and run a lawful trade or business, subject to qualifications and licensing rules set by law.",
+  "summaryUr": "ہر شہری قانون کی مقرر کردہ اہلیت اور لائسنس کی شرائط کے تحت جائز پیشہ، تجارت یا کاروبار کر سکتا ہے۔",
+  "keywordsEn": [
+   "business",
+   "job",
+   "trade",
+   "profession",
+   "shop",
+   "licence",
+   "license"
+  ],
+  "keywordsUr": [
+   "کاروبار",
+   "نوکری",
+   "تجارت",
+   "پیشہ",
+   "دکان",
+   "لائسنس"
+  ]
+ },
+ {
+  "no": "19",
+  "titleEn": "Freedom of speech",
+  "titleUr": "اظہارِ رائے کی آزادی",
+  "summaryEn": "Every citizen has the right to freedom of speech and expression, and the press is free, subject to reasonable restrictions imposed by law on the grounds listed in the Article.",
+  "summaryUr": "ہر شہری کو تقریر اور اظہارِ رائے کی آزادی ہے اور پریس آزاد ہے، البتہ آرٹیکل میں درج وجوہات پر قانون کے تحت معقول پابندیاں ہو سکتی ہیں۔",
+  "keywordsEn": [
+   "speak",
+   "speech",
+   "post",
+   "express",
+   "journalist",
+   "opinion",
+   "social media",
+   "press"
+  ],
+  "keywordsUr": [
+   "تقریر",
+   "اظہار",
+   "رائے",
+   "صحافی",
+   "پریس",
+   "سوشل میڈیا"
+  ]
+ },
+ {
+  "no": "19A",
+  "titleEn": "Right to information",
+  "titleUr": "معلومات تک رسائی کا حق",
+  "summaryEn": "Every citizen has the right of access to information on matters of public importance, subject to regulation and reasonable restrictions imposed by law.",
+  "summaryUr": "ہر شہری کو عوامی اہمیت کے معاملات کی معلومات تک رسائی کا حق ہے، جو قانون کے ضوابط اور معقول پابندیوں کے تابع ہے۔",
+  "keywordsEn": [
+   "information",
+   "records",
+   "government documents",
+   "public record"
+  ],
+  "keywordsUr": [
+   "معلومات",
+   "ریکارڈ",
+   "سرکاری دستاویز"
+  ]
+ },
+ {
+  "no": "20",
+  "titleEn": "Freedom of religion",
+  "titleUr": "مذہب کی آزادی",
+  "summaryEn": "Subject to law, public order and morality, every citizen can profess, practise and propagate their religion, and every religious group can run its own religious institutions.",
+  "summaryUr": "قانون، امنِ عامہ اور اخلاق کے تابع، ہر شہری اپنے مذہب کی پیروی، اس پر عمل اور اس کی تبلیغ کر سکتا ہے، اور ہر مذہبی گروہ اپنے مذہبی ادارے چلا سکتا ہے۔",
+  "keywordsEn": [
+   "religion",
+   "worship",
+   "mosque",
+   "church",
+   "temple",
+   "faith",
+   "minority"
+  ],
+  "keywordsUr": [
+   "مذہب",
+   "عبادت",
+   "مسجد",
+   "چرچ",
+   "مندر",
+   "اقلیت"
+  ]
+ },
+ {
+  "no": "21",
+  "titleEn": "No special tax for another religion",
+  "titleUr": "کسی اور مذہب کے لیے خصوصی ٹیکس نہیں",
+  "summaryEn": "Nobody can be made to pay a special tax whose proceeds are spent on a religion other than their own.",
+  "summaryUr": "کسی شخص کو ایسا خصوصی ٹیکس دینے پر مجبور نہیں کیا جا سکتا جو اس کے اپنے مذہب کے علاوہ کسی اور مذہب پر خرچ ہو۔",
+  "keywordsEn": [
+   "religious tax",
+   "special tax"
+  ],
+  "keywordsUr": [
+   "مذہبی ٹیکس",
+   "ٹیکس"
+  ]
+ },
+ {
+  "no": "22",
+  "titleEn": "Religion and educational institutions",
+  "titleUr": "تعلیمی اداروں میں مذہب سے متعلق تحفظات",
+  "summaryEn": "Students cannot be required to take religious instruction or worship of a religion other than their own. A publicly funded school cannot refuse admission to a citizen only because of race, religion, caste or place of birth.",
+  "summaryUr": "طلبہ کو اپنے مذہب کے علاوہ کسی مذہب کی تعلیم یا عبادت پر مجبور نہیں کیا جا سکتا۔ سرکاری امداد لینے والا ادارہ صرف نسل، مذہب، ذات یا جائے پیدائش کی بنیاد پر کسی شہری کو داخلے سے انکار نہیں کر سکتا۔",
+  "keywordsEn": [
+   "school religion",
+   "religious instruction",
+   "admission refused",
+   "caste",
+   "college"
+  ],
+  "keywordsUr": [
+   "سکول",
+   "اسکول",
+   "مذہبی تعلیم",
+   "داخلہ",
+   "ذات",
+   "کالج"
+  ]
+ },
+ {
+  "no": "23",
+  "titleEn": "Right to property",
+  "titleUr": "جائیداد کا حق",
+  "summaryEn": "Every citizen can acquire, hold and dispose of property anywhere in Pakistan, subject to the Constitution and reasonable legal restrictions in the public interest.",
+  "summaryUr": "ہر شہری آئین اور عوامی مفاد میں معقول قانونی پابندیوں کے تابع پاکستان میں کہیں بھی جائیداد حاصل کر سکتا، رکھ سکتا اور منتقل کر سکتا ہے۔",
+  "keywordsEn": [
+   "property",
+   "land",
+   "house",
+   "buy",
+   "sell",
+   "inheritance",
+   "own",
+   "plot"
+  ],
+  "keywordsUr": [
+   "جائیداد",
+   "زمین",
+   "مکان",
+   "خرید",
+   "فروخت",
+   "وراثت",
+   "پلاٹ"
+  ]
+ },
+ {
+  "no": "24",
+  "titleEn": "Protection of property",
+  "titleUr": "جائیداد کا تحفظ",
+  "summaryEn": "You cannot be deprived of your property except in accordance with law. Compulsory acquisition must be for a public purpose, under a law that provides for compensation. The Article lists several exceptions.",
+  "summaryUr": "قانون کے بغیر آپ کو جائیداد سے محروم نہیں کیا جا سکتا۔ جبری حصول صرف عوامی مقصد کے لیے اور معاوضہ دینے والے قانون کے تحت ہو سکتا ہے۔ آرٹیکل میں کئی مستثنیات درج ہیں۔",
+  "keywordsEn": [
+   "property",
+   "land",
+   "seized",
+   "occupied",
+   "acquisition",
+   "compensation",
+   "demolish",
+   "encroachment",
+   "eviction",
+   "landlord",
+   "tenant"
+  ],
+  "keywordsUr": [
+   "جائیداد",
+   "زمین",
+   "قبضہ",
+   "معاوضہ",
+   "مسمار",
+   "بے دخلی",
+   "مالک مکان",
+   "کرایہ دار"
+  ]
+ },
+ {
+  "no": "25",
+  "titleEn": "Equality of citizens",
+  "titleUr": "شہریوں کی مساوات",
+  "summaryEn": "All citizens are equal before law and entitled to its equal protection. There can be no discrimination on the basis of sex. The State may make special provision to protect women and children.",
+  "summaryUr": "تمام شہری قانون کی نظر میں برابر ہیں اور یکساں قانونی تحفظ کے حق دار ہیں۔ جنس کی بنیاد پر امتیاز نہیں ہو سکتا۔ ریاست خواتین اور بچوں کے تحفظ کے لیے خصوصی انتظام کر سکتی ہے۔",
+  "keywordsEn": [
+   "equal",
+   "equality",
+   "discrimination",
+   "woman",
+   "women",
+   "gender",
+   "treated"
+  ],
+  "keywordsUr": [
+   "برابر",
+   "مساوات",
+   "امتیاز",
+   "عورت",
+   "خواتین",
+   "جنس"
+  ]
+ },
+ {
+  "no": "25A",
+  "titleEn": "Right to education",
+  "titleUr": "تعلیم کا حق",
+  "summaryEn": "The State must provide free and compulsory education to all children aged five to sixteen, in the manner set by law.",
+  "summaryUr": "ریاست پر لازم ہے کہ قانون کے مقرر کردہ طریقے سے پانچ سے سولہ سال کے تمام بچوں کو مفت اور لازمی تعلیم دے۔",
+  "keywordsEn": [
+   "school",
+   "education",
+   "child",
+   "children",
+   "study",
+   "admission",
+   "fees"
+  ],
+  "keywordsUr": [
+   "سکول",
+   "اسکول",
+   "تعلیم",
+   "بچہ",
+   "بچے",
+   "داخلہ",
+   "فیس"
+  ]
+ },
+ {
+  "no": "26",
+  "titleEn": "Equal access to public places",
+  "titleUr": "عوامی مقامات تک مساوی رسائی",
+  "summaryEn": "In places of public entertainment or resort that are not only for religious purposes, no citizen may be discriminated against only because of race, religion, caste, sex, residence or place of birth. Special provision for women and children is allowed.",
+  "summaryUr": "عوامی تفریح یا آمد و رفت کے ایسے مقامات پر جو صرف مذہبی مقاصد کے لیے نہ ہوں، کسی شہری سے صرف نسل، مذہب، ذات، جنس، رہائش یا جائے پیدائش کی بنیاد پر امتیاز نہیں ہو سکتا۔ خواتین اور بچوں کے لیے خصوصی انتظام جائز ہے۔",
+  "keywordsEn": [
+   "restaurant",
+   "park",
+   "public place",
+   "entry refused",
+   "hotel"
+  ],
+  "keywordsUr": [
+   "پارک",
+   "ہوٹل",
+   "ریسٹورنٹ",
+   "عوامی جگہ",
+   "داخلہ"
+  ]
+ },
+ {
+  "no": "27",
+  "titleEn": "No discrimination in government service",
+  "titleUr": "سرکاری ملازمت میں امتیاز سے تحفظ",
+  "summaryEn": "A qualified citizen cannot be refused appointment in the service of Pakistan only because of race, religion, caste, sex, residence or place of birth. Certain quotas and reserved posts are allowed.",
+  "summaryUr": "اہل شہری کو صرف نسل، مذہب، ذات، جنس، رہائش یا جائے پیدائش کی بنیاد پر سرکاری ملازمت سے محروم نہیں کیا جا سکتا۔ کچھ کوٹے اور مخصوص اسامیاں جائز ہیں۔",
+  "keywordsEn": [
+   "government job",
+   "quota",
+   "appointment",
+   "service",
+   "public service"
+  ],
+  "keywordsUr": [
+   "سرکاری نوکری",
+   "کوٹہ",
+   "تقرری",
+   "ملازمت"
+  ]
+ },
+ {
+  "no": "28",
+  "titleEn": "Preservation of language, script and culture",
+  "titleUr": "زبان، رسم الخط اور ثقافت کا تحفظ",
+  "summaryEn": "Citizens with a distinct language, script or culture can preserve and promote it and, subject to law, set up institutions for that purpose.",
+  "summaryUr": "الگ زبان، رسم الخط یا ثقافت رکھنے والے شہری اسے محفوظ رکھ سکتے، فروغ دے سکتے اور قانون کے تابع اس مقصد کے لیے ادارے قائم کر سکتے ہیں۔",
+  "keywordsEn": [
+   "language",
+   "culture",
+   "script",
+   "mother tongue"
+  ],
+  "keywordsUr": [
+   "زبان",
+   "ثقافت",
+   "رسم الخط",
+   "مادری زبان"
+  ]
+ }
+]

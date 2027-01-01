@@ -1,0 +1,80 @@
+{
+ "en": {
+  "title": "Arrest guide",
+  "sections": [
+   {
+    "title": "Immediate steps (stay calm)",
+    "items": [
+     "Ask for the officer's name, rank and police station.",
+     "Ask what the specific charge or warrant is.",
+     "Do not sign blank or unread papers (Article 13).",
+     "Ask to call a family member or a lawyer."
+    ]
+   },
+   {
+    "title": "Your rights",
+    "items": [
+     "You must be told the grounds of arrest as soon as may be (Article 10).",
+     "You may consult a lawyer of your choice (Article 10).",
+     "You must be produced before a magistrate within 24 hours, excluding travel time (Article 10).",
+     "Nobody may torture you to extract evidence (Article 14)."
+    ]
+   },
+   {
+    "title": "What to avoid",
+    "items": [
+     "Do not resist physically or run.",
+     "Do not argue or offer money.",
+     "Do not give false information."
+    ]
+   },
+   {
+    "title": "Keep a record",
+    "items": [
+     "The officer's name, rank and station",
+     "Time and place of the stop",
+     "What was said and who saw it"
+    ]
+   }
+  ]
+ },
+ "ur": {
+  "title": "گرفتاری گائیڈ",
+  "sections": [
+   {
+    "title": "فوری اقدامات (پرسکون رہیں)",
+    "items": [
+     "افسر کا نام، عہدہ اور تھانہ پوچھیں۔",
+     "پوچھیں کہ الزام یا وارنٹ کیا ہے۔",
+     "خالی یا بغیر پڑھے کاغذات پر دستخط نہ کریں (آرٹیکل 13)۔",
+     "گھر والوں یا وکیل کو فون کرنے کا کہیں۔"
+    ]
+   },
+   {
+    "title": "آپ کے حقوق",
+    "items": [
+     "گرفتاری کی وجہ جلد از جلد بتانا لازمی ہے (آرٹیکل 10)۔",
+     "آپ اپنی مرضی کے وکیل سے مشورہ کر سکتے ہیں (آرٹیکل 10)۔",
+     "سفر کا وقت چھوڑ کر 24 گھنٹوں میں مجسٹریٹ کے سامنے پیش کرنا لازمی ہے (آرٹیکل 10)۔",
+     "ثبوت کے لیے تشدد نہیں کیا جا سکتا (آرٹیکل 14)۔"
+    ]
+   },
+   {
+    "title": "کن باتوں سے بچیں",
+    "items": [
+     "جسمانی مزاحمت نہ کریں اور نہ بھاگیں۔",
+     "بحث نہ کریں اور نہ رقم کی پیشکش کریں۔",
+     "غلط معلومات نہ دیں۔"
+    ]
+   },
+   {
+    "title": "ریکارڈ رکھیں",
+    "items": [
+     "افسر کا نام، عہدہ اور تھانہ",
+     "روکے جانے کا وقت اور جگہ",
+     "کیا کہا گیا اور کس نے دیکھا"
+    ]
+   }
+  ]
+ }
+}
