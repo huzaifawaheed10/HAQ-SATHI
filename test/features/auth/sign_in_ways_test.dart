@@ -28,17 +28,25 @@ void main() {
         'disable_signup': false,
       },
     );
-    expect(await ways.switchedOn(), {AuthenticationProvider.google});
+    expect(await ways.switchedOn(), {
+      AuthenticationProvider.google,
+      AuthenticationProvider.email,
+    });
     final asked = server.asked.single;
     expect(asked.way, 'GET /auth/v1/settings');
     expect(asked.key, AuthServer.key);
   });
 
-  test('knows the phone and Facebook once they are switched on', () async {
+  test('knows every way once it is switched on', () async {
     server.answers['/auth/v1/settings'] = (
       200,
       {
-        'external': {'google': true, 'facebook': true, 'phone': true},
+        'external': {
+          'google': true,
+          'facebook': true,
+          'phone': true,
+          'email': true,
+        },
       },
     );
     expect(await ways.switchedOn(), AuthenticationProvider.values.toSet());

@@ -3,6 +3,24 @@ part of 'design_frames.dart';
 /// More pages, dialogs and sheets that the design does not show: signing in,
 /// the account, blocking and reports, and what the menus open.
 final _moreViews = <DesignFrame>[
+  for (final (what, ways) in const [
+    ('by email', {AuthenticationProvider.email}),
+    (
+      'by email or phone',
+      {
+        AuthenticationProvider.google,
+        AuthenticationProvider.facebook,
+        AuthenticationProvider.phone,
+        AuthenticationProvider.email,
+      },
+    ),
+  ])
+    DesignFrame(
+      'S01 $what',
+      const AuthenticationScreen(),
+      account: null,
+      overrides: () => FakePhoneSignIn().overrides(ways: ways),
+    ),
   DesignFrame(
     'S01 only Google works',
     const AuthenticationScreen(),
@@ -22,7 +40,7 @@ final _moreViews = <DesignFrame>[
         ...FakeNetwork().overrides,
         ...(FakePhoneSignIn()
               ..signInFails = AuthenticationFailureKind.wrongCode)
-            .overrides(ways: AuthenticationProvider.values.toSet()),
+            .overrides(ways: waysWithPhone),
       ],
       open: (tester) async {
         final fields = find.byType(EditableText);

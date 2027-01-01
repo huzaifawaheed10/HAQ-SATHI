@@ -729,5 +729,18 @@
   "myProfileNew": "My Profile, {count} new",
   "@myProfileNew": {"placeholders": {"count": {"type": "int"}}},
   "discoverAdvocate": "Advocate, {area}",
-  "@discoverAdvocate": {"placeholders": {"area": {"type": "String"}}}
+  "@discoverAdvocate": {"placeholders": {"area": {"type": "String"}}},
+  "profileSignedInEmail": "Signed in with your email",
+  "signUpEmail": "Email",
+  "signUpPassword": "Password",
+  "signUpPasswordHint": "At least 8 characters",
+  "signUpShowPassword": "Show password",
+  "signUpHidePassword": "Hide password",
+  "signUpEmailWrong": "Enter your email address, for example name@example.com.",
+  "signUpPasswordFirst": "Enter your password.",
+  "signUpPasswordShort": "Use at least 8 characters for the password.",
+  "signUpEntering": "Signing in…",
+  "authEmailTaken": "This email already has an account. Sign in instead.",
+  "authWeakPassword": "Choose a stronger password.",
+  "authEmailNotConfirmed": "This account is not active yet. Please try again later."
 }

@@ -132,7 +132,7 @@ void main() {
             PreferenceStore(preferences),
           ),
           suggestedNameProvider.overrideWithValue('Synthetic Google Name'),
-          ...phone.overrides(ways: AuthenticationProvider.values.toSet()),
+          ...phone.overrides(ways: waysWithPhone),
           if (clock != null) oauthClockProvider.overrideWithValue(clock),
           accountStatusRepositoryProvider.overrideWithValue(accounts),
           ...landingOverrides(profiles: profiles),

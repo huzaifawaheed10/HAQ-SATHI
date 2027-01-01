@@ -12,6 +12,16 @@ enum AuthenticationFailureKind {
 
   /// The code of the SMS is wrong or too old.
   wrongCode,
+
+  /// The address is not one that can get an account.
+  wrongEmail,
+
+  /// The address already has an account.
+  emailTaken,
+  weakPassword,
+
+  /// The server still waits for a confirmation by email.
+  emailNotConfirmed,
   unexpected,
 }
 

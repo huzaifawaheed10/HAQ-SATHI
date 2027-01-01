@@ -14,5 +14,9 @@ String authenticationFailureMessage(
   AuthenticationFailureKind.notSetUp => text.authNotSetUp,
   AuthenticationFailureKind.smsNotSent => text.authSmsNotSent,
   AuthenticationFailureKind.wrongCode => text.authWrongCode,
+  AuthenticationFailureKind.wrongEmail => text.signUpEmailWrong,
+  AuthenticationFailureKind.emailTaken => text.authEmailTaken,
+  AuthenticationFailureKind.weakPassword => text.authWeakPassword,
+  AuthenticationFailureKind.emailNotConfirmed => text.authEmailNotConfirmed,
   AuthenticationFailureKind.unexpected => text.authUnexpectedFailure,
 };

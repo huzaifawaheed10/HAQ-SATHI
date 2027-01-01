@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:haqsathi/app/router/route_access.dart';
-import 'package:haqsathi/app/widgets/haq_picture.dart';
+import 'package:haqsathi/app/widgets/peshawar.dart';
 import 'package:haqsathi/core/theme/app_theme.dart';
 import 'package:haqsathi/core/theme/haq_palette.dart';
 import 'package:haqsathi/features/auth/data/oauth_attempt_store.dart';
@@ -551,16 +551,12 @@ void main() {
     expect(find.text('STUB $citizenRightsPath'), findsOneWidget);
   });
 
-  testWidgets('the scales move once, or stand still', (tester) async {
-    List<String> pictures() => [
-      for (final it in tester.widgetList<HaqPicture>(find.byType(HaqPicture)))
-        it.name,
-    ];
+  testWidgets('Islamia College stands at the top', (tester) async {
     await start(tester);
-    expect(pictures(), ['scales_moving']);
-    await tester.pumpWidget(const SizedBox());
-    await start(tester, calm: true);
-    expect(pictures(), ['scales']);
+    expect(
+      tester.widget<PeshawarScene>(find.byType(PeshawarScene)).scene,
+      HeadScene.welcome,
+    );
   });
 
   for (final (locale, size, text) in const [

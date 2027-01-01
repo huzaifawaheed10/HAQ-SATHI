@@ -44,11 +44,28 @@ final class AuthServer {
   late final client = SupabaseClient(
     'http://127.0.0.1:${_server.port}',
     key,
-    authOptions: const AuthClientOptions(autoRefreshToken: false),
+    authOptions: AuthClientOptions(
+      autoRefreshToken: false,
+      pkceAsyncStorage: _Memory(),
+    ),
   );
 
   Future<void> stop() async {
     await client.dispose();
     await _server.close(force: true);
   }
+}
+
+final class _Memory extends GotrueAsyncStorage {
+  final _items = <String, String>{};
+
+  @override
+  Future<String?> getItem({required String key}) async => _items[key];
+
+  @override
+  Future<void> setItem({required String key, required String value}) async =>
+      _items[key] = value;
+
+  @override
+  Future<void> removeItem({required String key}) async => _items.remove(key);
 }

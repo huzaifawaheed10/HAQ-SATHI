@@ -28,11 +28,11 @@ final class SignInCheck {
     if (way == AuthenticationProvider.google) return null;
     final ways = await _ways();
     if (ways == null) {
-      // The server says itself what is wrong with a phone number. For Facebook
+      // The server says itself what is wrong with a phone number or an email. For Facebook
       // it could only do so on its own page.
-      return way == AuthenticationProvider.phone
-          ? null
-          : AuthenticationFailureKind.network;
+      return way == AuthenticationProvider.facebook
+          ? AuthenticationFailureKind.network
+          : null;
     }
     return ways.contains(way) ? null : AuthenticationFailureKind.notSetUp;
   }

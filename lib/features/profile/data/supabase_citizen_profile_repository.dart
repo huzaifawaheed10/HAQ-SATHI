@@ -90,6 +90,7 @@ final class SupabaseCitizenProfileRepository
       [UserIdentity(provider: 'google')] => AuthenticationProvider.google,
       [UserIdentity(provider: 'facebook')] => AuthenticationProvider.facebook,
       [UserIdentity(provider: 'phone')] => AuthenticationProvider.phone,
+      [UserIdentity(provider: 'email')] => AuthenticationProvider.email,
       _ => null,
     };
     return CitizenProfile(

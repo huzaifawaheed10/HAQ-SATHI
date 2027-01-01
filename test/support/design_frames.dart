@@ -243,9 +243,7 @@ final designFrames = <DesignFrame>[
     'S01 Sign Up',
     const AuthenticationScreen(),
     account: null,
-    overrides: () => FakePhoneSignIn().overrides(
-      ways: AuthenticationProvider.values.toSet(),
-    ),
+    overrides: () => FakePhoneSignIn().overrides(ways: waysWithPhone),
   ),
   const DesignFrame(
     'S02 Consent',

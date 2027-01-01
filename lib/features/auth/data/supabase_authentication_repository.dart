@@ -158,7 +158,8 @@ final class SupabaseAuthenticationRepository
       final sdkProvider = switch (provider) {
         AuthenticationProvider.google => OAuthProvider.google,
         AuthenticationProvider.facebook => OAuthProvider.facebook,
-        AuthenticationProvider.phone => throw const AuthenticationFailure(
+        AuthenticationProvider.phone ||
+        AuthenticationProvider.email => throw const AuthenticationFailure(
           AuthenticationFailureKind.providerUnavailable,
         ),
       };

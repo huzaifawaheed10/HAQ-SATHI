@@ -101,7 +101,7 @@ final class PhoneSignInController extends Notifier<PhoneSignInState> {
     try {
       await ref
           .read(authenticationControllerProvider.notifier)
-          .expectPhone(intent: intent, name: name);
+          .expect(AuthenticationProvider.phone, intent: intent, name: name);
       if (!ref.mounted) return;
       await ref.read(phoneSignInRepositoryProvider).signIn(number, code);
       if (ref.mounted) state = state._now(verified: true);

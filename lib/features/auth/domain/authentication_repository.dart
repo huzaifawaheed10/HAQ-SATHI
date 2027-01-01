@@ -7,6 +7,9 @@ enum AuthenticationProvider {
 
   /// With a code by SMS, on the page itself: see `PhoneSignInRepository`.
   phone,
+
+  /// With a password, on the page itself: see `EmailSignInRepository`.
+  email,
 }
 
 /// An SDK session identity only. It does not confer a role or consent.

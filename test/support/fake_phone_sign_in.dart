@@ -43,6 +43,13 @@ final class FakePhoneSignIn implements PhoneSignInRepository {
   ];
 }
 
+/// The ways on the page that has no email address.
+const waysWithPhone = {
+  AuthenticationProvider.google,
+  AuthenticationProvider.facebook,
+  AuthenticationProvider.phone,
+};
+
 final class FakeSignInWays implements SignInWaysRepository {
   FakeSignInWays(this.ways);
   final Set<AuthenticationProvider>? ways;

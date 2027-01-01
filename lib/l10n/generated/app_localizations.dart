@@ -4186,6 +4186,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Advocate, {area}'**
   String discoverAdvocate(String area);
+
+  /// No description provided for @profileSignedInEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with your email'**
+  String get profileSignedInEmail;
+
+  /// No description provided for @signUpEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signUpEmail;
+
+  /// No description provided for @signUpPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get signUpPassword;
+
+  /// No description provided for @signUpPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get signUpPasswordHint;
+
+  /// No description provided for @signUpShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get signUpShowPassword;
+
+  /// No description provided for @signUpHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get signUpHidePassword;
+
+  /// No description provided for @signUpEmailWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address, for example name@example.com.'**
+  String get signUpEmailWrong;
+
+  /// No description provided for @signUpPasswordFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get signUpPasswordFirst;
+
+  /// No description provided for @signUpPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters for the password.'**
+  String get signUpPasswordShort;
+
+  /// No description provided for @signUpEntering.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get signUpEntering;
+
+  /// No description provided for @authEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in instead.'**
+  String get authEmailTaken;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stronger password.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authEmailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not active yet. Please try again later.'**
+  String get authEmailNotConfirmed;
 }
 
 class _AppLocalizationsDelegate

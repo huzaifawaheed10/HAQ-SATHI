@@ -681,5 +681,18 @@
   "signUpChecking": "کوڈ دیکھا جا رہا ہے…",
   "signUpNew": "نئے ہیں؟ [اکاؤنٹ بنائیں]",
   "myProfileNew": "میرا پروفائل، {count} نئی اطلاعات",
-  "discoverAdvocate": "ایڈووکیٹ، {area}"
+  "discoverAdvocate": "ایڈووکیٹ، {area}",
+  "profileSignedInEmail": "ای میل کے ذریعے سائن ان",
+  "signUpEmail": "ای میل",
+  "signUpPassword": "پاس ورڈ",
+  "signUpPasswordHint": "کم از کم 8 حروف",
+  "signUpShowPassword": "پاس ورڈ دکھائیں",
+  "signUpHidePassword": "پاس ورڈ چھپائیں",
+  "signUpEmailWrong": "اپنی ای میل لکھیں، مثلاً ⁦name@example.com⁩۔",
+  "signUpPasswordFirst": "اپنا پاس ورڈ لکھیں۔",
+  "signUpPasswordShort": "پاس ورڈ میں کم از کم 8 حروف رکھیں۔",
+  "signUpEntering": "سائن ان ہو رہا ہے…",
+  "authEmailTaken": "اس ای میل کا اکاؤنٹ پہلے سے موجود ہے۔ سائن ان کریں۔",
+  "authWeakPassword": "زیادہ مضبوط پاس ورڈ چنیں۔",
+  "authEmailNotConfirmed": "یہ اکاؤنٹ ابھی فعال نہیں ہے۔ براہِ کرم بعد میں دوبارہ کوشش کریں۔"
 }

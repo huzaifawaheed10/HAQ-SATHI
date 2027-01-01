@@ -415,7 +415,8 @@ void main() {
 
   test('a sign-in by phone keeps what was chosen and typed', () async {
     await settle();
-    await getController().expectPhone(
+    await getController().expect(
+      AuthenticationProvider.phone,
       intent: RegistrationIntent.lawyer,
       name: 'Synthetic Name',
     );

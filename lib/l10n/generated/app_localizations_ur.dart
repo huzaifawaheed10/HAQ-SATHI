@@ -2330,4 +2330,45 @@ class AppLocalizationsUr extends AppLocalizations {
   String discoverAdvocate(String area) {
     return 'ایڈووکیٹ، $area';
   }
+
+  @override
+  String get profileSignedInEmail => 'ای میل کے ذریعے سائن ان';
+
+  @override
+  String get signUpEmail => 'ای میل';
+
+  @override
+  String get signUpPassword => 'پاس ورڈ';
+
+  @override
+  String get signUpPasswordHint => 'کم از کم 8 حروف';
+
+  @override
+  String get signUpShowPassword => 'پاس ورڈ دکھائیں';
+
+  @override
+  String get signUpHidePassword => 'پاس ورڈ چھپائیں';
+
+  @override
+  String get signUpEmailWrong => 'اپنی ای میل لکھیں، مثلاً ⁦name@example.com⁩۔';
+
+  @override
+  String get signUpPasswordFirst => 'اپنا پاس ورڈ لکھیں۔';
+
+  @override
+  String get signUpPasswordShort => 'پاس ورڈ میں کم از کم 8 حروف رکھیں۔';
+
+  @override
+  String get signUpEntering => 'سائن ان ہو رہا ہے…';
+
+  @override
+  String get authEmailTaken =>
+      'اس ای میل کا اکاؤنٹ پہلے سے موجود ہے۔ سائن ان کریں۔';
+
+  @override
+  String get authWeakPassword => 'زیادہ مضبوط پاس ورڈ چنیں۔';
+
+  @override
+  String get authEmailNotConfirmed =>
+      'یہ اکاؤنٹ ابھی فعال نہیں ہے۔ براہِ کرم بعد میں دوبارہ کوشش کریں۔';
 }

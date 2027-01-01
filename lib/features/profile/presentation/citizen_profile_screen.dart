@@ -68,6 +68,7 @@ class _CitizenProfileScreenState extends ConsumerState<CitizenProfileScreen> {
           AuthenticationProvider.google => text.profileSignedInGoogle,
           AuthenticationProvider.facebook => text.profileSignedInFacebook,
           AuthenticationProvider.phone => text.profileSignedInPhone,
+          AuthenticationProvider.email => text.profileSignedInEmail,
           null => null,
         },
       ),

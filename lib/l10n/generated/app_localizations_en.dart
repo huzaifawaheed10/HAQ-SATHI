@@ -2349,4 +2349,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String discoverAdvocate(String area) {
     return 'Advocate, $area';
   }
+
+  @override
+  String get profileSignedInEmail => 'Signed in with your email';
+
+  @override
+  String get signUpEmail => 'Email';
+
+  @override
+  String get signUpPassword => 'Password';
+
+  @override
+  String get signUpPasswordHint => 'At least 8 characters';
+
+  @override
+  String get signUpShowPassword => 'Show password';
+
+  @override
+  String get signUpHidePassword => 'Hide password';
+
+  @override
+  String get signUpEmailWrong =>
+      'Enter your email address, for example name@example.com.';
+
+  @override
+  String get signUpPasswordFirst => 'Enter your password.';
+
+  @override
+  String get signUpPasswordShort =>
+      'Use at least 8 characters for the password.';
+
+  @override
+  String get signUpEntering => 'Signing in…';
+
+  @override
+  String get authEmailTaken =>
+      'This email already has an account. Sign in instead.';
+
+  @override
+  String get authWeakPassword => 'Choose a stronger password.';
+
+  @override
+  String get authEmailNotConfirmed =>
+      'This account is not active yet. Please try again later.';
 }
