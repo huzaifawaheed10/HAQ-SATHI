@@ -15,6 +15,9 @@ enum HeadScene {
   final String picture;
 }
 
+/// Behind the clock on the first page.
+const welcomeTop = Color(0xFF0B2A20);
+
 /// Fills the green field of a page. Only a decoration: a screen reader does not
 /// hear it. Where the text stands it is darker.
 class PeshawarScene extends StatelessWidget {
@@ -24,6 +27,7 @@ class PeshawarScene extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final full = scene == HeadScene.welcome;
+    final clock = MediaQuery.paddingOf(context).top;
     return IgnorePointer(
       child: LayoutBuilder(
         builder: (context, box) => Stack(
@@ -40,11 +44,12 @@ class PeshawarScene extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: full
-                    ? const LinearGradient(
+                    ? LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        stops: [.1, .42],
-                        colors: [Color(0xE60B2A20), Color(0x000B2A20)],
+                        // As dark as the strip behind the clock, down to it.
+                        stops: [(clock / box.maxHeight).clamp(0, .3), .45],
+                        colors: const [welcomeTop, Color(0x000B2A20)],
                       )
                     : const LinearGradient(
                         begin: AlignmentDirectional.centerStart,

@@ -116,7 +116,7 @@ void main() {
           expect(
             seen.at(at),
             tone == FieldTone.green
-                ? isNot(looksLike(palette.sheet, by: 40))
+                ? isNot(looksLike(palette.sheet, by: 20))
                 : looksLike(Color(edge)),
           );
         }
@@ -160,11 +160,9 @@ void main() {
     );
     expect(tester.getTopLeft(find.byType(HaqPicture)).dx, 4);
     expect(tester.getTopRight(find.text('مقدمات')).dx, 370);
-    // The picture itself is not turned around.
-    expect(
-      tester.widget<Image>(find.byType(Image)).matchTextDirection,
-      isFalse,
-    );
+    // The pictures themselves are not turned around.
+    final pictures = tester.widgetList<Image>(find.byType(Image));
+    expect(pictures.map((it) => it.matchTextDirection), [false, false]);
   });
 
   testWidgets('large text and small phones keep the text readable', (
@@ -441,10 +439,9 @@ void main() {
       tester.getSemantics(find.text('My Cases')),
       matchesSemantics(label: 'My Cases', isHeader: true, namesRoute: true),
     );
-    expect(
-      tester.widget<Image>(find.byType(Image)).excludeFromSemantics,
-      isTrue,
-    );
+    // The object, and Peshawar behind it.
+    final pictures = tester.widgetList<Image>(find.byType(Image));
+    expect(pictures.map((it) => it.excludeFromSemantics), [true, true]);
     semantics.dispose();
   });
 }

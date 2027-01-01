@@ -566,7 +566,7 @@ class _Welcome extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: urdu ? AppTheme.textFont : AppTheme.urduFont,
                       fontSize: urdu ? 15 : 17,
-                      height: urdu ? 22 / 15 : 40 / 17,
+                      height: urdu ? 22 / 15 : 28 / 17,
                       fontWeight: urdu ? FontWeight.w600 : FontWeight.w400,
                       color: HaqPalette.of(context).green,
                     ),

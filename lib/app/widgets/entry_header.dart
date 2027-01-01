@@ -571,6 +571,14 @@ class FieldStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
     final top = MediaQuery.paddingOf(context).top;
+    if (head.scene == HeadScene.welcome) {
+      return IgnorePointer(
+        child: ColoredBox(
+          color: welcomeTop,
+          child: SizedBox(height: top),
+        ),
+      );
+    }
     return IgnorePointer(
       child: SizedBox(
         height: top,
