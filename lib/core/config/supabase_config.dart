@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 /// The only Supabase project allowed by the current development build.
-const developmentSupabaseUrl = 'https://sobgiohswfmnifhkynbu.supabase.co';
+const developmentSupabaseUrl = 'https://rsfpmwlugsoyxbapcdil.supabase.co';
 
 // A fingerprint of the development project's public key, not a credential.
 // Update this reviewed pin when the development publishable key is rotated.
 const developmentPublishableKeySha256 =
-    '61858f60e03409d24ce5c50bb41ff43fa1806194c8eb047ac688bb75d8323772';
+    '64c827a7a8f28cad50c784b57f66b65ce288f30bf8f194ec59f4f4d34078d30e';
 
 enum SupabaseConfigIssue { missing, project, publishableKey }
 
