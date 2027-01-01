@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/features/lawyer_profile/data/supabase_lawyer_profile_repository.dart';
 import 'package:haqsathi/features/lawyer_profile/domain/lawyer_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/app_harness.dart' show pumpApp;
 import '../../support/choose_city.dart';
+import '../../support/design_frames.dart' show verifiedLawyer;
 import '../../support/feature_test_harness.dart';
 import 'lawyer_profile_test.dart' show FakeLawyerProfile, pumpLawyerProfile;
 
@@ -196,6 +200,37 @@ void main() {
       );
     });
   }
+
+  testWidgets('"$_saved" is gone when the form is opened again', (
+    tester,
+  ) async {
+    await start(tester);
+    await save(tester);
+    expect(find.text(_saved), findsOneWidget);
+
+    await tapText(tester, 'Stop editing');
+    await tapText(tester, 'Edit Profile');
+    expect(find.text(_saved), findsNothing);
+
+    await save(tester);
+    expect(find.text(_saved), findsOneWidget);
+  });
+
+  testWidgets('a switch on Requests says nothing on the profile', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      account: verifiedLawyer,
+      overrides: [lawyerProfileRepositoryProvider.overrideWithValue(server)],
+    );
+    await app.go(lawyerRequestsPath);
+    await app.tapText('Take free cases (pro bono)');
+    expect(server.steps, ['profile']);
+    await app.go(lawyerProfilePath);
+    expect(find.text('Edit Profile'), findsOneWidget);
+    expect(find.text(_saved), findsNothing);
+  });
 
   testWidgets('a save that did not arrive keeps the text and can be repeated', (
     tester,

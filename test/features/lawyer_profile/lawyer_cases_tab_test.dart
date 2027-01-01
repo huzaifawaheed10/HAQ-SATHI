@@ -70,6 +70,27 @@ void main() {
     expect(find.text('No cases yet.'), findsOneWidget);
   });
 
+  testWidgets(
+    '"No hearing planned" stands there only when the cases are known',
+    (tester) async {
+      final work = _Cases(const [])..error = StateError('network');
+      await pumpFeature(
+        tester,
+        screen: const LawyerWorkScreen(cases: true),
+        overrides: [
+          ...signedInOverrides(auth),
+          lawyerWorkRepositoryProvider.overrideWithValue(work),
+        ],
+      );
+      expect(find.text('Unable to load. Please try again.'), findsOneWidget);
+      expect(find.text('No hearing planned'), findsNothing);
+
+      work.error = null;
+      await tapText(tester, 'Try again');
+      expect(find.text('No hearing planned'), findsOneWidget);
+    },
+  );
+
   testWidgets('the hearing reads in one piece in both languages', (
     tester,
   ) async {

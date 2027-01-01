@@ -275,7 +275,7 @@ class _HelplineDialogState extends ConsumerState<_HelplineDialog>
   }
 
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
+    if (!checkForm(_form)) return;
     await send(
       (content, admin) =>
           content.saveHelpline(admin, _typed, isNew: widget.line == null),
