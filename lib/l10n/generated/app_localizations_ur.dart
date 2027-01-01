@@ -778,7 +778,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String rightsArticleTitle(String number, String title) {
-    return 'آرٹیکل $number · $title';
+    return 'آرٹیکل $number · $title';
   }
 
   @override
@@ -792,10 +792,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get offlineStored => 'محفوظ';
 
   @override
-  String get offlineReviewed => 'آف لائن دستیاب · جائزہ شدہ خلاصہ';
+  String get offlineReviewed => 'آف لائن دستیاب · جائزہ شدہ خلاصہ';
 
   @override
-  String get offlineNotReviewed => 'آف لائن دستیاب · ابھی جائزہ نہیں ہوا';
+  String get offlineNotReviewed => 'آف لائن دستیاب · ابھی جائزہ نہیں ہوا';
 
   @override
   String get offlineFindLawyer => 'وکیل تلاش کریں (انٹرنیٹ چاہیے)';
@@ -1246,7 +1246,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String historyHearing(String title) {
-    return 'سماعت · $title';
+    return 'سماعت · $title';
   }
 
   @override
@@ -1486,7 +1486,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String activityCounts(int requests, int cases) {
-    return 'درخواستیں: $requests · شیئر کیے گئے کیس: $cases';
+    return 'درخواستیں: $requests · شیئر کیے گئے کیس: $cases';
   }
 
   @override
@@ -1648,7 +1648,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get caseUpdateHint =>
-      'سماعت 12 دسمبر تک ملتوی · ایف آئی آر کی نقل لائیں';
+      'سماعت 12 دسمبر تک ملتوی · ایف آئی آر کی نقل لائیں';
 
   @override
   String get caseUpdateFor => 'مقدمہ';

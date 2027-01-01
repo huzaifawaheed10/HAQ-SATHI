@@ -11,6 +11,7 @@ import '../../../app/widgets/feedback_states.dart' show isUrduContext;
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/platform/external_app.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../safety/domain/safety.dart';
@@ -43,7 +44,7 @@ class LawyerPortfolioScreen extends ConsumerWidget {
     final work = [
       if (lawyer != null) areasLabel(context, lawyer, most: 1),
       if (city.isNotEmpty) cityLabel(city, urdu: isUrduContext(context)),
-    ].where((part) => part.isNotEmpty).join(' · ');
+    ].where((part) => part.isNotEmpty).join(midDot);
     return EntryPage(
       title: text.portfolioTitle,
       head: lawyer == null

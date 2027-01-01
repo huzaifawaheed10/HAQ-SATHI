@@ -7,6 +7,7 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../core/text/day_label.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cases/domain/case_fee.dart';
@@ -153,7 +154,7 @@ class CaseCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          if (details.isNotEmpty) Text(details.join(' · '), style: muted),
+          if (details.isNotEmpty) Text(details.join(midDot), style: muted),
           if (item.contact.isGone)
             ContactGoneText(item.contact, withLawyer: false),
           _Stage(item.status, stage),
@@ -281,8 +282,8 @@ class _Stage extends StatelessWidget {
     return HaqBar(
       label: _pick(
         ur,
-        'Stage: $label ($position of $count)',
-        'مرحلہ: $label ($position از $count)',
+        'Stage: $label ($position\u00A0of\u00A0$count)',
+        'مرحلہ: $label ($position\u00A0از\u00A0$count)',
       ),
       value: '${known.progressPercent}%',
       part: known.progressPercent / 100,
@@ -321,7 +322,8 @@ class UpcomingHearings extends StatelessWidget {
 /// "12 Dec · 10:00", with the year when it is far away.
 String _hearingDay(DateTime at, bool ur) {
   final far = at.difference(DateTime.now()).inDays > 300;
-  final date = DateFormat(far ? 'd MMM yyyy · HH:mm' : 'd MMM · HH:mm')
-      .format(at.toLocal());
+  final date = DateFormat(
+    far ? 'd MMM yyyy${midDot}HH:mm' : 'd MMM${midDot}HH:mm',
+  ).format(at.toLocal());
   return ur ? isolated(date) : date;
 }

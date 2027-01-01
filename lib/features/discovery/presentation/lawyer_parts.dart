@@ -8,6 +8,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lawyer_profile/presentation/free_consultation.dart';
@@ -121,7 +122,7 @@ String filtersLabel(
       if (filters.languageMask & one.bit != 0) languageLabel(text, one.code),
     if (filters.freeOnly) text.freeCases,
     if (!filters.availableOnly) text.filterAlsoBusy,
-  ].join(' · ');
+  ].join(midDot);
 }
 
 String experienceLabel(AppLocalizations text, ExperienceRange range) =>
@@ -204,7 +205,7 @@ class LawyerCard extends ConsumerWidget {
       areasLabel(context, lawyer, first: categoryId),
       if (lawyer.city?.trim().isNotEmpty ?? false)
         cityLabel(lawyer.city!, urdu: ur),
-    ].where((part) => part.isNotEmpty).join(' · ');
+    ].where((part) => part.isNotEmpty).join(midDot);
     final more = [
       if (distance != null) years,
       if (lawyer.languages.isNotEmpty)
@@ -212,7 +213,7 @@ class LawyerCard extends ConsumerWidget {
             .map((code) => languageLabel(text, code))
             .join(ur ? '، ' : ', '),
       ...lawyer.courts,
-    ].join(' · ');
+    ].join(midDot);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

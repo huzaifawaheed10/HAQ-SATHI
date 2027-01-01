@@ -6,6 +6,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
+import '../../../core/text/mid_dot.dart';
 import '../domain/article_review.dart';
 import '../domain/rights_article.dart';
 import 'article_reviews_provider.dart';
@@ -71,7 +72,7 @@ class ArticleSheet extends StatelessWidget {
           children: [
             if (draft) ...[const HaqDraftBanner(), const SizedBox(height: 12)],
             Text(
-              'Art. ${article.no} · ${article.title}',
+              'Art. ${article.no}$midDot${article.title}',
               style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 12),

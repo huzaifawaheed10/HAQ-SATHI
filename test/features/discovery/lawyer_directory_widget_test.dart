@@ -86,9 +86,9 @@ void main() {
       find.text('No ratings yet').first,
       find.text('Send Request').first,
       find.text('Top lawyers'),
-      find.text('Criminal · 8 yrs'),
-      find.text('Property · 1 yr'),
-      find.text('Family · 3 yrs'),
+      find.text('Criminal\u00A0· 8 yrs'),
+      find.text('Property\u00A0· 1 yr'),
+      find.text('Family\u00A0· 3 yrs'),
     ]) {
       expect(part, findsOneWidget, reason: '$part');
       final top = tester.getTopLeft(part).dy;
@@ -98,7 +98,7 @@ void main() {
     // A title that can be tapped is 48 dp high. That is space enough.
     for (final (title, card) in [
       ('Nearby lawyers', 'Advocate, Family'),
-      ('Top lawyers', 'Criminal · 8 yrs'),
+      ('Top lawyers', 'Criminal\u00A0· 8 yrs'),
     ]) {
       final cards = find.ancestor(
         of: find.text(card),

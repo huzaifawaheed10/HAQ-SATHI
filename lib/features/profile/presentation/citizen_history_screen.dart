@@ -14,6 +14,7 @@ import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/share_file.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../cases/presentation/voice_note_row.dart';
@@ -110,7 +111,7 @@ class _CitizenHistoryScreenState extends ConsumerState<CitizenHistoryScreen> {
             : text.historyHearing(isolated(next.title)),
         small: next == null
             ? null
-            : _date(context, next.hearingAt!, 'd MMM · HH:mm'),
+            : _date(context, next.hearingAt!, 'd MMM${midDot}HH:mm'),
       ),
       long: true,
       bottomNavigationBar: const CitizenNavigation(selectedIndex: 3),
@@ -204,7 +205,7 @@ class _CaseCard extends ConsumerWidget {
                 children: [
                   if (update.postedAt case final at?)
                     Text(
-                      _date(context, at, 'dd MMM yyyy · HH:mm'),
+                      _date(context, at, 'dd MMM yyyy${midDot}HH:mm'),
                       style: _muted(context),
                     ),
                   Text(isolated(update.body)),
@@ -236,7 +237,7 @@ class _CaseCard extends ConsumerWidget {
           Text(
             item.contact.isGone
                 ? isolated(item.court)
-                : '${_lawyer(text, item.lawyerName)} · ${isolated(item.court)}',
+                : '${_lawyer(text, item.lawyerName)}$midDot${isolated(item.court)}',
             style: _muted(context),
           ),
           HaqBar(
@@ -414,7 +415,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
               _ => purpose,
             },
           if (item.sentAt case final at?) _date(context, at, 'dd MMM yyyy'),
-        ].join(' · '),
+        ].join(midDot),
         style: _muted(context),
       ),
       Text(
@@ -577,7 +578,7 @@ class _UpcomingDates extends StatelessWidget {
       child: HaqRows([
         for (final item in cases)
           HaqFact(
-            _date(context, item.hearingAt!, 'd MMM · HH:mm'),
+            _date(context, item.hearingAt!, 'd MMM${midDot}HH:mm'),
             text.historyHearing(isolated(item.title)),
           ),
       ]),

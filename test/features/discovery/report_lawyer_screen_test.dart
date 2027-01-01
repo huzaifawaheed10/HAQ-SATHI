@@ -90,7 +90,7 @@ void main() {
 
       // Design frame S20: the lawyer card shows specialty and city.
       expect(find.text('Synthetic Advocate'), findsOneWidget);
-      expect(find.text('Family · Synthetic City'), findsOneWidget);
+      expect(find.text('Family\u00A0· Synthetic City'), findsOneWidget);
       expect(
         find.text('The admin can dismiss it or suspend the lawyer.'),
         findsOneWidget,

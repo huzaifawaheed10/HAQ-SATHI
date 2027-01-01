@@ -778,7 +778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rightsArticleTitle(String number, String title) {
-    return 'Article $number · $title';
+    return 'Article $number · $title';
   }
 
   @override
@@ -792,10 +792,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineStored => 'Stored';
 
   @override
-  String get offlineReviewed => 'Works offline · reviewed summary';
+  String get offlineReviewed => 'Works offline · reviewed summary';
 
   @override
-  String get offlineNotReviewed => 'Works offline · not reviewed yet';
+  String get offlineNotReviewed => 'Works offline · not reviewed yet';
 
   @override
   String get offlineFindLawyer => 'Find a lawyer (needs internet)';
@@ -1256,7 +1256,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String historyHearing(String title) {
-    return 'Hearing · $title';
+    return 'Hearing · $title';
   }
 
   @override
@@ -1498,7 +1498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String activityCounts(int requests, int cases) {
-    return 'Requests: $requests · Shared cases: $cases';
+    return 'Requests: $requests · Shared cases: $cases';
   }
 
   @override
@@ -1660,7 +1660,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caseUpdateTitle => 'Quick Case Update';
 
   @override
-  String get caseUpdateHint => 'Adjourned to 12 Dec · Bring FIR copy';
+  String get caseUpdateHint => 'Adjourned to 12 Dec · Bring FIR copy';
 
   @override
   String get caseUpdateFor => 'Case';

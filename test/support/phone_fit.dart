@@ -61,6 +61,7 @@ void checkFit(Iterable<DesignFrame> frames) {
             for (final text in paragraphs(tester))
               if (text.didExceedMaxLines) 'cut off: ${text.text.toPlainText()}',
             for (final word in brokenWords(tester)) 'broken: $word',
+            for (final text in leadingDots(tester)) 'begins with a dot: $text',
             for (final text in lowTexts(tester)) 'too low: $text',
             for (final text in tightLabels(tester)) 'tight: $text',
             ...outOfPlace(tester),
@@ -107,14 +108,14 @@ void closeKeyboard(WidgetTester tester) => tester.view
   ..viewInsets = FakeViewPadding.zero;
 
 /// Every list on top that moves up and down, to its end. How long a list is
-/// becomes known only on the way.
+/// becomes known only on the way: the first guess can lie behind the end.
 Future<void> scrollToEnd(WidgetTester tester) async {
   for (var turn = 0; turn < 40; turn++) {
     final open = [
       for (final list in _lists(tester))
         if (list.position case final place
             when place.hasContentDimensions &&
-                place.pixels < place.maxScrollExtent - .5)
+                (place.pixels - place.maxScrollExtent).abs() > .5)
           place,
     ];
     if (open.isEmpty) return;

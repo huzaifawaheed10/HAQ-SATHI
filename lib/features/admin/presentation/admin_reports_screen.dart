@@ -10,6 +10,7 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
 import '../../auth/presentation/authentication_state.dart';
@@ -305,7 +306,7 @@ class _ReportCard extends StatelessWidget {
                 ),
               ),
             Text(
-              '${text.adminReportedByCitizen} · $date',
+              '${text.adminReportedByCitizen}$midDot$date',
               style: texts.bodySmall!.copyWith(color: p.mute),
             ),
           ],

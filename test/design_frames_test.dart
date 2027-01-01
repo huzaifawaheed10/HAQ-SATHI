@@ -56,7 +56,7 @@ void main() {
 
     testWidgets('the date and the words of a request', (tester) async {
       await show(tester, 'S03');
-      readsInOrder(tester, find.textContaining('آج · '), [
+      readsInOrder(tester, find.textContaining('آج\u00A0· '), [
         ':',
         DateFormat('a').format(DateTime.now()),
         'آج',

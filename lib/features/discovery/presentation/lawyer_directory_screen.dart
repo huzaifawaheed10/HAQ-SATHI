@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/text/mid_dot.dart';
 import '../../../core/text/text_size.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
@@ -466,7 +467,7 @@ class _LawyerRow extends StatelessWidget {
                         [
                           areasLabel(context, lawyer, most: 1),
                           text.yearsShort(lawyer.experienceYears),
-                        ].where((part) => part.isNotEmpty).join(' · '),
+                        ].where((part) => part.isNotEmpty).join(midDot),
                         style: texts.bodySmall!.copyWith(color: p.mute),
                       ),
                       RatingLine(lawyer),

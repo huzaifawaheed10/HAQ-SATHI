@@ -92,7 +92,7 @@ void main() {
     for (final part in [
       find.text('Advocate Profile'),
       find.text('Adv. One'),
-      find.text('Criminal · Peshawar'),
+      find.text('Criminal\u00A0· Peshawar'),
       find.text('Available'),
       find.text('Experience'),
       find.text('Cases handled'),
@@ -151,7 +151,7 @@ void main() {
     await app.go(nearbyLawyersPath);
     await app.tapText('Near Me (GPS)');
     await app.tapText('Profile');
-    expect(find.text('Criminal · Peshawar'), findsOneWidget);
+    expect(find.text('Criminal\u00A0· Peshawar'), findsOneWidget);
     expect(find.text('1.1 km'), findsOneWidget);
   });
 

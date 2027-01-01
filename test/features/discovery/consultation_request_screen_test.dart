@@ -104,7 +104,7 @@ void main() {
     for (final part in [
       find.widgetWithText(FieldRow, 'Send Request'),
       find.text('To ${isolated('Synthetic Advocate')}'),
-      find.text('Family · Free cases'),
+      find.text('Family\u00A0· Free cases'),
       find.text('Purpose'),
       find.widgetWithText(HaqChoice, 'Emergency'),
       find.text('Describe your question'),

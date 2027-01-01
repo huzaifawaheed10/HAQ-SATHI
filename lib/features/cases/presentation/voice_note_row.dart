@@ -9,6 +9,7 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/voice.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/voice_note_repository.dart';
@@ -16,8 +17,7 @@ import '../domain/voice_note.dart';
 
 String _withLength(BuildContext context, String words, int seconds) {
   final length = voiceLength(seconds);
-  // The dot stays on the line of the word before it.
-  return '$words\u00A0· ${isUrduContext(context) ? isolated(length) : length}';
+  return '$words$midDot${isUrduContext(context) ? isolated(length) : length}';
 }
 
 /// A voice note: a round button, a text and what is at its end.

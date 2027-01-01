@@ -489,7 +489,7 @@ void main() {
       await start(tester);
       expect(
         find.text(
-          'Client: ${isolated('Synthetic Client')} · '
+          'Client: ${isolated('Synthetic Client')}\u00A0· '
           '${isolated('Synthetic Court')}',
         ),
         findsOneWidget,
@@ -497,7 +497,7 @@ void main() {
       // The next hearing of all stands at the top of the page.
       expect(find.text('Tomorrow,\n2:00 PM'), findsOneWidget);
       expect(find.widgetWithText(HaqChip, 'Today 12:00 AM'), findsOneWidget);
-      expect(find.text('Stage: Hearing (2 of 6)'), findsOneWidget);
+      expect(find.text('Stage: Hearing (2\u00A0of\u00A06)'), findsOneWidget);
     });
   });
 
@@ -626,7 +626,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('Case moved to Hearing.'), findsOneWidget);
       expect(cases.loads, 2);
-      expect(find.text('Stage: Hearing (2 of 6)'), findsOneWidget);
+      expect(find.text('Stage: Hearing (2\u00A0of\u00A06)'), findsOneWidget);
     });
 
     testWidgets('a refusal says not done and can be tried again', (

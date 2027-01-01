@@ -91,9 +91,9 @@ void main() {
         find.text('Nearby Lawyers'),
         choice('Near Me (GPS)'),
         find.text('Adv. City'),
-        find.text('Family & Criminal · Peshawar'),
+        find.text('Family & Criminal\u00A0· Peshawar'),
         find.text('8 yrs exp').first,
-        find.text('Urdu, Pashto · High Court').first,
+        find.text('Urdu, Pashto\u00A0· High Court').first,
         find.textContaining(
           'Not sure which lawyer you need?',
           findRichText: true,

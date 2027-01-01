@@ -16,6 +16,7 @@ import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../core/text/day_label.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/text/text_size.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -499,7 +500,7 @@ class _IdentityCard extends StatelessWidget {
         ur ? area.urdu : area.english,
     ];
     final details = [
-      if (areas.isNotEmpty) areas.join(' · '),
+      if (areas.isNotEmpty) areas.join(midDot),
       if (profile.city case final city?) cityLabel(city, urdu: ur),
     ];
     return HaqSection(
@@ -514,7 +515,7 @@ class _IdentityCard extends StatelessWidget {
         children: [
           if (details.isNotEmpty)
             Text(
-              details.join(' · '),
+              details.join(midDot),
               style: Theme.of(context).textTheme.bodyMedium!
                   .copyWith(color: HaqPalette.of(context).mute),
             ),

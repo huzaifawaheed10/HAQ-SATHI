@@ -7,6 +7,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'admin_page.dart';
 import 'admin_review_controller.dart';
@@ -54,7 +55,7 @@ class AdminReviewScreen extends ConsumerWidget {
                         ? item.name!
                         : text.adminReviewUnnamed,
                     detail:
-                        '${own(item.council)} · '
+                        '${own(item.council)}$midDot'
                         '${own(DateFormat('d MMM yyyy').format(item.submittedAt.toLocal()))}',
                     end: HaqChip(text.adminPending, tone: HaqTone.gold),
                     onTap: () => context.push(

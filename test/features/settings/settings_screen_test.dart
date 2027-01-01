@@ -153,13 +153,13 @@ void main() {
     history.requests = const [_request, _request];
     history.cases = [_case(), _case(withdrawn: true)];
     await open(tester);
-    expect(find.text('Requests: 2 · Shared cases: 1'), findsOneWidget);
+    expect(find.text('Requests: 2\u00A0· Shared cases: 1'), findsOneWidget);
   });
 
   testWidgets('the counts are in Urdu in the Urdu app', (tester) async {
     await open(tester, language: 'ur');
     expect(find.text('آپ کی سرگرمی'), findsOneWidget);
-    expect(find.text('درخواستیں: 0 · شیئر کیے گئے کیس: 0'), findsOneWidget);
+    expect(find.text('درخواستیں: 0\u00A0· شیئر کیے گئے کیس: 0'), findsOneWidget);
   });
 
   testWidgets('counts that cannot be loaded say so', (tester) async {
