@@ -16,13 +16,14 @@ void main() {
     }
   }
 
-  test('a release accepts another Supabase project', () {
+  test('a release accepts the shared and another Supabase project', () {
+    expect(issue(developmentSupabaseUrl, key), isNull);
     expect(issue(production, key), isNull);
   });
 
-  test('a release refuses the development and the protected project', () {
+  test('a release refuses the two projects from before', () {
     for (final url in [
-      developmentSupabaseUrl,
+      'https://sobgiohswfmnifhkynbu.supabase.co',
       'https://qhcritemlfkjzujqcqij.supabase.co',
     ]) {
       expect(issue(url, key), SupabaseConfigIssue.project, reason: url);

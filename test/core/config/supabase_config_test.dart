@@ -42,10 +42,10 @@ void main() {
   test('rejects malformed or altered development URLs', () {
     for (final url in [
       'not-a-url',
-      'http://sobgiohswfmnifhkynbu.supabase.co',
+      'http://rsfpmwlugsoyxbapcdil.supabase.co',
       '$developmentSupabaseUrl/extra',
       '$developmentSupabaseUrl?other=value',
-      'https://sobgiohswfmnifhkynbu.supabase.co.example.test',
+      'https://rsfpmwlugsoyxbapcdil.supabase.co.example.test',
     ]) {
       expectIssue(url, fixtureKey, SupabaseConfigIssue.project);
     }

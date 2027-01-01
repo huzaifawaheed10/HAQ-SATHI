@@ -5,7 +5,7 @@ name: Database tests
 # connects to a hosted Supabase project.
 on:
   push:
-    branches: [feature/authentication, feature/3d-design]
+    branches: [main, feature/combined-app]
     paths:
       - supabase/**
       - package.json
@@ -114,3 +114,66 @@ jobs:
           if [ "${{ job.status }}" != success ]; then
             plain "$last" | grep -E -A4 'not ok|Failed test|ERROR|rror:|did not|^[<>]' | note error "First failures in ${last%.log}" || true
           fi
+
+  # The shared project was set up with the app that main had before. This takes
+  # a copy of that schema over to the migrations of today, as it was done there.
+  shared:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install the Supabase CLI
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Start a database as the first version of main had it
+        run: |
+          mkdir "$RUNNER_TEMP/today"
+          mv supabase/migrations/*.sql "$RUNNER_TEMP/today"
+          git archive 12c5f59 supabase/migrations | tar -x
+          supabase db start
+
+      - name: Put an account into it
+        run: |
+          cat > "$RUNNER_TEMP/account.sql" <<'SQL'
+          insert into auth.users (id, aud, role, email)
+          values ('00000000-0000-4000-8000-00000000000a', 'authenticated', 'authenticated', 'synthetic@example.test');
+          SQL
+          supabase db query --file "$RUNNER_TEMP/account.sql"
+
+      - name: Leave the first version and apply the migrations of today
+        run: |
+          supabase db query --file supabase/bridge/leave_first_main_version.sql
+          supabase migration repair --local --status reverted \
+            20270101141000 20270101141100 20270101141200 20270101141300 20270101170000
+          rm supabase/migrations/*.sql
+          cp "$RUNNER_TEMP"/today/*.sql supabase/migrations
+          supabase migration up
+          supabase db dump --local --schema public,app_private --file "$RUNNER_TEMP/shared.sql"
+
+      - name: The account and the practice areas are still there
+        run: |
+          cat > "$RUNNER_TEMP/check.sql" <<'SQL'
+          do $$
+          begin
+            if (select count(*) from public.profiles) <> 1
+              or (select count(*) from app_private.account_roles where role = 'citizen') <> 1
+              or (select count(*) from public.practice_areas) <> 6 then
+              raise exception 'Something was lost.';
+            end if;
+          end;
+          $$;
+          SQL
+          supabase db query --file "$RUNNER_TEMP/check.sql"
+
+      - name: The schema is that of a new database
+        run: |
+          supabase db reset --local
+          supabase db dump --local --schema public,app_private --file "$RUNNER_TEMP/new.sql"
+          diff "$RUNNER_TEMP/new.sql" "$RUNNER_TEMP/shared.sql"

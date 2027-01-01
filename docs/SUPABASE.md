@@ -1,10 +1,10 @@
 # HaqSathi: the database
 
-Supabase with PostgreSQL 17, on the Free plan. The app uses the development project `haqsathi-app` (`sobgiohswfmnifhkynbu`). It holds our own accounts and invented data only. The other project (`qhcritemlfkjzujqcqij`) is never used.
+Supabase with PostgreSQL 17, on the Free plan. The whole team uses one project, `haqsathi` (`rsfpmwlugsoyxbapcdil`), since 2 January 2027. The two projects from before (`sobgiohswfmnifhkynbu` and `qhcritemlfkjzujqcqij`) are no longer used.
 
 ## Migrations
 
-The files in `supabase/migrations/`, oldest first. All 14 are on the development project; the last one since 30 December 2026.
+The files in `supabase/migrations/`, oldest first. The shared project was first set up with the app that `main` had until 1 January 2027. [A script](../supabase/bridge/leave_first_main_version.sql) takes it over to these files once; the second job of the [workflow](../.github/workflows/database-tests.yml) rehearses that.
 
 | Migration | What it brings |
 |---|---|
@@ -101,7 +101,7 @@ Two private buckets. A file is never overwritten, and its owner can always read 
 
 ## Ways to sign in
 
-Google is switched on. The other two are in the app and work as soon as the owner switches them on in the dashboard of the project, under Authentication, Sign In / Providers. The app asks the server which ways are on, so it needs no change.
+Email with a password is switched on in the shared project, without a confirmation by email. There is no way yet to reset a forgotten password, because that needs a service that sends emails. An address is not confirmed, so it is not used to recognise anybody who comes back after a suspension. Google, phone and Facebook are in the app and work as soon as the owner switches them on in the dashboard of the project, under Authentication, Sign In / Providers. The app asks the server which ways are on, so it needs no change.
 
 - **Phone:** needs a company that sends the SMS, for example Twilio. Each SMS costs money. Before it is switched on, the privacy policy should name the company.
 - **Facebook:** needs an app at developers.facebook.com. Its id and its secret go into the dashboard, never into this repository or the app.
@@ -133,7 +133,7 @@ A number that somebody typed but never confirmed stays in the list of users, wit
 
 ## Working on it
 
-- **Every command** needs `--remote=sobgiohswfmnifhkynbu`.
+- **Every command** needs `--remote=rsfpmwlugsoyxbapcdil`.
 - **The app** gets the address and the publishable key from `supabase.local.json`, which Git ignores. It accepts only the development project: the fingerprint of the key is in `lib/core/config/supabase_config.dart`. Both are public client settings; the rules above protect the data. A secret key never belongs into the app or into Git.
 - **Tests:** GitHub builds the database from `supabase/migrations/` on a machine of its own, runs every `supabase/tests/*_test.sql`, takes the newest migrations out with `supabase/undo/`, and applies them again ([workflow](../.github/workflows/database-tests.yml)). It uses no secrets and no hosted project.
 - **A change:** one new file in `supabase/migrations/`, its tests, and an undo script with the same name in `supabase/undo/`. Apply it only when the tests are green: `db push --dry-run`, then `db push --yes`, with a comparison of the schema before and after.

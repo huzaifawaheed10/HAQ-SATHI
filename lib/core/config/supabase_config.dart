@@ -3,20 +3,20 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
-/// Projects a release must never talk to: development, and the older project.
+/// The two projects from before 2 January 2027. A release never talks to them.
 /// Kept as fingerprints so that a release holds neither address.
 const _notForRelease = {
   'b91439a7f46f225d82e3272ebba611a0e2a92db4a71f71c63f751acbf1dc1a00',
   'ef83e886cae930f392ad7ba83459e7e1c54f79ebb099b8c9beb151e7fc9322af',
 };
 
-/// The only Supabase project allowed by the current development build.
-const developmentSupabaseUrl = 'https://sobgiohswfmnifhkynbu.supabase.co';
+/// The one project that the whole team uses. A debug build accepts no other.
+const developmentSupabaseUrl = 'https://rsfpmwlugsoyxbapcdil.supabase.co';
 
 // A fingerprint of the development project's public key, not a credential.
 // Update this reviewed pin when the development publishable key is rotated.
 const developmentPublishableKeySha256 =
-    '61858f60e03409d24ce5c50bb41ff43fa1806194c8eb047ac688bb75d8323772';
+    '64c827a7a8f28cad50c784b57f66b65ce288f30bf8f194ec59f4f4d34078d30e';
 
 enum SupabaseConfigIssue { missing, project, publishableKey }
 
@@ -42,7 +42,8 @@ final class SupabaseConfigValidator {
 
   final String expectedKeySha256;
 
-  /// The rules for real users. A release build always uses them.
+  /// The rules for real users. A release build always uses them. They accept
+  /// the shared project.
   final bool release;
 
   SupabaseConfig validate({

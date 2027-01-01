@@ -1,0 +1,45 @@
+name: App tests
+
+# The analyzer and all tests of the app. It uses no secrets and never connects
+# to a hosted Supabase project.
+on:
+  push:
+    branches: [main, feature/combined-app]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.4
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Get the packages
+        run: flutter pub get
+
+      - name: Analyze
+        if: matrix.part == 0
+        run: |
+          dart format --output=none --set-exit-if-changed lib test tool
+          flutter analyze
+
+      - name: Test
+        run: flutter test --no-pub --total-shards 6 --shard-index ${{ matrix.part }}

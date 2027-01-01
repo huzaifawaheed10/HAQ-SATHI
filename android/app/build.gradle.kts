@@ -101,7 +101,7 @@ val releaseProblems = buildList {
         add("SUPABASE_URL is missing: build with --dart-define-from-file=supabase.production.json")
     }
     if (url.contains("sobgiohswfmnifhkynbu")) {
-        add("A release build must not use the development project.")
+        add("A release build must not use the old development project.")
     }
     if (!notForUpload) {
         if (!hasUploadKey) {
