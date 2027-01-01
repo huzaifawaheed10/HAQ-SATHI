@@ -121,16 +121,17 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen>
         ? null
         : _notice;
     if (fits == _fits && notice == _notice) return;
+    final another = fits != null && fits != _fits;
     setState(() {
       _fits = fits;
       _notice = notice;
     });
+    if (another) unawaited(_showOnShelf(fits));
   }
 
   void _find() {
     final question = _question.text.trim();
-    // The answer needs the room of the keyboard.
-    FocusScope.of(context).unfocus();
+    _closeKeyboard();
     if (question.isEmpty) {
       setState(() => _notice = _Notice.empty);
       return;
@@ -167,9 +168,13 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen>
     }
   }
 
+  /// An answer needs the room of the keyboard.
+  void _closeKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
   /// Opens the book of an article. The open one goes back first, and the shelf
   /// shows the place of the new one.
   Future<void> _take(String number, [List<String> also = const []]) async {
+    _closeKeyboard();
     final take = ++_takes;
     bool over() => !mounted || take != _takes;
     final still = MediaQuery.disableAnimationsOf(context);
@@ -203,22 +208,8 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen>
       _scrollTo(_composer, still: still);
       return;
     }
-    final articles = ref.read(rightsArticlesProvider).value ?? const [];
-    final index = articles.indexWhere((article) => article.no == number);
-    if (index < 0 || !_shelf.hasClients) return;
-    final to = Bookshelf.scrollFor(context, index, _shelf.position);
-    if (to != null) {
-      if (still) {
-        _shelf.jumpTo(to);
-      } else {
-        await _shelf.animateTo(
-          to,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-        );
-        if (over()) return;
-      }
-    }
+    final index = await _showOnShelf(number);
+    if (index == null || over()) return;
     if (!still) {
       setState(() {
         _from = _place(index);
@@ -227,6 +218,27 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen>
       unawaited(_coming.forward(from: 0));
     }
     _scrollTo(_shelfPlace, still: still);
+  }
+
+  /// Scrolls the shelf to the book of an article, unless it can be seen.
+  /// Returns its place on the shelf, or null when it is not there.
+  Future<int?> _showOnShelf(String number) async {
+    final articles = ref.read(rightsArticlesProvider).value ?? const [];
+    final index = articles.indexWhere((article) => article.no == number);
+    if (index < 0 || !_shelf.hasClients) return null;
+    final to = Bookshelf.scrollFor(context, index, _shelf.position);
+    if (to != null) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _shelf.jumpTo(to);
+      } else {
+        await _shelf.animateTo(
+          to,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+    }
+    return index;
   }
 
   /// From the middle of the closed book on the sheet to the middle of its place

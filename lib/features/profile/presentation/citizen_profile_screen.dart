@@ -250,7 +250,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     final draft = _draft;
     if (!widget.ready.canSave(draft)) {
       setState(() => _nothingToSave = true);

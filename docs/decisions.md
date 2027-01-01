@@ -295,5 +295,7 @@ Where the phone is smaller or the letters are larger than in the design, which i
 - One page fills the whole book with large letters or on a phone narrower than 340 dp.
 - On a phone narrower than 360 dp, the time of a hearing is chosen on the clock alone, without a field to type it.
 - With "Remove animations" switched on, nothing moves.
+- While somebody types on Ask Rights, the shelf moves to the book that fits, because a phone shows only seven of the 25 books.
+- The keyboard goes away when a book, a menu, a window or a sheet opens, and does not come back by itself.
 
 Rows that can be tapped are 48 dp high, also where the design draws them lower. The frames of the book and of the plates are drawn in one piece, because light lines showed between nine pieces on a real phone, and only there. The icons are a font of our own, drawn by [a small tool](../design/icons/make_haq_icons.py) from the lines in the design.

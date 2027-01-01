@@ -320,6 +320,8 @@ void main() {
       await start(tester);
       for (final number in ['14', 'Article 14', 'art. 14']) {
         await ask(tester, number);
+        // Until the book lies open.
+        await tester.pump(const Duration(seconds: 2));
         expect(open(tester), '14', reason: number);
         expect(raised(tester), isEmpty, reason: number);
       }
@@ -346,6 +348,36 @@ void main() {
       await start(tester);
       await ask(tester, 'privacy');
       expect(questions.questions, isEmpty);
+    });
+  });
+
+  group('the keyboard', () {
+    testWidgets('does not come back when the full article is closed', (
+      tester,
+    ) async {
+      await start(tester);
+      await ask(tester, 'arrest');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.testTextInput.isVisible, isFalse);
+
+      await tapText(tester, 'Full article');
+      await tester.pump(const Duration(seconds: 1));
+      await tapText(tester, 'Close');
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Keywords'), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
+    testWidgets('leaves its room to a book that is taken', (tester) async {
+      await start(tester);
+      await tester.enterText(find.byType(TextField), 'arr');
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      await take(tester, '9');
+      expect(open(tester), '9');
+      expect(tester.testTextInput.isVisible, isFalse);
     });
   });
 
@@ -451,6 +483,26 @@ void main() {
         tester.getTopRight(book('28')).dx,
         lessThanOrEqualTo(tester.view.physicalSize.width),
       );
+    });
+
+    testWidgets('the book that fits is seen while somebody types', (
+      tester,
+    ) async {
+      repo.items = [
+        for (var no = 8; no <= 28; no++)
+          _other('$no', keywords: [if (no == 27) 'promotion']),
+      ];
+      await start(tester);
+      tester.view.physicalSize = const Size(360, 640);
+      addTearDown(tester.view.reset);
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), 'promotion');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(seconds: 1));
+      expect(raised(tester), ['27']);
+      final place = tester.getRect(book('27'));
+      expect(place.left, greaterThanOrEqualTo(0));
+      expect(place.right, lessThanOrEqualTo(360));
     });
 
     testWidgets('the book of an answer is brought into view', (tester) async {

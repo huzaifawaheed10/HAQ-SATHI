@@ -156,9 +156,11 @@ Rect? seen(RenderBox box) {
 /// Texts and buttons under the clock, under the phone's own buttons, or beside
 /// the page. The keyboard may cover the tabs.
 List<String> outOfPlace(WidgetTester tester, {double bottom = buttonBar}) {
-  final hasStrip = find.byType(FieldStrip).evaluate().isNotEmpty;
+  final onTopOfAll = collectAllElementsFrom(onTop(), skipOffstage: true);
+  // The strip of the page does nothing for a sheet over it.
+  final hasStrip = onTopOfAll.any((element) => element.widget is FieldStrip);
   return [
-    for (final element in collectAllElementsFrom(onTop(), skipOffstage: true))
+    for (final element in onTopOfAll)
       if (_nameOf(element) case final name?)
         if (element.renderObject case final RenderBox box
             when bottom == buttonBar ||

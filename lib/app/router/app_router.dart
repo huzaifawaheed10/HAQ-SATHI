@@ -39,6 +39,7 @@ import '../../features/notices/presentation/notices_screen.dart';
 import '../widgets/entry_header.dart';
 import '../../features/legal/presentation/privacy_policy_screen.dart';
 import '../../features/legal/presentation/terms_screen.dart';
+import 'keyboard_observer.dart';
 import 'route_access.dart';
 import 'visited_screens.dart';
 import '../../features/safety/presentation/blocked_people_screen.dart';
@@ -103,6 +104,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   });
   WidgetsBinding.instance.addObserver(lifecycle);
   final router = GoRouter(
+    observers: [KeyboardObserver()],
     refreshListenable: refresh,
     redirect: (context, state) {
       final resolution = ref.read(accountResolutionProvider);

@@ -146,7 +146,7 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
     if (_code.text.length < CodeField.length) {
       return _say(_Missing.code, _codeFocus);
     }
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _missing = null);
     await ref
         .read(phoneSignInProvider.notifier)
@@ -162,7 +162,7 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
     AuthenticationProvider way,
     RegistrationIntent? intent,
   ) async {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _notOpened = null);
     final problem = await ref.read(signInCheckProvider)(way);
     if (!mounted) return;

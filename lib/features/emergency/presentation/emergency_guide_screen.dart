@@ -515,6 +515,7 @@ void _openSheet(BuildContext context, Widget sheet) => unawaited(
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (_) => sheet,
   ),
 );
