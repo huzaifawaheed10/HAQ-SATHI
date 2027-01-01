@@ -6,6 +6,7 @@ import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/haq_picture.dart';
 import 'package:haqsathi/app/widgets/haq_plate.dart';
 import 'package:haqsathi/core/platform/phone_location.dart';
+import 'package:haqsathi/core/theme/haq_icons.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/discovery/data/supabase_lawyer_directory_repository.dart';
 import 'package:haqsathi/features/discovery/domain/lawyer_directory.dart';
@@ -252,6 +253,23 @@ void main() {
 
       await app.tap(top('Office Two'));
       expect(app.path, '$lawyerDirectoryPath/Office%20Two');
+    });
+
+    testWidgets('stands beside the sign of the search in large letters too', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final app = await open(tester);
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(360, 825);
+      await tester.enterText(field(), 'off');
+      await app.wait(const Duration(milliseconds: 500));
+      expect(
+        tester.getCenter(find.byType(EditableText)).dy,
+        closeTo(tester.getCenter(find.byIcon(HaqIcons.search)).dy, 4),
+      );
     });
 
     testWidgets('that nobody has', (tester) async {

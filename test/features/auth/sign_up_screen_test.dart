@@ -354,6 +354,25 @@ void main() {
     expect(find.text(message), findsNothing);
   });
 
+  testWidgets('the boxes and the line below are seen above the keyboard', (
+    tester,
+  ) async {
+    await start(tester, size: const Size(360, 825));
+    await type(tester, name, 'Synthetic Name');
+    await type(tester, phone(), '300 1234567');
+    await press(tester, 'Send code');
+    final page = find.byType(Scrollable).first;
+    await tester.drag(page, const Offset(0, 900));
+    await tester.pump();
+    await tester.showKeyboard(code);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 330);
+    await tester.pumpAndSettle();
+    const edge = 825.0 - 330;
+    expect(tester.getBottomLeft(find.byType(CodeField)).dy, lessThan(edge));
+    final line = find.text('The code is on its way by SMS.');
+    expect(tester.getBottomLeft(line).dy, lessThan(edge));
+  });
+
   testWidgets('while the code is checked nothing else can be pressed', (
     tester,
   ) async {
@@ -550,6 +569,32 @@ void main() {
       }
     });
   }
+
+  testWidgets('+92 and the number stand on one line', (tester) async {
+    for (final locale in const [Locale('en'), Locale('ur')]) {
+      for (final text in [1.0, 1.3, 2.0]) {
+        await tester.pumpWidget(const SizedBox());
+        await start(
+          tester,
+          locale: locale,
+          size: const Size(320, 3000),
+          text: text,
+        );
+        // The example must not need a second line: it would push the number up.
+        final empty = tester.getSize(phone()).height;
+        await type(tester, phone(), '300 1234567');
+        final number = tester.getRect(
+          find.descendant(of: phone(), matching: find.byType(EditableText)),
+        );
+        expect(
+          number.center.dy,
+          closeTo(tester.getCenter(find.text('+92')).dy, 3),
+          reason: '$locale $text',
+        );
+        expect(tester.getSize(phone()).height, empty);
+      }
+    }
+  });
 
   testWidgets('in Urdu the number and the code are read from the left', (
     tester,

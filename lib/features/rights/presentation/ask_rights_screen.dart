@@ -14,6 +14,7 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/profile_button.dart';
 import '../../../core/platform/speech_input.dart';
+import '../../../core/text/text_size.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../core/theme/haq_key.dart' show paintSunk;
 import '../../../l10n/generated/app_localizations.dart';
@@ -521,13 +522,23 @@ class _MintTop extends StatelessWidget {
     final media = MediaQuery.of(context);
     final side = pageMargin(context);
     final scale = media.textScaler.scale(16) / 16;
+    final question = texts.headlineSmall!
+        .copyWith(color: p.ink)
+        .apply(fontSizeDelta: 2);
     // The lens gets smaller with larger letters, and leaves before they have
     // no room.
-    final lens = scale >= 1.6
+    var lens = scale >= 1.6
         ? 0.0
         : 114 *
               (1 - math.max(0, scale - 1) * .8) *
               math.min(1, media.size.width / 390);
+    // A little smaller still where the question then stays on one line.
+    final beside =
+        media.size.width -
+        2 * side +
+        2 -
+        textSize(context, text.rightsAsk, question).line;
+    if (beside < lens && beside > lens * .8) lens = beside;
     Widget margin(Widget child) => Padding(
       padding: EdgeInsets.symmetric(horizontal: side),
       child: child,
@@ -567,12 +578,7 @@ class _MintTop extends StatelessWidget {
                               start: side,
                               end: side + math.max(0, lens - 10),
                             ),
-                            child: Text(
-                              text.rightsAsk,
-                              style: texts.headlineSmall!
-                                  .copyWith(color: p.ink)
-                                  .apply(fontSizeDelta: 2),
-                            ),
+                            child: Text(text.rightsAsk, style: question),
                           ),
                           margin(composer),
                         ],

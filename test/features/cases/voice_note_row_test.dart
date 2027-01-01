@@ -1,15 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/platform/voice.dart';
 import 'package:haqsathi/features/cases/data/voice_note_repository.dart';
 import 'package:haqsathi/features/cases/domain/voice_note.dart';
 import 'package:haqsathi/features/cases/presentation/voice_note_row.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/app_fonts.dart';
 import '../../support/fake_voice.dart';
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
 void main() {
+  setUpAll(loadAppFonts);
+
   late FakeVoice voice;
   late FakeVoiceNotes notes;
   VoiceRecording? recording;
@@ -125,6 +129,32 @@ void main() {
     expect(notes.loaded, hasLength(1));
     voice.end();
     await settle(tester);
+  });
+
+  testWidgets('with large letters, what is at its end goes below the text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(
+      tester,
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20),
+        child: CaseVoiceNote(
+          userId: 'c1',
+          note: VoiceNote('l1/k1/a.m4a', 24),
+          label: 'Voice note for the client',
+          end: HaqChip('Shared'),
+        ),
+      ),
+    );
+    tester.view.physicalSize = const Size(320, 640);
+    await tester.pump();
+    final words = tester.getRect(find.text('Voice note for the client · 0:24'));
+    final chip = tester.getRect(find.byType(HaqChip));
+    expect(chip.top, greaterThanOrEqualTo(words.bottom));
+    // All that the round button leaves.
+    expect(words.width, greaterThan(200));
   });
 
   testWidgets('says when the sound cannot be loaded', (tester) async {

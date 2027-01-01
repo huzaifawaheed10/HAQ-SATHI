@@ -61,12 +61,14 @@ Future<void> pumpFeature(
   required List<Override> overrides,
   Locale locale = const Locale('en'),
   bool dark = false,
+  VoidCallback? window,
 }) async {
   // Tall surface so long lazy lists build their lower content for finders.
   tester.view.physicalSize = const Size(1080, 3200);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  window?.call();
   final router = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => screen),

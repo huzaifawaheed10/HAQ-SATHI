@@ -33,7 +33,16 @@ void checkFit(Iterable<DesignFrame> frames) {
         for (final scale in [1.0, 1.3, 2.0]) {
           await tester.pumpWidget(const SizedBox());
           await frame.pump(tester, locale: Locale(language));
-          usePhone(tester, scale: scale);
+          if (menuIsOpen()) {
+            await tester.pumpWidget(const SizedBox());
+            await frame.pump(
+              tester,
+              locale: Locale(language),
+              window: () => usePhone(tester, scale: scale),
+            );
+          } else {
+            usePhone(tester, scale: scale);
+          }
           await settle(tester);
 
           void check(String when, Iterable<String> found) {

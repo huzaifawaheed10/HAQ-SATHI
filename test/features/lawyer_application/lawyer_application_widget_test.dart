@@ -570,12 +570,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     await openAccountHome(tester);
-    // Below the first screen here, where the list has not built it yet.
+    // Below the first screen here, where the list may not have built it yet.
     await tester.scrollUntilVisible(
       find.text('وکیل کی درخواست'),
       150,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pump();
     await tester.tap(find.text('وکیل کی درخواست'));
     await tester.pumpAndSettle();
     expect(

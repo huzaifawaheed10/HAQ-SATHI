@@ -216,6 +216,13 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _hearingTime ?? TimeOfDay.fromDateTime(widget.now()),
+      // To type it, Material's window needs more than a narrow phone has.
+      initialEntryMode: MediaQuery.sizeOf(context).width < 360
+          ? TimePickerEntryMode.dialOnly
+          : TimePickerEntryMode.dial,
+      // Material's own word for it is so long that the two buttons do not fit
+      // side by side with large letters.
+      cancelText: isUrduContext(context) ? 'منسوخ' : null,
       builder: AppTheme.picker,
     );
     if (picked != null && mounted) {

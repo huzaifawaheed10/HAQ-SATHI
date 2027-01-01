@@ -3,6 +3,8 @@ import 'package:haqsathi/core/theme/app_theme.dart';
 import 'package:haqsathi/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/app_fonts.dart';
+
 /// The theme a screen gets in [language], or a picker that opens over it.
 Future<ThemeData> _themeIn(
   WidgetTester tester,
@@ -33,6 +35,8 @@ Future<ThemeData> _themeIn(
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   // The design sets its Urdu text with a line height of 2.1. At Material's 1.12
   // to 1.5 the tall Nastaliq letters run into the line above and into the edge
   // of the field or button below.
@@ -80,6 +84,44 @@ void main() {
       expect(picker.textTheme.bodyLarge, english.textTheme.bodyLarge);
     });
   }
+
+  testWidgets('the name of the date field is clear of the line above it', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(360, 825);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('ur'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showDatePicker(
+              context: context,
+              initialEntryMode: DatePickerEntryMode.input,
+              initialDate: DateTime(2027, 1, 5),
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2030),
+              builder: AppTheme.picker,
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '99');
+    await tester.tap(find.byType(TextButton).last);
+    await tester.pumpAndSettle();
+    final name = tester.getRect(find.text('تاریخ درج کریں'));
+    final line = tester.getRect(find.byType(Divider).first);
+    expect(name.top, greaterThanOrEqualTo(line.center.dy));
+  });
 
   // The date field of Material starts again from the date that is chosen when
   // its theme changes.

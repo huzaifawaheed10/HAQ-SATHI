@@ -222,11 +222,13 @@ void main() {
             .textDirection,
         TextDirection.ltr,
       );
-      await tester.scrollUntilVisible(
-        find.text('اپنی معلومات درست کریں'),
-        150,
-        scrollable: find.byType(Scrollable).first,
+      await tester.fling(
+        find.byType(Scrollable).first,
+        const Offset(0, -500),
+        5000,
       );
+      await tester.pumpAndSettle();
+      expect(find.text('اپنی معلومات درست کریں').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
