@@ -61,8 +61,7 @@ class RequestContact extends ConsumerStatefulWidget {
   ConsumerState<RequestContact> createState() => _RequestContactState();
 }
 
-class _RequestContactState extends ConsumerState<RequestContact>
-    with AutomaticKeepAliveClientMixin {
+class _RequestContactState extends ConsumerState<RequestContact> {
   late final AppLifecycleListener _lifecycle;
   bool _sending = false;
 
@@ -77,10 +76,6 @@ class _RequestContactState extends ConsumerState<RequestContact>
 
   /// Whether the last tap was to end the request.
   bool _ending = false;
-
-  /// Keeps the card's height, and so the list's position, while scrolling.
-  @override
-  bool get wantKeepAlive => true;
 
   FutureProvider<PhoneSharing> get _provider => phoneSharingProvider((
     userId: widget.userId,
@@ -205,7 +200,6 @@ class _RequestContactState extends ConsumerState<RequestContact>
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
     final text = AppLocalizations.of(context);
     final state = ref.watch(_provider);
     final waiting = _sending || state.isLoading;

@@ -417,10 +417,17 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       child: TextField(
         enableIMEPersonalizedLearning: false,
         controller: controller,
-        keyboardType: digits ? TextInputType.number : null,
-        inputFormatters: [if (digits) FilteringTextInputFormatter.digitsOnly],
+        keyboardType: digits
+            ? TextInputType.number
+            : lines == 1
+            ? TextInputType.text
+            : TextInputType.multiline,
+        inputFormatters: [
+          if (digits) FilteringTextInputFormatter.digitsOnly,
+          if (lines == 1) noLineBreak,
+        ],
         minLines: lines,
-        maxLines: lines == 1 ? 1 : lines + 3,
+        maxLines: lines + 3,
         decoration: InputDecoration(errorText: err(which), errorMaxLines: 3),
         onChanged: (_) {
           _clearError(which);

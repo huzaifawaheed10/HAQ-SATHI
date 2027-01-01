@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart'
-    show OffsetLayer, RenderParagraph, TextBox;
+    show OffsetLayer, RenderEditable, RenderParagraph, TextBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
@@ -43,6 +43,13 @@ void checkDesign(Iterable<DesignFrame> frames) {
               tester.view.physicalSize = Size(width, height);
               tester.platformDispatcher.textScaleFactorTestValue = scale;
               await tester.pump();
+              if (find.byType(HaqMenu).evaluate().isNotEmpty &&
+                  _menu.evaluate().isNotEmpty) {
+                // It hangs on a place of the page that was there before.
+                tester.takeException();
+                await tester.pumpWidget(const SizedBox());
+                await frame.pump(tester, locale: Locale(language), dark: dark);
+              }
               final where = '(${width.round()} x ${height.round()}, $scale)';
               if (tester.takeException() case final thrown?) {
                 problems.add('$where ${'$thrown'.split('\n').first}');
@@ -53,6 +60,7 @@ void checkDesign(Iterable<DesignFrame> frames) {
                   [
                     for (final text in paragraphs(tester))
                       if (text.didExceedMaxLines) text.text.toPlainText(),
+                    if (!frame.fromMaterial) ...tooLongForTheirField(tester),
                   ],
                 ),
                 ('broken', brokenWords(tester)),
@@ -81,6 +89,7 @@ void checkDesign(Iterable<DesignFrame> frames) {
           expect(_crowded(tester), isEmpty);
           expect(_atTheEdge(tester), isEmpty);
           expect(_uneven(tester), isEmpty);
+          expect(_sheetSides(tester), isEmpty);
           semantics.dispose();
         });
       }
@@ -116,6 +125,12 @@ void checkDesign(Iterable<DesignFrame> frames) {
 Iterable<RenderParagraph> paragraphs(WidgetTester tester) => tester
     .renderObjectList<RenderParagraph>(find.byType(RichText))
     .where((text) => !text.debugNeedsLayout);
+
+/// What was typed and goes on behind the end of its field.
+List<String> tooLongForTheirField(WidgetTester tester) => [
+  for (final field in tester.allRenderObjects.whereType<RenderEditable>())
+    if (field.maxLines == 1 && field.maxScrollExtent > 0) field.plainText,
+];
 
 /// Words and numbers that are broken in two, because they have too little room.
 List<String> brokenWords(WidgetTester tester) => [
@@ -331,11 +346,16 @@ Rect rectOf(Element element) {
   );
 }
 
-/// The page, or what covers it: a dialog or a sheet.
+/// The page, or what covers it: a menu, a dialog or a sheet.
 Element onTop() => [
+  if (_menu.evaluate().isNotEmpty)
+    ...find.ancestor(of: _menu, matching: find.byType(Material)).evaluate(),
   for (final view in [Dialog, BottomSheet, Scaffold])
     ...find.byType(view).evaluate(),
 ].first;
+
+/// The entries of the open menu.
+final _menu = find.byWidgetPredicate((widget) => widget is PopupMenuItem);
 
 enum _Kind { text, box, button }
 
@@ -360,6 +380,30 @@ const _room = {
   (_Kind.box, _Kind.button): 4,
   (_Kind.box, _Kind.box): 6,
 };
+
+/// Where the texts of a sheet begin, unless it is as far from its side as on a
+/// page.
+List<String> _sheetSides(WidgetTester tester) {
+  final sheets = find.byType(BottomSheet).evaluate();
+  if (sheets.isEmpty) return const [];
+  final sheet = rectOf(sheets.first);
+  final texts = [
+    for (final text
+        in find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(RichText),
+            )
+            .evaluate())
+      if (rectOf(text) case final at when !at.isEmpty) at,
+  ];
+  final left = texts.map((at) => at.left).reduce(math.min) - sheet.left;
+  final right = sheet.right - texts.map((at) => at.right).reduce(math.max);
+  final side = Directionality.of(sheets.first) == TextDirection.ltr
+      ? left
+      : right;
+  return [if ((side - 20).abs() > .5) 'begins at $side'];
+}
 
 /// Neighbours, one above the other, with too little room between them: letters,
 /// buttons with their thickness, and what has a colour of its own, such as a

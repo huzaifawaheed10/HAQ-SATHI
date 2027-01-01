@@ -128,19 +128,7 @@ class AdminPerson extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: MediaQuery.textScalerOf(context).scale(16) > 21
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 6,
-              children: [what, action],
-            )
-          : Row(
-              spacing: 12,
-              children: [
-                Expanded(child: what),
-                action,
-              ],
-            ),
+      child: BesideOrBelow(below: 6, start: what, end: action),
     );
   }
 }

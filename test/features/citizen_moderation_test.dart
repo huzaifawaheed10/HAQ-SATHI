@@ -106,7 +106,7 @@ void main() {
     await _show(tester, find.text('Reinstate account'));
     await app.tapText('Reinstate account');
     await tester.enterText(find.byType(TextField), 'Synthetic appeal.');
-    await app.tapText('Confirm reinstatement');
+    await app.tapText('Reinstate');
     expect(moderation.done.last, 'reinstate u7: Synthetic appeal.');
     expect(find.text('Reinstate account'), findsNothing);
   });

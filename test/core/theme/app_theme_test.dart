@@ -80,4 +80,40 @@ void main() {
       expect(picker.textTheme.bodyLarge, english.textTheme.bodyLarge);
     });
   }
+
+  // The date field of Material starts again from the date that is chosen when
+  // its theme changes.
+  testWidgets('a picker keeps what is typed when the window changes', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(360, 825);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showDatePicker(
+              context: context,
+              initialEntryMode: DatePickerEntryMode.input,
+              initialDate: DateTime(2027, 1, 5),
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2030),
+              builder: AppTheme.picker,
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '02/11/20');
+    await tester.pump();
+    tester.view.physicalSize = const Size(390, 700);
+    await tester.pumpAndSettle();
+    expect(find.text('02/11/20'), findsOneWidget);
+  });
 }

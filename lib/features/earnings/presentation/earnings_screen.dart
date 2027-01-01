@@ -437,35 +437,28 @@ class _FeeRow extends StatelessWidget {
     final texts = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Row(
-        spacing: 12,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(isolated(entry.clientName), style: texts.titleSmall),
-                Text(
-                  isolated(entry.title),
-                  style: texts.bodySmall!.copyWith(
-                    color: HaqPalette.of(context).mute,
-                  ),
-                ),
-                if (!entry.isFree)
-                  Text(
-                    rupeesLabel(entry.amountPaisa),
-                    style: texts.bodyMedium!.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-              ],
+      child: BesideOrBelow(
+        below: 6,
+        start: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(isolated(entry.clientName), style: texts.titleSmall),
+            Text(
+              isolated(entry.title),
+              style: texts.bodySmall!.copyWith(
+                color: HaqPalette.of(context).mute,
+              ),
             ),
-          ),
-          if (onMarkPaid != null)
-            HaqSmallButton(markPaidLabel(ur), onPressed: onMarkPaid)
-          else
-            HaqChip(feeStatusLabel(entry.status, ur)),
-        ],
+            if (!entry.isFree)
+              Text(
+                rupeesLabel(entry.amountPaisa),
+                style: texts.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
+              ),
+          ],
+        ),
+        end: onMarkPaid != null
+            ? HaqSmallButton(markPaidLabel(ur), onPressed: onMarkPaid)
+            : HaqChip(feeStatusLabel(entry.status, ur)),
       ),
     );
   }

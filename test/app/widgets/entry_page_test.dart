@@ -258,6 +258,46 @@ void main() {
     expect(seen.at(const Offset(380, 40)), looksLike(Colors.white));
   });
 
+  testWidgets('what is typed on a page stays when it scrolls out of sight', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      EntryPage(
+        title: 'Settings',
+        children: [
+          const _Reason(),
+          for (var i = 0; i < 60; i++) Text('Line $i'),
+        ],
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'Half written');
+    // Without the keyboard nothing holds the field any more.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(milliseconds: 500));
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    for (final jump in [false, true]) {
+      if (jump) {
+        // Farther than the page is long, as its length is only guessed at
+        // first.
+        position.jumpTo(position.maxScrollExtent * 3);
+      } else {
+        await tester.fling(
+          find.byType(CustomScrollView),
+          const Offset(0, -600),
+          9000,
+        );
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      position.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.text('Half written'), findsOneWidget);
+    }
+  });
+
   testWidgets('the app name and the languages, where the design has them', (
     tester,
   ) async {
@@ -359,4 +399,25 @@ void main() {
     );
     semantics.dispose();
   });
+}
+
+/// A part of a page that keeps what is typed itself.
+class _Reason extends StatefulWidget {
+  const _Reason();
+
+  @override
+  State<_Reason> createState() => _ReasonState();
+}
+
+class _ReasonState extends State<_Reason> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(controller: _text);
 }

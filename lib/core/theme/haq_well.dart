@@ -9,7 +9,7 @@ class WellBorder extends OutlineInputBorder {
     required super.borderSide,
     required this.shade,
     super.borderRadius = const BorderRadius.all(Radius.circular(15)),
-  }) : super(gapPadding: 0);
+  });
 
   /// The colour of the shadow.
   final Color shade;
@@ -30,13 +30,14 @@ class WellBorder extends OutlineInputBorder {
     paintSunk(canvas, box, shade, from: 2, soft: 4);
     canvas.restore();
     if (borderSide.style == BorderStyle.none) return;
-    // The line lies inside the box.
-    canvas.drawRRect(
-      box.deflate(borderSide.width / 2),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = borderSide.width
-        ..color = borderSide.color,
+    // The line lies inside the box, with a gap for a label that stands on it.
+    super.paint(
+      canvas,
+      rect,
+      gapStart: gapStart,
+      gapExtent: gapExtent,
+      gapPercentage: gapPercentage,
+      textDirection: textDirection,
     );
   }
 

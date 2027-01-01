@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/haq_brass.dart';
@@ -483,6 +484,12 @@ class HaqLinkRow extends StatelessWidget {
     );
   }
 }
+
+/// For a field with one line of words: how many lines it gets when what is
+/// typed is longer, and that Enter adds none. It could not be read behind the
+/// end of the field. Such a field also needs a `keyboardType`.
+const longestTyped = 4;
+final noLineBreak = FilteringTextInputFormatter.singleLineFormatter;
 
 /// A field with its label above it.
 class LabeledField extends StatelessWidget {

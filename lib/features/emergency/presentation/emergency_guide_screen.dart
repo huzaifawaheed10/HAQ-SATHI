@@ -352,7 +352,10 @@ class _FamilyAlertState extends ConsumerState<_FamilyAlert> {
             child: TextField(
               enableIMEPersonalizedLearning: false,
               controller: _number,
+              minLines: 1,
+              maxLines: longestTyped,
               keyboardType: TextInputType.phone,
+              inputFormatters: [noLineBreak],
               onChanged: (_) => setState(() {}),
             ),
           ),
@@ -520,7 +523,7 @@ class _Sheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     child: SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: sheetMargins,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

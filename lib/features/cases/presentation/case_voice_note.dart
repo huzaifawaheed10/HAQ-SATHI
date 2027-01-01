@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_dialog.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../../../core/platform/voice.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/voice_note_repository.dart';
@@ -72,7 +73,7 @@ class _AddVoiceNoteState extends ConsumerState<_AddVoiceNote> {
       canPop: !_busy,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: sheetMargins,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

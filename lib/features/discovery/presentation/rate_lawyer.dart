@@ -64,8 +64,7 @@ class _RatingDialogState extends ConsumerState<_RatingDialog> {
     final p = HaqPalette.of(context);
     return HaqDialog(
       // Five stars of 48 dp also fit on a narrow phone.
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       title: Text(text.rateLawyer),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -88,20 +87,27 @@ class _RatingDialogState extends ConsumerState<_RatingDialog> {
                 ),
             ],
           ),
-          Text(
-            text.rateNote,
-            style: Theme.of(context).textTheme.bodySmall!
-                .copyWith(color: p.mute),
-          ),
-          if (_busy) const LinearProgressIndicator(),
-          if (_problem case final problem?)
-            Semantics(
-              liveRegion: true,
-              child: Text(switch (problem) {
-                RatingProblem.alreadyRated => text.rateAlready,
-                RatingProblem.refused => text.rateRefused,
-                RatingProblem.unconfirmed => text.rateFailed,
-              }, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          for (final part in [
+            Text(
+              text.rateNote,
+              style: Theme.of(context).textTheme.bodySmall!
+                  .copyWith(color: p.mute),
+            ),
+            if (_busy) const LinearProgressIndicator(),
+            if (_problem case final problem?)
+              Semantics(
+                liveRegion: true,
+                child: Text(switch (problem) {
+                  RatingProblem.alreadyRated => text.rateAlready,
+                  RatingProblem.refused => text.rateRefused,
+                  RatingProblem.unconfirmed => text.rateFailed,
+                }, style: TextStyle(color: p.redText)),
+              ),
+          ])
+            // Under the title.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: part,
             ),
         ],
       ),

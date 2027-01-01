@@ -110,25 +110,48 @@ abstract final class AppTheme {
         : dark;
     final urdu = Localizations.localeOf(context).languageCode == 'ur';
     return Theme(
-      data: theme.copyWith(
-        typography: Typography.material2021(
-          platform: defaultTargetPlatform,
-          colorScheme: theme.colorScheme,
-          englishLike: _english,
-          tall: _english,
-        ),
-        // Smaller than Material's, so that every date fits a narrow phone with
-        // large text. The Urdu dates are longer.
-        datePickerTheme: DatePickerThemeData(
-          headerHeadlineStyle: Typography.englishLike2021.headlineSmall
-              ?.merge(theme.textTheme.headlineSmall)
-              .copyWith(fontSize: urdu ? 20 : null),
-        ),
-      ),
+      data: _pickers.putIfAbsent((
+        theme.brightness,
+        urdu,
+      ), () => _picker(theme, urdu: urdu)),
       // Its parts do not grow with larger letters than these.
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: MediaQuery.sizeOf(context).width < 350 ? 1.1 : 1.3,
         child: child!,
+      ),
+    );
+  }
+
+  /// One for each look. With a new one at every build the date field of
+  /// Material would start again from the chosen date.
+  static final _pickers = <(Brightness, bool), ThemeData>{};
+
+  static ThemeData _picker(ThemeData theme, {required bool urdu}) {
+    final p = HaqPalette.forBrightness(theme.brightness);
+    ButtonStyle leave([double room = 0]) =>
+        keyStyle(p, KeyKind.quiet, KeySize.small, room: room);
+    ButtonStyle take([double room = 0]) =>
+        keyStyle(p, KeyKind.main, KeySize.small, room: room);
+    return theme.copyWith(
+      typography: Typography.material2021(
+        platform: defaultTargetPlatform,
+        colorScheme: theme.colorScheme,
+        englishLike: _english,
+        tall: _english,
+      ),
+      // Smaller than Material's, so that every date fits a narrow phone with
+      // large text. The Urdu dates are longer.
+      datePickerTheme: DatePickerThemeData(
+        // The window of the calendar has no room under its buttons.
+        cancelButtonStyle: leave(11),
+        confirmButtonStyle: take(11),
+        headerHeadlineStyle: Typography.englishLike2021.headlineSmall
+            ?.merge(theme.textTheme.headlineSmall)
+            .copyWith(fontSize: urdu ? 20 : null),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        cancelButtonStyle: leave(),
+        confirmButtonStyle: take(),
       ),
     );
   }
@@ -154,12 +177,17 @@ abstract final class AppTheme {
           surfaceContainerLow: p.sheet,
           surfaceContainer: p.sheet,
           surfaceContainerHigh: p.sheet,
+          surfaceContainerHighest: p.mint,
           onSurface: p.ink,
           onSurfaceVariant: p.mute,
           outline: p.edge,
           outlineVariant: p.line,
+          primaryContainer: p.chosen,
+          onPrimaryContainer: Colors.white,
           secondaryContainer: p.tab,
           onSecondaryContainer: p.green,
+          tertiaryContainer: p.chosen,
+          onTertiaryContainer: Colors.white,
           error: p.redText,
           errorContainer: p.redBack,
           onErrorContainer: p.redInk,

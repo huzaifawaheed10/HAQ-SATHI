@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ConsumerWidget, ProviderScope, WidgetRef;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/features/rights/presentation/bookshelf.dart';
@@ -98,6 +99,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_directory.dart' hide FakeDirectory;
 import 'fake_history.dart';
+import 'fake_network.dart';
 import 'fake_notices.dart';
 import 'fake_oauth_attempt_store.dart';
 import 'fake_phone.dart';
@@ -109,6 +111,18 @@ import 'memory_preferences.dart';
 import 'feature_test_harness.dart';
 import 'profile_fakes.dart';
 
+import 'package:haqsathi/features/account/data/account_deletion_repository.dart';
+import 'package:haqsathi/features/account/data/citizen_suspension_repository.dart';
+import 'package:haqsathi/features/account/data/suspension_reason_repository.dart';
+import 'package:haqsathi/features/account/presentation/consent_text_screen.dart';
+import 'package:haqsathi/features/auth/domain/authentication_failure.dart';
+import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
+import 'package:haqsathi/features/auth/presentation/authentication_state.dart';
+import 'package:haqsathi/features/auth/presentation/code_field.dart';
+import 'package:haqsathi/features/profile/presentation/about_you_screen.dart';
+import 'package:haqsathi/features/safety/data/safety_repository.dart';
+import 'package:haqsathi/features/safety/domain/safety.dart';
+import 'package:haqsathi/features/safety/presentation/blocked_people_screen.dart';
 import 'package:haqsathi/features/admin/data/citizen_moderation_repository.dart';
 import 'package:haqsathi/features/cases/data/voice_note_repository.dart';
 import 'package:haqsathi/features/cases/domain/voice_note.dart';
@@ -117,6 +131,8 @@ import 'package:haqsathi/features/legal/presentation/terms_screen.dart';
 import 'package:haqsathi/features/settings/presentation/settings_screen.dart';
 
 export 'app_fonts.dart';
+
+part 'more_views.dart';
 
 /// One frame of the design file and the screen of the app that stands for it,
 /// filled with synthetic data. Nothing here reaches a backend.
@@ -541,15 +557,7 @@ final otherViews = <DesignFrame>[
     ('lawyer', verifiedLawyer),
     ('administrator', administrator),
   ])
-    DesignFrame(
-      'Settings of a $who',
-      const SettingsScreen(),
-      account: account,
-      overrides: () => [
-        citizenHistoryRepositoryProvider.overrideWithValue(_sharedCase()),
-        _notices(NoticeKind.values),
-      ],
-    ),
+    _settings(who, account),
   _over('S10', 'rating', [
     _menuOf(1),
     _press('Rate this lawyer', 'اس وکیل کو ریٹنگ دیں'),
@@ -838,6 +846,7 @@ final otherViews = <DesignFrame>[
     const LawyerApplicationStatusScreen(),
     _sentApplication(ApplicationStatus.rejected),
   ),
+  ..._moreViews,
 ];
 
 typedef _Step = Future<void> Function(WidgetTester tester);
@@ -861,12 +870,7 @@ DesignFrame _over(
     fromMaterial: fromMaterial,
     open: (tester) async {
       await frame.open?.call(tester);
-      for (final step in steps) {
-        await step(tester);
-        // Long enough for a dialog or a sheet to open.
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 500));
-      }
+      await _doAll(tester, steps);
       // Without its dialog the frame would check the screen behind it again.
       if (dialog) expect(find.byType(AlertDialog), findsOneWidget);
     },

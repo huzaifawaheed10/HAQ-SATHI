@@ -1196,7 +1196,7 @@ abstract class AppLocalizations {
   /// No description provided for @citizenReinstateConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Confirm reinstatement'**
+  /// **'Reinstate'**
   String get citizenReinstateConfirm;
 
   /// No description provided for @citizenReason.

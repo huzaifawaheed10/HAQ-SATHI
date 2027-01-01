@@ -98,7 +98,9 @@ class _RenderPair extends RenderBox
       if (end < _least(_end)) return null;
     }
     final rest = width - gap - end;
-    return rest < _least(_start) ? null : (rest, end);
+    if (rest < _least(_start)) return null;
+    // Beside a date, each line of a title would have one or two words.
+    return !shares && rest < width / 2 ? null : (rest, end);
   }
 
   Size _lay(BoxConstraints box, ChildLayouter layout, {bool move = false}) {

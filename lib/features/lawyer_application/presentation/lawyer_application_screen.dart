@@ -236,6 +236,10 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         controller: controller,
         onChanged: (_) => hasValidated = true,
         enabled: !ready.submitting,
+        minLines: 1,
+        maxLines: longestTyped,
+        keyboardType: TextInputType.text,
+        inputFormatters: [noLineBreak],
         decoration: InputDecoration(
           helperText: note,
           helperMaxLines: 8,

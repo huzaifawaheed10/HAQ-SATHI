@@ -124,29 +124,33 @@ class EntryPage extends StatelessWidget {
               _OverTheTop(child: FieldStrip(head: head)),
               SliverList.list(
                 children: [
-                  top ??
-                      PageField(
-                        title: title,
-                        head: head,
-                        gap: first,
-                        wordmark: wordmark,
-                        leading:
-                            leading ?? (canGoBack ? const BackButton() : null),
-                        start: head.titleBelow && languagePill
-                            ? const AppLanguagePill()
-                            : null,
-                        chip: languagePill && !head.titleBelow
-                            ? const AppLanguagePill()
-                            : chip,
-                        action: action,
-                        profile: hasTabs
-                            // An icon has room around it.
-                            ? ProfileButton(gap: action == null ? 8 : 0)
-                            : null,
-                      ),
-                  for (final (index, child) in children.indexed)
-                    spaced(child, index == 0 ? 0 : between),
-                  if (last.isEmpty) const SizedBox(height: below),
+                  for (final part in [
+                    top ??
+                        PageField(
+                          title: title,
+                          head: head,
+                          gap: first,
+                          wordmark: wordmark,
+                          leading:
+                              leading ??
+                              (canGoBack ? const BackButton() : null),
+                          start: head.titleBelow && languagePill
+                              ? const AppLanguagePill()
+                              : null,
+                          chip: languagePill && !head.titleBelow
+                              ? const AppLanguagePill()
+                              : chip,
+                          action: action,
+                          profile: hasTabs
+                              // An icon has room around it.
+                              ? ProfileButton(gap: action == null ? 8 : 0)
+                              : null,
+                        ),
+                    for (final (index, child) in children.indexed)
+                      spaced(child, index == 0 ? 0 : between),
+                    if (last.isEmpty) const SizedBox(height: below),
+                  ])
+                    _Kept(child: part),
                 ],
               ),
               if (last.isNotEmpty)
@@ -189,6 +193,27 @@ class EntryPage extends StatelessWidget {
       backInside: backInside,
       child: LongPage(long: long, child: page),
     );
+  }
+}
+
+/// Keeps what is typed or opened in a part of the page while that part is
+/// scrolled out of sight.
+class _Kept extends StatefulWidget {
+  const _Kept({required this.child});
+  final Widget child;
+
+  @override
+  State<_Kept> createState() => _KeptState();
+}
+
+class _KeptState extends State<_Kept> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

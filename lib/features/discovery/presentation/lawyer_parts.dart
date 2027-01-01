@@ -318,7 +318,7 @@ Future<String?> chooseCityFrom(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: sheetMargins.copyWith(bottom: 8),
               child: Text(
                 text.nearbyChooseCity,
                 style: Theme.of(sheet).textTheme.titleMedium,
@@ -333,6 +333,9 @@ Future<String?> chooseCityFrom(
                       (city.en, ur ? city.ur : city.en),
                   ])
                     ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                      ),
                       title: Text(label),
                       selected: stored == current,
                       trailing: stored == current

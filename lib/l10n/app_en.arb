@@ -187,7 +187,7 @@
   "citizenDismiss": "Dismiss report",
   "citizenConfirm": "Confirm",
   "citizenReinstate": "Reinstate account",
-  "citizenReinstateConfirm": "Confirm reinstatement",
+  "citizenReinstateConfirm": "Reinstate",
   "citizenReason": "Reason",
   "citizenReasonNeeded": "Write a reason.",
   "citizenActionFailed": "Could not confirm that it was done. Check the list before trying again.",

@@ -111,6 +111,7 @@ class AdminApplicationScreen extends ConsumerWidget {
           ],
         },
         const _Decisions(),
+        const AdminFooter(),
       ],
     );
   }
