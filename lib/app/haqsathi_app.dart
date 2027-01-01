@@ -53,6 +53,8 @@ class HaqSathiApp extends ConsumerWidget {
     ref.watch(questionSyncProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      // It would cover the battery of the phone.
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ref.watch(appThemeModeProvider),

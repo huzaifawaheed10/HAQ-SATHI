@@ -200,7 +200,7 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioFeeValue.
   ///
   /// In en, this message translates to:
-  /// **'Rs. {amount}'**
+  /// **'Rs. {amount}'**
   String portfolioFeeValue(String amount);
 
   /// No description provided for @directoryFilterTitle.
@@ -1832,7 +1832,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterFeeUpTo.
   ///
   /// In en, this message translates to:
-  /// **'Up to Rs. {amount}'**
+  /// **'Up to Rs. {amount}'**
   String filterFeeUpTo(String amount);
 
   /// No description provided for @filterFeeAny.
@@ -4136,7 +4136,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpPhoneWrong.
   ///
   /// In en, this message translates to:
-  /// **'Enter a mobile number, for example 300 1234567.'**
+  /// **'Enter a mobile number, for example 300 1234567.'**
   String get signUpPhoneWrong;
 
   /// No description provided for @signUpSendFirst.

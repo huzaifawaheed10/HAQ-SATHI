@@ -218,6 +218,16 @@ void main() {
 
   testWidgets('the red button opens the guide', (tester) async {
     await start(tester);
+    final button = find.text('Police stopped or arrested someone?');
+    expect(
+      tester.getSemantics(button),
+      isSemantics(
+        label: 'Police stopped or arrested someone?',
+        hint: 'Opens your rights, the family alert and the helplines',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
     await tapText(tester, 'Police stopped or arrested someone?');
     expect(find.text('STUB $citizenEmergencyPath'), findsOneWidget);
   });
@@ -298,7 +308,9 @@ void main() {
       expect(find.text('Write or say what happened first.'), findsOneWidget);
       expect(questions.questions, isEmpty);
 
-      await ask(tester, 'privacy');
+      // Who begins to write has read it.
+      await tester.enterText(find.byType(TextField), 'p');
+      await tester.pump();
       expect(find.text('Write or say what happened first.'), findsNothing);
     });
 

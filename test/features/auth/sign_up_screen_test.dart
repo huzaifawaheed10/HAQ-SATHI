@@ -268,7 +268,7 @@ void main() {
     await start(tester);
     await type(tester, phone(), '42 1234');
     await press(tester, 'Send code');
-    const message = 'Enter a mobile number, for example 300 1234567.';
+    const message = 'Enter a mobile number, for example 300\u00A01234567.';
     expect(red(tester, message), isTrue);
     expect(server.sent, isEmpty);
     expect(typed(tester, phone()), '421 234');
@@ -302,6 +302,19 @@ void main() {
     expect(typed(tester, name), 'Synthetic Name');
     expect(typed(tester, phone()), '300 1234567');
     expect(typed(tester, code), '123');
+  });
+
+  testWidgets('Continue brings the keyboard back after Back has closed it', (
+    tester,
+  ) async {
+    await start(tester);
+    await press(tester, 'Continue');
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    // The field keeps the focus.
+    tester.testTextInput.hide();
+    await press(tester, 'Continue');
+    expect(tester.testTextInput.isVisible, isTrue);
   });
 
   testWidgets('the right code signs in with the name and the choice', (
@@ -415,6 +428,13 @@ void main() {
     tester,
   ) async {
     await start(tester, ways: _google);
+    expect(red(tester, _notSetUp), isFalse);
+    await type(tester, name, 'Synthetic Name');
+    await type(tester, phone(), '300 1234567');
+    // There is no use in asking for a code first.
+    await press(tester, 'Continue');
+    expect(red(tester, _notSetUp), isTrue);
+    await type(tester, phone(), '300 1234568');
     expect(red(tester, _notSetUp), isFalse);
     await type(tester, phone(), '300 1234567');
     await press(tester, 'Send code');

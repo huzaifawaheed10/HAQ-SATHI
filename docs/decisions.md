@@ -290,9 +290,10 @@ How they work, where the design leaves it open:
 Where the phone is smaller or the letters are larger than in the design, which is drawn for 390 dp:
 
 - A title gets smaller, and a label comes closer to the edges of its button, before it breaks into a second line.
+- An amount such as "Rs. 45,000" and the example of a phone number never break. A large amount gets smaller first.
 - The object gets smaller and leaves the text at least 55 % of the width. From text size 1.6 on it is not shown.
 - One page fills the whole book with large letters or on a phone narrower than 340 dp.
 - On a phone narrower than 360 dp, the time of a hearing is chosen on the clock alone, without a field to type it.
 - With "Remove animations" switched on, nothing moves.
 
-Rows that can be tapped are 48 dp high, also where the design draws them lower. The icons are a font of our own, drawn by [a small tool](../design/icons/make_haq_icons.py) from the lines in the design.
+Rows that can be tapped are 48 dp high, also where the design draws them lower. The frames of the book and of the plates are drawn in one piece, because light lines showed between nine pieces on a real phone, and only there. The icons are a font of our own, drawn by [a small tool](../design/icons/make_haq_icons.py) from the lines in the design.

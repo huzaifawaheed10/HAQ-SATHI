@@ -62,7 +62,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String portfolioFeeValue(String amount) {
-    return '$amount روپے';
+    return '$amount روپے';
   }
 
   @override
@@ -994,7 +994,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String filterFeeUpTo(String amount) {
-    return '$amount روپے تک';
+    return '$amount روپے تک';
   }
 
   @override
@@ -2301,7 +2301,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get signUpPhoneFirst => 'پہلے اپنا فون نمبر لکھیں۔';
 
   @override
-  String get signUpPhoneWrong => 'موبائل نمبر لکھیں، مثلاً 300 1234567۔';
+  String get signUpPhoneWrong => 'موبائل نمبر لکھیں، مثلاً 300 1234567۔';
 
   @override
   String get signUpSendFirst => 'پہلے “کوڈ بھیجیں” دبائیں۔';

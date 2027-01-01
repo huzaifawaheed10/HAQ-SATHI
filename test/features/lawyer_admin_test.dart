@@ -249,7 +249,7 @@ void main() {
       ],
     );
     expect(find.text('Free'), findsOneWidget);
-    expect(find.text('Rs. 0'), findsNothing);
+    expect(find.text('Rs.\u00A00'), findsNothing);
   });
 
   testWidgets('a suspended lawyer sees the reason', (tester) async {

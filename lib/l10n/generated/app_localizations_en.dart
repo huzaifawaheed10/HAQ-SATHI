@@ -62,7 +62,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String portfolioFeeValue(String amount) {
-    return 'Rs. $amount';
+    return 'Rs. $amount';
   }
 
   @override
@@ -1005,7 +1005,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String filterFeeUpTo(String amount) {
-    return 'Up to Rs. $amount';
+    return 'Up to Rs. $amount';
   }
 
   @override
@@ -2319,7 +2319,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUpPhoneWrong =>
-      'Enter a mobile number, for example 300 1234567.';
+      'Enter a mobile number, for example 300 1234567.';
 
   @override
   String get signUpSendFirst => 'Press “Send code” first.';

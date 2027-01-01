@@ -86,7 +86,7 @@ void main() {
       choice('5 km'),
       find.text('Consultation fee'),
       find.byType(Slider),
-      find.text('Rs. 0'),
+      find.text('Rs.\u00A00'),
       find.text('Minimum rating'),
       choice('4.0+'),
       find.text('Category'),
@@ -189,10 +189,10 @@ void main() {
     }
 
     await drag(4 / 11);
-    expect(find.text('Up to Rs. 2,000'), findsOneWidget);
+    expect(find.text('Up to Rs.\u00A02,000'), findsOneWidget);
     matches(4);
     await drag(0);
-    expect(find.text('Up to Rs. 0'), findsOneWidget);
+    expect(find.text('Up to Rs.\u00A00'), findsOneWidget);
     matches(2);
     await drag(1);
     expect(find.text('Any fee'), findsOneWidget);

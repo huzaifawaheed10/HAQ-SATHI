@@ -858,7 +858,7 @@ void main() {
     expect(find.textContaining('TEST-1'), findsOneWidget);
     expect(find.text('Synthetic Lawyer'), findsOneWidget);
     expect(find.text('3 yrs'), findsOneWidget);
-    expect(find.text('Rs. 100'), findsOneWidget);
+    expect(find.text('Rs.\u00A0100'), findsOneWidget);
     expect(find.text('Edit Profile'), findsOneWidget);
     expect(locationRequests, 0);
     await tester.ensureVisible(find.text('Edit Profile'));
@@ -903,7 +903,7 @@ void main() {
       await pumpLawyerProfile(tester, repo: FakeLawyerProfile());
       expect(find.text('License Verified'), findsOneWidget);
       expect(find.text('Edit Profile'), findsOneWidget);
-      expect(find.text('Rs. 100'), findsOneWidget);
+      expect(find.text('Rs.\u00A0100'), findsOneWidget);
       expect(find.text('Chamber & Office Hours'), findsOneWidget);
       expect(find.text('Not set'), findsNWidgets(3));
       expect(find.byType(BackButton), findsNothing);

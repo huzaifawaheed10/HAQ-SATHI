@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/text/text_size.dart';
 import '../../core/theme/haq_palette.dart';
 import 'haq_picture.dart';
 
@@ -278,9 +279,14 @@ class PageField extends StatelessWidget {
           liveRegion: head.live,
           child: Text(
             big,
-            style: theme.textTheme.titleLarge!
-                .copyWith(color: ink)
-                .apply(fontSizeDelta: head.bigSize - 25),
+            style: _whole(
+              context,
+              big,
+              theme.textTheme.titleLarge!
+                  .copyWith(color: ink)
+                  .apply(fontSizeDelta: head.bigSize - 25),
+              room,
+            ),
           ),
         ),
       if (head.small case final words?)
@@ -383,6 +389,18 @@ class PageField extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// [style], or smaller letters where a word or an amount is wider than [room]
+  /// and would break.
+  TextStyle _whole(
+    BuildContext context,
+    String text,
+    TextStyle style,
+    double room,
+  ) {
+    final word = textSize(context, text, style).word;
+    return word <= room ? style : style.apply(fontSizeFactor: room / word);
   }
 
   SystemUiOverlayStyle _signs(BuildContext context) =>

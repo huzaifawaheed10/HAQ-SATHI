@@ -116,7 +116,15 @@ class _AskRightsScreenState extends ConsumerState<AskRightsScreen>
     final fits = question.isEmpty || question == _asked
         ? null
         : searchArticles(articles, question).firstOrNull?.no;
-    if (fits != _fits) setState(() => _fits = fits);
+    // Who begins to write needs no reminder.
+    final notice = _notice == _Notice.empty && question.isNotEmpty
+        ? null
+        : _notice;
+    if (fits == _fits && notice == _notice) return;
+    setState(() {
+      _fits = fits;
+      _notice = notice;
+    });
   }
 
   void _find() {
@@ -745,53 +753,55 @@ class _EmergencyKey extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final alarm = scale >= 1.6 ? 0.0 : 82.0;
-    return Semantics(
-      hint: text.rightsEmergencyOpens,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          FilledButton(
-            onPressed: () => context.go(citizenEmergencyPath),
-            style:
-                haqKey(
-                  context,
-                  kind: KeyKind.danger,
-                  size: KeySize.large,
-                  // The label brings some room above and below.
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    alarm + (alarm == 0 ? 18 : 10),
-                    5,
-                    14,
-                    5,
+    return MergeSemantics(
+      child: Semantics(
+        hint: text.rightsEmergencyOpens,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            FilledButton(
+              onPressed: () => context.go(citizenEmergencyPath),
+              style:
+                  haqKey(
+                    context,
+                    kind: KeyKind.danger,
+                    size: KeySize.large,
+                    // The label brings some room above and below.
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      alarm + (alarm == 0 ? 18 : 10),
+                      5,
+                      14,
+                      5,
+                    ),
+                  ).copyWith(
+                    minimumSize: const WidgetStatePropertyAll(
+                      Size(double.infinity, 62),
+                    ),
                   ),
-                ).copyWith(
-                  minimumSize: const WidgetStatePropertyAll(
-                    Size(double.infinity, 62),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      text.rightsEmergency,
+                      textAlign: TextAlign.start,
+                      style: Theme.of(context).textTheme.labelLarge!
+                          .copyWith(color: Colors.white)
+                          .apply(fontSizeDelta: -.5),
+                    ),
                   ),
-                ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    text.rightsEmergency,
-                    textAlign: TextAlign.start,
-                    style: Theme.of(context).textTheme.labelLarge!
-                        .copyWith(color: Colors.white)
-                        .apply(fontSizeDelta: -.5),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(HaqIcons.forward, size: 18),
-              ],
+                  const SizedBox(width: 8),
+                  const Icon(HaqIcons.forward, size: 18),
+                ],
+              ),
             ),
-          ),
-          if (alarm > 0)
-            PositionedDirectional(
-              start: 0,
-              bottom: -1,
-              child: IgnorePointer(child: HaqPicture('alarm', size: alarm)),
-            ),
-        ],
+            if (alarm > 0)
+              PositionedDirectional(
+                start: 0,
+                bottom: -1,
+                child: IgnorePointer(child: HaqPicture('alarm', size: alarm)),
+              ),
+          ],
+        ),
       ),
     );
   }

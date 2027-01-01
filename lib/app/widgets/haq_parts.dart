@@ -553,7 +553,7 @@ class HaqNumbers extends StatelessWidget {
       // A long amount does not touch the lines beside it.
       final size = [
         for (final (index, one) in values.indexed) (columns[index] - 8) / one,
-      ].reduce(math.min).clamp(.8, 1.0);
+      ].reduce(math.min).clamp(.7, 1.0);
       final line = HaqPalette.of(context).line;
       return IntrinsicHeight(
         child: Row(

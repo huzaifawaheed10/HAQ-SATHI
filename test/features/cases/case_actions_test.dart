@@ -739,10 +739,10 @@ void main() {
 
     testWidgets('only an unpaid fee can be marked as paid', (tester) async {
       for (final (stage, fee, line, status) in [
-        ('filed', FeeStatus.unpaid, 'Fee: Rs. 5,000', 'Unpaid'),
+        ('filed', FeeStatus.unpaid, 'Fee: Rs.\u00A05,000', 'Unpaid'),
         // A client can pay after the case has ended.
-        ('closed', FeeStatus.unpaid, 'Fee: Rs. 5,000', 'Unpaid'),
-        ('filed', FeeStatus.paid, 'Fee: Rs. 5,000', 'Paid'),
+        ('closed', FeeStatus.unpaid, 'Fee: Rs.\u00A05,000', 'Unpaid'),
+        ('filed', FeeStatus.paid, 'Fee: Rs.\u00A05,000', 'Paid'),
         ('filed', FeeStatus.free, 'Fee:', 'Free'),
       ]) {
         cases.items = [_case(stage, fee: fee)];
@@ -770,7 +770,7 @@ void main() {
       expect(inDialog(isolated('Synthetic case')), findsOneWidget);
       expect(
         inDialog(
-          'Rs. 5,000 will be recorded as received. This cannot be undone.',
+          'Rs.\u00A05,000 will be recorded as received. This cannot be undone.',
         ),
         findsOneWidget,
       );
@@ -803,7 +803,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('Fee marked as paid.'), findsOneWidget);
       expect(cases.loads, 2);
-      expect(feeLine('Fee: Rs. 5,000', 'Paid'), findsOneWidget);
+      expect(feeLine('Fee: Rs.\u00A05,000', 'Paid'), findsOneWidget);
     });
 
     testWidgets('a refusal says not done and can be tried again', (
