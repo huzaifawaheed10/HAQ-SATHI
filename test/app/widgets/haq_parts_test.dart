@@ -379,6 +379,30 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a screen reader reads a field apart from the words around it', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await show(
+      tester,
+      // A part of a page is one piece where nothing in it is separate.
+      ListView(
+        children: const [
+          Column(
+            children: [
+              Text('Verified lawyers'),
+              LabeledField(label: 'Search name', child: TextField()),
+              Text('Synthetic Afridi'),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    expect(tester.getSemantics(find.byType(EditableText)).label, 'Search name');
+    semantics.dispose();
+  });
+
   testWidgets('a note is a coin and green words, without a box', (
     tester,
   ) async {

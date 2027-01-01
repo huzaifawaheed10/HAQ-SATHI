@@ -16,4 +16,13 @@ void main() {
       ], isEmpty);
     },
   );
+
+  test('no time of the app lets AM or PM go to the next line', () {
+    expect([
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File && file.path.endsWith('.dart'))
+          for (final line in file.readAsLinesSync())
+            if (line.contains('mm a')) '${file.path}: ${line.trim()}',
+    ], isEmpty);
+  });
 }

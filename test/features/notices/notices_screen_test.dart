@@ -104,7 +104,10 @@ void main() {
       }
       expect(
         find.text(
-          ['25 Dec 2026, 9:05 AM', '\u206825 Dec 2026, 9:05 AM\u2069'][index],
+          [
+            '25 Dec 2026, 9:05\u00A0AM',
+            '\u206825 Dec 2026, 9:05\u00A0AM\u2069',
+          ][index],
         ),
         findsNWidgets(_texts.length),
       );

@@ -48,13 +48,11 @@ class SettingsScreen extends ConsumerWidget {
           child: Column(
             children: [
               if (person != null)
-                HaqLinkRow(
-                  icon: HaqIcons.bell,
-                  label: text.noticesTitle,
-                  detail: text.noticesNew(newNotices(ref, person)),
-                  onTap: () => context.push(
-                    citizen == null ? lawyerNoticesPath : citizenNoticesPath,
-                  ),
+                _Notices(
+                  person,
+                  path: citizen == null
+                      ? lawyerNoticesPath
+                      : citizenNoticesPath,
                 ),
               if (citizen != null) ...[
                 _Activity(citizen),
@@ -99,6 +97,31 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const DeleteAccountButton(),
       ],
+    );
+  }
+}
+
+/// How many notices the person has not read yet. Where that is not known it does
+/// not say that there is nothing new.
+class _Notices extends ConsumerWidget {
+  const _Notices(this.owner, {required this.path});
+  final String owner;
+  final String path;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = AppLocalizations.of(context);
+    final notices = ref.watch(noticesProvider(owner));
+    return HaqLinkRow(
+      icon: HaqIcons.bell,
+      label: text.noticesTitle,
+      detail: notices.when(
+        skipLoadingOnRefresh: !notices.hasError,
+        loading: () => text.loading,
+        error: (_, _) => text.notLoaded,
+        data: (_) => text.noticesNew(newNotices(ref, owner)),
+      ),
+      onTap: () => context.push(path),
     );
   }
 }
