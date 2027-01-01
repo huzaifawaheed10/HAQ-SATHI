@@ -1,5 +1,7 @@
 # Flutter–Supabase integration plan
 
+> **Historical (2027-01-01).** The app is now built against project `rsfpmwlugsoyxbapcdil`. See `SUPABASE.md` for the backend, `TASKS.md` for status and `RELEASE.md` for release steps.
+
 Status: Stage A accepted; Stage B safe development bootstrap implemented and
 awaiting owner review. Database foundation is complete for development purposes
 on `haqsathi-app` (`sobgiohswfmnifhkynbu`). Stage C and any hosted writes,

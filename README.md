@@ -1,6 +1,8 @@
 # HaqSathi
 
-Android-first Flutter client using Riverpod, GoRouter, and Supabase. The current app is the initial shell; backend schema and authentication features remain pending the approved Phase 2 work.
+Android-first Flutter client using Riverpod, GoRouter, and Supabase. All citizen, lawyer and admin screens are built; see `docs/TASKS.md` for status and `docs/RELEASE.md` for the steps to Google Play.
+
+Requires Flutter 3.50.4 (Dart 3.14.4).
 
 ## Configure Supabase locally
 

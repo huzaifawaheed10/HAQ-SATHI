@@ -149,3 +149,33 @@ Phase 0 baseline approved by the owner on 2026-12-14. Phase 1 app bootstrap and 
 - Next: owner review and explicit approval of persistent synthetic concurrency fixtures, synthetic administrator bootstrap, and any later cleanup. Prepare two independent database sessions and an optional read-only observer; verify each of the six lock orderings with fresh synthetic records. The disposable development database will contain committed synthetic rows after these checks; do not promise a zero-row restoration or delete/reset without separate authorization.
 
 - 2026-12-16 cleanup preparation only: isolated development read-only inventory and guarded preview passed (native exit 0), with eight synthetic Auth users, 22 app tables, 22 notices, 12 audit events, six requests, four cases and two withdrawn shares. All 27 Auth tables were countable; only auth.users and 85 platform auth.schema_migrations rows were populated. Exact notification/audit/request/case IDs and whole-application-row fingerprints were captured in the local cleanup guard; the proposed single transaction obtains bounded locks, checks fixture shape and exact state, deletes in dependency order and asserts the zero baseline before commit. Catalog and migration baselines captured; server-reported lock privileges exist on 33 tables. A read-only negative test correctly rejected the then-nonempty database; at that checkpoint positive validation and destructive SQL were unexecuted and approval remained required. See the later cleanup entry and `supabase/tests/concurrency_cleanup_readiness.md`.
+
+## 2027-01-01 — new Supabase project and schema completion
+
+- Owner requested a new project in the connected account, keeping the tested core and fixing gaps. Created `haqsathi` (`rsfpmwlugsoyxbapcdil`, Free, Mumbai) and applied all eight migrations through the Supabase MCP. See the top of `docs/SUPABASE.md`.
+- Local in-memory Postgres (PGlite 19, stubbed Auth): `core_rls_workflows_test.sql` 212/212 and `redesign_workflows_test.sql` 76/76 passed.
+- Hosted Postgres 17: all eight migration hashes match the files; 22 tables, all with RLS; no public function callable by anon; a rolled-back synthetic workflow passed; zero Auth users remain. The full pgTAP suites and the concurrency scenarios were not run on this project.
+- `lib/core/config/supabase_config.dart`, its test and the ignored `supabase.local.json` now target the new project. The config test passed 8/8 in an isolated copy.
+- Blocked: `flutter pub get` fails because `pubspec.yaml` needs Dart ^3.14.2 and the installed Flutter 3.47.5 has Dart 3.13.4. `flutter analyze`, the full test suite and the APK build were not run.
+- Play Store blockers: account deletion and its retention rules, unique application ID, release signing, privacy policy, sign-in providers, reviewed legal content and consent text, and the app screens (phases 3–7).
+- Next: owner decides account-deletion retention; update Flutter; then auth and consent (Stage C).
+
+## 2027-01-01 — app screens, account deletion and release preparation
+
+- Built: citizen, lawyer and admin screens, bilingual text, account deletion, legal-content review gate, reminders, Android identity `com.haqsathi.app`, icons, signing setup, store text and policy pages. Steps to release: `docs/RELEASE.md`.
+- Passed with Flutter 3.50.4: `dart analyze lib test tool` clean; 80 Flutter tests passed and 1 skipped; the config test passed 8/8 with the dart-defines; local database suites 212, 76 and 32 passed.
+- Live project: all nine migration hashes match the files, 24 tables all have RLS, zero users and zero articles.
+- **Not done:** the first `flutter build appbundle --release` failed (exit 2), so no release bundle exists. It started before `compileSdk = 37` was set. Signature, target SDK, merged permissions, R8 behaviour, device run, hosted sign-in and email are unverified.
+- Blocked on the owner: lawyer review of content, consent and Urdu; helplines; first admin; SMTP, Google and Facebook setup; hosted policy pages; Play Console.
+
+## 2027-01-01 — design pass and new sign-in screens
+
+- The first release build now succeeds after `compileSdk = 37`. The signed app targets API 36 and was installed and opened on a phone (23106RN0DA, Android 15). Guest screens were checked there; sign-in, requests, speech, location and reminders were not.
+- Shared widgets, icons (`lucide_icons_flutter`), type and navigation were aligned with the design reference. The app starts in light mode.
+- **Owner decision:** the sign-in pages no longer follow frame 01. They show an original drawing of Islamia College Peshawar through an arch edged with Swati embroidery, with the form on a sheet below. The owner rejected a plainer version and asked for a Peshawar look across the app. Citizen or Lawyer is asked only when creating an account, because sign-in is the same for every role. Frame 02 (consent) uses plain rows; its wording is unchanged.
+- Google and Facebook buttons use the official marks and wording. They appear only after the providers are switched on.
+- Checks: `dart analyze` clean; 81 Flutter tests passed, 1 skipped. Run `rm -rf build/unit_test_assets` if tests report an `ink_sparkle` shader error after a release build.
+- The Play Store bundle must be rebuilt: the existing one has the earlier design.
+- Peshawar look: main pages show Islamia College or Bab-e-Khyber in the header; every header and the navigation bar has an embroidered edge; main buttons are gold. Emergency keeps its red header without a picture. `tool/peshawar_scenes.py` draws the artwork in `assets/images/`.
+- **Owner decision:** new accounts need no email confirmation. The app signs in straight after sign-up; the Supabase setting *Confirm email* must be off. Fixed: the email box on Create account hid its text like a password.
+- **Owner decision:** Urdu is set in Noto Sans Arabic in place of Noto Nastaliq Urdu. The sign-in message on History is centred.
