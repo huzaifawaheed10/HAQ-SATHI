@@ -7,6 +7,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../cases/domain/case_progress.dart';
 import '../data/lawyer_work_repository.dart';
 
@@ -108,7 +109,7 @@ class NextHearings extends StatelessWidget {
                     style: texts.titleSmall,
                   ),
                   Text(
-                    hearingPlace(item, ur: ur).join(' · '),
+                    hearingPlace(item, ur: ur).join(midDot),
                     style: texts.bodySmall!.copyWith(
                       color: HaqPalette.of(context).mute,
                     ),

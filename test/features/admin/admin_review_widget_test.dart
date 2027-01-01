@@ -83,8 +83,8 @@ void main() {
     expect(find.text('Synthetic Applicant'), findsOneWidget);
     expect(find.text('ABC'), findsNWidgets(2));
     expect(find.text('Verification Decision'), findsOneWidget);
-    expect(find.text('Peshawar · Criminal'), findsOneWidget);
-    expect(find.text('LLB, Synthetic University · Council'), findsOneWidget);
+    expect(find.text('Peshawar\u00A0· Criminal'), findsOneWidget);
+    expect(find.text('LLB, Synthetic University\u00A0· Council'), findsOneWidget);
     expect(find.text('No decisions yet.'), findsOneWidget);
   });
 

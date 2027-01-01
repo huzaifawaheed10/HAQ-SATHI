@@ -11,6 +11,7 @@ import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/lawyer_navigation.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/authentication_controller.dart';
@@ -380,7 +381,7 @@ class _CasesByCard extends StatelessWidget {
             HaqBar(
               label: name,
               value:
-                  '${text.casesCount(cases)} · ${isolated(rupeesLabel(feePaisa))}',
+                  '${text.casesCount(cases)}$midDot${isolated(rupeesLabel(feePaisa))}',
               part: cases / rows.first.cases,
             ),
         ],

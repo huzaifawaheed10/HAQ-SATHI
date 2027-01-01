@@ -291,7 +291,7 @@ void main() {
       );
       expect(
         [for (final chip in tester.widgetList<HaqChoice>(saved)) chip.label],
-        ['Free cases', 'Criminal · 10 km', 'Family'],
+        ['Free cases', 'Criminal\u00A0· 10 km', 'Family'],
       );
     });
 
@@ -299,7 +299,7 @@ void main() {
       await SavedFiltersStore(phone)
           .write([const LawyerFilters(categoryId: 3, freeOnly: true)]);
       final app = await open(tester);
-      await app.tapText('Family · Free cases');
+      await app.tapText('Family\u00A0· Free cases');
       expect(tester.widget<HaqChoice>(choice('Family')).selected, isTrue);
       matches(0);
     });

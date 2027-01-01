@@ -214,7 +214,7 @@ void main() {
       expect(shown(tester), [
         'Upcoming hearings',
         for (final item in [sooner, later]) ...[
-          DateFormat('d MMM · HH:mm').format(item.hearingAt!),
+          DateFormat('d MMM\u00A0· HH:mm').format(item.hearingAt!),
           isolated(item.title),
         ],
       ]);

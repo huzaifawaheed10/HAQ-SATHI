@@ -679,79 +679,83 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final p = HaqPalette.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          label: text.rightsQuestion,
-          child: TextField(
-            enableIMEPersonalizedLearning: false,
-            controller: question,
-            minLines: 1,
-            maxLines: 4,
-            maxLength: 4000,
-            keyboardType: TextInputType.text,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => onFind(),
-            style: Theme.of(context).textTheme.bodyLarge!
-                .apply(fontSizeDelta: -1),
-            decoration: InputDecoration(
-              hintText: text.rightsHint,
-              counterText: '',
-              contentPadding: const EdgeInsetsDirectional.fromSTEB(
-                15,
-                15,
-                6,
-                15,
-              ),
-              suffixIconConstraints: const BoxConstraints(minHeight: 54),
-              suffixIcon: Padding(
-                // The thickness of the button below, and its room to tap at
-                // the side.
-                padding: const EdgeInsetsDirectional.only(end: 5, bottom: 4),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: IconButton(
-                    tooltip: text.rightsSpeak,
-                    onPressed: listening ? null : onSpeak,
-                    style:
-                        haqKey(
-                          context,
-                          kind: listening ? KeyKind.danger : KeyKind.quiet,
-                          size: KeySize.small,
-                          padding: EdgeInsets.zero,
-                        ).copyWith(
-                          fixedSize: const WidgetStatePropertyAll(Size(46, 41)),
-                          minimumSize: const WidgetStatePropertyAll(
-                            Size(46, 41),
+    return SeenWhileTyping(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            label: text.rightsQuestion,
+            child: TextField(
+              enableIMEPersonalizedLearning: false,
+              controller: question,
+              minLines: 1,
+              maxLines: 4,
+              maxLength: 4000,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => onFind(),
+              style: Theme.of(context).textTheme.bodyLarge!
+                  .apply(fontSizeDelta: -1),
+              decoration: InputDecoration(
+                hintText: text.rightsHint,
+                counterText: '',
+                contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                  15,
+                  15,
+                  6,
+                  15,
+                ),
+                suffixIconConstraints: const BoxConstraints(minHeight: 54),
+                suffixIcon: Padding(
+                  // The thickness of the button below, and its room to tap at
+                  // the side.
+                  padding: const EdgeInsetsDirectional.only(end: 5, bottom: 4),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: IconButton(
+                      tooltip: text.rightsSpeak,
+                      onPressed: listening ? null : onSpeak,
+                      style:
+                          haqKey(
+                            context,
+                            kind: listening ? KeyKind.danger : KeyKind.quiet,
+                            size: KeySize.small,
+                            padding: EdgeInsets.zero,
+                          ).copyWith(
+                            fixedSize: const WidgetStatePropertyAll(
+                              Size(46, 41),
+                            ),
+                            minimumSize: const WidgetStatePropertyAll(
+                              Size(46, 41),
+                            ),
                           ),
-                        ),
-                    icon: const Icon(HaqIcons.mic, size: 23),
+                      icon: const Icon(HaqIcons.mic, size: 23),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-        if (notice case final notice?)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                notice,
-                style: Theme.of(context).textTheme.bodySmall!
-                    .copyWith(color: p.redText, fontWeight: FontWeight.w600),
+          if (notice case final notice?)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  notice,
+                  style: Theme.of(context).textTheme.bodySmall!
+                      .copyWith(color: p.redText, fontWeight: FontWeight.w600),
+                ),
               ),
             ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: onFind,
+            child: Text(text.rightsFind, textAlign: TextAlign.center),
           ),
-        const SizedBox(height: 12),
-        FilledButton(
-          onPressed: onFind,
-          child: Text(text.rightsFind, textAlign: TextAlign.center),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -52,8 +52,8 @@ void main() {
       find.text(_title),
       find.text(_banner),
       find.byType(TextField),
-      find.text('Article 10 · Safeguards on arrest and detention'),
-      find.text('Works offline · not reviewed yet'),
+      find.text('Article 10\u00A0· Safeguards on arrest and detention'),
+      find.text('Works offline\u00A0· not reviewed yet'),
       find.text('Find a lawyer (needs internet)'),
       find.text(_sync),
       find.text('Works offline'),
@@ -105,7 +105,7 @@ void main() {
     await tapText(tester, 'Find my rights');
 
     expect(
-      find.text('Article 10 · Safeguards on arrest and detention'),
+      find.text('Article 10\u00A0· Safeguards on arrest and detention'),
       findsOneWidget,
     );
     final saved = questions.questions.single;

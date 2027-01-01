@@ -5,6 +5,7 @@ import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'lawyer_directory_provider.dart';
 import 'lawyer_parts.dart';
@@ -41,7 +42,7 @@ import 'lawyer_parts.dart';
     if (lawyer != null && showCity && city.isNotEmpty)
       cityLabel(city, urdu: isUrduContext(context)),
     if (lawyer != null && !showCity && lawyer.proBono) text.freeCases,
-  ].where((part) => part.isNotEmpty).join(' · ');
+  ].where((part) => part.isNotEmpty).join(midDot);
   return (
     name: name ?? (lawyer == null ? null : text.directoryUnnamed),
     details: details.isEmpty ? null : details,

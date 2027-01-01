@@ -162,7 +162,7 @@ void main() {
     expect(find.text('Cases by court'), findsOneWidget);
     expect(find.text(isolated('Synthetic High Court')), findsOneWidget);
     expect(
-      find.text('2 cases · ${isolated('Rs.\u00A060,000')}'),
+      find.text('2 cases\u00A0· ${isolated('Rs.\u00A060,000')}'),
       findsOneWidget,
     );
     // A case saved without a court.
@@ -297,12 +297,12 @@ void main() {
     );
     expect(find.text('Cases by practice area'), findsOneWidget);
     expect(
-      find.text('2 cases · ${isolated('Rs.\u00A057,000')}'),
+      find.text('2 cases\u00A0· ${isolated('Rs.\u00A057,000')}'),
       findsOneWidget,
     );
     await chooseFromMenu(tester, 'Average fee and courts');
     expect(
-      find.text('1 case · ${isolated('Rs.\u00A045,000')}'),
+      find.text('1 case\u00A0· ${isolated('Rs.\u00A045,000')}'),
       findsOneWidget,
     );
     await tester.tapAt(const Offset(5, 5));

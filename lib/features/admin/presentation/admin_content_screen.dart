@@ -10,6 +10,7 @@ import '../../../app/widgets/haq_dialog.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -139,7 +140,7 @@ class _ArticleRow extends StatelessWidget {
       detail: review == null
           ? null
           : current
-          ? '${isolated(review.reviewer)} · ${_date(review.reviewedOn)}'
+          ? '${isolated(review.reviewer)}$midDot${_date(review.reviewedOn)}'
           : text.adminReviewOld,
       end: HaqChip(
         current ? text.adminReviewed : text.adminNotReviewed,

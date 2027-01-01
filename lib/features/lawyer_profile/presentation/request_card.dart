@@ -10,6 +10,7 @@ import '../../../app/widgets/haq_parts.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
 import '../../../core/text/day_label.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../contacts/presentation/contact_gone.dart';
@@ -128,7 +129,7 @@ class _RequestCardState extends ConsumerState<RequestCard> {
   String? _when(AppLocalizations text) {
     if (widget.item.createdAt case final at?) {
       final (:day, :hour) = dayAndHour(at, text);
-      return '$day · $hour';
+      return '$day$midDot$hour';
     }
     return null;
   }
@@ -144,7 +145,7 @@ class _RequestCardState extends ConsumerState<RequestCard> {
           _purposeLabel(ur, item.title),
           if (item.citizenCity case final city?) cityLabel(city, urdu: ur),
           ?_when(text),
-        ].join(' · '),
+        ].join(midDot),
         style: Theme.of(context).textTheme.bodySmall!
             .copyWith(color: HaqPalette.of(context).mute),
       ),

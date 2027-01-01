@@ -86,10 +86,10 @@ void main() {
   ) async {
     await openRequest(tester);
     expect(find.text('To ${isolated('Synthetic Advocate')}'), findsOneWidget);
-    expect(find.text('Family · Free cases'), findsOneWidget);
+    expect(find.text('Family\u00A0· Free cases'), findsOneWidget);
 
     await openRequest(tester, locale: const Locale('ur'));
-    expect(find.text('خاندانی · مفت مقدمات'), findsOneWidget);
+    expect(find.text('خاندانی\u00A0· مفت مقدمات'), findsOneWidget);
     expect(find.text('آگے کیا ہوگا'), findsOneWidget);
   });
 

@@ -117,10 +117,10 @@ void main() {
     final second = find.text('Reminder: Hearing in 20 hours');
     expect(find.textContaining('Reminder: Hearing'), findsNWidgets(2));
     expect(
-      find.text('State vs Khan · District Court Peshawar'),
+      find.text('State vs Khan\u00A0· District Court Peshawar'),
       findsOneWidget,
     );
-    expect(find.text('In 20 hours · District Court Peshawar'), findsOneWidget);
+    expect(find.text('In 20 hours\u00A0· District Court Peshawar'), findsOneWidget);
     double top(Finder text) => tester.getTopLeft(text).dy;
     expect(top(first), lessThan(top(second)));
     expect(top(second), lessThan(top(find.text('No requests yet'))));
@@ -133,7 +133,7 @@ void main() {
     expect(find.text('یاد دہانی: 39 منٹ میں سماعت'), findsOneWidget);
     expect(
       find.text(
-        '\u2068State vs Khan\u2069 · \u2068District Court Peshawar\u2069',
+        '\u2068State vs Khan\u2069\u00A0· \u2068District Court Peshawar\u2069',
       ),
       findsOneWidget,
     );

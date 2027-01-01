@@ -121,7 +121,7 @@ void main() {
       expect((bar.value, bar.part), ('20%', .2));
       // The lawyer of the case cannot be found in the list any more.
       expect(
-        find.text('Lawyer not listed now · ${iso('Synthetic Court')}'),
+        find.text('Lawyer not listed now\u00A0· ${iso('Synthetic Court')}'),
         findsOneWidget,
       );
       expect(
@@ -170,7 +170,7 @@ void main() {
       // What was asked is behind the three dots.
       expect(find.textContaining('Synthetic accepted request'), findsNothing);
       await chooseFromMenu(tester, 'My request', on: lawyer);
-      expect(find.text('Legal issue · 03 Jan 2099'), findsOneWidget);
+      expect(find.text('Legal issue\u00A0· 03 Jan 2099'), findsOneWidget);
       expect(find.text(iso('Synthetic accepted request')), findsOneWidget);
     });
 
@@ -355,7 +355,7 @@ void main() {
 
     expect(find.text('Upcoming dates'), findsOneWidget);
     // Every date in the list, the next one also at the top of the page.
-    expect(find.text('Hearing · ${iso('Synthetic case')}'), findsWidgets);
+    expect(find.text('Hearing\u00A0· ${iso('Synthetic case')}'), findsWidgets);
     expect(
       find.text(
         'Send documents to your lawyer through WhatsApp or email. '

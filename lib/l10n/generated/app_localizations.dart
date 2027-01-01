@@ -1460,7 +1460,7 @@ abstract class AppLocalizations {
   /// No description provided for @rightsArticleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Article {number} · {title}'**
+  /// **'Article {number} · {title}'**
   String rightsArticleTitle(String number, String title);
 
   /// No description provided for @offlineBanner.
@@ -1484,13 +1484,13 @@ abstract class AppLocalizations {
   /// No description provided for @offlineReviewed.
   ///
   /// In en, this message translates to:
-  /// **'Works offline · reviewed summary'**
+  /// **'Works offline · reviewed summary'**
   String get offlineReviewed;
 
   /// No description provided for @offlineNotReviewed.
   ///
   /// In en, this message translates to:
-  /// **'Works offline · not reviewed yet'**
+  /// **'Works offline · not reviewed yet'**
   String get offlineNotReviewed;
 
   /// No description provided for @offlineFindLawyer.
@@ -2276,7 +2276,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyHearing.
   ///
   /// In en, this message translates to:
-  /// **'Hearing · {title}'**
+  /// **'Hearing · {title}'**
   String historyHearing(String title);
 
   /// No description provided for @historyDocuments.
@@ -2678,7 +2678,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityCounts.
   ///
   /// In en, this message translates to:
-  /// **'Requests: {requests} · Shared cases: {cases}'**
+  /// **'Requests: {requests} · Shared cases: {cases}'**
   String activityCounts(int requests, int cases);
 
   /// No description provided for @applicationNone.
@@ -2960,7 +2960,7 @@ abstract class AppLocalizations {
   /// No description provided for @caseUpdateHint.
   ///
   /// In en, this message translates to:
-  /// **'Adjourned to 12 Dec · Bring FIR copy'**
+  /// **'Adjourned to 12 Dec · Bring FIR copy'**
   String get caseUpdateHint;
 
   /// No description provided for @caseUpdateFor.

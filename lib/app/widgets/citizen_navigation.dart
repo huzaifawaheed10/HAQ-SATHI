@@ -26,7 +26,8 @@ class CitizenNavigation extends ConsumerWidget {
     final account = ref.watch(accountResolutionProvider);
     if (account is AccountReady &&
         account.account.role != AccountRole.citizen) {
-      return const SizedBox.shrink();
+      // The page still ends above the phone's own buttons.
+      return SizedBox(height: MediaQuery.paddingOf(context).bottom);
     }
     final text = AppLocalizations.of(context);
     // It reaches the end of the screen, also under the phone's own buttons.

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart'
     show OffsetLayer, RenderParagraph, TextBox;
@@ -76,6 +77,7 @@ void checkDesign(Iterable<DesignFrame> frames) {
                   ],
                 ),
                 ('broken', brokenWords(tester)),
+                ('begins with a dot', leadingDots(tester)),
                 ('too low', lowTexts(tester)),
                 ('tight', tightLabels(tester)),
               ]) {
@@ -170,6 +172,32 @@ List<String> brokenWords(WidgetTester tester) => [
 ];
 
 final _word = RegExp(r'[\p{L}\p{M}\p{N}]{2,}', unicode: true);
+
+/// Texts with a line that begins with the dot between two of their parts. The
+/// dot belongs to the end of the line before. One that a person typed is left
+/// as it is.
+List<String> leadingDots(WidgetTester tester) => [
+  for (final text in paragraphs(tester))
+    if ('·'.allMatches(text.text.toPlainText()).any((dot) {
+      final before = text.text.toPlainText().substring(0, dot.start);
+      if ('\u2068'.allMatches(before).length >
+          '\u2069'.allMatches(before).length) {
+        return false;
+      }
+      double? line(int at) => text
+          .getBoxesForSelection(
+            TextSelection(baseOffset: at, extentOffset: at + 1),
+            // As high as the line, so that Urdu and Latin letters are alike.
+            boxHeightStyle: ui.BoxHeightStyle.max,
+          )
+          .firstOrNull
+          ?.top;
+      if (dot.start < 2) return false;
+      final (word, at) = (line(dot.start - 2), line(dot.start));
+      return word != null && at != null && at > word + 1;
+    }))
+      text.text.toPlainText(),
+];
 
 /// Texts whose colour is too much like what is drawn behind them. WCAG asks for
 /// a contrast of 4.5, and of 3 for large letters and icons. What cannot be used

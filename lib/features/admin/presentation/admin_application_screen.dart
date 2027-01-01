@@ -13,6 +13,7 @@ import '../../../app/widgets/haq_parts.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/text/mid_dot.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../lawyer_application/domain/lawyer_application.dart';
@@ -133,7 +134,7 @@ class _Details extends ConsumerWidget {
         .map((part) => part?.trim() ?? '')
         .where((part) => part.isNotEmpty)
         .map(own)
-        .join(' · ');
+        .join(midDot);
     String date(DateTime at) =>
         own(DateFormat('d MMM yyyy').format(at.toLocal()));
     Widget fact(String label, String value) =>

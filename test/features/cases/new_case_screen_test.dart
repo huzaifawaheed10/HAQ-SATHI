@@ -944,12 +944,12 @@ void main() {
       expect(find.text(isolated('State vs Khan')), findsNWidgets(3));
       expect(
         find.text(
-          'Client: ${isolated('Hamza Tariq')} · '
+          'Client: ${isolated('Hamza Tariq')}\u00A0· '
           '${isolated('Peshawar District Court')}',
         ),
         findsOneWidget,
       );
-      expect(find.text('Stage: Filed (1 of 6)'), findsOneWidget);
+      expect(find.text('Stage: Filed (1\u00A0of\u00A06)'), findsOneWidget);
       expect(find.text('No cases yet.'), findsNothing);
     });
 

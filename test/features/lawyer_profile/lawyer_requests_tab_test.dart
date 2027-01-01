@@ -206,7 +206,7 @@ void main() {
       matching: find.byType(HaqSection),
     );
     for (final words in const [
-      'Today · 10:15 AM',
+      'Today\u00A0· 10:15 AM',
       'Emergency',
       'Art. 10',
       'Art. 14',
@@ -242,8 +242,8 @@ void main() {
   });
 
   for (final (locale, areas) in const [
-    ('en', 'Bail · Tax'),
-    ('ur', 'ضمانت · ٹیکس'),
+    ('en', 'Bail\u00A0· Tax'),
+    ('ur', 'ضمانت\u00A0· ٹیکس'),
   ]) {
     testWidgets('the card lists only the chosen practice areas ($locale)', (
       tester,
@@ -251,7 +251,7 @@ void main() {
       profile.chosen = const [2, 3];
       await start(tester, items: const [request], locale: Locale(locale));
 
-      expect(find.text('$areas · Synthetic City'), findsOneWidget);
+      expect(find.text('$areas\u00A0· Synthetic City'), findsOneWidget);
     });
 
     testWidgets('the card lists no practice area if none is chosen ($locale)', (

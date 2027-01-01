@@ -456,7 +456,7 @@ void main() {
       }
       await tapText(tester, 'Article 10: Arrest and detention');
       await tester.pumpAndSettle();
-      expect(find.text('Art. 10 · Synthetic arrest title'), findsOneWidget);
+      expect(find.text('Art. 10\u00A0· Synthetic arrest title'), findsOneWidget);
     });
 
     testWidgets('says so when an article is not in this version', (
