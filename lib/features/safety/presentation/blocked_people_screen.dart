@@ -63,18 +63,13 @@ class BlockedPeopleScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: HaqSection(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          isolated(person.name ?? text.blockedNoName),
-                        ),
-                      ),
-                      OutlinedButton(
-                        onPressed: () => _unblock(context, ref, person.userId),
-                        child: Text(text.unblock),
-                      ),
-                    ],
+                  child: BesideOrBelow(
+                    below: 8,
+                    start: Text(isolated(person.name ?? text.blockedNoName)),
+                    end: OutlinedButton(
+                      onPressed: () => _unblock(context, ref, person.userId),
+                      child: Text(text.unblock),
+                    ),
                   ),
                 ),
               ),

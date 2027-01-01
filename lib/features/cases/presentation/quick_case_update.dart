@@ -74,8 +74,7 @@ class QuickCaseUpdate extends ConsumerStatefulWidget {
   ConsumerState<QuickCaseUpdate> createState() => _QuickCaseUpdateState();
 }
 
-class _QuickCaseUpdateState extends ConsumerState<QuickCaseUpdate>
-    with AutomaticKeepAliveClientMixin {
+class _QuickCaseUpdateState extends ConsumerState<QuickCaseUpdate> {
   late final TextEditingController _text;
   ActionStep _step = ActionStep.ready;
 
@@ -85,10 +84,6 @@ class _QuickCaseUpdateState extends ConsumerState<QuickCaseUpdate>
 
   /// The client of a shared case is told, unless the lawyer says otherwise.
   bool _notify = true;
-
-  /// What is half written stays while the page is scrolled.
-  @override
-  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -259,7 +254,6 @@ class _QuickCaseUpdateState extends ConsumerState<QuickCaseUpdate>
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
     final chosen = _case;
     if (chosen == null && _step == ActionStep.ready) {
       return const SizedBox.shrink();

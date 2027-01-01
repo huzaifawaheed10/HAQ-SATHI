@@ -135,7 +135,15 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
           Text(text.reportPersonWho),
           LabeledField(
             label: text.reportPersonReason,
-            child: TextField(controller: _reason, maxLength: 120),
+            child: TextField(
+              controller: _reason,
+              maxLength: 120,
+              minLines: 1,
+              maxLines: longestTyped,
+              keyboardType: TextInputType.text,
+              inputFormatters: [noLineBreak],
+              enableIMEPersonalizedLearning: false,
+            ),
           ),
           LabeledField(
             label: text.reportPersonDetails,
@@ -144,6 +152,7 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
               maxLength: 4000,
               minLines: 2,
               maxLines: 5,
+              enableIMEPersonalizedLearning: false,
             ),
           ),
           if (_busy) const LinearProgressIndicator(),

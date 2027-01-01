@@ -109,6 +109,20 @@ void main() {
     expect(at.end.left, 0);
   });
 
+  // Beside a date, each line of a title would have one or two words.
+  testWidgets('the second one goes below before it takes more than half', (
+    tester,
+  ) async {
+    final at = await show(
+      tester,
+      'Two shops: shared property case',
+      '9 January 2027, 9:59 PM',
+      width: 286,
+    );
+    expect(at.end.top, greaterThanOrEqualTo(at.start.bottom));
+    expect(at.start.height, lessThanOrEqualTo(48));
+  });
+
   testWidgets('below, a value stays at the end of the row', (tester) async {
     final at = await show(
       tester,

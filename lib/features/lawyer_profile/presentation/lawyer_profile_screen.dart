@@ -336,8 +336,9 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
         autofocus: focus,
         enableIMEPersonalizedLearning: !isPhone,
         enabled: !ready.busy && !requestingLocation,
-        minLines: lines ? 2 : null,
-        maxLines: lines ? 5 : 1,
+        minLines: lines ? 2 : 1,
+        maxLines: lines ? 5 : longestTyped,
+        inputFormatters: [if (!lines) noLineBreak],
         decoration: InputDecoration(
           errorMaxLines: 4,
           helperText: help,
@@ -475,6 +476,10 @@ class _LawyerProfileFormState extends ConsumerState<_LawyerProfileForm> {
                       child: TextFormField(
                         controller: languages,
                         enabled: !ready.busy && !requestingLocation,
+                        minLines: 1,
+                        maxLines: longestTyped,
+                        keyboardType: TextInputType.text,
+                        inputFormatters: [noLineBreak],
                         decoration: const InputDecoration(errorMaxLines: 4),
                         textDirection: TextDirection.ltr,
                         validator: (value) {

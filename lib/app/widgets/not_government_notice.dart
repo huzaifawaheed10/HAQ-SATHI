@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/haq_icons.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'haq_parts.dart';
 import 'open_page.dart';
@@ -42,49 +43,30 @@ class NotGovernmentNotice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final ur = Localizations.localeOf(context).languageCode == 'ur';
-    return HaqSection(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(text.notGovernment),
-          Wrap(
-            spacing: 8,
-            children: [
-              TextButton(
-                onPressed: () => openPage(context, ref, officialConstitution),
-                child: Text(text.officialConstitution),
-              ),
-              TextButton(
-                onPressed: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (_) => SafeArea(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            text.helplineSources,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          for (final (en, urdu, uri) in _helplineSources)
-                            TextButton(
-                              onPressed: () => openPage(context, ref, uri),
-                              child: Text(ur ? urdu : en),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(text.notGovernment),
+        const SizedBox(height: 4),
+        HaqLinkRow(
+          icon: HaqIcons.document,
+          label: text.officialConstitution,
+          onTap: () => openPage(context, ref, officialConstitution),
+        ),
+        HaqLinkRow(
+          icon: HaqIcons.phone,
+          label: text.helplineSources,
+          onTap: () => showHaqSheet(context, text.helplineSources, [
+            HaqRows([
+              for (final (en, urdu, uri) in _helplineSources)
+                HaqLinkRow(
+                  label: ur ? urdu : en,
+                  onTap: () => openPage(context, ref, uri),
                 ),
-                child: Text(text.helplineSources),
-              ),
-            ],
-          ),
-        ],
-      ),
+            ]),
+          ]),
+        ),
+      ],
     );
   }
 }

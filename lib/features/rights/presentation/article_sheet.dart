@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/route_access.dart';
 import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/feedback_states.dart';
+import '../../../app/widgets/haq_parts.dart';
 import '../domain/article_review.dart';
 import '../domain/rights_article.dart';
 import 'article_reviews_provider.dart';
@@ -61,74 +62,61 @@ class ArticleSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (draft) ...[
-                const HaqDraftBanner(),
-                const SizedBox(height: 12),
+      child: SingleChildScrollView(
+        padding: sheetMargins,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (draft) ...[const HaqDraftBanner(), const SizedBox(height: 12)],
+            Text(
+              'Art. ${article.no} · ${article.title}',
+              style: theme.textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+            ListenButton(article: article, ur: ur),
+            const SizedBox(height: 12),
+            // Each language in its own direction, as in the design.
+            Text(article.simpleEn, textDirection: TextDirection.ltr),
+            const SizedBox(height: 12),
+            Text(article.simpleUr, textDirection: TextDirection.rtl),
+            const SizedBox(height: 8),
+            ExactText(article: article, ur: ur),
+            const SizedBox(height: 16),
+            Text(
+              ur ? 'اہم الفاظ' : 'Keywords',
+              style: theme.textTheme.labelLarge,
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final keyword
+                    in (ur && article.keywordsUr.isNotEmpty
+                            ? article.keywordsUr
+                            : article.keywords)
+                        .take(12))
+                  HaqChip(keyword),
               ],
-              Text(
-                'Art. ${article.no} · ${article.title}',
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              ListenButton(article: article, ur: ur),
-              const SizedBox(height: 12),
-              // Each language in its own direction, as in the design.
-              Text(
-                article.simpleEn,
-                style: theme.textTheme.bodyLarge,
-                textDirection: TextDirection.ltr,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                article.simpleUr,
-                style: theme.textTheme.bodyLarge,
-                textDirection: TextDirection.rtl,
+            ),
+            const SizedBox(height: 16),
+            if (onAskLawyer case final ask?) ...[
+              OutlinedButton(
+                onPressed: ask,
+                child: Text(
+                  ur
+                      ? 'اس بارے میں وکیل سے بات کریں'
+                      : 'Talk to a lawyer about this',
+                ),
               ),
               const SizedBox(height: 8),
-              ExactText(article: article, ur: ur),
-              const SizedBox(height: 16),
-              Text(
-                ur ? 'اہم الفاظ' : 'Keywords',
-                style: theme.textTheme.labelLarge,
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final keyword
-                      in (ur && article.keywordsUr.isNotEmpty
-                              ? article.keywordsUr
-                              : article.keywords)
-                          .take(12))
-                    Chip(label: Text(keyword)),
-                ],
-              ),
-              const SizedBox(height: 16),
-              if (onAskLawyer case final ask?) ...[
-                OutlinedButton(
-                  onPressed: ask,
-                  child: Text(
-                    ur
-                        ? 'اس بارے میں وکیل سے بات کریں'
-                        : 'Talk to a lawyer about this',
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(ur ? 'بند کریں' : 'Close'),
-              ),
             ],
-          ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(ur ? 'بند کریں' : 'Close'),
+            ),
+          ],
         ),
       ),
     );

@@ -629,7 +629,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get citizenReinstate => 'Reinstate account';
 
   @override
-  String get citizenReinstateConfirm => 'Confirm reinstatement';
+  String get citizenReinstateConfirm => 'Reinstate';
 
   @override
   String get citizenReason => 'Reason';

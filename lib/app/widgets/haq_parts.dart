@@ -773,6 +773,9 @@ class _LinkedTextState extends State<LinkedText> {
   }
 }
 
+/// Around what a sheet holds that opens from below.
+const sheetMargins = EdgeInsets.fromLTRB(20, 24, 20, 24);
+
 /// Opens [children] from below, under [title].
 Future<void> showHaqSheet(
   BuildContext context,
@@ -784,7 +787,7 @@ Future<void> showHaqSheet(
   useSafeArea: true,
   builder: (_) => SafeArea(
     child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      padding: sheetMargins,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

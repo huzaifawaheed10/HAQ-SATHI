@@ -330,7 +330,10 @@ class _HelplineDialogState extends ConsumerState<_HelplineDialog>
         readOnly: busy,
         maxLength: limit,
         textDirection: direction,
-        keyboardType: keyboard,
+        minLines: 1,
+        maxLines: longestTyped,
+        keyboardType: keyboard ?? TextInputType.text,
+        inputFormatters: [noLineBreak],
         enableIMEPersonalizedLearning: false,
         decoration: const InputDecoration(counterText: '', errorMaxLines: 3),
         validator: (value) {
@@ -510,6 +513,10 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog>
                 controller: _name,
                 readOnly: busy,
                 maxLength: 120,
+                minLines: 1,
+                maxLines: longestTyped,
+                keyboardType: TextInputType.text,
+                inputFormatters: [noLineBreak],
                 enableIMEPersonalizedLearning: false,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(

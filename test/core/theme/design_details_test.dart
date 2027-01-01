@@ -22,8 +22,8 @@ void main() {
   }) async {
     // The screen before it, with its data, is gone.
     await tester.pumpWidget(const SizedBox());
-    await designFrames
-        .firstWhere((frame) => frame.name.startsWith('$number '))
+    await [...designFrames, ...otherViews]
+        .firstWhere((frame) => '${frame.name} '.startsWith('$number '))
         .pump(tester, locale: const Locale('en'), dark: dark);
     // The whole page, so that every part of it is built.
     tester.view.devicePixelRatio = 1;
@@ -356,6 +356,28 @@ void main() {
       expect(shape.look.depth, 0);
       expect(find.byIcon(HaqIcons.tick), findsWidgets);
     }
+  });
+
+  testWidgets('S13: what a suspension does is a list with brass dots', (
+    tester,
+  ) async {
+    await show(tester, 'S13 suspend');
+    final what = find.textContaining('The lawyer is removed from Find a');
+    expect(
+      find.ancestor(of: what, matching: find.byType(HaqBullets)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('•'), findsNothing);
+  });
+
+  testWidgets('S10: the note of the rating begins under its title', (
+    tester,
+  ) async {
+    await show(tester, 'S10 rating');
+    expect(
+      tester.getTopLeft(find.textContaining('You can rate each lawyer')).dx,
+      tester.getTopLeft(find.text('Rate this lawyer')).dx,
+    );
   });
 
   testWidgets('S10: every part of the old page is there', (tester) async {

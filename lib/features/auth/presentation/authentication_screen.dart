@@ -234,10 +234,13 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
               focusNode: _nameFocus,
               enabled: !busy,
               textCapitalization: TextCapitalization.words,
+              minLines: 1,
+              maxLines: longestTyped,
+              keyboardType: TextInputType.text,
               textInputAction: TextInputAction.next,
               inputFormatters: [
                 LengthLimitingTextInputFormatter(_longestName),
-                FilteringTextInputFormatter.singleLineFormatter,
+                noLineBreak,
               ],
               style: _typedStyle(context),
               decoration: InputDecoration(

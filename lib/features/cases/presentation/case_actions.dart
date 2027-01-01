@@ -502,7 +502,7 @@ class _SavedUpdatesSheet extends ConsumerWidget {
         shrinkWrap: true,
         // A list that fits leaves the drag to the sheet, which it closes.
         primary: false,
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: sheetMargins.copyWith(top: 0),
         children: [
           Text(
             _pick(ur, 'Case updates', 'مقدمے کی اپڈیٹس'),

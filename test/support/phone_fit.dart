@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
 import 'package:haqsathi/app/widgets/haq_picture.dart';
+import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/features/discovery/presentation/categories.dart';
 import 'package:haqsathi/features/rights/presentation/bookshelf.dart';
 import 'package:material_ui/material_ui.dart';
@@ -187,7 +188,9 @@ List<String> _covered(WidgetTester tester) {
     for (final field in find.byType(PageField).evaluate())
       for (final part in collectAllElementsFrom(field, skipOffstage: true))
         if (part.widget is HaqPicture &&
-            part.findAncestorWidgetOfExactType<Categories>() == null)
+            part.findAncestorWidgetOfExactType<Categories>() == null &&
+            // The number of new notices lies on the medal.
+            part.findAncestorWidgetOfExactType<ProfileButton>() == null)
           rectOf(part),
   ];
   return [

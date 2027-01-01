@@ -159,6 +159,17 @@ final typingPlaces = [
     before: lawyerCasesPath,
   ),
   AppForm(
+    'a report about a citizen',
+    account: verifiedLawyer,
+    open: (app) async {
+      await app.go(lawyerRequestsPath);
+      await chooseFromMenu(app.tester, 'Report this person');
+    },
+    fill: (app) => typeInto(app, find.byType(TextField).last, 'Threats'),
+    typed: () => fieldWith('Threats'),
+    before: lawyerRequestsPath,
+  ),
+  AppForm(
     'the name of a lawyer',
     open: (app) => app.go(lawyerDirectoryPath),
     fill: (app) => typeInto(app, find.byType(TextField).first, 'Khan'),

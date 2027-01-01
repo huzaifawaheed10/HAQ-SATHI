@@ -541,15 +541,11 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
         hasEntries: () =>
             _open && _step.isOpen && _reason.text.trim().isNotEmpty,
         busy: _step.isWaiting,
+        // The sheet ends above the keyboard.
         child: SafeArea(
+          minimum: MediaQuery.viewInsetsOf(context),
           child: SingleChildScrollView(
-            // Room for the keyboard, so the actions can be scrolled above it.
-            padding: EdgeInsets.fromLTRB(
-              20,
-              20,
-              20,
-              20 + MediaQuery.viewInsetsOf(context).bottom,
-            ),
+            padding: sheetMargins,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,

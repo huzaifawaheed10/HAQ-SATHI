@@ -85,12 +85,23 @@ WidgetStatePropertyAll<TextStyle> _letters(BuildContext context, KeySize size) {
   );
 }
 
-ButtonStyle keyStyle(HaqPalette p, KeyKind kind, KeySize size) =>
-    _style(KeyLook.of(p, kind), KeyLook.off(p), size);
+/// [room] is what stays empty above and below the button.
+ButtonStyle keyStyle(
+  HaqPalette p,
+  KeyKind kind,
+  KeySize size, {
+  double room = 0,
+}) => _style(KeyLook.of(p, kind), KeyLook.off(p), size, room: room);
 
-ButtonStyle _style(KeyLook look, KeyLook off, KeySize size, {double? corner}) {
+ButtonStyle _style(
+  KeyLook look,
+  KeyLook off,
+  KeySize size, {
+  double? corner,
+  double room = 0,
+}) {
   return ButtonStyle(
-    minimumSize: WidgetStatePropertyAll(Size(48, size.height)),
+    minimumSize: WidgetStatePropertyAll(Size(48, size.height + 2 * room)),
     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 15)),
     iconSize: const WidgetStatePropertyAll(22),
     elevation: const WidgetStatePropertyAll(0),
@@ -109,6 +120,7 @@ ButtonStyle _style(KeyLook look, KeyLook off, KeySize size, {double? corner}) {
         corner: corner ?? size.corner,
         down: states.contains(WidgetState.pressed) ? 1 : 0,
         focused: states.contains(WidgetState.focused),
+        room: room,
       ),
     ),
     foregroundBuilder: (context, states, child) => _KeyLabel(
@@ -256,10 +268,15 @@ class KeyShape extends OutlinedBorder {
     required this.corner,
     this.down = 0,
     this.focused = false,
+    this.room = 0,
   });
 
   final KeyLook look;
   final double corner;
+
+  /// How much of the box stays empty above and below the key. It can be tapped
+  /// there too.
+  final double room;
 
   /// From 0, up, to 1, pressed.
   final double down;
@@ -267,9 +284,10 @@ class KeyShape extends OutlinedBorder {
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final key = EdgeInsets.symmetric(vertical: room).deflateRect(rect);
     final box = RRect.fromRectAndRadius(
-      rect,
-      Radius.circular(math.min(corner, rect.shortestSide / 2)),
+      key,
+      Radius.circular(math.min(corner, key.shortestSide / 2)),
     );
     final up = 1 - down;
     if (look.depth > 0 && up > 0) {
@@ -359,6 +377,7 @@ class KeyShape extends OutlinedBorder {
           corner: corner,
           down: a.down + (down - a.down) * t,
           focused: focused,
+          room: room,
         )
       : super.lerpFrom(a, t);
 
@@ -368,10 +387,11 @@ class KeyShape extends OutlinedBorder {
       other.look == look &&
       other.corner == corner &&
       other.down == down &&
-      other.focused == focused;
+      other.focused == focused &&
+      other.room == room;
 
   @override
-  int get hashCode => Object.hash(look, corner, down, focused);
+  int get hashCode => Object.hash(look, corner, down, focused, room);
 }
 
 /// The shadow inside something that is pushed in. The caller has cut the
