@@ -721,7 +721,16 @@ class _EmailField extends StatelessWidget {
       ],
       style: _typedStyle(context),
       decoration: InputDecoration(
-        hintText: 'name@example.com',
+        // Large letters get smaller before the example would break.
+        hint: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'name@example.com',
+            style: Theme.of(context).textTheme.bodyLarge!
+                .apply(color: HaqPalette.of(context).mute),
+          ),
+        ),
         contentPadding: _roomInside,
         prefixIcon: _sign(context, Icons.mail_outline),
         prefixIconConstraints: const BoxConstraints(),

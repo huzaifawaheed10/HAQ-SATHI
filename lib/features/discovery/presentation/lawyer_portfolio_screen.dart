@@ -143,24 +143,26 @@ class LawyerPortfolioScreen extends ConsumerWidget {
     final distance = distanceLabel(text, found);
 
     return [
-      Row(
+      // With large letters the distance goes below the labels.
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
+        runSpacing: 8,
         children: [
-          Expanded(
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                HaqChip(
-                  lawyer.available
-                      ? text.portfolioAvailable
-                      : text.portfolioNotAvailable,
-                  tone: lawyer.available ? HaqTone.mint : HaqTone.plain,
-                ),
-                if (lawyer.proBono)
-                  HaqChip(text.directoryProBono, tone: HaqTone.gold),
-              ],
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              HaqChip(
+                lawyer.available
+                    ? text.portfolioAvailable
+                    : text.portfolioNotAvailable,
+                tone: lawyer.available ? HaqTone.mint : HaqTone.plain,
+              ),
+              if (lawyer.proBono)
+                HaqChip(text.directoryProBono, tone: HaqTone.gold),
+            ],
           ),
           if (distance != null)
             Text(

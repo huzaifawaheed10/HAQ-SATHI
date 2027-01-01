@@ -716,7 +716,7 @@ void main() {
             .height!;
         final app = urdu ? 'in the Urdu app' : 'in the English app';
         // Closer together, Urdu letters run into the next line.
-        expect(lines(_arrest.simpleUr), greaterThan(2), reason: app);
+        expect(lines(_arrest.simpleUr), greaterThan(1.6), reason: app);
         expect(lines(_arrest.simpleEn), lessThan(1.6), reason: app);
         // The titles are English in both.
         expect(

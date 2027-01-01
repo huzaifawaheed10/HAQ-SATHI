@@ -512,7 +512,7 @@ void main() {
   });
 
   testWidgets(
-    'the Urdu account header leaves room for Nastaliq letters; English keeps its heights',
+    'the Urdu account header leaves room for its letters; English keeps its heights',
     (tester) async {
       await start(tester);
       await tap(tester, 'My Profile');
@@ -534,24 +534,20 @@ void main() {
 
       container.read(appLocaleProvider.notifier).select('ur');
       await tester.pumpAndSettle();
-      // The lines are lower than the font's letters can reach. What reaches
-      // furthest down from the name still ends above the sign-in line.
-      final (ascent, descent) = _nastaliqReach();
+      // The lines are as high as the font's letters can reach.
+      final (ascent, descent) = _urduReach();
       final urdu = Theme.of(tester.element(find.byType(CitizenProfileScreen)))
           .textTheme
           .titleLarge!;
       final name = tester.getRect(person);
-      final share = urdu.height! / (ascent + descent);
-      expect(share, inInclusiveRange(.8, 1));
+      expect(urdu.height, greaterThanOrEqualTo(ascent + descent));
       expect(
         name.height,
         moreOrLessEquals(urdu.fontSize! * urdu.height!, epsilon: .5),
       );
       expect(
         tester.getRect(find.text('گوگل کے ذریعے سائن ان')).top,
-        greaterThanOrEqualTo(
-          name.bottom + urdu.fontSize! * descent * (1 - share),
-        ),
+        greaterThanOrEqualTo(name.bottom),
       );
     },
   );
@@ -617,10 +613,11 @@ void main() {
   );
 }
 
-/// How far the letters of NotoNastaliqUrdu can reach above and below their
+/// How far the letters of NotoSansArabic can reach above and below their
 /// line, in ems, read from the bundled font.
-(double, double) _nastaliqReach() {
-  final bytes = File('assets/fonts/NotoNastaliqUrdu.ttf').readAsBytesSync();
+(double, double) _urduReach() {
+  final bytes = File('assets/fonts/NotoSansArabic-Regular.ttf')
+      .readAsBytesSync();
   final data = ByteData.sublistView(bytes);
   int table(String tag) {
     for (var i = 0; i < data.getUint16(4); i++) {

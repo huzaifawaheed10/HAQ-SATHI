@@ -196,7 +196,7 @@ void main() {
           .text
           .style!
           .height,
-      greaterThan(2),
+      greaterThan(1.6),
     );
 
     await press(tester, 'Save');

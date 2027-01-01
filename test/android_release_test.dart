@@ -40,7 +40,7 @@ void main() {
 
   test('a release refuses the development project', () {
     expect(gradle, contains('dart-defines'));
-    expect(gradle, contains('must not use the development project'));
+    expect(gradle, contains('must not use the old development project'));
   });
 
   test('a release verifies its sign-in link', () {
