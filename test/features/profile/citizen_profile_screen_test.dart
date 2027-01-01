@@ -534,20 +534,24 @@ void main() {
 
       container.read(appLocaleProvider.notifier).select('ur');
       await tester.pumpAndSettle();
-      // The lines are as high as the font's letters can reach.
+      // The lines are lower than the font's letters can reach. What reaches
+      // furthest down from the name still ends above the sign-in line.
       final (ascent, descent) = _urduReach();
       final urdu = Theme.of(tester.element(find.byType(CitizenProfileScreen)))
           .textTheme
           .titleLarge!;
       final name = tester.getRect(person);
-      expect(urdu.height, greaterThanOrEqualTo(ascent + descent));
+      final share = urdu.height! / (ascent + descent);
+      expect(share, inInclusiveRange(.75, 1));
       expect(
         name.height,
         moreOrLessEquals(urdu.fontSize! * urdu.height!, epsilon: .5),
       );
       expect(
         tester.getRect(find.text('گوگل کے ذریعے سائن ان')).top,
-        greaterThanOrEqualTo(name.bottom),
+        greaterThanOrEqualTo(
+          name.bottom + urdu.fontSize! * descent * (1 - share),
+        ),
       );
     },
   );
