@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../domain/rights_article.dart';
 
 /// The words of the Article as the official PDF has them, closed until asked
@@ -29,7 +30,11 @@ class ExactText extends StatelessWidget {
         ),
         children: [
           // The official text is in English in both languages of the app.
-          Text(article.official, textDirection: TextDirection.ltr),
+          Text(
+            article.official,
+            textDirection: TextDirection.ltr,
+            style: AppTheme.linesOf(urdu: false),
+          ),
           const SizedBox(height: 8),
           Text(
             ur

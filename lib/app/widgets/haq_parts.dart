@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/text/text_size.dart';
 import '../../core/theme/haq_brass.dart';
 import '../../core/theme/haq_icons.dart';
+import '../../core/theme/urdu_letters.dart';
 import 'beside_or_below.dart';
 import 'entry_header.dart';
 import 'haq_controls.dart';
@@ -43,9 +44,8 @@ class HaqChip extends StatelessWidget {
       _ => (Colors.white, const Color(0xFF134E3A)),
     };
     final style = Theme.of(context).textTheme.labelSmall!;
-    // Urdu lines are higher than their letters.
     final urdu = Localizations.localeOf(context).languageCode == 'ur';
-    final high = urdu ? 0.0 : 5.0;
+    final high = urdu ? urduRoom(context, style, .3) : 5.0;
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: field == null ? 10 : 12,

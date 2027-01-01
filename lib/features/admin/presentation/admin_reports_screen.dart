@@ -170,7 +170,8 @@ class _SummaryAudit extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
     final ur = isUrduContext(context);
-    final content = ref.watch(articleAuditProvider).value;
+    final audit = ref.watch(articleAuditProvider);
+    final content = audit.value;
     final done = [
       for (final (:article, :review) in content ?? const <ArticleAudit>[])
         if (review != null && review.textHash == articleTextHash(article))
@@ -191,7 +192,15 @@ class _SummaryAudit extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          if (done.isEmpty) Text(text.adminSummaryNone, style: style),
+          if (done.isEmpty)
+            Text(
+              content != null
+                  ? text.adminSummaryNone
+                  : audit.hasError
+                  ? text.notLoaded
+                  : text.loading,
+              style: style,
+            ),
           for (final review in done)
             Text(
               text.adminSummaryBy(

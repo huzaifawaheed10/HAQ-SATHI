@@ -359,6 +359,16 @@ void main() {
       expect(find.text('STUB /admin/content'), findsOneWidget);
     });
 
+    testWidgets('an audit that cannot be loaded denies no reviewer', (
+      tester,
+    ) async {
+      content.loadError = StateError('Synthetic');
+      await start(tester);
+      expect(find.text('Article Summary Audit'), findsOneWidget);
+      expect(find.text('No reviewer is recorded yet.'), findsNothing);
+      expect(find.text('Could not load'), findsOneWidget);
+    });
+
     testWidgets('the rules and the summary of the log are shown', (
       tester,
     ) async {

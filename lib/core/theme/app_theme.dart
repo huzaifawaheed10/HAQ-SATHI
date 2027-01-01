@@ -15,11 +15,6 @@ abstract final class AppTheme {
   static const textFont = 'Inter';
   static const urduFont = 'NotoNastaliqUrdu';
 
-  /// Line height for Urdu lines stacked with no gap between them, such as a
-  /// name over a subtitle: the full ascent and descent of NotoNastaliqUrdu,
-  /// which add up to 2.5 em (Inter's to 1.2 em).
-  static const double urduLineHeight = 2.5;
-
   /// The design's line height for Urdu text. Material has its own set of sizes
   /// for tall scripts such as Urdu, but gives it the English heights, where
   /// letters run into the next line or out of their field.
@@ -60,6 +55,15 @@ abstract final class AppTheme {
     label: (14, 14 * _urduTextHeight),
     tight: 0,
   );
+
+  /// For a text in one language, or a large [title], whatever the app speaks.
+  /// With the lines of the other one Urdu letters run into each other and
+  /// English ones stand far apart.
+  static TextStyle linesOf({required bool urdu, bool title = false}) {
+    final sizes = urdu ? _tallScripts : _english;
+    final text = (title ? sizes.titleLarge : sizes.bodyMedium)!;
+    return TextStyle(fontSize: text.fontSize, height: text.height);
+  }
 
   static TextTheme _sized(
     TextTheme theme, {

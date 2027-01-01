@@ -488,10 +488,12 @@ class _RightsBookState extends State<RightsBook>
       textAlign: TextAlign.start,
       textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
     );
-    // On a page alone the fold is on the left for both languages.
     final margins = urdu ? BookLayout._urdu : BookLayout._english;
     return Padding(
-      padding: _layout.single ? margins.copyWith(left: 20, right: 20) : margins,
+      // On a page alone the fold is on the left for both languages.
+      padding: _layout.single
+          ? margins.copyWith(left: BookLayout._fold, right: BookLayout._outside)
+          : margins,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

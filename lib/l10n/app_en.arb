@@ -143,6 +143,7 @@
   "deleteAccountUnconfirmed": "We could not confirm that your account was deleted. Check your connection and try again.",
   "formerSuspension": "A deleted account with this licence number was suspended on {date} ({council}). Reason: {reason}",
   "@formerSuspension": {"placeholders": {"date": {"type": "String"}, "council": {"type": "String"}, "reason": {"type": "String"}}},
+  "formerSuspensionUnknown": "Earlier suspensions could not be checked.",
   "notGovernment": "HaqSathi is not a government app. It gives legal information, not legal advice.",
   "officialConstitution": "Official Constitution (PDF)",
   "helplineSources": "Helpline sources",

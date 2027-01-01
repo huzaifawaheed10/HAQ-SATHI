@@ -30,15 +30,19 @@ class _Deletion implements AccountDeletionRepository {
 class _Former implements FormerSuspensionsRepository {
   _Former(this.applicant);
   final String applicant;
+  Object? error;
 
   @override
-  Future<Map<String, FormerSuspension>> load(String owner) async => {
-    applicant: FormerSuspension(
-      council: 'Synthetic Council',
-      reason: 'Synthetic old reason',
-      suspendedAt: DateTime(2026, 5, 1),
-    ),
-  };
+  Future<Map<String, FormerSuspension>> load(String owner) async {
+    if (error case final failure?) throw failure;
+    return {
+      applicant: FormerSuspension(
+        council: 'Synthetic Council',
+        reason: 'Synthetic old reason',
+        suspendedAt: DateTime(2026, 5, 1),
+      ),
+    };
+  }
 }
 
 const _admin = AccountStatus(
@@ -214,6 +218,27 @@ void main() {
       ],
     );
     await app.go('$adminApplicationPath?id=a0');
+    expect(find.textContaining('Synthetic old reason'), findsOneWidget);
+  });
+
+  testWidgets('the admin is told that old suspensions could not be loaded', (
+    tester,
+  ) async {
+    final former = _Former('a0')..error = StateError('Synthetic');
+    final app = await pumpApp(
+      tester,
+      account: _admin,
+      overrides: [
+        formerSuspensionsRepositoryProvider.overrideWithValue(former),
+      ],
+    );
+    await app.go('$adminApplicationPath?id=a0');
+    const message = 'Earlier suspensions could not be checked.';
+    expect(find.text(message), findsOneWidget);
+
+    former.error = null;
+    await app.tapText('Try again');
+    expect(find.text(message), findsNothing);
     expect(find.textContaining('Synthetic old reason'), findsOneWidget);
   });
 }

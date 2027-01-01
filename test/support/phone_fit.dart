@@ -67,6 +67,10 @@ void checkFit(Iterable<DesignFrame> frames) {
             ...outOfPlace(tester),
           ];
           check('at rest', all());
+          check('at rest', [
+            for (final text in await lettersOverTheEdge(tester))
+              'over the edge: $text',
+          ]);
           if (!frame.fromMaterial) {
             check('at rest', await _covered(tester));
             check('at rest', _sideways(tester));

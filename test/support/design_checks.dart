@@ -80,6 +80,7 @@ void checkDesign(Iterable<DesignFrame> frames) {
                 ('begins with a dot', leadingDots(tester)),
                 ('too low', lowTexts(tester)),
                 ('tight', tightLabels(tester)),
+                ('over the edge', await lettersOverTheEdge(tester)),
               ]) {
                 for (final text in texts) {
                   problems.add('$where $what: $text');
@@ -328,6 +329,91 @@ List<String> lowTexts(WidgetTester tester) => [
       words,
 ];
 
+/// Urdu letters that are drawn over the edge of their button or of their chip.
+/// They reach further up and down than their lines do. [least] is how far from
+/// the edge they have to stay.
+Future<List<String>> lettersOverTheEdge(
+  WidgetTester tester, {
+  double least = 0,
+}) async {
+  final over = <String>[];
+  final boxes = [
+    for (final button in find.bySubtype<ButtonStyleButton>().evaluate())
+      if (button.widget is! TextButton) (button, _keyOf(button).face),
+    for (final chip in find.byType(HaqChip).evaluate()) (chip, rectOf(chip)),
+  ];
+  for (final (box, face) in boxes) {
+    for (final part in collectAllElementsFrom(box, skipOffstage: true)) {
+      if (part.widget case final RichText text
+          when text.text.toPlainText().contains(_urduLetter)) {
+        final drawn = await _drawn(
+          tester,
+          part.renderObject! as RenderParagraph,
+        );
+        final label = rectOf(part);
+        final room = math.min(
+          label.top + drawn.top - face.top,
+          face.bottom - label.top - drawn.bottom,
+        );
+        if (room < least) {
+          over.add('${text.text.toPlainText()} (${room.toStringAsFixed(1)})');
+        }
+      }
+    }
+  }
+  return over;
+}
+
+final _urduLetter = RegExp('[\u0600-\u06FF]');
+
+/// Where the letters of [text] begin and end, from the top of its box.
+Future<({double top, double bottom})> _drawn(
+  WidgetTester tester,
+  RenderParagraph text,
+) async {
+  final key = (
+    text.text.toPlainText(),
+    text.text.style,
+    text.textScaler,
+    text.size.width,
+  );
+  if (_places[key] case final place?) return place;
+  const around = 60.0;
+  final painter = TextPainter(
+    text: text.text,
+    textAlign: text.textAlign,
+    textDirection: text.textDirection,
+    textScaler: text.textScaler,
+    locale: text.locale,
+  )..layout(minWidth: text.size.width, maxWidth: text.size.width);
+  final recorder = ui.PictureRecorder();
+  painter.paint(Canvas(recorder), const Offset(around, around));
+  final width = (painter.width + 2 * around).ceil();
+  final height = (painter.height + 2 * around).ceil();
+  painter.dispose();
+  final picture = recorder.endRecording();
+  final bytes = (await tester.runAsync(() async {
+    final image = await picture.toImage(width, height);
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes!;
+  }))!;
+  picture.dispose();
+  bool anything(int row) => [
+    for (var x = 0; x < width; x++)
+      if (bytes.getUint8((row * width + x) * 4 + 3) > 90) x,
+  ].isNotEmpty;
+  final rows = [
+    for (var y = 0; y < height; y++)
+      if (anything(y)) y,
+  ];
+  return _places[key] = rows.isEmpty
+      ? (top: 0, bottom: 0)
+      : (top: rows.first - around, bottom: rows.last + 1 - around);
+}
+
+final _places = <Object, ({double top, double bottom})>{};
+
 /// Labels that touch the top or the bottom of their button, as a second line
 /// can. A text button has no edge to touch.
 List<String> tightLabels(WidgetTester tester) {
@@ -534,7 +620,8 @@ List<String> _crowded(WidgetTester tester) {
             !above.isInside(below) &&
             !below.isInside(above))
           if (_room[(above.kind, below.kind)] case final room?
-              when below.rect.top - above.rect.bottom < room)
+              // 3.9999999999 is 4.
+              when below.rect.top - above.rect.bottom < room - .01)
             '${(below.rect.top - above.rect.bottom).toStringAsFixed(1)} dp '
                 'from "${above.name}" to "${below.name}"',
   ];

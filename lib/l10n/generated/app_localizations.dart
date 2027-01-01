@@ -941,6 +941,12 @@ abstract class AppLocalizations {
   /// **'A deleted account with this licence number was suspended on {date} ({council}). Reason: {reason}'**
   String formerSuspension(String date, String council, String reason);
 
+  /// No description provided for @formerSuspensionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier suspensions could not be checked.'**
+  String get formerSuspensionUnknown;
+
   /// No description provided for @notGovernment.
   ///
   /// In en, this message translates to:

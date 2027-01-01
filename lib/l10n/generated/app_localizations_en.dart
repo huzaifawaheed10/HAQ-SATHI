@@ -487,6 +487,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get formerSuspensionUnknown =>
+      'Earlier suspensions could not be checked.';
+
+  @override
   String get notGovernment =>
       'HaqSathi is not a government app. It gives legal information, not legal advice.';
 

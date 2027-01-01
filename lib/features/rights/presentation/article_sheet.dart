@@ -7,6 +7,7 @@ import '../../../app/router/signed_in_user.dart';
 import '../../../app/widgets/feedback_states.dart';
 import '../../../app/widgets/haq_parts.dart';
 import '../../../core/text/mid_dot.dart';
+import '../../../core/theme/app_theme.dart';
 import '../domain/article_review.dart';
 import '../domain/rights_article.dart';
 import 'article_reviews_provider.dart';
@@ -73,15 +74,25 @@ class ArticleSheet extends StatelessWidget {
             if (draft) ...[const HaqDraftBanner(), const SizedBox(height: 12)],
             Text(
               'Art. ${article.no}$midDot${article.title}',
-              style: theme.textTheme.titleLarge,
+              style: theme.textTheme.titleLarge!.merge(
+                AppTheme.linesOf(urdu: false, title: true),
+              ),
             ),
             const SizedBox(height: 12),
             ListenButton(article: article, ur: ur),
             const SizedBox(height: 12),
             // Each language in its own direction, as in the design.
-            Text(article.simpleEn, textDirection: TextDirection.ltr),
+            Text(
+              article.simpleEn,
+              textDirection: TextDirection.ltr,
+              style: AppTheme.linesOf(urdu: false),
+            ),
             const SizedBox(height: 12),
-            Text(article.simpleUr, textDirection: TextDirection.rtl),
+            Text(
+              article.simpleUr,
+              textDirection: TextDirection.rtl,
+              style: AppTheme.linesOf(urdu: true),
+            ),
             const SizedBox(height: 8),
             ExactText(article: article, ur: ur),
             const SizedBox(height: 16),

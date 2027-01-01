@@ -24,7 +24,7 @@ import 'admin_page.dart';
 import 'admin_review_controller.dart';
 import 'verified_lawyers.dart' show verifiedLawyersProvider;
 
-/// Nothing while the server cannot say.
+/// By the id of the applicant.
 final _formerSuspensionsProvider =
     FutureProvider.autoDispose<Map<String, FormerSuspension>>((ref) async {
       final owner = ref.watch(adminOwnerProvider);
@@ -140,7 +140,8 @@ class _Details extends ConsumerWidget {
     Widget fact(String label, String value) =>
         HaqFact(label, value.isEmpty ? text.adminNotGiven : value);
     final city = item.city?.trim() ?? '';
-    final former = ref.watch(_formerSuspensionsProvider).value?[item.id];
+    final suspensions = ref.watch(_formerSuspensionsProvider);
+    final former = suspensions.value?[item.id];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 11,
@@ -187,6 +188,13 @@ class _Details extends ConsumerWidget {
               own(former.reason),
             ),
             style: TextStyle(color: p.redText),
+          )
+        // Nobody should approve an applicant without knowing that this is open.
+        else if (suspensions.hasError && !suspensions.isLoading)
+          HaqActionNotice(
+            message: text.formerSuspensionUnknown,
+            actionLabel: text.retry,
+            onAction: () => ref.invalidate(_formerSuspensionsProvider),
           ),
       ],
     );

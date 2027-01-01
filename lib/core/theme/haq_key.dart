@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'haq_palette.dart';
+import 'urdu_letters.dart';
 
 /// What a button is for.
 enum KeyKind {
@@ -77,6 +78,8 @@ ButtonStyle choiceKey(
     KeyLook.off(p),
     size,
     padding: padding,
+    // Their rows stay apart. None of them has the highest words.
+    urdu: .4,
   ).copyWith(textStyle: WidgetStatePropertyAll(keyLetters(context, size)));
 }
 
@@ -101,6 +104,7 @@ ButtonStyle _style(
   double? corner,
   double room = 0,
   EdgeInsetsGeometry? padding,
+  double urdu = .55,
 }) {
   final around = padding ?? const EdgeInsets.symmetric(horizontal: 15);
   final sides = around.resolve(TextDirection.ltr);
@@ -132,23 +136,28 @@ ButtonStyle _style(
           ? 0
           : look.low + (states.contains(WidgetState.pressed) ? look.depth : 0),
       reach: math.max(0, math.min(sides.left, sides.right) - 7),
+      urdu: urdu,
       child: child!,
     ),
   );
 }
 
 /// The label goes down with its button. It has room above and below for a
-/// second line.
+/// second line and for the high and low letters of Urdu.
 class _KeyLabel extends StatelessWidget {
   const _KeyLabel({
     required this.down,
     required this.reach,
+    required this.urdu,
     required this.child,
   });
   final double down;
 
   /// How far it may reach into the room at both sides to stay on one line.
   final double reach;
+
+  /// The room for the letters of Urdu, in em.
+  final double urdu;
   final Widget child;
 
   @override
@@ -163,7 +172,12 @@ class _KeyLabel extends StatelessWidget {
     child: _OneLine(
       reach: reach,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
+        padding: EdgeInsets.symmetric(
+          vertical: math.max(
+            5,
+            urduRoom(context, DefaultTextStyle.of(context).style, urdu),
+          ),
+        ),
         child: DefaultTextStyle.merge(
           textAlign: TextAlign.center,
           child: child,

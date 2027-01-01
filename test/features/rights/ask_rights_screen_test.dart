@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
@@ -7,6 +8,7 @@ import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/app/widgets/haq_spine.dart';
 import 'package:haqsathi/app/widgets/not_government_notice.dart';
 import 'package:haqsathi/core/platform/speech_input.dart';
+import 'package:haqsathi/core/text/mid_dot.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/rights/data/article_review_repository.dart';
 import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.dart';
@@ -15,6 +17,7 @@ import 'package:haqsathi/features/rights/data/question_repository.dart';
 import 'package:haqsathi/features/rights/domain/article_review.dart';
 import 'package:haqsathi/features/rights/domain/read_aloud.dart';
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
+import 'package:haqsathi/features/rights/presentation/article_sheet.dart';
 import 'package:haqsathi/features/rights/presentation/ask_rights_screen.dart';
 import 'package:haqsathi/features/rights/presentation/bookshelf.dart';
 import 'package:haqsathi/features/rights/presentation/request_article.dart';
@@ -691,6 +694,41 @@ void main() {
       );
       // Reading is not asking.
       expect(questions.questions, isEmpty);
+    });
+
+    testWidgets('gives each language of the whole article its own lines', (
+      tester,
+    ) async {
+      for (final urdu in [false, true]) {
+        await start(tester, urdu: urdu);
+        await take(tester, '10');
+        await tapText(tester, urdu ? 'مکمل آرٹیکل' : 'Full article');
+        await tester.pump(const Duration(seconds: 1));
+        double lines(String words) => tester
+            .renderObject<RenderParagraph>(
+              find.descendant(
+                of: find.byType(ArticleSheet),
+                matching: find.text(words),
+              ),
+            )
+            .text
+            .style!
+            .height!;
+        final app = urdu ? 'in the Urdu app' : 'in the English app';
+        // Closer together, Urdu letters run into the next line.
+        expect(lines(_arrest.simpleUr), greaterThan(2), reason: app);
+        expect(lines(_arrest.simpleEn), lessThan(1.6), reason: app);
+        // The titles are English in both.
+        expect(
+          lines('Art. ${_arrest.no}$midDot${_arrest.title}'),
+          lessThan(1.6),
+          reason: app,
+        );
+
+        await tapText(tester, urdu ? 'اصل متن' : 'Exact text');
+        expect(lines(_arrest.official), lessThan(1.6), reason: app);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('leads a citizen to the lawyers, and the article is '

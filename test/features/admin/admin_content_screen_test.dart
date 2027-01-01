@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
@@ -188,6 +189,15 @@ void main() {
     // What was reviewed can be read here.
     expect(find.text('Synthetic summary.'), findsOneWidget);
     expect(find.text('مصنوعی خلاصہ۔'), findsOneWidget);
+    // Its letters need higher lines than English ones, in an English app too.
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text('مصنوعی خلاصہ۔'))
+          .text
+          .style!
+          .height,
+      greaterThan(2),
+    );
 
     await press(tester, 'Save');
     expect(find.text('Fill in this field.'), findsOneWidget);
