@@ -68,6 +68,7 @@ class AdminReportsScreen extends ConsumerWidget {
       tab: AdminTab.reports,
       title: ur ? 'رپورٹس اور مواد' : 'Reports & Content',
       head: PageHead(
+        scene: HeadScene.khyber,
         // There are red things on it.
         tone: FieldTone.pill,
         titleSize: 24,

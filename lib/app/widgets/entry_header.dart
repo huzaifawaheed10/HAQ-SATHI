@@ -5,10 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/text/text_size.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/haq_palette.dart';
 import 'haq_picture.dart';
+import 'peshawar.dart';
 
 export '../../core/theme/haq_palette.dart';
+export 'peshawar.dart' show HeadScene;
 
 /// The colour of the field at the top of a page. Red things never stand on
 /// green, so the pages that have some are [mint] or [pill].
@@ -99,7 +102,11 @@ class PageHead {
     this.wide,
     this.overlap = 0,
     this.light = FieldLight.end,
+    this.scene = HeadScene.islamia,
   });
+
+  /// The place in Peshawar behind a green field. The others stay plain.
+  final HeadScene scene;
 
   final FieldTone tone;
 
@@ -314,7 +321,10 @@ class PageField extends StatelessWidget {
         ),
     ];
 
-    final atRest = object == null && head.wide == null ? 96.0 : head.sheetAt;
+    final welcome = head.scene == HeadScene.welcome;
+    final atRest = object == null && head.wide == null && !welcome
+        ? 96.0
+        : head.sheetAt;
     final above = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -360,7 +370,6 @@ class PageField extends StatelessWidget {
             child: CustomPaint(
               painter: _FieldPainter(
                 look: _FieldLook.of(head, p),
-                sheet: p.sheet,
                 under: gap,
                 direction: Directionality.of(context),
               ),
@@ -374,6 +383,21 @@ class PageField extends StatelessWidget {
                   // is not much above it.
                   fit: StackFit.passthrough,
                   children: [
+                    if (head.tone == FieldTone.green)
+                      Positioned.fill(
+                        // Behind the round corners of the sheet too.
+                        bottom: gap - 30,
+                        child: PeshawarScene(head.scene),
+                      ),
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: SheetPainter(
+                          p.sheet,
+                          under: gap,
+                          stitched: head.tone == FieldTone.green,
+                        ),
+                      ),
+                    ),
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -554,7 +578,6 @@ class FieldStrip extends StatelessWidget {
           child: CustomPaint(
             painter: _FieldPainter(
               look: _FieldLook.of(head, p),
-              sheet: null,
               height: top + head.sheetAt + 44,
               direction: Directionality.of(context),
             ),
@@ -641,7 +664,6 @@ class _FieldLook {
 class _FieldPainter extends CustomPainter {
   const _FieldPainter({
     required this.look,
-    required this.sheet,
     required this.direction,
     this.under = 0,
     this.height,
@@ -649,8 +671,6 @@ class _FieldPainter extends CustomPainter {
 
   final _FieldLook look;
 
-  /// The colour of the sheet, or null for the field alone.
-  final Color? sheet;
   final TextDirection direction;
 
   /// How far the sheet reaches into this box from below.
@@ -659,33 +679,16 @@ class _FieldPainter extends CustomPainter {
   /// Of the field, when it is higher than what is shown of it.
   final double? height;
 
-  static const _corner = Radius.circular(30);
-
   @override
   void paint(Canvas canvas, Size size) {
     final edge = size.height - under;
     final field = Rect.fromLTWH(0, 0, size.width, height ?? edge + 44);
     canvas.drawRect(field, look.paint(field, direction));
-    if (sheet case final color?) {
-      // It covers the lower end of the field, and a little more.
-      canvas.drawRRect(
-        RRect.fromLTRBAndCorners(
-          0,
-          edge,
-          size.width,
-          edge + 46,
-          topLeft: _corner,
-          topRight: _corner,
-        ),
-        Paint()..color = color,
-      );
-    }
   }
 
   @override
   bool shouldRepaint(_FieldPainter old) =>
       old.look != look ||
-      old.sheet != sheet ||
       old.under != under ||
       old.height != height ||
       old.direction != direction;
@@ -889,12 +892,12 @@ class _LanguageHalf extends StatelessWidget {
                       child: Text(
                         label,
                         style: TextStyle(
-                          fontFamily: urdu ? 'NotoNastaliqUrdu' : 'Inter',
+                          fontFamily: urdu ? AppTheme.urduFont : 'Inter',
                           fontSize: 14,
                           fontWeight: selected
                               ? FontWeight.w700
                               : FontWeight.w600,
-                          height: urdu ? 2 : 1.3,
+                          height: urdu ? 1.6 : 1.3,
                           color: ink,
                         ),
                       ),

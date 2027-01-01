@@ -75,9 +75,15 @@ flutter:
     - family: PlusJakartaSans
       fonts:
         - asset: assets/fonts/PlusJakartaSans.ttf
-    - family: NotoNastaliqUrdu
+    - family: NotoSansArabic
       fonts:
-        - asset: assets/fonts/NotoNastaliqUrdu.ttf
+        - asset: assets/fonts/NotoSansArabic-Regular.ttf
+        - asset: assets/fonts/NotoSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansArabic-Bold.ttf
+          weight: 700
     # Drawn by design/icons/make_haq_icons.py.
     - family: HaqIcons
       fonts:

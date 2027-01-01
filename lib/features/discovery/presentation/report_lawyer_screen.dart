@@ -312,6 +312,7 @@ class _ReportLawyerScreenState extends ConsumerState<_ReportForm> {
         title: text.reportTitle,
         // Red things never stand on green.
         head: PageHead(
+          scene: HeadScene.khyber,
           tone: FieldTone.mint,
           sheetAt: 196,
           object: const HeadObject('flag', size: 168, top: 58.8, end: 6),

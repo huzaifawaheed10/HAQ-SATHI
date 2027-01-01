@@ -13,12 +13,12 @@ abstract final class AppTheme {
   /// The fonts of the design: one for titles and buttons, one for texts.
   static const titleFont = 'PlusJakartaSans';
   static const textFont = 'Inter';
-  static const urduFont = 'NotoNastaliqUrdu';
+  static const urduFont = 'NotoSansArabic';
 
   /// The design's line height for Urdu text. Material has its own set of sizes
   /// for tall scripts such as Urdu, but gives it the English heights, where
   /// letters run into the next line or out of their field.
-  static const double _urduTextHeight = 2.1;
+  static const double _urduTextHeight = 1.65;
 
   static final TextTheme _english = _sized(
     Typography.englishLike2021,

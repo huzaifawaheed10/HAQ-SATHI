@@ -110,9 +110,16 @@ void main() {
         final palette = HaqPalette.forBrightness(
           dark ? Brightness.dark : Brightness.light,
         );
-        expect(seen.at(const Offset(2, 60)), looksLike(Color(edge)));
-        // Its corners are round: the field shows beside them.
-        expect(seen.at(const Offset(1, 98)), looksLike(Color(edge)));
+        // Its corners are round: the field shows beside them. Peshawar stands
+        // in a green one.
+        for (final at in const [Offset(2, 60), Offset(1, 98)]) {
+          expect(
+            seen.at(at),
+            tone == FieldTone.green
+                ? isNot(looksLike(palette.sheet, by: 40))
+                : looksLike(Color(edge)),
+          );
+        }
         expect(
           seen.at(const Offset(388, 98)),
           isNot(looksLike(palette.sheet, by: 2)),

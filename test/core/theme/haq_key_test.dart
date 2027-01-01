@@ -41,7 +41,7 @@ void main() {
 
   final light = HaqPalette.forBrightness(Brightness.light);
   final dark = HaqPalette.forBrightness(Brightness.dark);
-  const mainEdge = Color(0xFF092C20);
+  const mainEdge = Color(0xFF8A5F17);
 
   /// Away from the letters, in the middle of a button's edge.
   Offset below(WidgetTester tester, Type button, double by) {
@@ -61,7 +61,7 @@ void main() {
     expect(pixels.at(below(tester, FilledButton, 3)), looksLike(mainEdge));
     expect(
       pixels.at(below(tester, FilledButton, -4)),
-      looksLike(const Color(0xFF154F3B), by: 10),
+      looksLike(const Color(0xFFDBA745), by: 10),
     );
     final label = tester.getCenter(find.text('Go'));
 
@@ -75,7 +75,7 @@ void main() {
     // The edge is gone: the face of the button is there now.
     expect(
       pixels.at(below(tester, FilledButton, 3)),
-      looksLike(const Color(0xFF134E3A), by: 10),
+      looksLike(const Color(0xFFD9A441), by: 10),
     );
 
     await finger.up();

@@ -8,7 +8,7 @@ import 'urdu_letters.dart';
 
 /// What a button is for.
 enum KeyKind {
-  /// Green, 5 dp thick. One on a page.
+  /// Brass, 5 dp thick. One on a page.
   main,
 
   /// White, or dark green-grey in dark mode, 4 dp thick.
@@ -266,13 +266,13 @@ class KeyLook {
 
   factory KeyLook.of(HaqPalette p, KeyKind kind) => switch (kind) {
     KeyKind.main => const KeyLook(
-      ink: Colors.white,
-      top: Color(0xFF1E7256),
-      bottom: Color(0xFF134E3A),
-      edge: Color(0xFF092C20),
+      ink: HaqPalette.onBrass,
+      top: Color(0xFFF2CB73),
+      bottom: Color(0xFFD9A441),
+      edge: Color(0xFF8A5F17),
       depth: 5,
-      light: Color(0x4DFFFFFF),
-      shadow: Color(0x8C092C20),
+      light: Color(0x80FFFFFF),
+      shadow: Color(0x8C5E4210),
     ),
     KeyKind.quiet => KeyLook(
       ink: p.keyInk,

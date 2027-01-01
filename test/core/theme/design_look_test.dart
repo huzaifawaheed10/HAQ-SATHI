@@ -76,7 +76,7 @@ void main() {
           (texts.titleSmall, 17.0, 23.0),
         ]) {
           expect(style!.fontFamily, 'PlusJakartaSans');
-          expect(style.fontFamilyFallback, contains('NotoNastaliqUrdu'));
+          expect(style.fontFamilyFallback, contains('NotoSansArabic'));
           expect(style.fontWeight, FontWeight.w800);
           expect(style.fontSize, size);
           expect(style.fontSize! * style.height!, closeTo(line, .1));
@@ -91,7 +91,7 @@ void main() {
           (texts.labelSmall, 13.5, 18.0),
         ]) {
           expect(style!.fontFamily, 'Inter');
-          expect(style.fontFamilyFallback, contains('NotoNastaliqUrdu'));
+          expect(style.fontFamilyFallback, contains('NotoSansArabic'));
           expect(style.fontSize, size);
           expect(style.fontSize! * style.height!, closeTo(line, .1));
         }

@@ -87,6 +87,7 @@ class AdminOverviewScreen extends ConsumerWidget {
       tab: AdminTab.overview,
       onRefresh: () => _refresh(ref),
       head: PageHead(
+        scene: HeadScene.khyber,
         sheetAt: 175,
         object: const HeadObject(
           'stamp',

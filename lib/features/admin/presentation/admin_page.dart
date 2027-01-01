@@ -37,7 +37,7 @@ class AdminPage extends StatelessWidget {
     super.key,
     required this.tab,
     this.title,
-    this.head = const PageHead(),
+    this.head = const PageHead(scene: HeadScene.khyber),
     this.chip,
     this.onRefresh,
     required this.children,

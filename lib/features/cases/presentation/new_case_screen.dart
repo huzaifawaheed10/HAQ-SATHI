@@ -492,6 +492,7 @@ class _NewCaseScreenState extends ConsumerState<NewCaseScreen> {
       child: EntryPage(
         title: ur ? 'نیا مقدمہ' : 'New Case',
         head: PageHead(
+          scene: HeadScene.khyber,
           sheetAt: 163,
           object: const HeadObject('cat_tax', size: 133, top: 60.6, end: 8),
           big: name.isEmpty ? null : isolated(name),

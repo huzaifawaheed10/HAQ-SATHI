@@ -158,9 +158,9 @@ final class _BookStyles {
   );
   TextStyle get text => _style('Inter', 14, 19.5, FontWeight.w500, _ink);
   TextStyle get numberUrdu =>
-      _style('NotoNastaliqUrdu', 14, 28, FontWeight.w600, _brown);
+      _style('NotoSansArabic', 14, 24, FontWeight.w600, _brown);
   TextStyle get textUrdu =>
-      _style('NotoNastaliqUrdu', 16, 31, FontWeight.w500, _ink);
+      _style('NotoSansArabic', 16, 27, FontWeight.w500, _ink);
 }
 
 /// The open book of an article: English on the left page, Urdu on the right

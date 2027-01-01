@@ -300,3 +300,15 @@ Where the phone is smaller or the letters are larger than in the design, which i
 - The keyboard goes away when a book, a menu, a window or a sheet opens, and does not come back by itself.
 
 Rows that can be tapped are 48 dp high, also where the design draws them lower. The frames of the book and of the plates are drawn in one piece, because light lines showed between nine pieces on a real phone, and only there. The icons are a font of our own, drawn by [a small tool](../design/icons/make_haq_icons.py) from the lines in the design.
+
+## One app and one database (2 January 2027)
+
+`main` and `feature/3d-design` were two versions of the same app. The 3D app is the base now, with these parts of the other one:
+
+| Part | Decision |
+|---|---|
+| The look | Peshawar: Islamia College on Sign Up and behind the pages of citizens, Bab-e-Khyber behind those of lawyers and administrators, and a border of Swati embroidery on the sheet of a green page. The main button is brass. This replaces the scales on Sign Up and the green main button of the 3D design |
+| Urdu | Noto Sans Arabic in place of Noto Nastaliq Urdu, with lines of 1.65 |
+| Sign up | Also with an email address and a password, at once and without a confirmation by email. It is shown first where it is switched on. The ways that are switched off are not shown then |
+| The database | Everybody uses the Supabase project `haqsathi`. See [the database](SUPABASE.md) |
+| Google Play | The app is meant for Google Play again. This replaces the first sentence of job 13. What a release needs is still open: a lawyer's review of the articles, a support address and a service that sends emails |

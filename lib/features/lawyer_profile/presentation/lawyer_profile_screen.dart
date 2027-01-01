@@ -49,8 +49,9 @@ class LawyerProfileScreen extends ConsumerWidget {
     return EntryPage(
       title: ur ? 'پروفائل' : 'Profile',
       head: shown == null
-          ? const PageHead()
+          ? const PageHead(scene: HeadScene.khyber)
           : PageHead(
+              scene: HeadScene.khyber,
               sheetAt: 196,
               wide: Padding(
                 padding: EdgeInsets.symmetric(

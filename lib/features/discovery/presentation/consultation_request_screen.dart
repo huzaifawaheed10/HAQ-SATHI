@@ -395,6 +395,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       child: EntryPage(
         title: text.lawyerSendRequest,
         head: PageHead(
+          scene: HeadScene.khyber,
           sheetAt: 177,
           object: const HeadObject('letter', size: 151, top: 58),
           bigSize: 21,

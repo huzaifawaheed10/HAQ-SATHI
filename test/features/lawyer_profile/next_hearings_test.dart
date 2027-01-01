@@ -120,7 +120,10 @@ void main() {
       find.text('State vs Khan\u00A0· District Court Peshawar'),
       findsOneWidget,
     );
-    expect(find.text('In 20 hours\u00A0· District Court Peshawar'), findsOneWidget);
+    expect(
+      find.text('In 20 hours\u00A0· District Court Peshawar'),
+      findsOneWidget,
+    );
     double top(Finder text) => tester.getTopLeft(text).dy;
     expect(top(first), lessThan(top(second)));
     expect(top(second), lessThan(top(find.text('No requests yet'))));

@@ -83,6 +83,7 @@ class LawyersPage extends ConsumerWidget {
       return EntryPage(
         title: text.directoryTitle,
         head: PageHead(
+          scene: HeadScene.khyber,
           sheetAt: 198,
           object: const HeadObject('pin_off', size: 188, top: 42.8, end: 2),
           big: text.placeOffTitle,
@@ -110,6 +111,7 @@ class LawyersPage extends ConsumerWidget {
         title: title,
         head: loading
             ? PageHead(
+                scene: HeadScene.khyber,
                 sheetAt: 212,
                 object: const HeadObject(
                   'hourglass',
@@ -121,7 +123,7 @@ class LawyersPage extends ConsumerWidget {
                 bigSize: 21,
                 big: text.directoryLoading,
               )
-            : const PageHead(),
+            : const PageHead(scene: HeadScene.khyber),
         chip: label,
         bottomNavigationBar: const CitizenNavigation(),
         children: loading

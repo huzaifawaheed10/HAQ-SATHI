@@ -133,6 +133,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
     return EntryPage(
       title: ur ? 'آمدنی' : 'Earnings',
       head: PageHead(
+        scene: HeadScene.khyber,
         sheetAt: 202,
         object: const HeadObject('coins', size: 176, top: 57.6, end: 8),
         big: data == null ? null : rupeesLabel(data.receivedPaisa),

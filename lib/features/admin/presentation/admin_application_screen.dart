@@ -58,6 +58,7 @@ class AdminApplicationScreen extends ConsumerWidget {
     return EntryPage(
       title: text.adminVerifyTitle,
       head: PageHead(
+        scene: HeadScene.khyber,
         titleSize: 20,
         sheetAt: 177,
         object: const HeadObject('bar_card', size: 151, top: 58),

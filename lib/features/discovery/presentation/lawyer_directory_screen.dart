@@ -77,6 +77,7 @@ class _LawyerDirectoryScreenState extends ConsumerState<LawyerDirectoryScreen> {
           borderRadius: const BorderRadius.all(Radius.circular(16)),
         );
     return PageHead(
+      scene: HeadScene.khyber,
       titleSize: 27,
       sheetAt: 244,
       light: FieldLight.below,

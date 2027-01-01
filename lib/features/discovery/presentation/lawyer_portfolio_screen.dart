@@ -48,8 +48,9 @@ class LawyerPortfolioScreen extends ConsumerWidget {
     return EntryPage(
       title: text.portfolioTitle,
       head: lawyer == null
-          ? const PageHead()
+          ? const PageHead(scene: HeadScene.khyber)
           : PageHead(
+              scene: HeadScene.khyber,
               titleSize: 23,
               sheetAt: 196,
               wide: Padding(

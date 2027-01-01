@@ -62,6 +62,7 @@ class _NearbyLawyersScreenState extends ConsumerState<NearbyLawyersScreen> {
       directory.categories,
     );
     return PageHead(
+      scene: HeadScene.khyber,
       titleSize: 23,
       sheetAt: 182,
       object: const HeadObject('pin', size: 148, top: 65.2, end: 12),

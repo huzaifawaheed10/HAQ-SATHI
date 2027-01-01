@@ -192,6 +192,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
               ? _casesHead(context, waiting || known == null ? null : coming)
               : none
               ? const PageHead(
+                  scene: HeadScene.khyber,
                   sheetAt: 262,
                   object: HeadObject.centered('tray', size: 236, top: 67.6),
                 )
@@ -283,6 +284,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     final ur = isUrduContext(context);
     final next = near?.firstOrNull;
     return PageHead(
+      scene: HeadScene.khyber,
       sheetAt: 212,
       object: const HeadObject('clock', size: 164, top: 78.4, end: 10),
       big: near == null
@@ -308,6 +310,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
     }
 
     return PageHead(
+      scene: HeadScene.khyber,
       sheetAt: 183,
       object: const HeadObject('case_file', size: 153, top: 62.2),
       big: coming == null

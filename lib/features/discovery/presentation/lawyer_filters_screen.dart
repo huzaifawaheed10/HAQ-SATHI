@@ -97,8 +97,9 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
     return EntryPage(
       title: text.directoryFilterTitle,
       head: directory == null
-          ? const PageHead()
+          ? const PageHead(scene: HeadScene.khyber)
           : PageHead(
+              scene: HeadScene.khyber,
               sheetAt: 153,
               object: const HeadObject(
                 'sliders',

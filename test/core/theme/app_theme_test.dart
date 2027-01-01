@@ -37,11 +37,11 @@ Future<ThemeData> _themeIn(
 void main() {
   setUpAll(loadAppFonts);
 
-  // The design sets its Urdu text with a line height of 2.1. At Material's 1.12
+  // Urdu text has a line height of 1.65. At Material's 1.12
   // to 1.5 the tall Nastaliq letters run into the line above and into the edge
   // of the field or button below.
   for (final theme in [AppTheme.light, AppTheme.dark]) {
-    testWidgets('Urdu lines are more than twice as high as the letters '
+    testWidgets('Urdu lines are higher than English ones '
         '(${theme.brightness.name})', (tester) async {
       final urdu = (await _themeIn(tester, 'ur', theme)).textTheme;
       final english = (await _themeIn(tester, 'en', theme)).textTheme;
@@ -55,7 +55,7 @@ void main() {
         (urdu.labelLarge, english.labelLarge),
         (urdu.labelMedium, english.labelMedium),
       ]) {
-        expect(style!.height, 2.1);
+        expect(style!.height, 1.65);
         // Its letters are not drawn closer together than they are made.
         expect(style.letterSpacing, 0);
         expect(style.fontWeight, usual!.fontWeight);

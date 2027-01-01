@@ -42,6 +42,7 @@ class RequestSentScreen extends StatelessWidget {
     return EntryPage(
       title: text.sentTitle,
       head: const PageHead(
+        scene: HeadScene.khyber,
         sheetAt: 262,
         object: HeadObject.centered('envelope', size: 218, top: 81.8),
       ),
