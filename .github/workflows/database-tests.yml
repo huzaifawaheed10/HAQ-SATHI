@@ -136,7 +136,8 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/today"
           mv supabase/migrations/*.sql "$RUNNER_TEMP/today"
-          git archive 12c5f59 supabase/migrations | tar -x
+          first=$(git log -1 --format=%H --grep='^docs: add Play Store listing, policy pages and release steps$')
+          git archive "$first" supabase/migrations | tar -x
           supabase db start
 
       - name: Put an account into it
@@ -150,12 +151,12 @@ jobs:
       - name: Leave the first version and apply the migrations of today
         run: |
           supabase db query --file supabase/bridge/leave_first_main_version.sql
-          supabase migration repair --local --status reverted \
+          supabase migration repair --status reverted \
             20270101141000 20270101141100 20270101141200 20270101141300 20270101170000
           rm supabase/migrations/*.sql
           cp "$RUNNER_TEMP"/today/*.sql supabase/migrations
           supabase migration up
-          supabase db dump --local --schema public,app_private --file "$RUNNER_TEMP/shared.sql"
+          supabase db dump --schema public,app_private --file "$RUNNER_TEMP/shared.sql"
 
       - name: The account and the practice areas are still there
         run: |
@@ -174,6 +175,6 @@ jobs:
 
       - name: The schema is that of a new database
         run: |
-          supabase db reset --local
-          supabase db dump --local --schema public,app_private --file "$RUNNER_TEMP/new.sql"
+          supabase db reset
+          supabase db dump --schema public,app_private --file "$RUNNER_TEMP/new.sql"
           diff "$RUNNER_TEMP/new.sql" "$RUNNER_TEMP/shared.sql"

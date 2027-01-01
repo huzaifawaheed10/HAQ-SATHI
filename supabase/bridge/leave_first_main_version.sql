@@ -3,9 +3,10 @@
 -- after admin_moderation_audit can follow. Run it once, before them, and never
 -- on another project. Accounts, profiles, consents, contacts, saved questions
 -- and practice areas stay. It stops when a table that it drops has rows.
-begin;
-
+-- All of it is one statement: it happens as a whole or not at all.
 do $$
+declare
+  v_function regprocedure;
 begin
   if exists (select from public.guide_versions)
     or exists (select from app_private.closed_lawyer_records)
@@ -13,8 +14,6 @@ begin
     or exists (select from public.reports where reporter_id is null) then
     raise exception 'There is data that only the first version has. Look at it first.';
   end if;
-end;
-$$;
 
 -- account_deletion_guides
 drop function public.admin_publish_guide(text, integer, text, date);
@@ -50,10 +49,6 @@ drop function public.get_my_earnings(text);
 drop function public.get_my_case_list();
 drop function public.get_my_active_sharing();
 drop function public.get_my_shared_cases();
-do $$
-declare
-  v_function regprocedure;
-begin
   select oid::regprocedure into strict v_function
   from pg_catalog.pg_proc
   where proname = 'get_my_consultation_requests'
@@ -61,5 +56,3 @@ begin
   execute 'drop function ' || v_function::text;
 end;
 $$;
-
-commit;
