@@ -1,10 +1,10 @@
 # HaqSathi: the database
 
-Supabase with PostgreSQL 17, on the Free plan. The whole team uses one project, `haqsathi` (`rsfpmwlugsoyxbapcdil`), since 2 January 2027. The two projects from before (`sobgiohswfmnifhkynbu` and `qhcritemlfkjzujqcqij`) are no longer used.
+Supabase with PostgreSQL 17, on the Free plan. The whole team uses one project, `haqsathi` (`rsfpmwlugsoyxbapcdil`), since 2 January 2027. There is no other.
 
 ## Migrations
 
-The files in `supabase/migrations/`, oldest first. The shared project was first set up with the app that `main` had until 1 January 2027. [A script](../supabase/bridge/leave_first_main_version.sql) takes it over to these files once; the second job of the [workflow](../.github/workflows/database-tests.yml) rehearses that.
+The files in `supabase/migrations/`, oldest first. All of them are applied to the shared project.
 
 | Migration | What it brings |
 |---|---|
@@ -134,7 +134,7 @@ A number that somebody typed but never confirmed stays in the list of users, wit
 ## Working on it
 
 - **Every command** needs `--remote=rsfpmwlugsoyxbapcdil`.
-- **The app** gets the address and the publishable key from `supabase.local.json`, which Git ignores. It accepts only the development project: the fingerprint of the key is in `lib/core/config/supabase_config.dart`. Both are public client settings; the rules above protect the data. A secret key never belongs into the app or into Git.
+- **The app** gets the address and the publishable key from `supabase.local.json`, which Git ignores. It accepts only the shared project: the fingerprint of the key is in `lib/core/config/supabase_config.dart`. Both are public client settings; the rules above protect the data. A secret key never belongs into the app or into Git.
 - **Tests:** GitHub builds the database from `supabase/migrations/` on a machine of its own, runs every `supabase/tests/*_test.sql`, takes the newest migrations out with `supabase/undo/`, and applies them again ([workflow](../.github/workflows/database-tests.yml)). It uses no secrets and no hosted project.
 - **A change:** one new file in `supabase/migrations/`, its tests, and an undo script with the same name in `supabase/undo/`. Apply it only when the tests are green: `db push --dry-run`, then `db push --yes`, with a comparison of the schema before and after.
 - **Never** edit a migration that was applied, and never run `migration repair`, a reset or an undo script on the hosted project without the owner. The Free plan has no automatic backups.

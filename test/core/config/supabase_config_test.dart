@@ -51,9 +51,9 @@ void main() {
     }
   });
 
-  test('rejects the protected original project', () {
+  test('rejects every other project', () {
     expectIssue(
-      'https://qhcritemlfkjzujqcqij.supabase.co',
+      'https://abcdefghijklmnopqrst.supabase.co',
       fixtureKey,
       SupabaseConfigIssue.project,
     );

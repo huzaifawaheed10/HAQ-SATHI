@@ -4,7 +4,6 @@ import 'package:haqsathi/core/config/supabase_config.dart';
 
 void main() {
   const key = 'sb_publishable_synthetic_test_key_123';
-  const production = 'https://abcdefghijklmnopqrst.supabase.co';
   const validator = SupabaseConfigValidator(release: true);
 
   SupabaseConfigIssue? issue(String url, String publishableKey) {
@@ -16,43 +15,43 @@ void main() {
     }
   }
 
-  test('a release accepts the shared and another Supabase project', () {
+  test('a release accepts the shared project', () {
     expect(issue(developmentSupabaseUrl, key), isNull);
-    expect(issue(production, key), isNull);
   });
 
-  test('a release refuses the two projects from before', () {
-    for (final url in [
-      'https://sobgiohswfmnifhkynbu.supabase.co',
-      'https://qhcritemlfkjzujqcqij.supabase.co',
-    ]) {
-      expect(issue(url, key), SupabaseConfigIssue.project, reason: url);
-    }
+  test('a release refuses every other project', () {
+    expect(
+      issue('https://abcdefghijklmnopqrst.supabase.co', key),
+      SupabaseConfigIssue.project,
+    );
   });
 
   test('a release refuses other addresses and secret keys', () {
     expect(
-      issue('http://abcdefghijklmnopqrst.supabase.co', key),
+      issue(developmentSupabaseUrl.replaceFirst('https', 'http'), key),
       SupabaseConfigIssue.project,
     );
-    expect(issue('$production.example.test', key), SupabaseConfigIssue.project);
     expect(
-      issue(production, 'sb_secret_synthetic_test_key_123'),
+      issue('$developmentSupabaseUrl.example.test', key),
+      SupabaseConfigIssue.project,
+    );
+    expect(
+      issue(developmentSupabaseUrl, 'sb_secret_synthetic_test_key_123'),
       SupabaseConfigIssue.publishableKey,
     );
     expect(issue('', key), SupabaseConfigIssue.missing);
   });
 
-  test('a release build starts with its own project', () async {
+  test('a release build starts with the shared project', () async {
     String? started;
     final failure = await initializeAppSupabase(
-      url: production,
+      url: developmentSupabaseUrl,
       publishableKey: key,
       developmentBuild: false,
       releaseBuild: true,
       initialize: (config) async => started = config.url,
     );
     expect(failure, isNull);
-    expect(started, production);
+    expect(started, developmentSupabaseUrl);
   });
 }

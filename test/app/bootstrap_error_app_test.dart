@@ -10,7 +10,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('approved development project'), findsOneWidget);
-    expect(find.textContaining('qhcritemlfkjzujqcqij'), findsNothing);
+    expect(find.textContaining('supabase.co'), findsNothing);
   });
 
   testWidgets('shows a safe initialization failure', (tester) async {

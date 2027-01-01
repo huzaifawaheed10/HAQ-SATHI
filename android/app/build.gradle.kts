@@ -98,10 +98,10 @@ androidComponents {
 val releaseProblems = buildList {
     val url = dartDefines["SUPABASE_URL"].orEmpty()
     if (url.isEmpty()) {
-        add("SUPABASE_URL is missing: build with --dart-define-from-file=supabase.production.json")
+        add("SUPABASE_URL is missing: build with --dart-define-from-file=supabase.local.json")
     }
-    if (url.contains("sobgiohswfmnifhkynbu")) {
-        add("A release build must not use the old development project.")
+    if (url.isNotEmpty() && url != "https://rsfpmwlugsoyxbapcdil.supabase.co") {
+        add("SUPABASE_URL must be the address of the shared project.")
     }
     if (!notForUpload) {
         if (!hasUploadKey) {

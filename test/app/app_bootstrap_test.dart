@@ -50,7 +50,7 @@ void main() {
   test('invalid configuration never invokes initialization', () async {
     var called = false;
     final failure = await initializeAppSupabase(
-      url: 'https://qhcritemlfkjzujqcqij.supabase.co',
+      url: 'https://abcdefghijklmnopqrst.supabase.co',
       publishableKey: key,
       validator: validator,
       initialize: (_) async => called = true,

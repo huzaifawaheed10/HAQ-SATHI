@@ -38,9 +38,9 @@ void main() {
     expect(read('.gitignore'), contains('/supabase.production.json'));
   });
 
-  test('a release refuses the development project', () {
+  test('a release uses the shared project only', () {
     expect(gradle, contains('dart-defines'));
-    expect(gradle, contains('must not use the old development project'));
+    expect(gradle, contains('must be the address of the shared project'));
   });
 
   test('a release verifies its sign-in link', () {

@@ -31,7 +31,7 @@ The design has 25 screens in a 3D look. Open [the design file](design/haqsathi-3
 
 You need Flutter 3.50.2 or newer, the Android SDK, and an Android phone or emulator.
 
-1. Copy `supabase.local.example.json` to `supabase.local.json`. Fill in the address and the publishable key of the development project; ask the team lead for them. Git ignores this file. Never put a secret key in it.
+1. Copy `supabase.local.example.json` to `supabase.local.json`. Fill in the publishable key: in Supabase open the project `haqsathi`, then Project Settings, API Keys. Everybody uses this one project. Git ignores this file. Never put a secret key in it.
 2. Get the packages and start the app:
 
    ```powershell
@@ -39,7 +39,7 @@ You need Flutter 3.50.2 or newer, the Android SDK, and an Android phone or emula
    flutter run --dart-define-from-file=supabase.local.json
    ```
 
-3. Sign in with Google. A phone code and Facebook are built too, but have to be [switched on in Supabase](docs/SUPABASE.md#ways-to-sign-in) first. Every new account is a citizen. An admin approves lawyers; the first admin is set in the database by hand.
+3. Sign up with an email address and a password. Google, a phone code and Facebook are built too, but have to be [switched on in Supabase](docs/SUPABASE.md#ways-to-sign-in) first. Every new account is a citizen. An admin approves lawyers; the first admin is set in the database by hand.
 
 If the app stops with a configuration error, the key was changed in Supabase: update its fingerprint in `lib/core/config/supabase_config.dart`. If the Android build says "Could not close incremental caches", put the package cache in the project folder and get the packages again: `$env:PUB_CACHE = Join-Path (Get-Location).Path '.pub-cache'`.
 

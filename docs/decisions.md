@@ -310,5 +310,5 @@ Rows that can be tapped are 48 dp high, also where the design draws them lower. 
 | The look | Peshawar: Islamia College on Sign Up and behind the pages of citizens, Bab-e-Khyber behind those of lawyers and administrators, and a border of Swati embroidery on the sheet of a green page. The main button is brass. This replaces the scales on Sign Up and the green main button of the 3D design |
 | Urdu | Noto Sans Arabic in place of Noto Nastaliq Urdu, with lines of 1.65 |
 | Sign up | Also with an email address and a password, at once and without a confirmation by email. It is shown first where it is switched on. The ways that are switched off are not shown then |
-| The database | Everybody uses the Supabase project `haqsathi`. See [the database](SUPABASE.md) |
+| The database | Everybody uses the Supabase project `haqsathi`. It has the migrations of this app since 2 January 2027; the databases from before are not used any more. See [the database](SUPABASE.md) |
 | Google Play | The app is meant for Google Play again. This replaces the first sentence of job 13. What a release needs is still open: a lawyer's review of the articles, a support address and a service that sends emails |
