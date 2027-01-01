@@ -516,7 +516,9 @@ class LabeledField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Semantics(label: label, child: child),
+        // A piece of its own, so that a screen reader does not read the words
+        // around it as a part of the field.
+        Semantics(container: true, label: label, child: child),
       ],
     ),
   );

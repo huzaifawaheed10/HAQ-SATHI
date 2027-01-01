@@ -149,6 +149,15 @@ void main() {
     expect(find.text('Nothing new'), findsOneWidget);
   });
 
+  testWidgets('notices that cannot be loaded are not "Nothing new"', (
+    tester,
+  ) async {
+    notices.loadError = StateError('Synthetic');
+    await open(tester, account: _lawyer);
+    expect(find.text('Nothing new'), findsNothing);
+    expect(find.text('Could not load'), findsOneWidget);
+  });
+
   testWidgets('counts requests and the cases still shared', (tester) async {
     history.requests = const [_request, _request];
     history.cases = [_case(), _case(withdrawn: true)];
@@ -159,7 +168,10 @@ void main() {
   testWidgets('the counts are in Urdu in the Urdu app', (tester) async {
     await open(tester, language: 'ur');
     expect(find.text('آپ کی سرگرمی'), findsOneWidget);
-    expect(find.text('درخواستیں: 0\u00A0· شیئر کیے گئے کیس: 0'), findsOneWidget);
+    expect(
+      find.text('درخواستیں: 0\u00A0· شیئر کیے گئے کیس: 0'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('counts that cannot be loaded say so', (tester) async {

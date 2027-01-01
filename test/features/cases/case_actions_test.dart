@@ -495,8 +495,11 @@ void main() {
         findsOneWidget,
       );
       // The next hearing of all stands at the top of the page.
-      expect(find.text('Tomorrow,\n2:00 PM'), findsOneWidget);
-      expect(find.widgetWithText(HaqChip, 'Today 12:00 AM'), findsOneWidget);
+      expect(find.text('Tomorrow,\n2:00\u00A0PM'), findsOneWidget);
+      expect(
+        find.widgetWithText(HaqChip, 'Today 12:00\u00A0AM'),
+        findsOneWidget,
+      );
       expect(find.text('Stage: Hearing (2\u00A0of\u00A06)'), findsOneWidget);
     });
   });
@@ -1200,9 +1203,9 @@ void main() {
       expect(shown(tester), [
         'Case updates',
         'Synthetic case',
-        '28 Dec 2026, 5:48 PM',
+        '28 Dec 2026, 5:48\u00A0PM',
         'Judge asked for the deed.',
-        '9 Dec 2026, 10:00 AM',
+        '9 Dec 2026, 10:00\u00A0AM',
         'Papers filed.',
       ]);
     });
@@ -1239,7 +1242,10 @@ void main() {
 
       progress.hold!.complete();
       await transition(tester);
-      expect(shown(tester).skip(2), ['9 Dec 2026, 10:00 AM', 'Papers filed.']);
+      expect(shown(tester).skip(2), [
+        '9 Dec 2026, 10:00\u00A0AM',
+        'Papers filed.',
+      ]);
       expect(progress.reads, hasLength(2));
     });
 
@@ -1254,7 +1260,10 @@ void main() {
       expect(find.textContaining('Could not confirm.'), findsOneWidget);
       await goBack(tester);
       await open(tester);
-      expect(shown(tester).skip(2), ['9 Dec 2026, 10:00 AM', 'Papers filed.']);
+      expect(shown(tester).skip(2), [
+        '9 Dec 2026, 10:00\u00A0AM',
+        'Papers filed.',
+      ]);
       await goBack(tester);
 
       progress
@@ -1265,9 +1274,9 @@ void main() {
       expect(find.text('Update saved.'), findsOneWidget);
       await open(tester);
       expect(shown(tester).skip(2), [
-        '30 Dec 2026, 9:00 AM',
+        '30 Dec 2026, 9:00\u00A0AM',
         'Adjourned',
-        '9 Dec 2026, 10:00 AM',
+        '9 Dec 2026, 10:00\u00A0AM',
         'Papers filed.',
       ]);
     });

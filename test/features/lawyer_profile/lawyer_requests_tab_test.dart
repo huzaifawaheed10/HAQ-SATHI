@@ -206,7 +206,7 @@ void main() {
       matching: find.byType(HaqSection),
     );
     for (final words in const [
-      'Today\u00A0· 10:15 AM',
+      'Today\u00A0· 10:15\u00A0AM',
       'Emergency',
       'Art. 10',
       'Art. 14',

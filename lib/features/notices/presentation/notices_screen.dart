@@ -159,7 +159,7 @@ class _NoticeListState extends ConsumerState<_NoticeList> {
 }
 
 String _date(DateTime at, bool ur) {
-  final date = DateFormat('d MMM yyyy, h:mm a').format(at.toLocal());
+  final date = DateFormat('d MMM yyyy, h:mm\u00A0a').format(at.toLocal());
   return ur ? isolated(date) : date;
 }
 

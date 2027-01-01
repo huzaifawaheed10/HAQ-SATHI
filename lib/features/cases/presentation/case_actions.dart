@@ -44,7 +44,7 @@ String markPaidLabel(bool ur) => _pick(ur, 'Mark Paid', 'ادائیگی درج �
 /// A date and time on a case. In Urdu, the isolate keeps the English date in
 /// one piece; without it the day is drawn on the other side of the month.
 String caseDateLabel(DateTime value, bool ur) {
-  final date = DateFormat('d MMM yyyy, h:mm a').format(value.toLocal());
+  final date = DateFormat('d MMM yyyy, h:mm\u00A0a').format(value.toLocal());
   return ur ? isolated(date) : date;
 }
 
