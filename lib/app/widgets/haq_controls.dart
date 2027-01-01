@@ -530,11 +530,15 @@ class FieldMistake extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: Theme.of(context).textTheme.bodySmall!
-        .copyWith(color: Theme.of(context).colorScheme.error),
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      text,
+      style: theme.textTheme.bodySmall!.merge(
+        theme.inputDecorationTheme.errorStyle,
+      ),
+    );
+  }
 }
 
 /// Whether everything in [form] can be sent. If not, its first mistake comes in

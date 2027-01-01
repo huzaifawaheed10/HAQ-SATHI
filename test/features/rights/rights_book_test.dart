@@ -272,6 +272,24 @@ void main() {
           await tester.pumpWidget(const SizedBox());
         }
       });
+
+      testWidgets('$name, with room between its letters and its edge', (
+        tester,
+      ) async {
+        for (final urdu in [false, true]) {
+          await start(tester, urdu: urdu, letters: letters, width: width);
+          await take(tester, '10');
+          final open = tester.getRect(book);
+          final texts = find.descendant(of: book, matching: find.byType(Text));
+          for (var i = 0; i < texts.evaluate().length; i++) {
+            final text = tester.getRect(texts.at(i));
+            expect(text.left - open.left, greaterThan(10));
+            // The paper ends 20 dp before the cover does.
+            expect(open.right - 20 - text.right, greaterThan(8));
+          }
+          await tester.pumpWidget(const SizedBox());
+        }
+      });
     }
   });
 

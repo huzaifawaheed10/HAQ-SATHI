@@ -290,6 +290,7 @@ How they work, where the design leaves it open:
 Where the phone is smaller or the letters are larger than in the design, which is drawn for 390 dp:
 
 - A title gets smaller, and a label comes closer to the edges of its button, before it breaks into a second line.
+- In Urdu, buttons and labels are a little higher than in the design, because Urdu letters are drawn further up and down than their lines reach.
 - An amount such as "Rs. 45,000" and the example of a phone number never break. A large amount gets smaller first.
 - The object gets smaller and leaves the text at least 55 % of the width. From text size 1.6 on it is not shown.
 - One page fills the whole book with large letters or on a phone narrower than 340 dp.

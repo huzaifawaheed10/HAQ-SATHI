@@ -485,6 +485,9 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String get formerSuspensionUnknown => 'پہلے کی معطلیاں چیک نہیں ہو سکیں۔';
+
+  @override
   String get notGovernment =>
       'حق ساتھی سرکاری ایپ نہیں ہے۔ یہ قانونی معلومات دیتی ہے، قانونی مشورہ نہیں۔';
 

@@ -392,6 +392,17 @@ void main() {
       final context = tester.element(find.byType(CitizenProfileScreen));
       expect(Directionality.of(context), TextDirection.rtl);
       expect(Theme.of(context).brightness, Brightness.dark);
+      // Below the first screen too.
+      await tester.scrollUntilVisible(
+        find.text('فون (وکیل کے ساتھ صرف ان کے قبول کرنے کے بعد شیئر ہوتا ہے)'),
+        100,
+        scrollable: find
+            .descendant(
+              of: find.byType(CitizenProfileScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(
         tester.widget<TextField>(find.byType(TextField).first).textDirection,
         TextDirection.ltr,

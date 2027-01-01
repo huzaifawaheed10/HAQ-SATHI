@@ -20,6 +20,7 @@ import 'package:haqsathi/features/account/data/supabase_account_status_repositor
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/presentation/account_screen.dart';
 import 'package:haqsathi/features/account/presentation/consent_screen.dart';
+import 'package:haqsathi/features/admin/data/former_suspensions_repository.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_overview_repository.dart';
@@ -109,6 +110,7 @@ import 'fake_voice.dart';
 import 'fake_questions.dart';
 import 'memory_preferences.dart';
 import 'feature_test_harness.dart';
+import 'nobody_suspended.dart';
 import 'profile_fakes.dart';
 
 import 'package:haqsathi/features/account/data/account_deletion_repository.dart';
@@ -1573,6 +1575,7 @@ List<Override> _history({
   citizenHistoryRepositoryProvider.overrideWithValue(
     onlyOpen ? _openRequests() : _sharedCase(lawyer),
   ),
+  onlineStatusProvider.overrideWith((ref) => Stream.value(true)),
 ];
 
 FakeHistory _sharedCase([ContactState lawyer = ContactState.active]) =>
@@ -1663,6 +1666,9 @@ List<Override> _adminData(AdminOverviewCounts? figures) {
     adminOverviewRepositoryProvider.overrideWithValue(data),
     adminReviewRepositoryProvider.overrideWithValue(data),
     suspendedLawyersRepositoryProvider.overrideWithValue(_Suspended()),
+    formerSuspensionsRepositoryProvider.overrideWithValue(
+      NobodySuspendedBefore(),
+    ),
     verifiedLawyersRepositoryProvider.overrideWithValue(_Verified()),
     adminActivityRepositoryProvider.overrideWithValue(data),
     reportModerationRepositoryProvider.overrideWithValue(data),

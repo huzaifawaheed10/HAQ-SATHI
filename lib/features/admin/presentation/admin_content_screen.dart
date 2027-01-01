@@ -506,8 +506,16 @@ class _ReviewDialogState extends ConsumerState<_ReviewDialog>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            Text(article.simpleEn, textDirection: TextDirection.ltr),
-            Text(article.simpleUr, textDirection: TextDirection.rtl),
+            Text(
+              article.simpleEn,
+              textDirection: TextDirection.ltr,
+              style: AppTheme.linesOf(urdu: false),
+            ),
+            Text(
+              article.simpleUr,
+              textDirection: TextDirection.rtl,
+              style: AppTheme.linesOf(urdu: true),
+            ),
             LabeledField(
               label: text.adminReviewerName,
               child: TextField(

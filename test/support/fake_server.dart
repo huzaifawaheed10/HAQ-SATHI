@@ -5,6 +5,7 @@ import 'package:haqsathi/features/cases/data/phone_hearing_reminders.dart';
 import 'package:haqsathi/features/account/data/supabase_consent_repository.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/account/domain/consent_repository.dart';
+import 'package:haqsathi/features/admin/data/former_suspensions_repository.dart';
 import 'package:haqsathi/features/admin/data/report_moderation_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_activity_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
@@ -81,6 +82,9 @@ final class FakeServer {
     earningsRepositoryProvider.overrideWithValue(_Earnings(this)),
     adminReviewRepositoryProvider.overrideWithValue(_Review(this)),
     suspendedLawyersRepositoryProvider.overrideWithValue(NobodySuspended()),
+    formerSuspensionsRepositoryProvider.overrideWithValue(
+      NobodySuspendedBefore(),
+    ),
     verifiedLawyersRepositoryProvider.overrideWithValue(NobodyVerified()),
     hearingRemindersProvider.overrideWithValue(FakeHearingReminders()),
     adminActivityRepositoryProvider.overrideWithValue(_Activity(this)),

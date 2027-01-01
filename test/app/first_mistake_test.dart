@@ -1,5 +1,7 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/haq_controls.dart';
+import 'package:haqsathi/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/app_fonts.dart';
@@ -64,6 +66,31 @@ void main() {
       );
     });
   }
+
+  testWidgets('a missing choice is said in the letters of a wrong field', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const Material(
+          child: Column(
+            children: [
+              TextField(decoration: InputDecoration(errorText: 'field')),
+              FieldMistake('choice'),
+            ],
+          ),
+        ),
+      ),
+    );
+    final [field, choice] = [
+      for (final words in ['field', 'choice'])
+        tester.renderObject<RenderParagraph>(find.text(words)).text.style!,
+    ];
+    expect(choice.fontSize, field.fontSize);
+    expect(choice.fontWeight, field.fontWeight);
+    expect(choice.color, field.color);
+  });
 }
 
 typedef _Wrong = (String label, String typed)?;
