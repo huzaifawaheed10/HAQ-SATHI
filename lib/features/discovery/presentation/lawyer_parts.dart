@@ -316,6 +316,7 @@ Future<String?> chooseCityFrom(
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheet) => SafeArea(
       child: FractionallySizedBox(
         heightFactor: .8,

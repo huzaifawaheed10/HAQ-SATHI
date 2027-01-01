@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/entry_header.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/core/theme/framed_picture.dart';
 import 'package:haqsathi/core/theme/haq_key.dart';
 import 'package:haqsathi/core/theme/haq_well.dart';
 import 'package:material_ui/material_ui.dart';
@@ -390,9 +391,15 @@ bool menuIsOpen() =>
 /// copied leaves the copy black.
 Future<void> _loadPictures(WidgetTester tester) async {
   await tester.runAsync(() async {
-    for (final element in find.byType(Image).evaluate().toList()) {
+    for (final element in find.bySubtype<Widget>().evaluate().toList()) {
+      final image = switch (element.widget) {
+        Image(:final image) => image,
+        DecoratedBox(decoration: FramedPicture(:final image)) => image,
+        _ => null,
+      };
+      if (image == null) continue;
       await precacheImage(
-        (element.widget as Image).image,
+        image,
         element,
         // A moving one only comes with the next frame.
       ).timeout(const Duration(milliseconds: 500), onTimeout: () {});

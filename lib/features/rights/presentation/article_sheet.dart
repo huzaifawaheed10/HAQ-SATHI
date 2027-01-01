@@ -24,6 +24,7 @@ void showArticleSheet(
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheet) => Consumer(
       builder: (_, ref, _) => ArticleSheet(
         article: article,

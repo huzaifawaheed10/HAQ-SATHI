@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -21,17 +22,30 @@ final class _Picture extends ImageProvider<_Picture> {
       SynchronousFuture(this);
 
   @override
-  ImageStreamCompleter loadImage(_Picture key, ImageDecoderCallback decode) {
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder)
-      ..drawRect(const Rect.fromLTWH(0, 0, 30, 30), Paint()..color = _red)
-      ..drawRect(const Rect.fromLTWH(10, 10, 10, 10), Paint()..color = _blue);
-    return OneFrameImageStreamCompleter(
-      SynchronousFuture(
-        ImageInfo(image: recorder.endRecording().toImageSync(30, 30)),
-      ),
-    );
-  }
+  ImageStreamCompleter loadImage(_Picture key, ImageDecoderCallback decode) =>
+      OneFrameImageStreamCompleter(SynchronousFuture(_info()));
+}
+
+ImageInfo _info() {
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder)
+    ..drawRect(const Rect.fromLTWH(0, 0, 30, 30), Paint()..color = _red)
+    ..drawRect(const Rect.fromLTWH(10, 10, 10, 10), Paint()..color = _blue);
+  return ImageInfo(image: recorder.endRecording().toImageSync(30, 30));
+}
+
+/// The same picture, which comes when [file] is read.
+final class _Later extends ImageProvider<_Later> {
+  const _Later(this.file);
+  final Completer<ImageInfo> file;
+
+  @override
+  Future<_Later> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(_Later key, ImageDecoderCallback decode) =>
+      OneFrameImageStreamCompleter(file.future);
 }
 
 /// The open book, its cover and the name plates of the design.
@@ -79,6 +93,41 @@ void main() {
         expect(seen, looksLike(middle ? _blue : _red), reason: '$x, $y');
       }
     }
+  });
+
+  testWidgets('a picture that comes later is shown as soon as it is there', (
+    tester,
+  ) async {
+    final file = Completer<ImageInfo>();
+    await tester.pumpWidget(
+      Center(
+        child: RepaintBoundary(
+          key: const Key('picture'),
+          child: ColoredBox(
+            color: _behind,
+            child: SizedBox(
+              width: 90,
+              height: 60,
+              child: DecoratedBox(
+                decoration: FramedPicture(
+                  image: _Later(file),
+                  scale: 2,
+                  frame: const EdgeInsets.all(5),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final picture = find.byKey(const Key('picture'));
+    Future<Color> middle() async =>
+        (await Pixels.of(tester, picture)).at(tester.getCenter(picture));
+    expect(await middle(), looksLike(_behind));
+
+    file.complete(_info());
+    await tester.pumpAndSettle();
+    expect(await middle(), looksLike(_blue));
   });
 
   test('no page stretches a picture in nine parts, which Android draws with '
