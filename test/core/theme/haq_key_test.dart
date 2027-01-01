@@ -160,6 +160,48 @@ void main() {
     );
   });
 
+  testWidgets('its words come closer to the edges before they break', (
+    tester,
+  ) async {
+    Future<(Rect, Rect)> shown(double? width, {bool icon = false}) async {
+      await show(
+        tester,
+        (_) => Center(
+          child: SizedBox(
+            width: width,
+            child: icon
+                ? FilledButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.add),
+                    label: const Text('Go on'),
+                  )
+                : FilledButton(onPressed: () {}, child: const Text('Go on')),
+          ),
+        ),
+      );
+      return (
+        tester.getRect(find.byType(FilledButton)),
+        tester.getRect(find.text('Go on')),
+      );
+    }
+
+    for (final icon in [false, true]) {
+      // As wide as it likes to be: 15 dp at each side.
+      final (free, words) = await shown(null, icon: icon);
+      expect(free.right - words.right, closeTo(15, .1));
+      // 14 dp less: the same words in one line, 8 dp from the edges.
+      final (narrow, near) = await shown(free.width - 14, icon: icon);
+      expect(near.size, words.size);
+      expect(narrow.right - near.right, closeTo(8, .1));
+      if (!icon) expect(near.left - narrow.left, closeTo(8, .1));
+      expect(narrow.height, free.height);
+      // Much less: two lines, and the room at the sides is there again.
+      final (small, broken) = await shown(free.width - 20, icon: icon);
+      expect(broken.height, greaterThan(words.height * 1.5));
+      expect(small.right - broken.right, greaterThanOrEqualTo(14.9));
+    }
+  });
+
   testWidgets('a small button can be tapped in 48 dp', (tester) async {
     await show(
       tester,

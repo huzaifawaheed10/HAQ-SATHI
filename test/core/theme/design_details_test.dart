@@ -6,6 +6,7 @@ import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/theme/haq_icons.dart';
 import 'package:haqsathi/core/theme/haq_key.dart';
 import 'package:haqsathi/core/theme/haq_well.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/design_frames.dart';
@@ -19,15 +20,17 @@ void main() {
     WidgetTester tester,
     String number, {
     bool dark = false,
+    double width = 390,
+    Locale locale = const Locale('en'),
   }) async {
     // The screen before it, with its data, is gone.
     await tester.pumpWidget(const SizedBox());
     await [...designFrames, ...otherViews]
         .firstWhere((frame) => '${frame.name} '.startsWith('$number '))
-        .pump(tester, locale: const Locale('en'), dark: dark);
+        .pump(tester, locale: locale, dark: dark);
     // The whole page, so that every part of it is built.
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 3200);
+    tester.view.physicalSize = Size(width, 3200);
     addTearDown(tester.view.reset);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -54,6 +57,27 @@ void main() {
         find.descendant(of: field, matching: find.byType(EditableText)),
       )
       .style;
+
+  /// How many lines [words] take.
+  int lines(WidgetTester tester, Finder words) {
+    final text = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: words.first,
+        matching: find.byType(RichText),
+        matchRoot: true,
+      ),
+    );
+    return text
+        .getBoxesForSelection(
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: text.text.toPlainText().length,
+          ),
+        )
+        .map((box) => box.bottom.round())
+        .toSet()
+        .length;
+  }
 
   /// Where the sheet starts, from the top.
   double sheet(WidgetTester tester) =>
@@ -150,6 +174,40 @@ void main() {
     expect(tester.getSize(field('My city')).height, closeTo(50, 1));
   });
 
+  testWidgets('what is typed begins where the design has it', (tester) async {
+    double inside(Finder field) =>
+        tester
+            .getTopLeft(
+              find.descendant(of: field, matching: find.byType(EditableText)),
+            )
+            .dx -
+        tester.getTopLeft(field).dx;
+    await show(tester, 'S16');
+    expect(inside(field('Emergency contact (used by Family Alert)')), 15);
+    final city = field('My city');
+    expect(
+      tester
+              .getTopLeft(
+                find.descendant(of: city, matching: find.text('Peshawar')),
+              )
+              .dx -
+          tester.getTopLeft(city).dx,
+      15,
+    );
+    await show(tester, 'S07');
+    expect(inside(find.byType(InputDecorator)), 15);
+    // Behind a sign: 15 dp, the sign, and 8 or 9 dp.
+    await show(tester, 'S14');
+    expect(inside(find.byType(InputDecorator)), 14 + 21 + 9);
+    await show(tester, 'S01');
+    expect(inside(field('Full name')), 15 + 21 + 8);
+    final phone = field('Phone number');
+    expect(
+      inside(phone),
+      closeTo(15 + tester.getSize(find.text('+92')).width + 8, .5),
+    );
+  });
+
   testWidgets('S01: the fields and the links', (tester) async {
     await show(tester, 'S01');
     final name = field('Full name');
@@ -179,6 +237,183 @@ void main() {
     final plates = find.byType(HaqPlate);
     expect(tester.getSize(plates.at(0)), tester.getSize(plates.at(1)));
     expect(tester.getSize(plates.at(0)).height, closeTo(100, 8));
+  });
+
+  // On the phone of the owner, 360 dp wide, as in the design.
+  for (final (screen, words, count) in [
+    // The heading of the page, beside the object.
+    ('S02', 'Before\nyou enter', 2),
+    ('S11', '2 lawyers to review', 1),
+    ('S23', 'Finding verified lawyers near you…', 2),
+    // A button beside another one.
+    ('S04', 'Move to Evidence', 1),
+    ('S09', 'Send Request', 1),
+    ('S13', 'Suspend Lawyer', 1),
+    // Under a number.
+    ('S11', 'Verified lawyers', 1),
+    ('S11', 'Questions asked', 1),
+    // In the button of a helpline.
+    ('S08', 'Ministry of Human Rights', 2),
+  ]) {
+    testWidgets('$screen: "${words.replaceAll('\n', ' ')}" takes $count '
+        'line(s) at 360', (tester) async {
+      await show(tester, screen, width: 360);
+      expect(lines(tester, find.text(words)), count);
+    });
+  }
+
+  testWidgets('S23: the heading breaks where the design has it', (
+    tester,
+  ) async {
+    for (final width in [360.0, 390.0]) {
+      await show(tester, 'S23', width: width);
+      final heading = find.text('Finding verified lawyers near you…');
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: heading, matching: find.byType(RichText)),
+      );
+      final second = text.getBoxesForSelection(
+        const TextSelection(baseOffset: 17, extentOffset: 24),
+      );
+      expect(second.single.top, greaterThan(10), reason: '"lawyers", $width');
+    }
+  });
+
+  testWidgets('S03: the three lists to choose from are one row', (
+    tester,
+  ) async {
+    Rect key(String label) => tester.getRect(
+      find.ancestor(
+        of: find.textContaining(label),
+        matching: find.byType(OutlinedButton),
+      ),
+    );
+    for (final width in [390.0, 360.0]) {
+      await show(tester, 'S03', width: width);
+      final all = [key('New ('), key('Accepted ('), key('Declined (')];
+      expect(all.map((one) => one.top).toSet(), hasLength(1), reason: '$width');
+      expect(all.last.right, lessThanOrEqualTo(width - 20), reason: '$width');
+      for (final label in ['New (', 'Accepted (', 'Declined (']) {
+        expect(
+          tester.getRect(find.textContaining(label)).left - key(label).left,
+          greaterThanOrEqualTo(10),
+          reason: '$label $width',
+        );
+      }
+    }
+    // Where that is not enough, the words keep their room in two rows.
+    await show(tester, 'S03', width: 320);
+    expect(key('Declined (').top, greaterThan(key('New (').bottom));
+    expect(
+      tester.getRect(find.textContaining('New (')).left - key('New (').left,
+      15,
+    );
+  });
+
+  testWidgets('the letters of a button are as large as in the design', (
+    tester,
+  ) async {
+    for (final (screen, label, letters, height) in [
+      ('S04', 'Move to Evidence', 16.0, 50),
+      ('S04', 'Mark Paid', 16.0, 50),
+      ('S09', 'Send Request', 16.0, 50),
+      ('S09', 'Profile', 15.5, 50),
+      ('S09', 'Report', 15.5, 50),
+      ('S13', 'Suspend Lawyer', 16.5, 52),
+      ('S15', '10 km', 15.0, null),
+      ('S15', '4.5+', 15.0, null),
+      ('S15', 'Pashto', 15.0, null),
+      ('S15', 'Property', 14.5, null),
+      ('S16', 'Normal', 15.0, null),
+      ('S18', 'Legal issue', 15.0, null),
+      ('S19', 'Property', 14.5, null),
+      ('S24', 'Karachi', 15.0, null),
+    ]) {
+      await show(tester, screen);
+      final words = find.text(label).first;
+      expect(styleOf(tester, words).fontSize, letters, reason: label);
+      if (height != null) {
+        final key = find.ancestor(
+          of: words,
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        );
+        expect(tester.getSize(key.first).height, height, reason: label);
+      }
+    }
+  });
+
+  testWidgets('what a number counts stands in light letters below it', (
+    tester,
+  ) async {
+    await show(tester, 'S21');
+    final row = tester.getRect(find.byType(HaqNumbers));
+    for (final (at, label) in ['New', 'Accepted', 'Declined'].indexed) {
+      final words = find.descendant(
+        of: find.byType(HaqNumbers),
+        matching: find.text(label),
+      );
+      expect(styleOf(tester, words).fontWeight, FontWeight.w400);
+      // The columns are equal where the words fit.
+      expect(
+        tester.getCenter(words).dx,
+        closeTo(row.left + row.width * (at + .5) / 3, 1),
+      );
+    }
+  });
+
+  testWidgets('S05: a long amount does not touch the line beside it', (
+    tester,
+  ) async {
+    for (final width in [360.0, 390.0]) {
+      await show(tester, 'S05', width: width);
+      final row = tester.getRect(find.byType(HaqNumbers));
+      Finder value(String part) => find.descendant(
+        of: find.byType(HaqNumbers),
+        matching: find.textContaining(part),
+      );
+      final amount = value('Rs. ');
+      expect(
+        tester.getRect(amount).right,
+        lessThanOrEqualTo(row.left + row.width / 3 - 3),
+        reason: '$width',
+      );
+      // All numbers of the row have the same size.
+      for (final part in ['2 / 4', '1 case']) {
+        expect(
+          tester.getRect(value(part)).height,
+          closeTo(tester.getRect(amount).height, .2),
+          reason: '$part $width',
+        );
+      }
+    }
+  });
+
+  testWidgets('S08: who answers stands in small letters', (tester) async {
+    await show(tester, 'S08');
+    expect(styleOf(tester, find.text('Ministry of Human Rights')).fontSize, 13);
+    expect(styleOf(tester, find.text('Call 1099')).fontSize, 19);
+  });
+
+  testWidgets('S15: the cross stands a little before the edge', (tester) async {
+    await show(tester, 'S15');
+    final cross = find.descendant(
+      of: find.byType(FieldRow),
+      matching: find.byIcon(HaqIcons.close),
+    );
+    expect(tester.getCenter(cross).dx, 390 - 20 - 22);
+    expect(
+      tester.getSize(
+        find.ancestor(of: cross, matching: find.byType(IconButton)),
+      ),
+      const Size(48, 48),
+    );
+  });
+
+  testWidgets('S17: the lines with a point are as dark as in other lists', (
+    tester,
+  ) async {
+    await show(tester, 'S17');
+    final line = find.text('A second synthetic highlight.');
+    expect(styleOf(tester, line).color, palette(tester).ink);
   });
 
   testWidgets('a voice note has a round button', (tester) async {

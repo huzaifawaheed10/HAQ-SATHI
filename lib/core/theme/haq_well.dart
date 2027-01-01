@@ -9,6 +9,9 @@ class WellBorder extends OutlineInputBorder {
     required super.borderSide,
     required this.shade,
     super.borderRadius = const BorderRadius.all(Radius.circular(15)),
+    // Material moves the text of every field by this, not only a label that
+    // stands on the line.
+    super.gapPadding = 0,
   });
 
   /// The colour of the shadow.
@@ -50,6 +53,7 @@ class WellBorder extends OutlineInputBorder {
     borderSide: borderSide ?? this.borderSide,
     borderRadius: borderRadius ?? this.borderRadius,
     shade: shade,
+    gapPadding: gapPadding ?? this.gapPadding,
   );
 
   @override
@@ -57,6 +61,7 @@ class WellBorder extends OutlineInputBorder {
     borderSide: borderSide.scale(t),
     borderRadius: borderRadius * t,
     shade: shade,
+    gapPadding: gapPadding * t,
   );
 
   @override
@@ -72,8 +77,9 @@ class WellBorder extends OutlineInputBorder {
       other is WellBorder &&
       other.borderSide == borderSide &&
       other.borderRadius == borderRadius &&
+      other.gapPadding == gapPadding &&
       other.shade == shade;
 
   @override
-  int get hashCode => Object.hash(borderSide, borderRadius, shade);
+  int get hashCode => Object.hash(borderSide, borderRadius, gapPadding, shade);
 }

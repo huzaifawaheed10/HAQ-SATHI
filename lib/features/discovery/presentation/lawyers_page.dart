@@ -116,6 +116,7 @@ class LawyersPage extends ConsumerWidget {
                   size: 168,
                   top: 74.8,
                   end: 14,
+                  air: 12,
                 ),
                 bigSize: 21,
                 big: text.directoryLoading,

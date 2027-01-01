@@ -132,6 +132,9 @@ abstract final class AppTheme {
         keyStyle(p, KeyKind.quiet, KeySize.small, room: room);
     ButtonStyle take([double room = 0]) =>
         keyStyle(p, KeyKind.main, KeySize.small, room: room);
+    final fields = theme.inputDecorationTheme;
+    InputBorder gap(InputBorder? line) =>
+        (line! as WellBorder).copyWith(gapPadding: 4);
     return theme.copyWith(
       typography: Typography.material2021(
         platform: defaultTargetPlatform,
@@ -139,9 +142,16 @@ abstract final class AppTheme {
         englishLike: _english,
         tall: _english,
       ),
-      // The name of the date field stands on its edge, just below a line.
-      inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+      // The name of the date field stands on its edge, just below a line, and
+      // needs a gap in it.
+      inputDecorationTheme: fields.copyWith(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+        border: gap(fields.border),
+        enabledBorder: gap(fields.enabledBorder),
+        disabledBorder: gap(fields.disabledBorder),
+        focusedBorder: gap(fields.focusedBorder),
+        errorBorder: gap(fields.errorBorder),
+        focusedErrorBorder: gap(fields.focusedErrorBorder),
       ),
       // Smaller than Material's, so that every date fits a narrow phone with
       // large text. The Urdu dates are longer.

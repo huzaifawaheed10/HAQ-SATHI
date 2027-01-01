@@ -547,7 +547,10 @@ void main() {
       tester,
     ) async {
       await open(tester, note: const VoiceNote('l1/c1/a.m4a', 24));
-      expect(find.text('Voice note for the client · 0:24'), findsOneWidget);
+      expect(
+        find.text('Voice note for the client\u00A0· 0:24'),
+        findsOneWidget,
+      );
       expect(find.text('Shared'), findsOneWidget);
       await press(tester, find.byTooltip('Play'));
       expect(voice.played, hasLength(1));

@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,7 +67,7 @@ void checkFit(Iterable<DesignFrame> frames) {
           ];
           check('at rest', all());
           if (!frame.fromMaterial) {
-            check('at rest', _covered(tester));
+            check('at rest', await _covered(tester));
             check('at rest', _sideways(tester));
           }
           await scrollToEnd(tester);
@@ -190,18 +193,20 @@ String _wordsIn(Element element) => [
   '${element.widget.runtimeType}',
 ].first;
 
-/// Texts of the page's field that its picture covers. A picture has a rim that
-/// is clear.
-List<String> _covered(WidgetTester tester) {
-  final pictures = [
-    for (final field in find.byType(PageField).evaluate())
-      for (final part in collectAllElementsFrom(field, skipOffstage: true))
-        if (part.widget is HaqPicture &&
-            part.findAncestorWidgetOfExactType<Categories>() == null &&
-            // The number of new notices lies on the medal.
-            part.findAncestorWidgetOfExactType<ProfileButton>() == null)
-          rectOf(part),
-  ];
+/// Texts of the page's field that lie on what its picture shows. Where the
+/// picture is clear, a text may stand.
+Future<List<String>> _covered(WidgetTester tester) async {
+  final pictures = <(Uint8List, Rect)>[];
+  for (final field in find.byType(PageField).evaluate()) {
+    for (final part in collectAllElementsFrom(field, skipOffstage: true)) {
+      if (part.widget case HaqPicture(:final name)
+          when part.findAncestorWidgetOfExactType<Categories>() == null &&
+              // The number of new notices lies on the medal.
+              part.findAncestorWidgetOfExactType<ProfileButton>() == null) {
+        pictures.add((await _shown(tester, name), rectOf(part)));
+      }
+    }
+  }
   return [
     for (final field in find.byType(PageField).evaluate())
       for (final part in collectAllElementsFrom(field, skipOffstage: true))
@@ -213,16 +218,59 @@ List<String> _covered(WidgetTester tester) {
                 extentOffset: text.toPlainText().length,
               ),
             ))
-              for (final picture in pictures)
-                if (MatrixUtils.transformRect(
-                      words.getTransformTo(null),
-                      line.toRect(),
-                    ).intersect(picture.deflate(picture.width * .1))
-                    case final both when both.width > 1 && both.height > 1)
+              for (final (shown, place) in pictures)
+                if (_onPicture(
+                      MatrixUtils.transformRect(
+                        words.getTransformTo(null),
+                        line.toRect(),
+                      ),
+                      shown,
+                      place,
+                    )
+                    case final count when count > 1)
                   'under the picture: ${_short(text.toPlainText())} '
-                      '(${both.width.round()} dp)',
+                      '($count dp)',
   ];
 }
+
+/// How many dp of a line, from side to side, lie on what a picture shows.
+int _onPicture(Rect line, Uint8List shown, Rect place) {
+  final both = line.intersect(place);
+  if (both.isEmpty) return 0;
+  return [
+    for (var x = both.left + .5; x < both.right; x++)
+      if ([
+            for (var y = both.top + .5; y < both.bottom; y++)
+              if (shown[((y - place.top) / place.height * _dots).floor() *
+                          _dots +
+                      ((x - place.left) / place.width * _dots).floor()] >
+                  // A shadow is no part of the object.
+                  128)
+                y,
+          ].length >
+          1)
+        x,
+  ].length;
+}
+
+/// How strong each dot of a picture is, in [_dots] rows of [_dots].
+Future<Uint8List> _shown(WidgetTester tester, String name) async =>
+    _pictures[name] ??= (await tester.runAsync(() async {
+      final codec = await ui.instantiateImageCodec(
+        File('assets/images/$name.webp').readAsBytesSync(),
+        targetWidth: _dots,
+        targetHeight: _dots,
+      );
+      final image = (await codec.getNextFrame()).image;
+      final bytes = (await image.toByteData())!;
+      image.dispose();
+      return Uint8List.fromList([
+        for (var dot = 0; dot < _dots * _dots; dot++)
+          bytes.getUint8(dot * 4 + 3),
+      ]);
+    }))!;
+const _dots = 160;
+final _pictures = <String, Uint8List>{};
 
 /// Rows that can be moved sideways. The categories and the shelf are made so.
 List<String> _sideways(WidgetTester tester) => [

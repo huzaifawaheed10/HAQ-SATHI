@@ -1,18 +1,18 @@
 # HaqSathi: screens and navigation
 
-The 25 screens of [the design](../design/haqsathi-3d-design.html), where they are in the app, and what they do. Where a screen looks different, [decisions.md](decisions.md#job-13-the-design-decides-28-december-2026) says why. The FR numbers are from [PRD.md](PRD.md).
+The 25 screens of [the design](../design/haqsathi-3d-design.html), where they are in the app, and what they do. Where a screen looks different, decisions.md says why: [what a screen shows](decisions.md#job-13-the-design-decides-28-december-2026), and [the 3D look](decisions.md#job-14-the-3d-design-30-december-2026). The FR numbers are from [PRD.md](PRD.md).
 
 ## The 25 screens
 
 | Screen | Address in the app | What it does | FR |
 |---|---|---|---|
-| 01 Sign Up | `/auth` | Cards for Citizen, Lawyer and Admin, and "Continue with Google". Ask Rights and the Emergency Guide open from here without an account | 1 |
+| 01 Sign Up | `/auth` | Cards for Citizen, Lawyer and Admin. Name, phone number and the code from an SMS, or Google or Facebook. The headline opens Ask Rights, which needs no account | 1 |
 | 02 Privacy & Safety | `/consent` | Three cards and one button, which saves the consent. The full text opens from a link. The switch lets the app read the location after a tap | 2 |
 | 03 Requests | `/lawyer/requests` | New, accepted and declined requests, accept or decline, availability and free cases, a line for each hearing in the next 24 hours | 17, 18, 22, 26 |
 | 04 My Cases | `/lawyer/cases` | Stage, fee, voice note, quick update for the client, upcoming hearings | 20 to 24 |
 | 05 Earnings | `/lawyer/earnings` | All time or this month: money received and due, cases by area and state. The figures come from the fees that the lawyer entered | 25 |
 | 06 Profile (lawyer) | `/lawyer/profile` | The public profile and its form, with office, hours and pin | 4, 26, 33 |
-| 07 Ask Rights | `/citizen/rights` | Type or speak a question, see the articles that fit, read or listen, browse all articles. Works offline | 6 to 9 |
+| 07 Ask Rights | `/citizen/rights` | Type or speak a question, or take a book from the shelf. The articles that fit are the pages of an open book, in English and Urdu, to read or to listen to. Works offline | 6 to 9 |
 | 08 Arrest Guide | `/citizen/emergency` | Steps, SMS to the family, helplines. Works offline | 12 to 14 |
 | 09 Nearby Lawyers | `/citizen/nearby-lawyers` | The list, by distance after "Near Me", or by city. Send Request, Profile and Report on each card | 15 to 19 |
 | 10 My Cases & History | `/citizen/history` | Shared cases, requests, contact with an accepted lawyer, saved questions, dates | 10, 17, 18, 21, 24, 34 |
@@ -21,7 +21,7 @@ The 25 screens of [the design](../design/haqsathi-3d-design.html), where they ar
 | 13 Reports & Content | `/admin/reports`, `/admin/content` | Reports with suspend or dismiss, the log and its summary. Content changes helplines and records reviews | 29, 39, 40 |
 | 14 Find a Lawyer | `/citizen/lawyers` | Search, categories, nearby lawyers and top lawyers | 15, 30 |
 | 15 Filter By | `/citizen/lawyer-filters` | Experience, distance, fee, rating, category, language, free cases, available now, saved filters | 31 |
-| 16 My Profile | `/citizen/profile` | Name, phone, city, emergency contact, language, text size, dark mode, "Delete my history" | 3, 5, 35 |
+| 16 My Profile | `/citizen/profile` | Opens with the brass button at the top of every citizen page that has the four tabs. Name, phone, city, emergency contact, language, text size, dark mode, "Delete my history" | 3, 5, 35 |
 | 17 Advocate Profile | `/citizen/lawyers/<id>` | Everything public about a lawyer, and directions to the office | 32, 33 |
 | 18 Send Request | `/citizen/lawyers/<id>/request` | Purpose, question, articles that fit, and the switch to share the own number | 16 |
 | 19 New Case | `/lawyer/cases/new` | A private case, with a voice note and a client of an accepted request if the lawyer wants | 20 to 24 |
@@ -36,7 +36,7 @@ Pages that the design does not have: Settings (`/settings`, behind the three dot
 
 ## How people move through the app
 
-- **Signing in:** Google only. Every new account is a citizen. The cards on Sign Up change nothing about the role, which comes from the server: the Lawyer card leads to the application afterwards, and the Admin card only opens the sign-in. The consent comes before everything that needs an account.
+- **Signing in:** with a phone number and a code, with Google, or with Facebook. The app asks the server which of them are switched on, and says "Not set up yet" for the others. At the moment only Google is. Every new account is a citizen. The cards on Sign Up change nothing about the role, which comes from the server: the Lawyer card leads to the application afterwards, and the Admin card only opens the sign-in. The consent comes before everything that needs an account.
 - **A question about rights:** type or speak it, read the articles that fit, listen to the summary, open the exact text. A signed-in citizen finds the question in History later. If nothing fits, the app says so and invents no answer.
 - **An emergency:** the red banner or the tab opens the guide. "Open Pre-Filled SMS" writes a message to the saved contact, with a link to the place if the person adds it. The person sends it. A helpline opens the phone app.
 - **Finding a lawyer:** search, a category, the filters or "Near Me". Only verified and listed lawyers appear. Without location, a city works too. Ratings come from citizens whose request a lawyer accepted, once each.

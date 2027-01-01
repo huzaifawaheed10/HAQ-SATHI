@@ -147,7 +147,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
           ])
             HaqChoice(
               label: label,
-              tiny: true,
+              size: KeySize.tiny,
               selected: _period == period,
               onSelected: (_) => setState(() => _period = period),
             ),

@@ -16,7 +16,8 @@ import '../domain/voice_note.dart';
 
 String _withLength(BuildContext context, String words, int seconds) {
   final length = voiceLength(seconds);
-  return '$words · ${isUrduContext(context) ? isolated(length) : length}';
+  // The dot stays on the line of the word before it.
+  return '$words\u00A0· ${isUrduContext(context) ? isolated(length) : length}';
 }
 
 /// A voice note: a round button, a text and what is at its end.

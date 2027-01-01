@@ -30,7 +30,8 @@ lib/
       domain/        types and rules, without Flutter and without Supabase
       data/          reads and writes: server, phone, files in the app
       presentation/  screens and their state
-assets/       fonts, privacy policy, terms, reviewed articles
+assets/       fonts, pictures, privacy policy, terms, reviewed articles
+design/       the design, and the tool that draws the icon font
 supabase/     database: migrations, undo scripts, tests
 test/         tests, in the same folders as lib/
 ```

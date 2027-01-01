@@ -88,7 +88,14 @@ class AdminOverviewScreen extends ConsumerWidget {
       onRefresh: () => _refresh(ref),
       head: PageHead(
         sheetAt: 175,
-        object: const HeadObject('stamp', size: 145, top: 62.6, end: 2),
+        object: const HeadObject(
+          'stamp',
+          size: 145,
+          top: 62.6,
+          end: 2,
+          // Above the paper, beside the handle.
+          air: 52,
+        ),
         big: switch (pending) {
           AsyncData(:final value) => text.adminToReview(value),
           _ => _shown(pending),

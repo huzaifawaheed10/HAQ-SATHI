@@ -73,6 +73,7 @@ class _Choices extends StatelessWidget {
             for (final (label, chosen, choose) in choices)
               HaqChoice(
                 label: label,
+                size: KeySize.choice,
                 selected: chosen,
                 onSelected: (_) => choose(),
               ),

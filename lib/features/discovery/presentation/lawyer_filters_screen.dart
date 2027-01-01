@@ -117,10 +117,13 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
               live: true,
             ),
       long: true,
-      action: IconButton(
-        onPressed: _close,
-        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-        icon: const Icon(HaqIcons.close),
+      action: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 10),
+        child: IconButton(
+          onPressed: _close,
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          icon: const Icon(HaqIcons.close),
+        ),
       ),
       footer: _Footer(
         onReset: () => setState(() {
@@ -150,6 +153,7 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
           for (final km in [...distanceChoices, null])
             HaqChoice(
               label: km == null ? text.filterAny : text.distanceKm('$km'),
+              size: KeySize.choice,
               selected: _filters.maximumKm == km,
               onSelected: search.locating ? null : (_) => _chooseDistance(km),
             ),
@@ -217,6 +221,7 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
                 _ when isUrduContext(context) => isolated('$rating+'),
                 _ => '$rating+',
               },
+              size: KeySize.choice,
               selected: _filters.minimumRating == rating,
               onSelected: (_) =>
                   _set(_filters.copyWith(minimumRating: () => rating)),
@@ -244,6 +249,7 @@ class _LawyerFiltersScreenState extends ConsumerState<LawyerFiltersScreen> {
           ])
             HaqChoice(
               label: languageLabel(text, one.code),
+              size: KeySize.choice,
               selected: _filters.languageMask & one.bit != 0,
               onSelected: (_) => _set(
                 _filters.copyWith(

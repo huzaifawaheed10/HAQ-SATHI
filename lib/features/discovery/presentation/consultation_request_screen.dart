@@ -420,6 +420,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
               ])
                 HaqChoice(
                   label: label,
+                  size: KeySize.choice,
                   selected: purpose == value,
                   onSelected: locked
                       ? null

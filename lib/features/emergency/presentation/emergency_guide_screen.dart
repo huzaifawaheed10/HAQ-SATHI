@@ -426,11 +426,13 @@ class _HelplinesState extends ConsumerState<_Helplines> {
     final p = HaqPalette.of(context);
     final ur = isUrduContext(context);
     final note = line.note(ur: ur);
-    final small = texts.bodySmall!.copyWith(
-      color: p.mute,
-      height: ur ? null : 1.3,
-      fontWeight: FontWeight.w500,
-    );
+    final small = texts.bodySmall!
+        .copyWith(
+          color: p.mute,
+          height: ur ? null : 17 / 13,
+          fontWeight: FontWeight.w500,
+        )
+        .apply(fontSizeDelta: -1.5);
     return OutlinedButton(
       style: haqKey(
         context,
@@ -453,7 +455,9 @@ class _HelplinesState extends ConsumerState<_Helplines> {
                   Text(
                     AppLocalizations.of(context)
                         .guideCall(ur ? isolated(line.phone) : line.phone),
-                    style: texts.titleMedium!.copyWith(color: p.keyInk),
+                    style: texts.titleMedium!
+                        .copyWith(color: p.keyInk, height: ur ? null : 23 / 19)
+                        .apply(fontSizeDelta: .5),
                   ),
                   Text(line.name(ur: ur), style: small),
                   if (note != null) Text(note, style: small),

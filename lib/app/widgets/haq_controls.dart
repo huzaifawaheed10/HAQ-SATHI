@@ -9,7 +9,8 @@ import '../../core/theme/haq_key.dart';
 import 'beside_or_below.dart';
 import 'entry_header.dart';
 
-export '../../core/theme/haq_key.dart' show KeyKind, KeySize, haqKey;
+export '../../core/theme/haq_key.dart'
+    show KeyKind, KeySize, haqKey, keyLetters;
 
 /// One of several answers, or a filter. The chosen one is dark green and
 /// pushed in.
@@ -20,7 +21,8 @@ class HaqChoice extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.opensList = false,
-    this.tiny = false,
+    this.size = KeySize.small,
+    this.side = 15,
   });
 
   final String label;
@@ -30,8 +32,10 @@ class HaqChoice extends StatelessWidget {
   /// Whether a tap opens a list to choose from.
   final bool opensList;
 
-  /// Beside the title of a page.
-  final bool tiny;
+  final KeySize size;
+
+  /// From the edge to the words.
+  final double side;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -46,10 +50,10 @@ class HaqChoice extends StatelessWidget {
           context,
           chosen: selected,
           onField: OnField.of(context) != null,
-          size: tiny ? KeySize.tiny : KeySize.small,
+          size: size,
           padding: EdgeInsetsDirectional.only(
-            start: 15,
-            end: opensList ? 9 : 15,
+            start: side,
+            end: opensList ? 9 : side,
           ),
         ),
         child: opensList

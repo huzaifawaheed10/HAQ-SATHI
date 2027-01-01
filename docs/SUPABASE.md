@@ -22,6 +22,7 @@ The files in `supabase/migrations/`, oldest first. All 14 are on the development
 | `security_hardening` | Limits and rules that the server keeps itself |
 | `account_gone_and_back` | What happens when an account is suspended, deleted or comes back |
 | `design_features` | What the design needs: ratings, voice notes, photos of bar cards, saved questions with their numbers, helplines and reviews, red flags, the log summary, sharing the number with the request |
+| `phone_facebook_sign_in` | Somebody whose suspended or blocked account was deleted is recognised after coming back by phone or Facebook too, not only by Google |
 
 ## Tables
 
@@ -97,6 +98,15 @@ Two private buckets. A file is never overwritten, and its owner can always read 
 |---|---|---|
 | `voice-notes` | `audio/mp4`, up to 1 MB, `<lawyer>/<case>/<uuid>.m4a` | The lawyer, and the client of the shared case |
 | `bar-cards` | `image/jpeg`, up to 2 MB, `<applicant>/<uuid>.jpg` | The applicant and administrators |
+
+## Ways to sign in
+
+Google is switched on. The other two are in the app and work as soon as the owner switches them on in the dashboard of the project, under Authentication, Sign In / Providers. The app asks the server which ways are on, so it needs no change.
+
+- **Phone:** needs a company that sends the SMS, for example Twilio. Each SMS costs money. Before it is switched on, the privacy policy should name the company.
+- **Facebook:** needs an app at developers.facebook.com. Its id and its secret go into the dashboard, never into this repository or the app.
+
+A number that somebody typed but never confirmed stays in the list of users, without a right to anything. It is not used to recognise anybody.
 
 ## The consent text
 

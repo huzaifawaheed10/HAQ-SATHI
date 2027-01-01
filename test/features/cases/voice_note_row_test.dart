@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/core/platform/voice.dart';
@@ -52,13 +55,13 @@ void main() {
   testWidgets('records, plays and removes a voice note', (tester) async {
     await pumpRecorder(tester);
     await tap(tester, 'Start recording');
-    expect(find.text('Recording · 0:00'), findsOneWidget);
+    expect(find.text('Recording\u00A0· 0:00'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
-    expect(find.text('Recording · 0:03'), findsOneWidget);
+    expect(find.text('Recording\u00A0· 0:03'), findsOneWidget);
 
     await tap(tester, 'Stop recording');
     expect(recording!.seconds, 24);
-    expect(find.text('Voice note for the client · 0:24'), findsOneWidget);
+    expect(find.text('Voice note for the client\u00A0· 0:24'), findsOneWidget);
 
     await tap(tester, 'Play');
     expect(voice.played.single, recording!.bytes);
@@ -69,6 +72,30 @@ void main() {
     await tapText(tester, 'Remove');
     expect(recording, isNull);
     expect(find.byTooltip('Start recording'), findsOneWidget);
+  });
+
+  testWidgets('no line begins with the dot before the length', (tester) async {
+    recording = VoiceRecording(Uint8List(8), 24);
+    await pumpRecorder(tester);
+    addTearDown(tester.view.reset);
+    for (var width = 260.0; width <= 420; width += 4) {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 800);
+      await tester.pump();
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.textContaining('0:24'),
+          matching: find.byType(RichText),
+        ),
+      );
+      final dot = text.text.toPlainText().indexOf('·');
+      final place = text
+          .getBoxesForSelection(
+            TextSelection(baseOffset: dot, extentOffset: dot + 1),
+          )
+          .single;
+      expect(place.left, greaterThan(5), reason: '$width wide');
+    }
   });
 
   testWidgets('stops by itself after a minute', (tester) async {
@@ -118,7 +145,10 @@ void main() {
         label: 'Voice note from your lawyer',
       ),
     );
-    expect(find.text('Voice note from your lawyer · 1:04'), findsOneWidget);
+    expect(
+      find.text('Voice note from your lawyer\u00A0· 1:04'),
+      findsOneWidget,
+    );
     await tap(tester, 'Play');
     expect(notes.loaded, ['l1/k1/a.m4a']);
     expect(voice.played.single, [9]);
@@ -150,7 +180,9 @@ void main() {
     );
     tester.view.physicalSize = const Size(320, 640);
     await tester.pump();
-    final words = tester.getRect(find.text('Voice note for the client · 0:24'));
+    final words = tester.getRect(
+      find.text('Voice note for the client\u00A0· 0:24'),
+    );
     final chip = tester.getRect(find.byType(HaqChip));
     expect(chip.top, greaterThanOrEqualTo(words.bottom));
     // All that the round button leaves.
