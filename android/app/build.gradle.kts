@@ -27,6 +27,9 @@ val hasUploadKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword
 // its own id and can never be uploaded in place of the real one.
 val notForUpload = project.findProperty("haqsathi.notForUpload")?.toString() == "true"
 
+// Shows the unreviewed articles, marked as drafts, in such a release.
+val showDrafts = dartDefines["SHOW_DRAFTS"] == "true"
+
 android {
     namespace = "com.huzaifawaheed.haqsathi"
     // flutter_local_notifications needs 37. This is what the app is compiled
@@ -54,6 +57,10 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    if (showDrafts) {
+        sourceSets.getByName("release").assets.srcDir("src/debug/assets")
     }
 
     signingConfigs {
@@ -104,6 +111,9 @@ val releaseProblems = buildList {
         add("SUPABASE_URL must be the address of the shared project.")
     }
     if (!notForUpload) {
+        if (showDrafts) {
+            add("SHOW_DRAFTS is only for a build with haqsathi.notForUpload=true: no lawyer has reviewed the drafts.")
+        }
         if (!hasUploadKey) {
             add("android/key.properties is missing or incomplete. It needs storeFile, storePassword, keyAlias and keyPassword.")
         }

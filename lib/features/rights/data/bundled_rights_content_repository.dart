@@ -10,11 +10,14 @@ import '../domain/rights_article.dart';
 const reviewedRightsAssetPath = 'assets/content/articles_reviewed.json';
 
 /// The unreviewed drafts. The file is in android/app/src/debug/assets, so only
-/// a debug build has it.
+/// a debug build has it, and a release that is built with SHOW_DRAFTS=true.
+/// Gradle refuses that switch for a real upload.
 const draftRightsAssetPath = 'assets/content/articles_draft_UNREVIEWED.json';
 
+const _showDrafts = kDebugMode || bool.fromEnvironment('SHOW_DRAFTS');
+
 /// Whether this build shows the drafts, each with the draft mark.
-final rightsAreDraftsProvider = Provider<bool>((ref) => kDebugMode);
+final rightsAreDraftsProvider = Provider<bool>((ref) => _showDrafts);
 
 final rightsContentRepositoryProvider = Provider<RightsContentRepository>(
   (ref) => BundledRightsContentRepository(
@@ -24,7 +27,10 @@ final rightsContentRepositoryProvider = Provider<RightsContentRepository>(
 
 /// Reads the articles that come with the app.
 final class BundledRightsContentRepository implements RightsContentRepository {
-  const BundledRightsContentRepository({this.bundle, this.drafts = kDebugMode});
+  const BundledRightsContentRepository({
+    this.bundle,
+    this.drafts = _showDrafts,
+  });
 
   final AssetBundle? bundle;
   final bool drafts;

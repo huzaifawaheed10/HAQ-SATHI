@@ -43,6 +43,12 @@ void main() {
     expect(gradle, contains('must be the address of the shared project'));
   });
 
+  test('a real upload refuses the unreviewed drafts', () {
+    final upload = gradle.substring(gradle.indexOf('if (!notForUpload) {'));
+    expect(upload, contains('if (showDrafts) {'));
+    expect(upload, contains('SHOW_DRAFTS is only for a build with'));
+  });
+
   test('a release verifies its sign-in link', () {
     final manifest = read('android/app/src/release/AndroidManifest.xml');
     expect(manifest, contains('android:autoVerify="true"'));

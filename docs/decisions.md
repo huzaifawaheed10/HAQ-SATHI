@@ -312,3 +312,11 @@ Rows that can be tapped are 48 dp high, also where the design draws them lower. 
 | Sign up | Also with an email address and a password, at once and without a confirmation by email. It is shown first where it is switched on. The ways that are switched off are not shown then |
 | The database | Everybody uses the Supabase project `haqsathi`. It has the migrations of this app since 2 January 2027; the databases from before are not used any more. See [the database](SUPABASE.md) |
 | Google Play | The app is meant for Google Play again. This replaces the first sentence of job 13. What a release needs is still open: a lawyer's review of the articles, a support address and a service that sends emails |
+
+## The bell and a forgotten password (2 January 2027)
+
+| Part | Decision |
+|---|---|
+| The bell | A brass button beside the profile button, and at the top of the four tabs of lawyers and administrators. It alone shows the number of new notices, in red. For an administrator it counts waiting applications and open reports |
+| Forgotten password | Email, code, new password, on one page. The app never says whether an address has an account |
+| Test release | `--dart-define=SHOW_DRAFTS=true` shows the unreviewed articles, marked as drafts. Only a build with `haqsathi.notForUpload=true` accepts it |
