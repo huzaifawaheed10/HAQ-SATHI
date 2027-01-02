@@ -9,60 +9,43 @@ import '../../core/theme/haq_key.dart' show keyPress, paintSunk;
 import '../../core/theme/haq_palette.dart';
 import '../../features/account/domain/account_status.dart';
 import '../../features/account/presentation/account_resolution_controller.dart';
-import '../../features/notices/presentation/notices_badge.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../router/route_access.dart';
 import '../router/signed_in_user.dart';
+import 'bell_button.dart';
 import 'entry_header.dart' show OnField;
 import 'haq_picture.dart';
 
-/// The way to My Profile: a brass medal with the number of new notices on it.
-/// It stands on every page that has the four tabs of a citizen, always at the
-/// same place. Without an account it leads to sign up.
-class ProfileButton extends ConsumerStatefulWidget {
-  const ProfileButton({super.key, this.gap = 8});
+/// The bell and the way to My Profile. They stand on every page that has the
+/// four tabs of a citizen, always at the same place.
+class CitizenButtons extends ConsumerWidget {
+  const CitizenButtons({super.key, this.gap = 8});
 
-  /// Between what stands before it and the area to tap.
+  /// Between what stands before them and the area to tap.
+  final double gap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bell = ref.watch(citizenOwnerProvider) != null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (bell) BellButton(gap: gap),
+        ProfileButton(gap: bell ? 3 : gap),
+      ],
+    );
+  }
+}
+
+/// The way to My Profile. Without an account it leads to sign up.
+class ProfileButton extends ConsumerWidget {
+  const ProfileButton({super.key, this.gap = 8});
   final double gap;
 
   static const medal = ValueKey('profile medal');
 
   @override
-  ConsumerState<ProfileButton> createState() => _ProfileButtonState();
-}
-
-class _ProfileButtonState extends ConsumerState<ProfileButton> {
-  late final AppLifecycleListener _lifecycle;
-  bool _down = false;
-  bool _focused = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _look);
-    // The page before had its number. Look again, as every page did that
-    // showed one.
-    unawaited(Future.microtask(_look));
-  }
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    super.dispose();
-  }
-
-  void _look() {
-    if (!mounted) return;
-    final owner = ref.read(citizenOwnerProvider);
-    if (owner == null) return;
-    final notices = noticesProvider(owner);
-    if (ref.read(notices) case AsyncValue(isLoading: false)) {
-      ref.invalidate(notices);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(accountResolutionProvider);
     // A lawyer or an administrator who reads the rights has no such tabs.
     if (account is AccountReady &&
@@ -70,21 +53,73 @@ class _ProfileButtonState extends ConsumerState<ProfileButton> {
       return const SizedBox(width: 2);
     }
     final text = AppLocalizations.of(context);
-    final owner = ref.watch(citizenOwnerProvider);
-    final count = owner == null ? 0 : newNotices(ref, owner);
-    void open() => unawaited(
-      context.push(account is AccountSignedOut ? '/auth' : citizenProfilePath),
+    return MedalButton(
+      medal: medal,
+      gap: gap,
+      tooltip: text.myProfile,
+      onTap: () => unawaited(
+        context.push(
+          account is AccountSignedOut ? '/auth' : citizenProfilePath,
+        ),
+      ),
+      // Head and shoulders, in the inner circle.
+      child: const OverflowBox(
+        minWidth: 0,
+        minHeight: 0,
+        maxWidth: 76,
+        maxHeight: 76,
+        alignment: Alignment.topCenter,
+        child: HaqPicture('person', size: 76),
+      ),
     );
+  }
+}
+
+/// A round brass button with a picture, and a number on it when there is
+/// something new.
+class MedalButton extends StatefulWidget {
+  const MedalButton({
+    super.key,
+    this.medal,
+    required this.gap,
+    required this.tooltip,
+    this.label,
+    this.count = 0,
+    required this.onTap,
+    required this.child,
+  });
+  final Key? medal;
+
+  /// Between what stands before it and the area to tap.
+  final double gap;
+  final String tooltip;
+
+  /// For screen readers, where the [tooltip] does not say all.
+  final String? label;
+  final int count;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<MedalButton> createState() => _MedalButtonState();
+}
+
+class _MedalButtonState extends State<MedalButton> {
+  bool _down = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsetsDirectional.only(start: widget.gap),
       child: Semantics(
         container: true,
         button: true,
-        label: count == 0 ? text.myProfile : text.myProfileNew(count),
-        onTap: open,
+        label: widget.label ?? widget.tooltip,
+        onTap: widget.onTap,
         excludeSemantics: true,
         child: Tooltip(
-          message: text.myProfile,
+          message: widget.tooltip,
           excludeFromSemantics: true,
           child: SizedBox.square(
             dimension: 48,
@@ -103,11 +138,20 @@ class _ProfileButtonState extends ConsumerState<ProfileButton> {
                       2,
                       _down ? 0 : 2,
                     ),
-                    child: _Medal(down: _down, focused: _focused),
+                    child: _Medal(
+                      key: widget.medal,
+                      down: _down,
+                      focused: _focused,
+                      child: widget.child,
+                    ),
                   ),
                 ),
-                if (count > 0)
-                  PositionedDirectional(top: -3, end: -3, child: _Count(count)),
+                if (widget.count > 0)
+                  PositionedDirectional(
+                    top: -3,
+                    end: -3,
+                    child: _Count(widget.count),
+                  ),
                 Positioned.fill(
                   child: Material(
                     type: MaterialType.transparency,
@@ -117,7 +161,7 @@ class _ProfileButtonState extends ConsumerState<ProfileButton> {
                       overlayColor: const WidgetStatePropertyAll(
                         Colors.transparent,
                       ),
-                      onTap: open,
+                      onTap: widget.onTap,
                       onHighlightChanged: (down) =>
                           setState(() => _down = down),
                       onFocusChange: (focused) =>
@@ -135,34 +179,29 @@ class _ProfileButtonState extends ConsumerState<ProfileButton> {
 }
 
 class _Medal extends StatelessWidget {
-  const _Medal({required this.down, required this.focused});
+  const _Medal({
+    super.key,
+    required this.down,
+    required this.focused,
+    required this.child,
+  });
   final bool down;
   final bool focused;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
     final dark = OnField.of(context)?.isDark ?? false;
     return CustomPaint(
-      key: ProfileButton.medal,
       painter: _MedalPainter(
         shade: p.shade.withValues(alpha: .5),
         down: down,
         ring: focused ? (dark ? Colors.white : p.green) : null,
       ),
-      // Head and shoulders, in the inner circle.
       child: Padding(
         padding: const EdgeInsets.all(3),
-        child: ClipOval(
-          child: OverflowBox(
-            minWidth: 0,
-            minHeight: 0,
-            maxWidth: 76,
-            maxHeight: 76,
-            alignment: Alignment.topCenter,
-            child: const HaqPicture('person', size: 76),
-          ),
-        ),
+        child: ClipOval(child: child),
       ),
     );
   }
@@ -264,9 +303,9 @@ class _Count extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 4),
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: const Color(0xFFC62828),
       borderRadius: BorderRadius.circular(9.5),
-      border: Border.all(color: const Color(0xFF8F651C), width: 1.5),
+      border: Border.all(color: Colors.white, width: 1.5),
     ),
     child: Text(
       count > 99 ? '99+' : '$count',
@@ -276,7 +315,7 @@ class _Count extends StatelessWidget {
         fontSize: 11.5,
         height: 1,
         fontWeight: FontWeight.w700,
-        color: Color(0xFF134E3A),
+        color: Colors.white,
       ),
     ),
   );

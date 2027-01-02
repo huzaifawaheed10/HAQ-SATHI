@@ -2341,9 +2341,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpNew => 'New here? [Sign up]';
 
   @override
-  String myProfileNew(int count) {
-    return 'My Profile, $count new';
-  }
+  String get bellAdmin => 'Waiting applications and reports';
 
   @override
   String discoverAdvocate(String area) {

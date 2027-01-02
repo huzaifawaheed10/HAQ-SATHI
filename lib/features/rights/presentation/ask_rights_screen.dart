@@ -581,7 +581,7 @@ class _MintTop extends StatelessWidget {
                     tone: FieldTone.mint,
                     wordmark: true,
                     chip: const AppLanguagePill(),
-                    profile: const ProfileButton(),
+                    profile: const CitizenButtons(),
                   ),
                   const SizedBox(height: 10),
                   margin(const _EmergencyKey()),

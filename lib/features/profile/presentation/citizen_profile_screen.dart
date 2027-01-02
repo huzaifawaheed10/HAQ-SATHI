@@ -17,7 +17,6 @@ import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../auth/domain/authentication_repository.dart';
-import '../../notices/presentation/notices_badge.dart';
 import '../../rights/data/question_repository.dart';
 import '../../rights/presentation/question_keeper.dart';
 import '../domain/citizen_profile.dart';
@@ -120,24 +119,16 @@ class _CitizenProfileScreenState extends ConsumerState<CitizenProfileScreen> {
 }
 
 /// The settings of the design, and the way to the others.
-class _Settings extends ConsumerWidget {
+class _Settings extends StatelessWidget {
   const _Settings();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final text = AppLocalizations.of(context);
-    final owner = ref.watch(citizenOwnerProvider);
-    final news = owner == null ? 0 : newNotices(ref, owner);
-    return SettingsCard(
-      more: HaqLinkRow(
-        label: text.settingsMore,
-        end: news == 0
-            ? null
-            : HaqChip(text.noticesNew(news), tone: HaqTone.red),
-        onTap: () => context.push(settingsPath),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SettingsCard(
+    more: HaqLinkRow(
+      label: AppLocalizations.of(context).settingsMore,
+      onTap: () => context.push(settingsPath),
+    ),
+  );
 }
 
 /// Deletes the questions of [owner], from the account and from the phone.

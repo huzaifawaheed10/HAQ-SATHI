@@ -15,7 +15,7 @@ import '../../../core/theme/haq_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/supabase_notices_repository.dart';
 import '../domain/notice.dart';
-import 'notices_badge.dart';
+import 'notices_provider.dart';
 
 /// What the server told this person, the newest first. It names no person and
 /// no case; the screen that a notice opens shows the rest.

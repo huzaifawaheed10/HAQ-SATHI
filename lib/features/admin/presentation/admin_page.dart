@@ -60,6 +60,7 @@ class AdminPage extends StatelessWidget {
       long: true,
       chip: chip ?? HaqChip(text.adminSuper),
       action: const SettingsButton(),
+      bell: true,
       bottomNavigationBar: AdminNavigation(tab),
       onRefresh: onRefresh,
       children: [...children, const AdminFooter()],

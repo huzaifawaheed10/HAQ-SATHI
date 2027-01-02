@@ -20,6 +20,7 @@ import '../../lawyer_application/domain/lawyer_application.dart';
 import '../data/former_suspensions_repository.dart';
 import '../data/supabase_admin_review_repository.dart';
 import '../domain/admin_review.dart';
+import 'admin_overview_screen.dart' show pendingLawyerCountProvider;
 import 'admin_page.dart';
 import 'admin_review_controller.dart';
 import 'verified_lawyers.dart' show verifiedLawyersProvider;
@@ -301,6 +302,8 @@ class _ReviewState extends ConsumerState<_Review> {
         after.items.any((item) => item.id == widget.item.id)) {
       return;
     }
+    // The number on the bell.
+    scope.invalidate(pendingLawyerCountProvider);
     // The lawyer now belongs in the list of verified ones.
     if (approve) scope.invalidate(verifiedLawyersProvider);
     messenger.showSnackBar(

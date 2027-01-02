@@ -680,7 +680,7 @@
   "signUpSent": "کوڈ ایس ایم ایس کے ذریعے بھیج دیا گیا ہے۔",
   "signUpChecking": "کوڈ دیکھا جا رہا ہے…",
   "signUpNew": "نئے ہیں؟ [اکاؤنٹ بنائیں]",
-  "myProfileNew": "میرا پروفائل، {count} نئی اطلاعات",
+  "bellAdmin": "منتظر درخواستیں اور رپورٹیں",
   "discoverAdvocate": "ایڈووکیٹ، {area}",
   "profileSignedInEmail": "ای میل کے ذریعے سائن ان",
   "signUpEmail": "ای میل",

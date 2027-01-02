@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
-import 'package:haqsathi/app/widgets/haq_parts.dart';
-import 'package:haqsathi/app/widgets/profile_button.dart';
+import 'package:haqsathi/app/widgets/bell_button.dart';
 import 'package:haqsathi/features/notices/data/supabase_notices_repository.dart';
 import 'package:haqsathi/features/notices/domain/notice.dart';
 import 'package:haqsathi/features/notices/presentation/notices_screen.dart';
@@ -185,30 +184,54 @@ void main() {
           overrides: [notices()],
         );
         await app.go(home);
-        // On the profile button, or on the Profile tab of a lawyer.
-        final badge = find.descendant(
-          of: account == verifiedLawyer
-              ? find.byType(Badge)
-              : find.byType(ProfileButton),
-          matching: find.text('2'),
+        final bell = find.byType(BellButton);
+        expect(
+          find.descendant(of: bell, matching: find.text('2')),
+          findsOneWidget,
         );
-        expect(badge, findsOneWidget);
-        await app.tap(badge);
-        if (account == verifiedLawyer) {
-          await app.tap(find.byTooltip('Settings'));
-        } else {
-          expect(find.widgetWithText(HaqChip, '2 new'), findsOneWidget);
-          await app.tapText('More settings');
-        }
-        expect(find.text('2 new'), findsOneWidget);
+        expect(find.bySemanticsLabel('Notices, 2 new'), findsOneWidget);
 
-        await app.tapText('Notices');
+        await app.tap(bell);
         expect(app.path, list);
         await app.back();
-        expect(app.path, settingsPath);
-        expect(find.text('Nothing new'), findsOneWidget);
+        expect(app.path, home);
+        expect(
+          find.descendant(of: bell, matching: find.text('2')),
+          findsNothing,
+        );
       });
     }
+
+    testWidgets('comes within 30 seconds, and not while the app is closed', (
+      tester,
+    ) async {
+      final app = await pumpApp(tester, overrides: [notices()]);
+      await app.go(citizenHistoryPath);
+      expect(find.text('1'), findsNothing);
+      server.notices = [newNotice('n1', NoticeKind.caseShared)];
+      await app.wait(const Duration(seconds: 31));
+      expect(find.text('1'), findsOneWidget);
+
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      final loads = server.loads;
+      await tester.pump(const Duration(minutes: 2));
+      expect(server.loads, loads);
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await app.wait(const Duration(seconds: 1));
+      expect(server.loads, greaterThan(loads));
+    });
 
     testWidgets('is not there when the notices cannot be loaded', (
       tester,
@@ -216,10 +239,10 @@ void main() {
       server.loadError = StateError('offline');
       final app = await pumpApp(tester, overrides: [notices()]);
       await app.go(citizenHistoryPath);
-      expect(find.byType(ProfileButton), findsOneWidget);
+      expect(find.byType(BellButton), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byType(ProfileButton),
+          of: find.byType(BellButton),
           matching: find.byType(Text),
         ),
         findsNothing,

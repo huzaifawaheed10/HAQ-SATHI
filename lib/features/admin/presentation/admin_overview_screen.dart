@@ -12,6 +12,7 @@ import '../../../app/widgets/haq_spine.dart';
 import '../../../app/widgets/leave_scope.dart';
 import '../../../core/places/cities.dart';
 import '../../../core/text/bidi_isolate.dart';
+import '../../../core/network/look_again.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../rights/data/bundled_rights_content_repository.dart';
 import '../data/supabase_admin_overview_repository.dart';
@@ -21,6 +22,7 @@ import 'admin_page.dart';
 
 /// The licence applications that wait for a decision.
 final pendingLawyerCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  lookAgain(ref);
   final admin = ref.watch(signedInUserProvider);
   if (admin == null) throw StateError('Session unavailable');
   final items = await ref.read(adminReviewRepositoryProvider).pending(admin);
@@ -30,6 +32,7 @@ final pendingLawyerCountProvider = FutureProvider.autoDispose<int>((ref) async {
 final overviewCountsProvider = FutureProvider.autoDispose<AdminOverviewCounts>((
   ref,
 ) async {
+  lookAgain(ref);
   final admin = ref.watch(signedInUserProvider);
   if (admin == null) throw StateError('Session unavailable');
   return ref.read(adminOverviewRepositoryProvider).counts(admin);

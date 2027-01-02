@@ -65,6 +65,7 @@ class LawyerProfileScreen extends ConsumerWidget {
           ? HaqChip(ur ? 'لائسنس کی تصدیق ہو چکی ہے' : 'License Verified')
           : null,
       action: const SettingsButton(),
+      bell: true,
       bottomNavigationBar: LawyerNavigation(selectedIndex: 3, ur: ur),
       children: [
         if (state is LawyerProfileLoading)

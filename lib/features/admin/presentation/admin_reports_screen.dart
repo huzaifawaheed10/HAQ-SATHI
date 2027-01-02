@@ -22,6 +22,7 @@ import '../domain/report_moderation.dart';
 import 'suspend_confirmation.dart';
 import 'admin_activity_list.dart';
 import 'admin_content_screen.dart';
+import 'admin_overview_screen.dart' show overviewCountsProvider;
 import 'admin_page.dart';
 import 'citizen_reports_section.dart';
 
@@ -498,6 +499,8 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
 
   void _reload() {
     ref.invalidate(adminReportsProvider);
+    // The number on the bell.
+    ref.invalidate(overviewCountsProvider);
     // Each action also adds a row to the activity list on this screen.
     ref.invalidate(recentActivityProvider);
   }

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/bell_button.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_overview_repository.dart';
 import 'package:haqsathi/features/admin/data/supabase_admin_review_repository.dart';
@@ -11,6 +13,7 @@ import 'package:haqsathi/features/rights/data/bundled_rights_content_repository.
 import 'package:haqsathi/features/rights/domain/rights_article.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/design_frames.dart' show administrator;
 import '../../support/feature_test_harness.dart';
 import '../../support/profile_fakes.dart';
 
@@ -144,6 +147,27 @@ void main() {
         find.byWidgetPredicate((w) => w is HaqMetric && w.label == label),
       )
       .value;
+
+  for (final (waiting, reports, path) in [
+    (2, 7, adminReviewPath),
+    (0, 7, adminReportsPath),
+  ]) {
+    testWidgets('the bell counts $waiting applications and $reports reports', (
+      tester,
+    ) async {
+      auth.status = administrator;
+      licenses.items = [for (var i = 0; i < waiting; i++) _application('$i')];
+      await start(tester);
+      final bell = find.byType(BellButton);
+      expect(
+        find.descendant(of: bell, matching: find.text('${waiting + reports}')),
+        findsOneWidget,
+      );
+      await tester.tap(bell);
+      await settle(tester);
+      expect(find.text('STUB $path'), findsOneWidget);
+    });
+  }
 
   testWidgets('the page has its tabs, and says who may see it', (tester) async {
     await start(tester);

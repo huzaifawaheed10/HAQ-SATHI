@@ -4175,11 +4175,11 @@ abstract class AppLocalizations {
   /// **'New here? [Sign up]'**
   String get signUpNew;
 
-  /// No description provided for @myProfileNew.
+  /// No description provided for @bellAdmin.
   ///
   /// In en, this message translates to:
-  /// **'My Profile, {count} new'**
-  String myProfileNew(int count);
+  /// **'Waiting applications and reports'**
+  String get bellAdmin;
 
   /// No description provided for @discoverAdvocate.
   ///

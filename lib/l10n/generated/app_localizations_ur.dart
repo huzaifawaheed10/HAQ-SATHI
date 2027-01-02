@@ -2322,9 +2322,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get signUpNew => 'نئے ہیں؟ [اکاؤنٹ بنائیں]';
 
   @override
-  String myProfileNew(int count) {
-    return 'میرا پروفائل، $count نئی اطلاعات';
-  }
+  String get bellAdmin => 'منتظر درخواستیں اور رپورٹیں';
 
   @override
   String discoverAdvocate(String area) {

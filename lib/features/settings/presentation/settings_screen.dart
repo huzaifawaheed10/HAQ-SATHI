@@ -18,7 +18,6 @@ import '../../account/domain/account_status.dart';
 import '../../account/presentation/account_resolution_controller.dart';
 import '../../account/presentation/delete_account.dart';
 import '../../auth/presentation/authentication_controller.dart';
-import '../../notices/presentation/notices_badge.dart';
 import '../../profile/presentation/citizen_history_screen.dart';
 
 /// Everything that works in HaqSathi and that the design's own pages do not
@@ -48,11 +47,12 @@ class SettingsScreen extends ConsumerWidget {
           child: Column(
             children: [
               if (person != null)
-                _Notices(
-                  person,
-                  path: citizen == null
-                      ? lawyerNoticesPath
-                      : citizenNoticesPath,
+                HaqLinkRow(
+                  icon: HaqIcons.bell,
+                  label: text.noticesTitle,
+                  onTap: () => context.push(
+                    citizen == null ? lawyerNoticesPath : citizenNoticesPath,
+                  ),
                 ),
               if (citizen != null) ...[
                 _Activity(citizen),
@@ -97,31 +97,6 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const DeleteAccountButton(),
       ],
-    );
-  }
-}
-
-/// How many notices the person has not read yet. Where that is not known it does
-/// not say that there is nothing new.
-class _Notices extends ConsumerWidget {
-  const _Notices(this.owner, {required this.path});
-  final String owner;
-  final String path;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final text = AppLocalizations.of(context);
-    final notices = ref.watch(noticesProvider(owner));
-    return HaqLinkRow(
-      icon: HaqIcons.bell,
-      label: text.noticesTitle,
-      detail: notices.when(
-        skipLoadingOnRefresh: !notices.hasError,
-        loading: () => text.loading,
-        error: (_, _) => text.notLoaded,
-        data: (_) => text.noticesNew(newNotices(ref, owner)),
-      ),
-      onTap: () => context.push(path),
     );
   }
 }
@@ -178,23 +153,20 @@ class _LawyerApplication extends ConsumerWidget {
   }
 }
 
-/// The three dots at the end of the bar, which open the settings. For a lawyer
-/// with the number of new notices.
-class SettingsButton extends ConsumerWidget {
+/// The three dots at the end of the bar, which open the settings.
+class SettingsButton extends StatelessWidget {
   const SettingsButton({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final lawyer = ref.watch(lawyerOwnerProvider);
+  Widget build(BuildContext context) {
     final p = HaqPalette.of(context);
-    final dots = Icon(
-      HaqIcons.dots,
-      size: 24,
-      color: OnField.of(context)?.ink(p) ?? p.mute,
-    );
     return IconButton(
       tooltip: AppLocalizations.of(context).settingsTitle,
-      icon: lawyer == null ? dots : NoticesBadge(owner: lawyer, child: dots),
+      icon: Icon(
+        HaqIcons.dots,
+        size: 24,
+        color: OnField.of(context)?.ink(p) ?? p.mute,
+      ),
       onPressed: () => context.push(settingsPath),
     );
   }

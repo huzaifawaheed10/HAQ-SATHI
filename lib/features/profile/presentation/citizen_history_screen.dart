@@ -23,7 +23,7 @@ import '../../cases/presentation/case_actions.dart' show caseStageLabel;
 import '../../contacts/presentation/contact_gone.dart';
 import '../../discovery/data/request_follow_up_repository.dart';
 import '../../discovery/presentation/rate_lawyer.dart';
-import '../../notices/presentation/notices_badge.dart';
+import '../../notices/presentation/notices_provider.dart';
 import '../../phone_sharing/presentation/request_contact.dart';
 import '../../rights/domain/asked_question.dart';
 import '../../rights/presentation/question_keeper.dart';

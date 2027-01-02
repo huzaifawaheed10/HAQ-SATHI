@@ -11,6 +11,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../data/citizen_moderation_repository.dart';
 import 'admin_page.dart';
 import 'admin_activity_list.dart';
+import 'admin_overview_screen.dart' show overviewCountsProvider;
 
 typedef _Citizens = ({
   List<CitizenReport> open,
@@ -64,6 +65,7 @@ class CitizenReportsSection extends ConsumerWidget {
     }
     if (!context.mounted) return;
     ref.invalidate(_citizensProvider);
+    ref.invalidate(overviewCountsProvider);
     ref.invalidate(recentActivityProvider);
   }
 

@@ -52,4 +52,4 @@ Pages that the design does not have: Settings (`/settings`, behind the three dot
 - Back goes to the page before. A form with entries asks first.
 - After signing out, no page of the account can be opened.
 - Everything works in English and Urdu (right to left), light and dark, and with large text. Everything that can be tapped is at least 48 dp high.
-- There are no push notifications. Notices are a list in Settings, without names or case titles.
+- There are no push notifications. Notices are a list behind the bell and in Settings, without names or case titles. The app looks for new ones every 30 seconds while it is open.

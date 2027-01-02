@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
+import 'package:haqsathi/app/widgets/bell_button.dart';
 import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/features/notices/data/supabase_notices_repository.dart';
 import 'package:haqsathi/features/notices/domain/notice.dart';
@@ -84,41 +85,24 @@ void main() {
     }
   });
 
-  testWidgets('says how many notices are new', (tester) async {
+  testWidgets('has the bell beside it, which alone has the number', (
+    tester,
+  ) async {
+    final notices = FakeNotices([
+      newNotice('n1', NoticeKind.values.first),
+      Notice(id: 'n2', kind: null, at: DateTime(2026, 12, 30)),
+    ]);
     final app = await pumpApp(
       tester,
-      overrides: [
-        noticesRepositoryProvider.overrideWithValue(
-          FakeNotices([
-            newNotice('n1', NoticeKind.values.first),
-            newNotice('n2', NoticeKind.values.last),
-            Notice(id: 'n3', kind: null, at: DateTime(2026, 12, 30)),
-          ]),
-        ),
-      ],
+      overrides: [noticesRepositoryProvider.overrideWithValue(notices)],
     );
     phone(tester);
-    await app.go(citizenRightsPath);
-    expect(
-      find.descendant(of: button, matching: find.text('2')),
-      findsOneWidget,
-    );
-    expect(
-      tester.getSemantics(find.bySemanticsLabel('My Profile, 2 new')),
-      isSemantics(
-        label: 'My Profile, 2 new',
-        isButton: true,
-        hasTapAction: true,
-      ),
-    );
-  });
-
-  testWidgets('without new ones there is no number', (tester) async {
-    final app = await pumpApp(
-      tester,
-      overrides: [noticesRepositoryProvider.overrideWithValue(FakeNotices([]))],
-    );
-    phone(tester);
+    final bell = find.byType(BellButton);
+    for (final page in pages) {
+      await app.go(page);
+      expect(bell, findsOneWidget, reason: page);
+      expect(tester.getCenter(bell).dy, tester.getCenter(button).dy);
+    }
     await app.go(citizenRightsPath);
     expect(
       find.descendant(of: button, matching: find.byType(Text)),

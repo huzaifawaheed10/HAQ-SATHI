@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/router/route_access.dart';
 import 'package:haqsathi/features/account/domain/account_status.dart';
 import 'package:haqsathi/features/notices/data/supabase_notices_repository.dart';
-import 'package:haqsathi/features/notices/domain/notice.dart';
 import 'package:haqsathi/features/profile/data/citizen_history_repository.dart';
 import 'package:haqsathi/features/settings/presentation/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -134,29 +133,6 @@ void main() {
       expect(find.text('STUB $path'), findsOneWidget);
     });
   }
-
-  testWidgets('counts the new notices', (tester) async {
-    notices.notices = [
-      newNotice('n1', NoticeKind.updateShared),
-      newNotice('n2', NoticeKind.requestAnswered),
-    ];
-    await open(tester);
-    expect(find.text('2 new'), findsOneWidget);
-  });
-
-  testWidgets('says that there is no new notice', (tester) async {
-    await open(tester);
-    expect(find.text('Nothing new'), findsOneWidget);
-  });
-
-  testWidgets('notices that cannot be loaded are not "Nothing new"', (
-    tester,
-  ) async {
-    notices.loadError = StateError('Synthetic');
-    await open(tester, account: _lawyer);
-    expect(find.text('Nothing new'), findsNothing);
-    expect(find.text('Could not load'), findsOneWidget);
-  });
 
   testWidgets('counts requests and the cases still shared', (tester) async {
     history.requests = const [_request, _request];

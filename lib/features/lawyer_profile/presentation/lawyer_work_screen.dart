@@ -25,7 +25,7 @@ import '../../cases/domain/case_progress.dart';
 import '../../cases/domain/hearing_reminder.dart';
 import '../../cases/presentation/case_reminder.dart';
 import '../../cases/presentation/quick_case_update.dart';
-import '../../notices/presentation/notices_badge.dart';
+import '../../notices/presentation/notices_provider.dart';
 import '../../phone_sharing/presentation/request_contact.dart';
 import '../data/lawyer_work_repository.dart';
 import 'case_card.dart';
@@ -213,6 +213,7 @@ class _LawyerWorkScreenState extends ConsumerState<LawyerWorkScreen> {
               : HaqChip(
                   none ? text.requestsNewCount(0) : text.verifiedAdvocate,
                 ),
+          bell: true,
           onRefresh: () => _refresh(owner),
           bottomNavigationBar: LawyerNavigation(
             selectedIndex: widget.cases ? 1 : 0,

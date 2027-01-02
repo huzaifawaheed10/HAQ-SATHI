@@ -94,22 +94,22 @@ void main() {
 
   // The page, its title, the size of it and its middle.
   for (final (screen, title, size, middle) in [
-    ('S04', 'My Cases', 26, 36),
-    ('S05', 'Earnings', 26, 36),
-    ('S06', 'Profile', 26, 36),
-    ('S09', 'Nearby Lawyers', 23, 38),
+    ('S04', 'My Cases', 26, 38),
+    ('S05', 'Earnings', 26, 38),
+    ('S06', 'Profile', 26, 38),
+    ('S09', 'Nearby Lawyers', 19, 38),
     ('S10', 'My Cases & History', 25, 38),
-    ('S11', 'Admin Console', 26, 36),
+    ('S11', 'Admin Console', 26, 38),
     ('S12', 'Verify Advocate', 20, 36),
-    ('S13', 'Reports & Content', 24, 36),
-    // The name of the city leaves a little less than its 27.
-    ('S14', 'Find a Lawyer', 26.5, 38),
+    ('S13', 'Reports & Content', 24, 38),
+    // The name of the city and the bell leave less than its 27.
+    ('S14', 'Find a Lawyer', 18.5, 38),
     ('S15', 'Filter By', 26, 36),
     ('S16', 'My Profile', 26, 36),
-    // Smaller than its 23: the app has a menu here that the design leaves out.
-    ('S17', 'Advocate Profile', 21.5, 38),
-    ('S18', 'Send Request', 26, 38),
-    ('S20', 'Report Lawyer', 26, 38),
+    // The app has a menu here that the design leaves out.
+    ('S17', 'Advocate Profile', 23, 38),
+    ('S18', 'Send Request', 22, 38),
+    ('S20', 'Report Lawyer', 21, 38),
   ]) {
     testWidgets('$screen: the title', (tester) async {
       await show(tester, screen);
@@ -131,7 +131,7 @@ void main() {
       closeTo(35, 1.5),
     );
     await show(tester, 'S03');
-    expect(tester.getCenter(find.text('Verified Advocate')).dy, closeTo(36, 1));
+    expect(tester.getCenter(find.text('Verified Advocate')).dy, closeTo(38, 1));
     await show(tester, 'S08');
     expect(tester.getCenter(find.byType(EntryLanguagePill)).dy, closeTo(38, 3));
   });

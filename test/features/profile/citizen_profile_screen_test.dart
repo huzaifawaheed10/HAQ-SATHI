@@ -363,6 +363,9 @@ void main() {
           },
         );
         expect(profiles.loads, isEmpty);
+        // The bell stops looking for news.
+        await tester.pumpWidget(const SizedBox());
+        container.dispose();
       },
     );
   }

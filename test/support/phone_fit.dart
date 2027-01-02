@@ -209,7 +209,7 @@ Future<List<String>> _covered(WidgetTester tester) async {
       if (part.widget case HaqPicture(:final name)
           when part.findAncestorWidgetOfExactType<Categories>() == null &&
               // The number of new notices lies on the medal.
-              part.findAncestorWidgetOfExactType<ProfileButton>() == null) {
+              part.findAncestorWidgetOfExactType<MedalButton>() == null) {
         pictures.add((await _shown(tester, name), rectOf(part)));
       }
     }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haqsathi/app/connectivity/connectivity_status.dart';
 import 'package:haqsathi/app/widgets/haq_parts.dart';
+import 'package:haqsathi/app/widgets/bell_button.dart';
 import 'package:haqsathi/app/widgets/profile_button.dart';
 import 'package:haqsathi/core/platform/share_file.dart';
 import 'package:haqsathi/core/text/bidi_isolate.dart';
@@ -381,8 +382,8 @@ void main() {
     expect(find.text('STUB /citizen/rights'), findsOneWidget);
   });
 
-  testWidgets('the profile button opens My Profile and has the number of new '
-      'notices', (tester) async {
+  testWidgets('the profile button opens My Profile, and the bell has the '
+      'number of new notices', (tester) async {
     notices.notices = [
       newNotice('n1', NoticeKind.requestAnswered),
       newNotice('n2', NoticeKind.caseShared),
@@ -392,7 +393,7 @@ void main() {
     expect(find.text(isolated('Test C.')), findsNothing);
     final button = find.byType(ProfileButton);
     expect(
-      find.descendant(of: button, matching: find.text('2')),
+      find.descendant(of: find.byType(BellButton), matching: find.text('2')),
       findsOneWidget,
     );
     await tester.tap(button);

@@ -169,6 +169,7 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
                 () => _showMore(data),
               ),
             ]),
+      bell: true,
       bottomNavigationBar: LawyerNavigation(selectedIndex: 2, ur: ur),
       children: body,
     );

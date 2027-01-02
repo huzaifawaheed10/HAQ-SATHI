@@ -197,7 +197,7 @@ class PageField extends StatelessWidget {
   /// A button that is only an icon, in 48 dp.
   final Widget? action;
 
-  /// The way to My Profile, in 48 dp.
+  /// The round buttons, in 48 dp each.
   final Widget? profile;
 
   @override
@@ -463,9 +463,11 @@ class FieldRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final side = pageMargin(context);
-    // Beside the title there is no room for a label with large letters.
+    // Beside the title there is no room for a label with large letters, nor
+    // with two kinds of buttons.
     final inline =
-        MediaQuery.textScalerOf(context).scale(16) <= 20 && width >= 340;
+        MediaQuery.textScalerOf(context).scale(16) <= 20 &&
+        width >= (action == null || profile == null ? 340 : 440);
     // The buttons stay where they are, however high the title is.
     Widget beside(Widget child, AlignmentGeometry at, {double? wide}) =>
         ConstrainedBox(
@@ -500,14 +502,20 @@ class FieldRow extends StatelessWidget {
             ],
             Expanded(
               child: switch (start) {
-                final start? => beside(start, AlignmentDirectional.centerStart),
+                final start? => beside(
+                  FittedBox(fit: BoxFit.scaleDown, child: start),
+                  AlignmentDirectional.centerStart,
+                ),
                 null => Semantics(
                   container: true,
                   header: true,
                   namesRoute: true,
                   child: wordmark
                       ? beside(
-                          EntryBrandWordmark(light: tone.isDark),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: EntryBrandWordmark(light: tone.isDark),
+                          ),
                           AlignmentDirectional.centerStart,
                         )
                       : _Title(
@@ -522,7 +530,11 @@ class FieldRow extends StatelessWidget {
               if (chip case final chip?) ...[
                 const SizedBox(width: 10),
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: width * .55),
+                  constraints: BoxConstraints(
+                    maxWidth: profile == null
+                        ? width * .55
+                        : (width - 2 * side) * (wordmark ? .55 : .42),
+                  ),
                   child: beside(chip, Alignment.center, wide: 1),
                 ),
               ],
@@ -532,11 +544,14 @@ class FieldRow extends StatelessWidget {
         ),
       ),
     );
-    return switch (chip) {
-      final chip? when !inline => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          row,
+    // Also a column without a label below: an open menu loses its button when
+    // the row moves in the tree, as the phone is turned.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        if (chip case final chip? when !inline)
           Padding(
             padding: EdgeInsets.fromLTRB(side, 6, side, 0),
             child: Align(
@@ -544,10 +559,8 @@ class FieldRow extends StatelessWidget {
               child: chip,
             ),
           ),
-        ],
-      ),
-      _ => row,
-    };
+      ],
+    );
   }
 }
 
@@ -738,7 +751,7 @@ class _Title extends StatelessWidget {
         }
 
         var size = largest;
-        while (size > 19 && widthOf(title, size) > box.maxWidth) {
+        while (size > 17 && widthOf(title, size) > box.maxWidth) {
           size -= .5;
         }
         // No word is broken in two.

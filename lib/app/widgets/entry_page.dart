@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../locale/app_locale_controller.dart';
+import 'bell_button.dart';
 import 'citizen_navigation.dart';
 import 'entry_header.dart';
 import 'leave_scope.dart';
@@ -27,6 +28,7 @@ class EntryPage extends StatelessWidget {
     this.languagePill = false,
     this.chip,
     this.action,
+    this.bell = false,
     this.showBackButton = false,
     this.leading,
     this.last = const [],
@@ -63,6 +65,10 @@ class EntryPage extends StatelessWidget {
   final bool wordmark;
   final Widget? chip;
   final Widget? action;
+
+  /// The bell at the end, for a lawyer or an administrator. A citizen has it on
+  /// every page with the tabs.
+  final bool bell;
 
   /// EN / اردو in the field. The other screens leave the language to the
   /// settings.
@@ -143,7 +149,9 @@ class EntryPage extends StatelessWidget {
                           action: action,
                           profile: hasTabs
                               // An icon has room around it.
-                              ? ProfileButton(gap: action == null ? 8 : 0)
+                              ? CitizenButtons(gap: action == null ? 8 : 0)
+                              : bell
+                              ? BellButton(gap: action == null ? 8 : 0)
                               : null,
                         ),
                     for (final (index, child) in children.indexed)
