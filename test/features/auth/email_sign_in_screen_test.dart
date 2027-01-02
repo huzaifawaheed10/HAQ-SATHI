@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haqsathi/app/widgets/haq_parts.dart';
 import 'package:haqsathi/features/auth/data/supabase_email_sign_in_repository.dart';
 import 'package:haqsathi/features/auth/domain/authentication_failure.dart';
 import 'package:haqsathi/features/auth/domain/authentication_repository.dart';
 import 'package:haqsathi/features/auth/domain/email_sign_in.dart';
+import 'package:haqsathi/features/auth/presentation/authentication_controller.dart';
 import 'package:haqsathi/features/auth/presentation/authentication_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,15 +29,19 @@ void main() {
     Future<void> show(
       WidgetTester tester, {
       Set<AuthenticationProvider> ways = const {AuthenticationProvider.email},
+      Widget page = const AuthenticationScreen(),
+      DateTime Function()? clock,
+      bool online = true,
     }) async {
       await DesignFrame(
         'email',
-        const AuthenticationScreen(),
+        page,
         account: null,
         overrides: () => [
-          ...FakeNetwork().overrides,
+          ...(FakeNetwork()..online = online).overrides,
           ...FakePhoneSignIn().overrides(ways: ways),
           emailSignInRepositoryProvider.overrideWithValue(server),
+          if (clock != null) oauthClockProvider.overrideWithValue(clock),
         ],
       ).pump(tester, locale: const Locale('en'));
       tester.view
@@ -90,6 +96,69 @@ void main() {
         find.text('This email already has an account. Sign in instead.'),
         findsOneWidget,
       );
+    });
+
+    group('forgot password', () {
+      const page = ForgotPasswordScreen(email: 'name@example.com');
+      var now = DateTime(2027, 1, 2, 9);
+      Finder labelled(String label) => find.descendant(
+        of: find.widgetWithText(LabeledField, label),
+        matching: find.byType(TextField),
+      );
+
+      Future<void> save(WidgetTester tester, String code) async {
+        await tester.enterText(labelled('Code from the email'), code);
+        await tester.enterText(labelled('New password'), 'long enough');
+        await press(tester, 'Save password');
+      }
+
+      testWidgets('saves it with a code of 8 digits', (tester) async {
+        await show(tester, page: page);
+        expect(find.text('Save password'), findsNothing);
+        await press(tester, 'Send code');
+        expect(server.codesSent, ['name@example.com']);
+        expect(find.textContaining('If this email has'), findsOneWidget);
+
+        await save(tester, '12345');
+        expect(find.textContaining('Enter all digits'), findsOneWidget);
+        // Urdu digits, and no more than eight.
+        await save(tester, '۱۲۳۴۵۶۷۸۹');
+        expect(server.reset.single, (
+          'name@example.com',
+          '12345678',
+          'long enough',
+        ));
+      });
+
+      testWidgets('sends again after 60 seconds', (tester) async {
+        await show(tester, page: page, clock: () => now);
+        await press(tester, 'Send code');
+        expect(find.text('1:00'), findsOneWidget);
+        await press(tester, '1:00');
+        expect(server.codesSent, hasLength(1));
+        now = now.add(const Duration(seconds: 60));
+        await tester.pump(const Duration(seconds: 1));
+        await press(tester, 'Send again');
+        expect(server.codesSent, hasLength(2));
+      });
+
+      testWidgets('tells a wrong code from an old one', (tester) async {
+        await show(tester, page: page, clock: () => now);
+        await press(tester, 'Send code');
+        server.fails = AuthenticationFailureKind.wrongCode;
+        await save(tester, '123456');
+        expect(find.textContaining('This code is wrong.'), findsOneWidget);
+        now = now.add(const Duration(hours: 1));
+        await save(tester, '123457');
+        expect(find.textContaining('This code is too old.'), findsOneWidget);
+      });
+
+      testWidgets('says that there is no internet', (tester) async {
+        await show(tester, page: page, online: false);
+        await press(tester, 'Send code');
+        expect(find.textContaining('Connection unavailable'), findsOneWidget);
+        expect(server.codesSent, isEmpty);
+      });
     });
 
     testWidgets('email or phone can be chosen where both are on', (

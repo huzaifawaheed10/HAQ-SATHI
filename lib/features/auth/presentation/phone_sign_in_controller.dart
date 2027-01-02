@@ -13,6 +13,16 @@ final phoneSignInProvider =
       PhoneSignInController.new,
     );
 
+/// How long the next code has to wait after the one of [sentAt].
+Duration waitForCode(DateTime? sentAt, DateTime now) {
+  if (sentAt == null) return Duration.zero;
+  const pause = Duration(seconds: 60);
+  final left = pause - now.difference(sentAt);
+  if (left.isNegative) return Duration.zero;
+  // The clock of the phone may have been put back.
+  return left > pause ? pause : left;
+}
+
 enum PhoneSignInStep { sending, checking }
 
 /// How far the sign-in with a code by SMS is.
@@ -39,15 +49,7 @@ final class PhoneSignInState {
   bool get busy => step != null;
 
   /// How long the server still refuses another code for this number.
-  Duration waitAt(DateTime now) {
-    final sentAt = this.sentAt;
-    if (sentAt == null) return Duration.zero;
-    const pause = Duration(seconds: 60);
-    final left = pause - now.difference(sentAt);
-    if (left.isNegative) return Duration.zero;
-    // The clock of the phone may have been put back.
-    return left > pause ? pause : left;
-  }
+  Duration waitAt(DateTime now) => waitForCode(sentAt, now);
 
   PhoneSignInState _now({
     PhoneSignInStep? step,

@@ -2390,4 +2390,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authEmailNotConfirmed =>
       'This account is not active yet. Please try again later.';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get forgotTitle => 'New password';
+
+  @override
+  String get forgotWhat =>
+      'We send a code to your email. With it you choose a new password.';
+
+  @override
+  String get forgotSent =>
+      'If this email has an account, a code is on its way. Look in the spam folder too.';
+
+  @override
+  String get forgotCode => 'Code from the email';
+
+  @override
+  String get forgotCodeMissing =>
+      'Enter all digits of the code from the email.';
+
+  @override
+  String get forgotCodeWrong =>
+      'This code is wrong. Use the code from the newest email.';
+
+  @override
+  String get forgotCodeOld =>
+      'This code is too old. Press “Send again” for a new one.';
+
+  @override
+  String get forgotNotSent =>
+      'The email could not be sent. Please try again later.';
+
+  @override
+  String get forgotNew => 'New password';
+
+  @override
+  String get forgotSave => 'Save password';
 }

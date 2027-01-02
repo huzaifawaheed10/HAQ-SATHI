@@ -28,6 +28,31 @@ final _moreViews = <DesignFrame>[
     overrides: () =>
         FakePhoneSignIn().overrides(ways: {AuthenticationProvider.google}),
   ),
+  DesignFrame(
+    'Forgot password',
+    const ForgotPasswordScreen(email: 'name@a.pk'),
+    account: null,
+    overrides: () => [
+      ...FakeNetwork().overrides,
+      ...FakePhoneSignIn().overrides(ways: {AuthenticationProvider.email}),
+      emailSignInRepositoryProvider.overrideWithValue(FakeEmailSignIn()),
+    ],
+    open: _press('Send code', 'کوڈ بھیجیں'),
+  ),
+  DesignFrame(
+    'S01 sign in by email',
+    const AuthenticationScreen(),
+    account: null,
+    overrides: () =>
+        FakePhoneSignIn().overrides(ways: {AuthenticationProvider.email}),
+    open: (tester) async {
+      for (final text in tester.widgetList<LinkedText>(
+        find.byType(LinkedText),
+      )) {
+        if (text.onTap case [final open?]) return open();
+      }
+    },
+  ),
   for (final (what, code) in const [
     ('a code was sent', null),
     ('the code is wrong', '482916'),

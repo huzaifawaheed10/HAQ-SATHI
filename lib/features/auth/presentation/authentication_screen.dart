@@ -11,6 +11,7 @@ import '../../../app/router/route_access.dart';
 import '../../../app/widgets/entry_header.dart';
 import '../../../app/widgets/entry_page.dart';
 import '../../../app/widgets/haq_parts.dart';
+import '../../../core/platform/phone_links.dart' show dialled;
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/haq_icons.dart';
 import '../../../core/theme/haq_key.dart' show choiceKey;
@@ -28,6 +29,8 @@ import 'email_sign_in_controller.dart';
 import 'mobile_number_field.dart';
 import 'phone_sign_in_controller.dart';
 import 'sign_in_check.dart';
+
+part 'forgot_password_screen.dart';
 
 /// How somebody joins. It only says what to open after the sign-in: the role
 /// comes from the server, so "Admin" makes nobody an administrator.
@@ -187,6 +190,12 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
           name: _registered ? null : name,
           intent: _registered ? null : role.intent,
         );
+  }
+
+  Future<void> _forgotPassword() async {
+    _typed();
+    await context.push(forgotPasswordPath, extra: _email.text.trim());
+    if (mounted) _typed();
   }
 
   Future<void> _continue(_Role role) async {
@@ -372,6 +381,14 @@ class _AuthenticationScreenState extends ConsumerState<AuthenticationScreen> {
             ),
           ),
           _Said(_emailMessage(text, email)),
+          if (_registered)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: busy ? null : _forgotPassword,
+                child: Text(text.forgotPassword),
+              ),
+            ),
         ] else ...[
           LabeledField(
             key: const ValueKey('phone'),
@@ -839,22 +856,10 @@ class _PhoneField extends StatelessWidget {
   Widget _fit(BuildContext context, double width) {
     final text = AppLocalizations.of(context);
     final p = HaqPalette.of(context);
-    final seconds = wait.inMilliseconds / 1000;
-    final send = OutlinedButton(
-      onPressed: enabled && wait == Duration.zero ? onSend : null,
-      style: haqKey(
-        context,
-        kind: KeyKind.quiet,
-        size: KeySize.small,
-        padding: const EdgeInsets.symmetric(horizontal: 13),
-      ),
-      child: Text(
-        wait > Duration.zero
-            ? '${seconds.ceil() ~/ 60}:${'${seconds.ceil() % 60}'.padLeft(2, '0')}'
-            : sentBefore
-            ? text.signUpSendAgain
-            : text.signUpSend,
-      ),
+    final send = _SendKey(
+      wait: wait,
+      sentBefore: sentBefore,
+      onSend: enabled ? onSend : null,
     );
     final typed = _typedStyle(context);
     double line(String words, TextStyle style) =>
@@ -914,6 +919,40 @@ class _PhoneField extends StatelessWidget {
   }
 
   static const _example = '3XX XXXXXXX';
+}
+
+/// Sends a code, the next one after a [wait].
+class _SendKey extends StatelessWidget {
+  const _SendKey({
+    required this.wait,
+    required this.sentBefore,
+    required this.onSend,
+  });
+  final Duration wait;
+  final bool sentBefore;
+  final VoidCallback? onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final seconds = (wait.inMilliseconds / 1000).ceil();
+    return OutlinedButton(
+      onPressed: wait == Duration.zero ? onSend : null,
+      style: haqKey(
+        context,
+        kind: KeyKind.quiet,
+        size: KeySize.small,
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+      ),
+      child: Text(
+        wait > Duration.zero
+            ? '${seconds ~/ 60}:${'${seconds % 60}'.padLeft(2, '0')}'
+            : sentBefore
+            ? text.signUpSendAgain
+            : text.signUpSend,
+      ),
+    );
+  }
 }
 
 /// The six boxes with their name, and under them what there is to say.

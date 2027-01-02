@@ -101,7 +101,7 @@ Two private buckets. A file is never overwritten, and its owner can always read 
 
 ## Ways to sign in
 
-Email with a password is switched on in the shared project, without a confirmation by email. There is no way yet to reset a forgotten password, because that needs a service that sends emails. An address is not confirmed, so it is not used to recognise anybody who comes back after a suspension. Google, phone and Facebook are in the app and work as soon as the owner switches them on in the dashboard of the project, under Authentication, Sign In / Providers. The app asks the server which ways are on, so it needs no change.
+Email with a password is switched on in the shared project, without a confirmation by email. A forgotten password is replaced with a code from an email. For that the owner sets up SMTP in the dashboard, and the email template "Reset Password" must contain `{{ .Token }}`. Codes may have 6 to 8 digits and are valid for an hour. An address is not confirmed, so it is not used to recognise anybody who comes back after a suspension. Google, phone and Facebook are in the app and work as soon as the owner switches them on in the dashboard of the project, under Authentication, Sign In / Providers. The app asks the server which ways are on, so it needs no change.
 
 - **Phone:** needs a company that sends the SMS, for example Twilio. Each SMS costs money. Before it is switched on, the privacy policy should name the company.
 - **Facebook:** needs an app at developers.facebook.com. Its id and its secret go into the dashboard, never into this repository or the app.

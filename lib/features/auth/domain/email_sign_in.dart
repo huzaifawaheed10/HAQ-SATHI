@@ -7,6 +7,14 @@ abstract interface class EmailSignInRepository {
   Future<void> signUp(String email, String password);
 
   Future<void> signIn(String email, String password);
+
+  /// Sends a code for a new password. The server does not say whether the
+  /// address has an account.
+  Future<void> sendResetCode(String email);
+
+  /// Saves the new [password] and signs in with it. After a failure it can be
+  /// called again with the same [code].
+  Future<void> resetPassword(String email, String code, String password);
 }
 
 /// The fewest characters of a new password.

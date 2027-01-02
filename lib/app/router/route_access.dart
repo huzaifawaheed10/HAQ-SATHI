@@ -33,6 +33,7 @@ const adminContentPath = '/admin/content';
 
 /// One licence application, by its `id` in the query.
 const adminApplicationPath = '/admin/application';
+const forgotPasswordPath = '/auth/forgot-password';
 const aboutYouPath = '/welcome';
 const privacyPolicyPath = '/privacy';
 const termsPath = '/terms';
@@ -171,6 +172,7 @@ String? entryRedirect(
   const routes = {
     '/',
     '/auth',
+    forgotPasswordPath,
     '/account',
     '/consent',
     citizenProfilePath,
@@ -266,7 +268,7 @@ String? entryRedirect(
     if (path == '/account' && destination != '/consent') return null;
     return destination;
   }
-  return path == '/auth' ? null : '/auth';
+  return path == '/auth' || path == forgotPasswordPath ? null : '/auth';
 }
 
 /// A citizen who just signed in passes "About you" before anything else. It

@@ -91,7 +91,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pages != null &&
         pages.isNotEmpty &&
         pages.uri.path != '/auth' &&
-        current!.state.uri.path == '/auth') {
+        current!.state.uri.path.startsWith('/auth')) {
       current.go('/auth');
     }
     refresh.value++;
@@ -230,6 +230,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/auth',
         builder: (context, _) => const AuthenticationScreen(),
+      ),
+      GoRoute(
+        path: forgotPasswordPath,
+        builder: (_, state) => ForgotPasswordScreen(
+          email: switch (state.extra) {
+            final String email => email,
+            _ => '',
+          },
+        ),
       ),
       GoRoute(path: aboutYouPath, builder: (_, _) => const AboutYouScreen()),
       GoRoute(path: '/account', builder: (context, _) => const AccountScreen()),

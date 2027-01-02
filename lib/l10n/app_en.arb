@@ -741,5 +741,16 @@
   "signUpEntering": "Signing in…",
   "authEmailTaken": "This email already has an account. Sign in instead.",
   "authWeakPassword": "Choose a stronger password.",
-  "authEmailNotConfirmed": "This account is not active yet. Please try again later."
+  "authEmailNotConfirmed": "This account is not active yet. Please try again later.",
+  "forgotPassword": "Forgot password?",
+  "forgotTitle": "New password",
+  "forgotWhat": "We send a code to your email. With it you choose a new password.",
+  "forgotSent": "If this email has an account, a code is on its way. Look in the spam folder too.",
+  "forgotCode": "Code from the email",
+  "forgotCodeMissing": "Enter all digits of the code from the email.",
+  "forgotCodeWrong": "This code is wrong. Use the code from the newest email.",
+  "forgotCodeOld": "This code is too old. Press “Send again” for a new one.",
+  "forgotNotSent": "The email could not be sent. Please try again later.",
+  "forgotNew": "New password",
+  "forgotSave": "Save password"
 }

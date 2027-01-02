@@ -2369,4 +2369,41 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get authEmailNotConfirmed =>
       'یہ اکاؤنٹ ابھی فعال نہیں ہے۔ براہِ کرم بعد میں دوبارہ کوشش کریں۔';
+
+  @override
+  String get forgotPassword => 'پاس ورڈ بھول گئے؟';
+
+  @override
+  String get forgotTitle => 'نیا پاس ورڈ';
+
+  @override
+  String get forgotWhat =>
+      'ہم آپ کی ای میل پر ایک کوڈ بھیجتے ہیں۔ اس سے آپ نیا پاس ورڈ چنتے ہیں۔';
+
+  @override
+  String get forgotSent =>
+      'اگر اس ای میل کا اکاؤنٹ ہے تو کوڈ بھیج دیا گیا ہے۔ اسپیم فولڈر بھی دیکھیں۔';
+
+  @override
+  String get forgotCode => 'ای میل میں آیا کوڈ';
+
+  @override
+  String get forgotCodeMissing => 'ای میل میں آئے کوڈ کے تمام ہندسے لکھیں۔';
+
+  @override
+  String get forgotCodeWrong => 'یہ کوڈ غلط ہے۔ سب سے نئی ای میل کا کوڈ لکھیں۔';
+
+  @override
+  String get forgotCodeOld =>
+      'یہ کوڈ پرانا ہو چکا ہے۔ نئے کوڈ کے لیے ”دوبارہ بھیجیں“ دبائیں۔';
+
+  @override
+  String get forgotNotSent =>
+      'ای میل نہیں بھیجی جا سکی۔ براہِ کرم بعد میں دوبارہ کوشش کریں۔';
+
+  @override
+  String get forgotNew => 'نیا پاس ورڈ';
+
+  @override
+  String get forgotSave => 'پاس ورڈ محفوظ کریں';
 }

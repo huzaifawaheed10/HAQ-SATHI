@@ -4264,6 +4264,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account is not active yet. Please try again later.'**
   String get authEmailNotConfirmed;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'We send a code to your email. With it you choose a new password.'**
+  String get forgotWhat;
+
+  /// No description provided for @forgotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If this email has an account, a code is on its way. Look in the spam folder too.'**
+  String get forgotSent;
+
+  /// No description provided for @forgotCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the email'**
+  String get forgotCode;
+
+  /// No description provided for @forgotCodeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter all digits of the code from the email.'**
+  String get forgotCodeMissing;
+
+  /// No description provided for @forgotCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is wrong. Use the code from the newest email.'**
+  String get forgotCodeWrong;
+
+  /// No description provided for @forgotCodeOld.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is too old. Press “Send again” for a new one.'**
+  String get forgotCodeOld;
+
+  /// No description provided for @forgotNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The email could not be sent. Please try again later.'**
+  String get forgotNotSent;
+
+  /// No description provided for @forgotNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get forgotNew;
+
+  /// No description provided for @forgotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get forgotSave;
 }
 
 class _AppLocalizationsDelegate
