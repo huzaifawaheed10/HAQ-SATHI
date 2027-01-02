@@ -9,7 +9,7 @@
 | App | Flutter 3.50.2, Dart 3.14.2, for Android. The app id is `com.huzaifawaheed.haqsathi`, with `.dev` at the end for debug builds |
 | State | `flutter_riverpod` 3.5.0, also for passing the parts to each other |
 | Navigation | `go_router` 18.2.0 |
-| Look | `material_ui` 1.13.0 and our own parts in `lib/app/widgets/`. Fonts: Plus Jakarta Sans, Inter, Noto Nastaliq Urdu, all in the app |
+| Look | `material_ui` 1.13.0 and our own parts in `lib/app/widgets/`. Fonts: Plus Jakarta Sans, Inter, Noto Sans Arabic, all in the app |
 | Server | Supabase (sign-in, PostgreSQL, file storage) through `supabase_flutter` 2.18.5, on the Free plan |
 | Languages | English and Urdu in `lib/l10n/*.arb`, dates with `intl` |
 | Phone | `url_launcher` (calls, SMS, WhatsApp, maps), `flutter_tts` (reading aloud), `flutter_local_notifications` with `timezone` (reminders), `connectivity_plus` (offline), `shared_preferences` (settings and copies for offline use), `crypto` (hashes) |
