@@ -143,12 +143,12 @@ void main() {
   });
 
   testWidgets('it goes away when the hearing has begun', (tester) async {
-    work.cases = [_case('State vs Khan', const Duration(seconds: 1))];
+    work.cases = [_case('State vs Khan', const Duration(seconds: 4))];
     await start(tester);
     expect(find.text('Reminder: Hearing in 1 minute'), findsOneWidget);
 
     await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 1100)),
+      () => Future<void>.delayed(const Duration(milliseconds: 4100)),
     );
     await tester.pump(const Duration(minutes: 1));
     expect(find.textContaining('Reminder: Hearing'), findsNothing);
